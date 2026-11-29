@@ -1,5 +1,7 @@
 ## Building this source
 
+How LTOS is designed, and why: [`DESIGN.md`](DESIGN.md). Every source file starts with a header saying what it does.
+
 This is the source of LTOS, under GPL-3.0-or-later (see `COPYING` at the top of this repository).
 
 - It assembles with the A18 cross-assembler. `build.py` looks for it at `../Firmware-Math/scratchpad/a18`; change `A18` there to where yours is.

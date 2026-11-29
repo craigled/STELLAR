@@ -1,6 +1,6 @@
 ; Copyright (C) 2026 Craig Ledbetter
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; fatw.asm - LTOS's FAT16 layer, write side (phase 3), INCL'd by the kernel after fat.asm.
+; fatw.asm - LTOS's FAT16 layer, write side, INCL'd by the kernel after fat.asm.
 ;
 ; Every change keeps all the FATs in step (NFATS copies, FATSZ sectors apart). The order of writes is chosen
 ; so a power cut can lose only the file being written or deleted - never another file:
@@ -16,8 +16,9 @@
 ;   CLVALID  DF = 1 if RC is a cluster of this card (2 .. NCLUS + 1)
 ;   FREECL   RC = a free cluster (from FHINT on, round once). DF = 1: none (or the card failed)
 ;   FREECH   free the chain starting at cluster RC (to the end, or a bad link), then FATFLUSH
-;   DSLOT    a free root entry: WDSEC, WDPTR (and DIRBUF = its sector). DF = 1: the directory is full
-;   DIRRD / DIRWR   root directory sector RC <-> DIRBUF
+;   DSLOT    a free entry in the folder WDIR: WDSEC, WDPTR (and DIRBUF = its sector); a full folder grows by a
+;            cluster (the root cannot). DF = 1: the directory is full (or the card is)
+;   DIRRD / DIRWR   sector RC of the folder WDIR <-> DIRBUF
 ;   FINDN    RD -> an 11-byte name: is it on the card? DF = 0: yes (DNEXT's fields, RF -> it in DIRBUF).
 ;            Hidden and system files count here (a new file must not take their name).
 ;   KILLLFN  the long-name pieces of the entry DNEXT just gave (ENTP) marked deleted - the earlier sectors
@@ -49,7 +50,7 @@ FS1:    SEP     R4              ; another sector: the changed one out first
         PLO     RC              ; RC = the sector's number in the FAT
         LDI     0
         PHI     RC
-        LOAD    RD, FATLBA
+        LOAD    RD, FATLBA      ; R8:R7 = FATLBA + RC (the first FAT's copy)
         SEP     R4
         DW      LD32
         SEP     R4
@@ -57,13 +58,13 @@ FS1:    SEP     R4              ; another sector: the changed one out first
         LOAD    RF, FATBUF
         SEP     R4
         DW      IDERD
-        IRX
+        IRX                     ; RC back (DF from IDERD kept)
         LDXA
         PHI     RC
         LDX
         PLO     RC
         LBDF    FS8
-        LOAD    RD, FATCUR
+        LOAD    RD, FATCUR      ; FATCUR = this sector, clean
         GHI     RC
         STR     RD
         INC     RD
@@ -140,7 +141,7 @@ FF1:    LOAD    RF, FATBUF
         DEC     RB
         GLO     RB
         LBNZ    FF1
-        LOAD    RD, FATDIRTY
+        LOAD    RD, FATDIRTY    ; every copy written: clean
         LDI     0
         STR     RD
         IRX
@@ -151,7 +152,7 @@ FF1:    LOAD    RF, FATBUF
 FF8:    LDI     0
         SHR
         SEP     R5
-FF7:    IRX
+FF7:    IRX                     ; the card failed: RC back, DF = 1
         LDXA
         PHI     RC
         LDX
@@ -246,13 +247,13 @@ FREECH: SEP     R4
         SEP     R4
         DW      FATNEXT         ; RC = the next
         LBDF    FHX
-        LOAD    RD, FNXT
+        LOAD    RD, FNXT        ; keep the next ...
         GHI     RC
         STR     RD
         INC     RD
         GLO     RC
         STR     RD
-        GHI     RA
+        GHI     RA              ; ... free this one (FAT entry RA = 0) ...
         PHI     RC
         GLO     RA
         PLO     RC
@@ -260,7 +261,7 @@ FREECH: SEP     R4
         SEP     R4
         DW      FATPUT
         LBDF    FHX
-        LOAD    RD, FNXT
+        LOAD    RD, FNXT        ; ... and go on from the next
         LDA     RD
         PHI     RC
         LDN     RD
@@ -271,7 +272,7 @@ FHX:    LDI     1
         SHR
         SEP     R5
 
-; ---- DIRRD / DIRWR: root directory sector RC <-> DIRBUF
+; ---- DIRRD / DIRWR: sector RC of the folder WDIR (0: the root) <-> DIRBUF. DF = 1: no such sector (or the card failed)
 DIRRD:  SEP     R4              ; (DF = 1: past the directory's end)
         DW      DIRLBA
         LBDF    DR9
@@ -352,7 +353,7 @@ DL7:    GLO     RA              ; no: SPC on, in the next cluster
         DW      CLVALID
         LBNF    DLNO            ; (the chain's end)
         LBR     DL6
-DL8:    SEP     R4
+DL8:    SEP     R4              ; sector RA.0 of cluster RC: R8:R7 = its first sector + RA.0
         DW      CL2LBA
         GLO     RA
         PLO     RC
@@ -360,7 +361,7 @@ DL8:    SEP     R4
         PHI     RC
         SEP     R4
         DW      ADD16
-DLOK:  IRX
+DLOK:  IRX                      ; DF = 0: R8:R7 is the sector; the registers back
         LDXA
         PHI     R9
         LDXA
@@ -380,7 +381,7 @@ DLOK:  IRX
         LDI     0
         SHR
         SEP     R5
-DLNO:  IRX
+DLNO:  IRX                      ; DF = 1: no such sector; the registers back
         LDXA
         PHI     R9
         LDXA
@@ -401,7 +402,8 @@ DLNO:  IRX
         SHR
         SEP     R5
 
-; ---- DSLOT: RC = the sector, RF the entry, RB.0 entries left in the sector
+; ---- DSLOT: a free entry (first byte 0 or $E5) in WDIR -> WDSEC, WDPTR. RC = the sector, RF the entry, RB.0 entries
+;      left in the sector
 DSLOT:  LOAD    RC, 0
 SL1:    SEP     R4
         DW      DIRRD
@@ -474,7 +476,7 @@ SLX:    LOAD    RD, WDIR
         PHI     RC
         LDN     RD
         PLO     RC
-SX1:    GHI     RC
+SX1:    GHI     RC              ; follow the chain to its last cluster (RA)
         PHI     RA
         GLO     RC
         PLO     RA
@@ -484,7 +486,7 @@ SX1:    GHI     RC
         SEP     R4
         DW      CLVALID
         LBDF    SX1
-        GHI     RA
+        GHI     RA              ; FAT entry RA = the new cluster (DSXC)
         PHI     RC
         GLO     RA
         PLO     RC
@@ -496,7 +498,7 @@ SX1:    GHI     RC
         SEP     R4
         DW      FATPUT
         LBDF    SLFP
-        SEP     R4
+        SEP     R4              ; both FATs written now
         DW      FATFLUSH
         LBDF    SLFP
         IRX                     ; the slot: sector RC's first entry (DIRBUF is that zeroed sector)
@@ -510,7 +512,7 @@ SLFP:   IRX
         IRX
         LBR     SLF
 ; ZDIR: DIRBUF = zeros, written to every sector of cluster RC (RC kept). DF = 1: the card failed.
-ZDIR:   LOAD    RF, DIRBUF
+ZDIR:   LOAD    RF, DIRBUF      ; 256 x 2 zeros
         LDI     0
         PLO     RB
 ZD1:    LDI     0
@@ -521,7 +523,7 @@ ZD1:    LDI     0
         DEC     RB
         GLO     RB
         LBNZ    ZD1
-        SEP     R4
+        SEP     R4              ; R8:R7 = the cluster's first sector; RB.0 = its sectors
         DW      CL2LBA
         LOAD    RD, SPC
         LDN     RD
@@ -530,7 +532,7 @@ ZD2:    LOAD    RF, DIRBUF
         SEP     R4
         DW      IDEWR
         LBDF    ZD9
-        GLO     RC
+        GLO     RC              ; R8:R7 + 1 (RC kept round it)
         STXD
         GHI     RC
         STXD
@@ -718,7 +720,7 @@ WFILE2:                         ; (ATTACH.PRG comes in here: WDSEC / WDPTR chose
         ADCI    0
         PHI     RC
         LOAD    RD, WTOT        ; WTOT, WREM, WFIRST, WPREV: in this order
-        GHI     RC
+        GHI     RC              ; WTOT = WREM = the bytes to write ...
         STR     RD
         INC     RD
         GLO     RC
@@ -730,7 +732,7 @@ WFILE2:                         ; (ATTACH.PRG comes in here: WDSEC / WDPTR chose
         GLO     RC
         STR     RD
         INC     RD
-        LDI     0
+        LDI     0               ; ... WFIRST = WPREV = 0 (no cluster yet)
         STR     RD
         INC     RD
         STR     RD
@@ -738,7 +740,7 @@ WFILE2:                         ; (ATTACH.PRG comes in here: WDSEC / WDPTR chose
         STR     RD
         INC     RD
         STR     RD
-        LOAD    RD, PFXP
+        LOAD    RD, PFXP        ; PFXP -> PFXB: the header bytes go first
         LDI     HIGH(PFXB)
         STR     RD
         INC     RD
@@ -784,7 +786,7 @@ WF1:    LOAD    RD, WREM        ; all written?
         PHI     R9
         LDN     RD
         PLO     R9
-        GHI     RC
+        GHI     RC              ; no cluster before it: it is the file's first
         LBNZ    WF2
         GLO     RC
         LBNZ    WF2
@@ -795,7 +797,7 @@ WF1:    LOAD    RD, WREM        ; all written?
         GLO     R9
         STR     RD
         LBR     WF3
-WF2:    SEP     R4
+WF2:    SEP     R4              ; else the one before points at it
         DW      FATPUT
         LBDF    WFERR
 WF3:    LOAD    RD, WCLUS       ; WPREV = WCLUS; WLBA = its first sector
@@ -908,7 +910,7 @@ WF7:    LDA     RD
         GHI     RC
         STR     RF
         INC     RF
-        LOAD    RD, WTOT+1
+        LOAD    RD, WTOT+1      ; the size: WTOT's 16 bits, low byte first, then 0, 0
         LDN     RD
         STR     RF
         INC     RF
@@ -920,7 +922,7 @@ WF7:    LDA     RD
         STR     RF
         INC     RF
         STR     RF
-        LOAD    RD, WDSEC
+        LOAD    RD, WDSEC       ; the entry's sector written: the file exists now
         LDA     RD
         PHI     RC
         LDN     RD

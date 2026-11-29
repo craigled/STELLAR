@@ -104,7 +104,7 @@ RE6:    GHI     RF              ; RA = where the name starts
         GLO     RF
         PLO     RA
         LDA     RF              ; NUL: nowhere
-        ANI     0DFH
+        ANI     0DFH            ; (upper case)
         XRI     'N'
         LBNZ    RE7
         LDA     RF
@@ -115,11 +115,11 @@ RE6:    GHI     RF              ; RA = where the name starts
         ANI     0DFH
         XRI     'L'
         LBNZ    RE7
-        LDN     RF
+        LDN     RF              ; NUL then a space or the end: nowhere
         LBZ     RENUL
         XRI     ' '
         LBZ     RENUL
-RE7:    GHI     RA
+RE7:    GHI     RA              ; a name: back to its start, then into RNAME
         PHI     RF
         GLO     RA
         PLO     RF
@@ -153,18 +153,18 @@ RENUL:  LDI     0
         SEP     R4              ; the rest of the line moves down over "> NAME"
         DW      RVAR
         DB      RCUT - RVARS
-        LDA     RD
+        LDA     RD              ; RC = where "> NAME" started
         PHI     RC
         LDN     RD
         PLO     RC
-RECA:   LDA     RF
+RECA:   LDA     RF              ; the line's rest, its 0 too
         STR     RC
         INC     RC
         LBNZ    RECA
         SEP     R4
         DW      RVAR
         DB      RISF - RVARS
-        LDN     RD
+        LDN     RD              ; a file: open it (KRDIR 1); NUL: KRDIR 2
         LBZ     REN2
         SEP     R4
         DW      ROPEN
@@ -290,7 +290,7 @@ RO2C:   LDI     0
         SEP     R4              ; the entry: the name, archive, the rest 0 (an empty file)
         DW      RENTRY
         LBDF    ROCF
-        LDI     32
+        LDI     32              ; the 32 bytes 0 ...
         PLO     RB
 RO2D:   LDI     0
         STR     RF
@@ -301,14 +301,14 @@ RO2D:   LDI     0
         SEP     R4
         DW      RVAR
         DB      REPTR - RVARS
-        LDA     RD
+        LDA     RD              ; RF -> the entry
         PHI     RF
         LDN     RD
         PLO     RF
         SEP     R4
         DW      RVAR
         DB      RNAME - RVARS
-        LDI     11
+        LDI     11              ; ... the name ...
         PLO     RB
 RO2E:   LDA     RD
         STR     RF
@@ -316,7 +316,7 @@ RO2E:   LDA     RD
         DEC     RB
         GLO     RB
         BNZ     RO2E
-        LDI     20H
+        LDI     20H             ; ... archive
         STR     RF
         SEP     R4
         DW      RENTWR
@@ -329,7 +329,7 @@ RO3:    SEP     R4              ; the writer: nothing yet
         SEP     R4              ; RFIRST RPREV RNEW1 RLAST RSLEFT: 0
         DW      RVAR
         DB      RFIRST - RVARS
-        LDI     9
+        LDI     9               ; (9 bytes)
         PLO     RB
 RO3A:   LDI     0
         STR     RD
@@ -340,7 +340,7 @@ RO3A:   LDI     0
         SEP     R4
         DW      RVAR
         DB      RPTR - RVARS
-        LDI     HIGH(OBUF)
+        LDI     HIGH(OBUF)      ; RPTR = OBUF: empty
         STR     RD
         INC     RD
         LDI     LOW(OBUF)
@@ -348,7 +348,7 @@ RO3A:   LDI     0
         SEP     R4
         DW      RVAR
         DB      RAPP - RVARS
-        LDN     RD
+        LDN     RD              ; '>>': on from the old file's end
         BZ      RO4             ; '>': from nothing
         SEP     R4
         DW      RVAR
@@ -459,7 +459,7 @@ RO6:    SEP     R4              ; RLBA = its sector, RSLEFT = the sectors from t
         SEP     R4
         DW      RVAR
         DB      RTMP - RVARS
-        LDN     RD
+        LDN     RD              ; R8:R7 + RTMP (the sector in the cluster)
         PLO     RC
         LDI     0
         PHI     RC
@@ -473,7 +473,7 @@ RO6:    SEP     R4              ; RLBA = its sector, RSLEFT = the sectors from t
         SEP     R4
         DW      RVAR
         DB      RSLEFT - RVARS
-        LOAD    RC, SPC
+        LOAD    RC, SPC         ; RSLEFT = SPC - RTMP
         LDN     RC
         STR     R2
         LOAD    RC, RTMP
@@ -542,13 +542,13 @@ RWCWD:  LOAD    RD, CWD
 RENTRY: SEP     R4
         DW      RVAR
         DB      RWDIR - RVARS
-        LOAD    RC, WDIR
+        LOAD    RC, WDIR        ; WDIR = RWDIR
         LDA     RD
         STR     RC
         INC     RC
         LDN     RD
         STR     RC
-        SEP     R4
+        SEP     R4              ; RC = RESEC, the entry's sector
         DW      RESC
         SEP     R4
         DW      DIRRD
@@ -556,17 +556,17 @@ RENTRY: SEP     R4
         SEP     R4
         DW      RVAR
         DB      REPTR - RVARS
-        LDA     RD
+        LDA     RD              ; RF = REPTR, the entry in DIRBUF
         PHI     RF
         LDN     RD
         PLO     RF
         LDI     0
         SHR
 REN9:   SEP     R5
-RENTWR: SEP     R4
+RENTWR: SEP     R4              ; RENTWR: DIRBUF back to RESEC
         DW      RESC
         LBR     DIRWR
-RESC:   SEP     R4
+RESC:   SEP     R4              ; RESC: RC = RESEC
         DW      RVAR
         DB      RESEC - RVARS
         LDA     RD
@@ -616,7 +616,7 @@ KOUT:   STXD                    ; the character (for the end)
         BNZ     KOX
         SEP     R4              ; a full OBUF: the file's next sector
         DW      RFLUSH
-KOX:    IRX
+KOX:    IRX                     ; the registers back, D too
         LDXA
         PHI     RD
         LDXA
@@ -627,7 +627,7 @@ KOX:    IRX
         PLO     RF
         LDX
         SEP     R5
-KOS:    IRX
+KOS:    IRX                     ; KOS: the same, then to the screen (F_TYPE returns for us)
         LDXA
         PHI     RD
         LDXA
@@ -666,7 +666,7 @@ TTYON:  STXD
 
 ; ---- RFLUSH: OBUF as the file's next sector; RSIZE + 512; RPTR = OBUF. A failure: RERR = it, KRDIR = 2 (nothing
 ;      more). Registers kept (R7 - RD, RF).
-RFLUSH: GHI     R7
+RFLUSH: GHI     R7              ; R7 - RD, RF onto the stack
         STXD
         GLO     R7
         STXD
@@ -701,7 +701,7 @@ RFLUSH: GHI     R7
         SEP     R4
         DW      RWRBLK
         BNF     RFL2
-        STXD
+        STXD                    ; failed: RERR = D, KRDIR = 2 (no more output)
         SEP     R4
         DW      RVAR
         DB      RERR - RVARS
@@ -715,7 +715,7 @@ RFLUSH: GHI     R7
 RFL2:   SEP     R4              ; RSIZE + 512
         DW      RVAR
         DB      RSIZE+2 - RVARS
-        LDN     RD
+        LDN     RD              ; + $200: 2 to the third byte, carried up
         ADI     2
         STR     RD
         DEC     RD
@@ -729,12 +729,12 @@ RFL2:   SEP     R4              ; RSIZE + 512
 RFL3:   SEP     R4
         DW      RVAR
         DB      RPTR - RVARS
-        LDI     HIGH(OBUF)
+        LDI     HIGH(OBUF)      ; RPTR = OBUF again
         STR     RD
         INC     RD
         LDI     LOW(OBUF)
         STR     RD
-        IRX
+        IRX                     ; the registers back
         LDXA
         PLO     RF
         LDXA
@@ -781,7 +781,7 @@ RWRBLK: SEP     R4
         SEP     R4
         DW      RVAR
         DB      RNEWC - RVARS
-        GHI     RC
+        GHI     RC              ; RNEWC = it
         STR     RD
         INC     RD
         GLO     RC
@@ -789,7 +789,7 @@ RWRBLK: SEP     R4
         SEP     R4
         DW      RVAR
         DB      RNEW1 - RVARS
-        LDA     RD
+        LDA     RD              ; RNEW1 = it, if it is the first new one
         STR     R2
         LDN     RD
         OR
@@ -817,7 +817,7 @@ RW1:    LOAD    R9, 0FFFFH      ; it ends the chain ...
         PHI     R9
         LDN     RD
         PLO     R9
-        GHI     RC
+        GHI     RC              ; RPREV 0: it is the file's first (RFIRST)
         BNZ     RW2
         GLO     RC
         BNZ     RW2
@@ -843,7 +843,7 @@ RW3:    SEP     R4              ; RPREV = it; RLBA = its first sector, RSLEFT = 
         SEP     R4
         DW      RVAR
         DB      RPREV - RVARS
-        GHI     RC
+        GHI     RC              ; RPREV = RNEWC
         STR     RD
         INC     RD
         GLO     RC
@@ -855,7 +855,7 @@ RW3:    SEP     R4              ; RPREV = it; RLBA = its first sector, RSLEFT = 
         DB      RLBA - RVARS
         SEP     R4
         DW      ST32
-        LOAD    RD, SPC
+        LOAD    RD, SPC         ; RSLEFT = SPC
         LDN     RD
         PLO     RB
         SEP     R4
@@ -868,7 +868,7 @@ RW4:    SEP     R4              ; the sector
         DB      RLBA - RVARS
         SEP     R4
         DW      LD32
-        LOAD    RF, OBUF
+        LOAD    RF, OBUF        ; OBUF -> sector RLBA
         SEP     R4
         DW      IDEWR
         BDF     RWERR
@@ -877,7 +877,7 @@ RW4:    SEP     R4              ; the sector
         DB      RLBA - RVARS
         SEP     R4
         DW      LD32
-        LOAD    RC, 1
+        LOAD    RC, 1           ; RLBA + 1, RSLEFT - 1
         SEP     R4
         DW      ADD16
         SEP     R4
@@ -891,7 +891,7 @@ RW4:    SEP     R4              ; the sector
         LDN     RD
         SMI     1
         STR     RD
-        LDI     0
+        LDI     0               ; DF = 0
         SHR
         SEP     R5
 RWFULL: LDI     2
@@ -928,7 +928,7 @@ RCLOSE: SEP     R4
         SEP     R4              ; RC = the bytes in OBUF; RSIZE + them
         DW      RVAR
         DB      RPTR - RVARS
-        LDA     RD
+        LDA     RD              ; RC = RPTR - OBUF
         SMI     HIGH(OBUF)
         PHI     RC
         LDN     RD
@@ -936,7 +936,7 @@ RCLOSE: SEP     R4
         SEP     R4
         DW      RVAR
         DB      RSIZE+3 - RVARS
-        GLO     RC
+        GLO     RC              ; RSIZE (big-endian) + RC
         STR     R2
         LDN     RD
         ADD
@@ -962,11 +962,11 @@ RCLOSE: SEP     R4
 RC1:    SEP     R4
         DW      RVAR
         DB      RPTR - RVARS
-        LDA     RD
+        LDA     RD              ; RF = RPTR
         PHI     RF
         LDN     RD
         PLO     RF
-RC2:    LDI     0
+RC2:    LDI     0               ; 0s to the end of OBUF
         STR     RF
         INC     RF
         GHI     RF
@@ -975,7 +975,7 @@ RC2:    LDI     0
         SEP     R4
         DW      RWRBLK
         BDF     RCF0
-RC3:    SEP     R4
+RC3:    SEP     R4              ; the FAT (both copies), then the entry - the safe order
         DW      FATFLUSH
         BDF     RCF3
         SEP     R4
@@ -1024,7 +1024,7 @@ RC4:    GLO     RF              ; 22-25 written
         SEP     R4              ; 26-27 the first cluster, 28-31 the size (little-endian)
         DW      RVAR
         DB      RFIRST - RVARS
-        LDA     RD
+        LDA     RD              ; first cluster, low byte first
         PHI     RC
         LDN     RD
         STR     RF
@@ -1035,7 +1035,7 @@ RC4:    GLO     RF              ; 22-25 written
         SEP     R4
         DW      RVAR
         DB      RSIZE+3 - RVARS
-        LDI     4
+        LDI     4               ; RSIZE's 4 bytes, low byte first
         PLO     RB
 RC5:    LDN     RD
         STR     RF
@@ -1050,7 +1050,7 @@ RC5:    LDN     RD
         SEP     R4              ; '>': the old file's clusters
         DW      RVAR
         DB      RAPP - RVARS
-        LDN     RD
+        LDN     RD              ; '>>': nothing old to free
         LBNZ    RWCWD
         SEP     R4
         DW      RVAR
@@ -1059,7 +1059,7 @@ RC5:    LDN     RD
         PHI     RC
         LDN     RD
         PLO     RC
-        GHI     RC
+        GHI     RC              ; '>' and an old file: its clusters free now, after the switch
         BNZ     RC6
         GLO     RC
         LBZ     RWCWD
@@ -1092,7 +1092,7 @@ RCF1:   LOAD    R9, 0FFFFH
 RCF2:   SEP     R4              ; the clusters taken: free again
         DW      RVAR
         DB      RNEW1 - RVARS
-        LDA     RD
+        LDA     RD              ; none taken: just the FAT
         PHI     RC
         LDN     RD
         PLO     RC
@@ -1108,7 +1108,7 @@ RCF4:   SEP     R4
 RCF5:   SEP     R4
         DW      RVAR
         DB      RERR - RVARS
-        LDN     RD
+        LDN     RD              ; RERR 2: full; 3: failed
         XRI     2
         BNZ     RCF6
         SEP     R4
@@ -1126,7 +1126,7 @@ RCF7:   SEP     R4
         SEP     R4
         DW      PIN
         DB      ' is as it was.',0DH,0AH,0
-        LOAD    RD, KSTAT
+        LOAD    RD, KSTAT       ; $? = 1
         LDI     1
         STR     RD
         LBR     RWCWD

@@ -1,9 +1,10 @@
 ; Copyright (C) 2026 Craig Ledbetter
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; fat.asm - LTOS's FAT16 layer, read side (phase 2), INCL'd by the kernel.
+; fat.asm - LTOS's FAT16 layer, read side, INCL'd by the kernel (fatw.asm, the write side, follows it).
 ;
 ; 32-bit numbers live in memory big-endian, and in R8:R7 (R8 = the high 16 bits) - the same shape the IDE
-; driver takes a sector number in. The root directory only (folders: phase 5).
+; driver takes a sector number in; the card's own fields are little-endian (GETLE32 / GETLE16 turn them round).
+; A folder is named by its first cluster (WDIR; 0 = the root, whose 512 entries have sectors of their own).
 ;
 ;   MOUNT    read the MBR and the partition's boot record; set the layout. DF = 1 + D: 1 no MBR / not 512-byte
 ;            sectors / not FAT16-like
@@ -262,7 +263,7 @@ MS3:    SEP     R4
         DW      DBF
         SEP     R4
         DW      GETLE16
-        LDI     4
+        LDI     4               ; RC = entries / 16 (16 entries a sector)
         PLO     RB
 MS4:    GHI     RC
         SHR
@@ -273,13 +274,13 @@ MS4:    GHI     RC
         DEC     RB
         GLO     RB
         LBNZ    MS4
-        LOAD    RD, ROOTSECS
+        LOAD    RD, ROOTSECS    ; ROOTSECS = that
         GHI     RC
         STR     RD
         INC     RD
         GLO     RC
         STR     RD
-        SEP     R4
+        SEP     R4              ; R8:R7 (ROOTLBA) + RC
         DW      ADD16
         LOAD    RD, DATALBA
         SEP     R4
@@ -289,14 +290,14 @@ MS4:    GHI     RC
         DW      DBF
         SEP     R4
         DW      GETLE16
-        LDI     0
+        LDI     0               ; R8:R7 = the 16-bit size ...
         PHI     R8
         PLO     R8
         GHI     RC
         PHI     R7
         GLO     RC
         PLO     R7
-        STR     R2
+        STR     R2              ; ... 0: the 32-bit one at +32
         GHI     RC
         OR
         LBNZ    MS5
@@ -309,7 +310,7 @@ MS5:    LOAD    RD, PSTART      ; clusters = (size - (DATALBA - PSTART)) >> SHIF
         SEP     R4
         DW      ADDM32
         LOAD    RD, DATALBA+3   ; R8:R7 = PSTART + size - DATALBA
-        SEX     RD
+        SEX     RD              ; (X = RD: SM / SMB take each byte of DATALBA, low first)
         GLO     R7
         SM
         PLO     R7
@@ -326,7 +327,7 @@ MS5:    LOAD    RD, PSTART      ; clusters = (size - (DATALBA - PSTART)) >> SHIF
         SMB
         PHI     R8
         SEX     R2
-        LOAD    RD, SHIFT
+        LOAD    RD, SHIFT       ; >> SHIFT (spc = 2^SHIFT)
         LDN     RD
         PLO     RB
 MS6:    GLO     RB
@@ -335,7 +336,7 @@ MS6:    GLO     RB
         DW      SHR32
         DEC     RB
         LBR     MS6
-MS7:    LOAD    RD, NCLUS
+MS7:    LOAD    RD, NCLUS       ; NCLUS = the clusters (FAT16: fits 16 bits)
         GHI     R7
         STR     RD
         INC     RD
@@ -366,7 +367,7 @@ MNTE1:  LDI     1
         SEP     R5
 
 ; ---- CL2LBA: RC = a cluster -> R8:R7 = DATALBA + (RC - 2) << SHIFT
-CL2LBA: GLO     RC
+CL2LBA: GLO     RC              ; R8:R7 = RC - 2 (clusters are numbered from 2)
         SMI     2
         PLO     R7
         GHI     RC
@@ -375,7 +376,7 @@ CL2LBA: GLO     RC
         LDI     0
         PHI     R8
         PLO     R8
-        LOAD    RD, SHIFT
+        LOAD    RD, SHIFT       ; << SHIFT: the sectors before it
         LDN     RD
         PLO     RB
 CL1:    GLO     RB
@@ -384,7 +385,7 @@ CL1:    GLO     RB
         DW      SHL32
         DEC     RB
         LBR     CL1
-CL2:    LOAD    RD, DATALBA
+CL2:    LOAD    RD, DATALBA     ; + DATALBA
         SEP     R4
         DW      ADDM32
         SEP     R5
@@ -625,7 +626,7 @@ FOPEN:  LOAD    RD, DCLUS
         SEP     R4
         DW      ST32
         SEP     R5
-FREAD:  LOAD    RD, FREM
+FREAD:  LOAD    RD, FREM        ; (FREAD: see the header - RC = the bytes of this sector that are the file's)
         SEP     R4
         DW      LD32
         GHI     R8
@@ -662,7 +663,7 @@ FR1:    LOAD    RD, FCLUS       ; a sane cluster?
         PHI     RC
         SEP     R4
         DW      ADD16
-        LOAD    RF, DATBUF
+        LOAD    RF, DATBUF      ; the sector FCLUS / FSEC points at -> DATBUF
         SEP     R4
         DW      IDERD
         LBDF    FRBAD
@@ -671,13 +672,13 @@ FR1:    LOAD    RD, FCLUS       ; a sane cluster?
         ADI     1
         STR     RD
         PLO     RB
-        LOAD    RD, SPC
+        LOAD    RD, SPC         ; the cluster's last sector done?
         SEX     RD
         GLO     RB
         XOR
         SEX     R2
         LBNZ    FR2
-        LOAD    RD, FSEC
+        LOAD    RD, FSEC        ; yes: sector 0 of the next cluster in the chain
         LDI     0
         STR     RD
         LOAD    RD, FCLUS
@@ -696,7 +697,7 @@ FR1:    LOAD    RD, FCLUS       ; a sane cluster?
 FR2:    LOAD    RD, FREM        ; RC = min(512, FREM); FREM -= RC
         SEP     R4
         DW      LD32
-        LOAD    RC, 512
+        LOAD    RC, 512         ; less than 512 left: RC = what is left
         GHI     R8
         LBNZ    FR3
         GLO     R8
@@ -710,7 +711,7 @@ FR2:    LOAD    RD, FREM        ; RC = min(512, FREM); FREM -= RC
         PHI     RC
         GLO     R7
         PLO     RC
-FR3:    GLO     RC
+FR3:    GLO     RC              ; R8:R7 - RC
         STR     R2
         GLO     R7
         SM
@@ -726,7 +727,7 @@ FR3:    GLO     RC
         GHI     R8
         SMBI    0
         PHI     R8
-        SEP     R4
+        SEP     R4              ; -> FREM
         DW      ST32
         LDI     0
         SHR
@@ -755,7 +756,7 @@ PARSE:  GLO     RA
         PLO     RA
         GLO     RE
         SEP     R5
-PPATH:  SEP     R4
+PPATH:  SEP     R4              ; (PARSE's work; PARSE keeps RA round it)
         DW      SKIPSP
         LOAD    RC, PPRD        ; PPRD = RD; PPSL = 0; WDIR = CWD
         GHI     RD
@@ -839,7 +840,7 @@ PZBAD:  LDI     3               ; D = 1: not a name
         SHR
         SEP     R5
 ; DOTS: RF -> '.' or '..' (then a space, '/' or the end): RD = its 11 bytes, RF past it, DF = 0. Else DF = 1.
-DOTS:   GHI     RF
+DOTS:   GHI     RF              ; RC = RF; RB.0 = the dots counted
         PHI     RC
         GLO     RF
         PLO     RC
@@ -851,22 +852,22 @@ DT1:    LDN     RC
         INC     RC
         INC     RB
         LBR     DT1
-DT2:    GLO     RB
+DT2:    GLO     RB              ; 1 or 2 dots ...
         LBZ     DTNO
         SMI     3
         LBDF    DTNO
-        LDN     RC
+        LDN     RC              ; ... then the end, a space or '/'
         LBZ     DT3
         XRI     ' '
         LBZ     DT3
         LDN     RC
         XRI     '/'
         LBNZ    DTNO
-DT3:    GHI     RC
+DT3:    GHI     RC              ; RF past the dots
         PHI     RF
         GLO     RC
         PLO     RF
-        GHI     RD
+        GHI     RD              ; 11 spaces at RD ...
         PHI     R9
         GLO     RD
         PLO     R9
@@ -878,7 +879,7 @@ DT4:    LDI     ' '
         DEC     RC
         GLO     RC
         LBNZ    DT4
-        GHI     RD
+        GHI     RD              ; ... then a '.' for each dot ('.' or '..', as on the card)
         PHI     R9
         GLO     RD
         PLO     R9
@@ -937,7 +938,7 @@ FO5:    SEP     R4
         PHI     RC
         LDN     RD
         PLO     RC
-FOSET:  LOAD    RD, WDIR
+FOSET:  LOAD    RD, WDIR        ; FOSET: WDIR = RC (the folder found), DF = 0
         GHI     RC
         STR     RD
         INC     RD
@@ -1050,7 +1051,7 @@ PP4:    LDA     R9
         XOR
         LBNZ    PP4
         LBR     PPBAD
-PP5:    GLO     RA
+PP5:    GLO     RA              ; the character into the name; RB.0 = room left, RB.1 = taken
         STR     RC
         INC     RC
         INC     RF

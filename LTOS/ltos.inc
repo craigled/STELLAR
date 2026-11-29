@@ -56,7 +56,7 @@ NAMESMX EQU     150             ; at most this many names (more: no new file the
 PRGORG  EQU     3000H           ; LTOS's programs load here (the kernel: $0300-$2CFF, its variables $2D00-$2DFF)
 NOTEB   EQU     3300H           ; ATTACH.PRG's note for the app (96 bytes; MON's stub copies it to $7EA0)
 ATTFND  EQU     4644H           ; STELLAR.PRG -> ATTACH.PRG in RC: its FINDN of the document just found it
-CFDLY   EQU     10              ; (cfdiag* only now) a pause after every byte (~130 us) - LTOS 0.2 needed it while a failing 74HC245; some CF cards give
+CFDLY   EQU     10              ; (cfdiag* only now) a pause after every byte (~130 us) - LTOS 0.2 needed it with a failing 74HC245; some CF cards give
                                 ; wrong bytes when read faster (the Elf2K cannot honour IORDY) - CFDIAG's
                                 ; slow read, reliable on all of Craig's cards
 LCMARK  EQU     07EF8H          ; LC ran a STELLAR app: 'L','C', then the line to run when LTOS starts again

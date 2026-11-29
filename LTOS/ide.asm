@@ -10,6 +10,9 @@
 ; in ~4 s) or $FE (the card never asked for the data). Sector number: R8.1 = LBA 24-27, R8.0 = LBA
 ; 16-23, R7 = LBA 0-15. Buffer: RF (kept). Uses RC (kept) and RE.0. X = R2 on entry and exit.
 ;
+; Each port write is STR R2 / OUT port / DEC R2: OUT sends M(X) and steps X on, so the DEC puts R2 back - the
+; byte goes out from the stack's free slot. (Writes always go that way, even the data: see IWR1.)
+;
 ;   IDERST   soft reset, interrupts off, 8-bit mode (checked: IDE8CHK), 3 tries
 ;   IDEID    IDENTIFY DEVICE -> 512 bytes at RF
 ;   IDERD    read the sector R8:R7 -> 512 bytes at RF
@@ -176,6 +179,7 @@ IDEID:  GLO     RC
         LDI     0ECH
         LBR     IDRC
 
+; IDERD: the sector R8:R7 -> 512 bytes at RF (RF kept). IDEWR, below: 512 bytes at RF -> the sector R8:R7.
 IDERD:  GLO     RC
         STXD
         GHI     RC
@@ -220,6 +224,7 @@ IRD1:   INP     DATPORT         ;  stack slot of LTOS 0.2 were for a failing 74H
         SHR                     ; DF = 0
         LBR     IDEX4
 
+; IDEWR: RF's 512 bytes -> the sector R8:R7, then wait until the card has written them (IDEDONE).
 IDEWR:  GLO     RC
         STXD
         GHI     RC
@@ -233,7 +238,7 @@ IDEWR:  GLO     RC
         LBDF    IDEX4
         SEP     R4
         DW      IDELBA
-        LDI     IDE_CMD
+        LDI     IDE_CMD         ; command: WRITE SECTORS ($30)
         STR     R2
         OUT     SELPORT
         DEC     R2
@@ -244,7 +249,7 @@ IDEWR:  GLO     RC
         SEP     R4
         DW      IDEDRQ
         LBDF    IDEX4
-        LDI     IDE_DATA
+        LDI     IDE_DATA        ; the card asks for the data: 512 bytes to the data register
         STR     R2
         OUT     SELPORT
         DEC     R2
@@ -274,7 +279,7 @@ IDEX4:  PLO     RE
         SEP     R5
 
 ; ---- IDELBA: one sector at R8:R7, LBA mode, master
-IDELBA: LDI     IDE_CNT
+IDELBA: LDI     IDE_CNT         ; count = 1
         STR     R2
         OUT     SELPORT
         DEC     R2
@@ -282,7 +287,7 @@ IDELBA: LDI     IDE_CNT
         STR     R2
         OUT     DATPORT
         DEC     R2
-        LDI     IDE_LBA0
+        LDI     IDE_LBA0        ; LBA 0-7 = R7.0
         STR     R2
         OUT     SELPORT
         DEC     R2
@@ -290,7 +295,7 @@ IDELBA: LDI     IDE_CNT
         STR     R2
         OUT     DATPORT
         DEC     R2
-        LDI     IDE_LBA1
+        LDI     IDE_LBA1        ; LBA 8-15 = R7.1
         STR     R2
         OUT     SELPORT
         DEC     R2
@@ -298,7 +303,7 @@ IDELBA: LDI     IDE_CNT
         STR     R2
         OUT     DATPORT
         DEC     R2
-        LDI     IDE_LBA2
+        LDI     IDE_LBA2        ; LBA 16-23 = R8.0
         STR     R2
         OUT     SELPORT
         DEC     R2
@@ -306,7 +311,7 @@ IDELBA: LDI     IDE_CNT
         STR     R2
         OUT     DATPORT
         DEC     R2
-        LDI     IDE_DEV
+        LDI     IDE_DEV         ; device = E0 + LBA 24-27 (R8.1's low four bits)
         STR     R2
         OUT     SELPORT
         DEC     R2
