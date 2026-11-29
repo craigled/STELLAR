@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
 """CC.PRG (Tiny Stellar C -> 1802 code, on LTOS) on the simulated Elf2K, against SC/tsn.py on the Mac: each program's
-.ASM must be tsn's line for line (MEMVERSE.C, the /SRC examples as .C files, tsc_verify's tests); each mistake said with its
+.ASM must be tsn's line for line (MEMV.C, the /SRC examples as .C files, tsc_verify's tests); each mistake said with its
 line, nothing saved; no CC.LIB said.
 
     python3 LTOS/verify_cc.py [-v] [name ...]        (names: only those programs, no mistakes)
@@ -39,10 +39,28 @@ void main() { u16 n;
 '''
 FGFILE = b'ab\r\n\r\nlonger line here\n' + b'y' * 700 + b'\nz\nlast'          # (a line over a sector's end; no LF last)
 FGWANT = '2:ab|0:|7:longer |7:yyyyyyy|1:z|4:last|65535:65535'
+# MEMV's file: blank lines (not verses), spaces in front, a UTF-8 dash, words up against the 76th column, CR LF, no LF
+# last. The clock (MV_MI minutes, MV_S seconds) picks verse (MV_S + 60 x MV_MI) % 5 = 0 - the hard one.
+MVFILE = ('\r\n\r\n   Blessed are the pure in heart: for they shall see God \u2013 a dash, spaces in front, '
+          'and a line long enough to wrap twice at the words, with x' + 'y' * 20 + ' at the edge. (Matthew 5:8)\r\n'
+          'Second verse.\r\n\r\nThird verse.\r\nFourth verse.\r\nFifth verse, last, no line end.').encode('utf-8')
+MV_MI, MV_S = 41, 20
+
+
+def mv_want():
+    """What MEMV must print for MVFILE at that time: the verse, a word at a time, a new line past 76 columns."""
+    v = [l for l in MVFILE.decode('utf-8').split('\r\n') if l]
+    out, col = '', 0
+    for w in [w for w in v[(MV_S + 60 * MV_MI) % len(v)].split(' ') if w]:
+        if col:
+            if col + 1 + len(w) > 76: out += '\n'; col = 0
+            else: out += ' '; col += 1
+        out += ''.join(c if ord(c) < 128 else '-' for c in w); col += len(w)
+    return out
 
 
 def programs(only):
-    srcs = {'MEMVERSE': open(os.path.join(HERE, '..', 'SC', 'native', 'MEMVERSE.C'), encoding='latin-1').read()}
+    srcs = {'MEMV': open(os.path.join(HERE, '..', 'SC', 'native', 'MEMV.C'), encoding='latin-1').read()}
     for f in sorted(glob.glob(os.path.join(HERE, 'src', '*.SC'))):
         srcs[os.path.basename(f)[:-3].upper()] = open(f, encoding='latin-1').read()
     srcs['FGTEST'] = FGTEST
@@ -130,15 +148,15 @@ def main():
         if not re.search(r'%s\.C line %s: .*%s' % (x, ln, re.escape(part)), r) or got.get(x) is not None or stat[len(want) + bad.index((x, text, msg)) + 2] != 1:
             e.append('%s: %r (want "%s.C line %s", nothing saved, $? 1)' % (x, r[:150], x, msg))
     if bad: report('each mistake said with its line, nothing saved, $? 1', e)
-    if not only or 'MEMVERSE' in only:
+    if not only or 'MEMV' in only:
         e = chain()
-        report('on the Elf2K (CC.LIB in the root): CC MEMVERSE, ASM MEMVERSE, MEMVERSE - the verse MEMVERSE.PRG (asm) shows; fgets: CR LF, a blank line, too long, over a sector, no LF last, the end', e)
+        report('on the Elf2K (CC.LIB in the root): CC MEMV, ASM MEMV, MEMV - the verse the clock picks, wrapped at the words (blank lines, spaces in front, a UTF-8 dash); fgets: CR LF, a blank line, too long, over a sector, no LF last, the end', e)
     print('\nCC: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok
 
 
 def chain():
-    """MEMVERSE.C made into MEMVERSE.PRG on the Elf2K itself (CC, then ASM), run beside LTOS's own MEMVERSE.PRG."""
+    """MEMV.C made into MEMV.PRG on the Elf2K itself (CC, then ASM) and run on MVFILE: its verse must be mv_want's."""
     kimg, _ = build.kernel()
     mem, _, _ = build.build(kimg)
     n = 32768
@@ -148,18 +166,17 @@ def chain():
         for p in ('CC', 'ASM', 'CD'): open(os.path.join(b, p + '.PRG'), 'wb').write(build.prg(p.lower()))
         open(os.path.join(m, 'CC.LIB'), 'wb').write(open(os.path.join(HERE, 'cc.lib'), 'rb').read())   # (the root: SYSRX's place)
         os.makedirs(os.path.join(m, 'BIBLE'), exist_ok=True)
-        open(os.path.join(m, 'BIBLE', 'MEMVERSE.TXT'), 'wb').write(open(os.path.join(HERE, '..', 'BIBLE', 'MEMVERSE.txt'), 'rb').read())
+        open(os.path.join(m, 'BIBLE', 'MEMVERSE.TXT'), 'wb').write(MVFILE)
         d = os.path.join(m, 'SRC'); os.mkdir(d)
-        open(os.path.join(d, 'MEMVERSE.C'), 'w').write(programs(['MEMVERSE'])['MEMVERSE'])
-        open(os.path.join(d, 'MVO.PRG'), 'wb').write(build.prg('memverse'))
+        open(os.path.join(d, 'MEMV.C'), 'w').write(programs(['MEMV'])['MEMV'])
         open(os.path.join(d, 'FGTEST.C'), 'w').write(FGTEST)
         open(os.path.join(m, 'T.TXT'), 'wb').write(FGFILE)
     img, _ = P2.mac(V.image(cf, n), put)
     P1.load_image(cf, img)
-    cmds = ['CC MEMVERSE', 'ASM MEMVERSE', 'MEMVERSE', 'MVO', 'CC FGTEST', 'ASM FGTEST', 'FGTEST']
+    cmds = ['CC MEMV', 'ASM MEMV', 'MEMV', 'CC FGTEST', 'ASM FGTEST', 'FGTEST']
     later = [('LTOS> ', b'CD SRC\r')] + [('/SRC> ', c.encode() + b'\r') for c in cmds + ['MON']]
     b = V.Elf2K(cf, keys=b'', later=later)
-    b.rtc = P3.clock(h=7, mi=41, s=13)
+    b.rtc = P3.clock(h=7, mi=MV_MI, s=MV_S)
     at = []
     f0 = b.u.feed
     def feed():
@@ -172,10 +189,10 @@ def chain():
     res = dict(zip(cmds, [p.partition('\n')[2] for p in parts]))
     e = []
     if s != 'stop': e.append('the end: %s' % s)
-    if 'Saved MEMVERSE.ASM' not in res.get('CC MEMVERSE', ''): e.append('CC: %r' % res.get('CC MEMVERSE'))
-    if 'Saved MEMVERSE.PRG' not in res.get('ASM MEMVERSE', ''): e.append('ASM: %r' % res.get('ASM MEMVERSE'))
-    a, o = res.get('MEMVERSE', ''), res.get('MVO', '')
-    if a != o or len(a) < 40: e.append('MEMVERSE %r, MEMVERSE.PRG (asm) %r' % (a[:200], o[:200]))
+    if 'Saved MEMV.ASM' not in res.get('CC MEMV', ''): e.append('CC: %r' % res.get('CC MEMV'))
+    if 'Saved MEMV.PRG' not in res.get('ASM MEMV', ''): e.append('ASM: %r' % res.get('ASM MEMV'))
+    a, want = res.get('MEMV', '').strip('\n'), mv_want()
+    if a != want: e.append('MEMV printed %r, wanted %r' % (a, want))
     if FGWANT not in res.get('FGTEST', ''): e.append('FGTEST: %r, wanted %r' % (res.get('FGTEST', '')[:200], FGWANT))
     if len(at) >= 4:
         print('    CC %.0f s, ASM %.0f s at 3 MHz; the verse: %s' % ((at[2] - at[1]) / 187500, (at[3] - at[2]) / 187500, a.strip().split('\n')[0][:60]))

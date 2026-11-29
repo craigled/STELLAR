@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""tsn -> ASM: LTOS's ASM.PRG (in the simulated Elf2K) against a18 on tsn's output: MEMVERSE.C, the /SRC examples,
+"""tsn -> ASM: LTOS's ASM.PRG (in the simulated Elf2K) against a18 on tsn's output: MEMV.C, the /SRC examples,
 tsc_verify's tests (python3 SC/tsn_asm_verify.py [notests] [name ...]). Each .ASM put on a card, ASM run on it, the .PRG compared byte for byte; the time for each."""
 import os, re, sys, glob, tempfile
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -9,7 +9,7 @@ import verify_phase0 as V, verify_phase1 as P1, verify_phase2 as P2, verify_phas
 import tsc, tsn, tsc_verify as TV
 
 only = [a for a in sys.argv[1:] if a != 'notests']
-srcs = {} if 'notests' in sys.argv else {'MEMVERSE': open(os.path.join(R, 'SC/native/MEMVERSE.C'), encoding='latin-1').read()}
+srcs = {} if 'notests' in sys.argv else {'MEMV': open(os.path.join(R, 'SC/native/MEMV.C'), encoding='latin-1').read()}
 for f in sorted(glob.glob(os.path.join(R, 'LTOS/src/*.SC'))):
     srcs[os.path.basename(f)[:-3].upper()] = open(f, encoding='latin-1').read()
 for k, (src, _, _) in ({} if 'notests' in sys.argv else TV.TESTS).items():

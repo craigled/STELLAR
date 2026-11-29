@@ -925,8 +925,8 @@ mistake: shown with its line, nothing saved ($? 1). CC copies its
 runtime from /BIN/CC.LIB. SC/tsn.py on a PC makes the same .ASM. A
 .SC file compiles too: CC NAME.SC.
 
-  CC MEMVERSE             MEMVERSE.C -> MEMVERSE.ASM    (about 80 s)
-  ASM MEMVERSE            MEMVERSE.ASM -> MEMVERSE.PRG  (2 1/2 min)
+  CC MEMV                 MEMV.C -> MEMV.ASM    (about 1 min)
+  ASM MEMV                MEMV.ASM -> MEMV.PRG  (about 1 1/2 min)
 
 More than SC's language holds (so SC does not take these):
   u8 b[4097];        an array of bytes (outside functions): 0-255 each

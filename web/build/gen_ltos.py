@@ -66,7 +66,7 @@ Some things to try:
   RAWK '{ s += $2 } END { print s }' DOCS/SALES.TXT
   PLAY -s 3 /MUSIC/ODE      music on Q: press Sound, clock Elf2K (3 MHz)
   CONTACTS          an address book        SC PRIMES      Tiny Stellar C
-  CC /SRC/MEMVERSE, then ASM /SRC/MEMVERSE   C compiled on the 1802
+  CC /SRC/MEMV, then ASM /SRC/MEMV   C compiled on the 1802
   ECHO hello > HI.TXT ; TYPE HI.TXT ; FSCK
 Changes you make stay in this browser. "Restore the card" puts every file back.
 '''
@@ -125,7 +125,7 @@ def add_files(m):
         f = name[:8].decode().strip() + '.SC'
         if os.path.exists(os.path.join(m, f)): os.remove(os.path.join(m, f))
         open(os.path.join(m, 'SRC', f), 'wb').write(d)
-    shutil.copyfile(os.path.join(WORK, 'SC', 'native', 'MEMVERSE.C'), os.path.join(m, 'SRC', 'MEMVERSE.C'))   # CC's example
+    shutil.copyfile(os.path.join(WORK, 'SC', 'native', 'MEMV.C'), os.path.join(m, 'SRC', 'MEMV.C'))   # CC's example
     open(os.path.join(m, 'DOCS', 'LETTER.TXT'), 'wb').write(LETTER)
     open(os.path.join(m, 'DOCS', 'SALES.TXT'), 'wb').write(SALES)
     open(os.path.join(m, 'DOCS', 'BOOK.TXT'), 'wb').write(BOOK)

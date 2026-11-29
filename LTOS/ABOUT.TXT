@@ -96,7 +96,7 @@ WRITING PROGRAMS ON THE 1802 ITSELF
              STELLAR app. Examples in /SRC: CD /SRC, SC FIRST, then FIRST.
              It reaches the hardware too: the clock, Q and the EF lines.
   CC         a tiny C compiled into 1802 code: CC NAME (NAME.C -> NAME.ASM),
-             then ASM NAME. Try /SRC/MEMVERSE.C. Files: fopen, fgets, fgetc.
+             then ASM NAME. Try /SRC/MEMV.C. Files: fopen, fgets, fgetc.
   ASM        an 1802 assembler (a18's language): NAME.ASM -> NAME.PRG
   MAKE       remakes what is out of date, by a MAKEFILE
   SH         scripts: if, while, for, functions, case, $( ) and more
