@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var V = '203';                                    // the ?v= the card is fetched with
+  var V = '204';                                    // the ?v= the card is fetched with
   var KEY = null;                                   // what saved changes are kept under: this card's fingerprint
   var ELF2K = 170000;                               // 1802 instructions a second on Craig's 3 MHz Elf2K
   var CPS = 375000;                                 // its machine cycles a second (3 MHz / 8)
@@ -47,6 +47,8 @@
     ['CONTACTS', 'an address book: it asks NAME, ADDRESS ... NOTE; then CONTACTS london finds it (-e edits, -d deletes)'],
     ['CD /SRC', 'the Tiny Stellar C examples: DIR to see them, then SC FIRST and FIRST; try SC OXO and OXO (noughts and crosses), GLIDER, BUBBLE, PIDIGITS, MOONLAND (each .SC compiled on the 1802; HELP SCLANG: the language)'],
     ['SC PRIMES', 'Tiny Stellar C, compiled on the 1802: PRIMES.SC made into PRIMES.STL; then type PRIMES (TYPE PRIMES.SC: the program)'],
+    ['CC /SRC/MEMVERSE', 'CC: C compiled into 1802 code on the 1802 itself - /SRC/MEMVERSE.C made into MEMVERSE.ASM; then ASM /SRC/MEMVERSE makes the program and /SRC/MEMVERSE runs it (choose flat out: at Elf2K speed it takes about 4 minutes; HELP CC)'],
+    ['RCBASIC', 'Mike Riley\u2019s Rc/Basic: 10 FOR I=1 TO 5: PRINT I*I: NEXT I, then RUN; BYE goes back to LTOS'],
     ['ECHO hello > HI.TXT', 'a file written to the card'],
     ['DELETE HI.TXT', 'moved to /TRASH; EMPTY deletes it for good'],
     ['HIDE HI.TXT', 'hidden from DIR; DIR -h shows it, HIDE -U brings it back'],

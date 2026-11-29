@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's new in STELLAR and LTOS</title>
+<meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
+<link rel="stylesheet" href="css/site.css?v=204">
+<style>
+.news{max-width:80ch}
+.news h2{margin-top:2.2em}
+.news h2 .yr{color:var(--muted, #888); font-weight:400}
+.news ul.log{list-style:none; padding:0; margin:.8em 0 0}
+.news ul.log li{display:grid; grid-template-columns:7.5em 1fr; gap:.2em 1em; padding:.55em 0; border-top:1px solid var(--line, rgba(128,128,128,.25))}
+.news ul.log li:first-child{border-top:0}
+.news .d{font-family:var(--mono); font-size:.9em; color:var(--accent); padding-top:.12em}
+.news .k{font-family:var(--mono); font-size:.72em; letter-spacing:.08em; text-transform:uppercase; border:1px solid currentColor; border-radius:3px; padding:0 .35em; margin-right:.45em; opacity:.8; white-space:nowrap}
+.news .latest{border:1px solid var(--line, rgba(128,128,128,.35)); border-radius:8px; padding:1em 1.3em; margin:1.4em 0}
+.news .latest h3{margin:.1em 0 .5em}
+@media(max-width:600px){.news ul.log li{grid-template-columns:1fr} .news .d{padding-top:0}}
+</style>
+</head>
+<body>
+<main class="wrap news">
+  <div class="tag" style="font-family:var(--mono);color:var(--accent);letter-spacing:.18em;font-size:12px;text-transform:uppercase">What's new</div>
+  <h1 style="margin:.1em 0 .2em">What's new in STELLAR and LTOS</h1>
+  <p class="h-more" style="margin:.4em 0 1.2em"><a href="about.html">What STELLAR is, how it works, and what it runs on&nbsp;&rarr;</a></p>
+
+  <p>STELLAR is the multitasking language layer in the Elf2K's RAM; LTOS is the small disk operating
+  system on its CF card. This page keeps a list of what has been added to them: new firmware, new
+  programs, new abilities and new projects, newest first. The programs listed were run on Craig's
+  real Elf2K (an RCA 1802 at about 1.8 MHz), not only in a simulator.</p>
+  <p class="small muted">The labels:
+  <span class="k">firmware</span> STELLAR itself,
+  <span class="k">LTOS</span> the operating system and its commands,
+  <span class="k">app</span> a program or game,
+  <span class="k">language</span> Stellar C, the compilers and assemblers,
+  <span class="k">tools</span> the card tool, the web pages, Emma 02 and the like.</p>
+
+  <div class="latest">
+    <h3>The latest: a C compiler that runs on the Elf2K itself</h3>
+    <p style="margin:0">LTOS now has <strong>CC</strong>, a small C compiler that runs on the 1802.
+    <code>CC MEMVERSE</code> turns <code>MEMVERSE.C</code> into 1802 assembly, and <code>ASM MEMVERSE</code>
+    makes it a program. The MEMVERSE written this way shows its verse faster than the one written by hand
+    in assembler (about 5 seconds against 9), with a new <code>fgets()</code> that reads a whole line of a
+    file at a time.</p>
+  </div>
+
+  <h2>November <span class="yr">2026</span></h2>
+  <ul class="log">
+    <li><span class="d">28 Nov</span><div><span class="k">language</span><strong>CC</strong>: a tiny C that
+      compiles to 1802 code on the Elf2K itself (<code>CC NAME</code> &rarr; <code>NAME.ASM</code> &rarr;
+      <code>ASM NAME</code> &rarr; <code>NAME.PRG</code>). Its programs run 5 to 20 times as fast as the same
+      ones as STELLAR apps. Byte arrays, files (<code>fopen</code>, <code>fgetc</code>, <code>fgets</code>), the
+      clock, Q and the EF lines. The same compiler runs on a PC too, and both give the same code line for line.</div></li>
+    <li><span class="d">28 Nov</span><div><span class="k">LTOS</span><strong>RCBASIC</strong>: Mike Riley's
+      Rc/Basic Level II made to run under LTOS, with <code>SAVE</code> and <code>LOAD</code> on the card. It keeps
+      its author's own licence (not the GPL): <code>/RCBASIC.TXT</code> on the card, and on the
+      <a href="license.html#rcbasic">licence page</a>.</div></li>
+    <li><span class="d">26 Nov</span><div><span class="k">tools</span>The <strong>Elf2K Card</strong> tool for a
+      Mac, a Windows PC or Linux: format a card and install LTOS, update it, back it up, check it, move files.</div></li>
+    <li><span class="d">24 Nov</span><div><span class="k">app</span><strong>LTCALC</strong>, the spreadsheet, grows
+      to 256 cells (8 columns by 32 rows, scrolling), with CSV files in and out.
+      <span class="k">language</span>Six more Tiny Stellar C examples in <code>/SRC</code> (noughts and crosses,
+      Life, a bubble sort, digits of pi, a moon lander, the time), and <code>q()</code>, <code>ef()</code>,
+      <code>waitef()</code> and <code>rtc()</code> in the language.</div></li>
+    <li><span class="d">23 Nov</span><div><span class="k">LTOS</span><strong>LC</strong>, the LTOS Commander: a
+      two-pane file manager - view, information, rename, make a folder, move, copy, delete, run a program and
+      come back, edit with NANO.</div></li>
+    <li><span class="d">20&ndash;22 Nov</span><div><span class="k">app</span>Three games in 1802 code with sounds on
+      Q: <strong>COSMO KID</strong> (a platform game), <strong>AT-MAN</strong> (a maze game) and
+      <strong>DESCEND</strong> (a dungeon crawl). Sounds on Q added to all the STELLAR games.</div></li>
+    <li><span class="d">19&ndash;20 Nov</span><div><span class="k">LTOS</span><strong>1802</strong> runs a raw 1802
+      program on the bare machine (examples: LEDs counting, a sine-wave tone on Q). <code>TREE -f</code> shows
+      every file. The card is laid out to one plan on every card: <code>/BIN</code> with GAMES, OFFICE, SYSTEM
+      and RAW.</div></li>
+    <li><span class="d">17 Nov</span><div><span class="k">LTOS</span><strong>CRON</strong>: jobs run at set times
+      from <code>/CRON.TAB</code>. VER shows when LTOS was built, DISKINFO when the card was formatted.</div></li>
+    <li><span class="d">16 Nov</span><div><span class="k">language</span><strong>ASM</strong>, an 1802 assembler
+      that runs on LTOS (the same language as a18), and <strong>SC</strong>, the Tiny Stellar C compiler on the
+      Elf2K. <span class="k">LTOS</span><strong>MAKE</strong>; <strong>CONTACTS</strong>, an address book; programs
+      in folders under <code>/BIN</code>.</div></li>
+    <li><span class="d">15 Nov</span><div><span class="k">LTOS</span><strong>CAL</strong>, <strong>SLEEP</strong>,
+      <strong>DEROFF</strong>, <strong>FILE</strong>; version numbers for programs and apps;
+      <strong>EARTEST</strong>, a tester for a sound detector on an EF line.</div></li>
+    <li><span class="d">11&ndash;14 Nov</span><div><span class="k">LTOS</span><strong>NL</strong> (number the
+      lines); <strong>MORSE</strong> sends a file or typing, and receives into a file, hearing the tones through a
+      sound detector on EF3. <span class="k">tools</span>Back up a card's files to a Mac and restore them.</div></li>
+    <li><span class="d">10 Nov</span><div><span class="k">LTOS</span><strong>PLAY</strong>: tunes on Q, with
+      songs in <code>/MUSIC</code>; a converter makes them from ABC, MIDI, RTTTL and BASIC music.</div></li>
+    <li><span class="d">7&ndash;8 Nov</span><div><span class="k">app</span><strong>LTCALC</strong>, a spreadsheet in
+      1802 code. <span class="k">LTOS</span><strong>SED</strong>; <strong>SYSRX</strong> installs the whole system in
+      one step; <strong>SQUEEZE</strong> packs the root folder; LTOS boots straight to its prompt.</div></li>
+    <li><span class="d">6 Nov</span><div><span class="k">tools</span>The STELLAR source is public, under the GPL
+      (version 3 or later, with an exception for programs written in Stellar C).
+      <span class="k">LTOS</span><strong>MEMVERSE</strong> shows a random Bible verse;
+      <strong>HIDE</strong> and a hidden start-up script.</div></li>
+    <li><span class="d">5 Nov</span><div><span class="k">firmware</span><strong>V0061.37</strong>: the whole MA
+      register, 32-bit decimal and 8-digit hex printing, indirect relative addressing.
+      <span class="k">tools</span>LTOS runs in the Emma 02 emulator (a kit to download); every opcode on the
+      Opcodes page has a worked example. <span class="k">LTOS</span><strong>DELETE</strong>,
+      <strong>EMPTY</strong> (a trash folder) and <strong>WALK</strong>.</div></li>
+    <li><span class="d">2&ndash;4 Nov</span><div><span class="k">LTOS</span><strong>RAWK</strong> (awk) phase 2;
+      <strong>GETSTR</strong>, <strong>FETCH</strong>, <strong>POS</strong>; <strong>DISKINFO</strong>;
+      <strong>NANO</strong> 1.1 with wrapped lines, a status line and cut and paste.
+      <span class="k">tools</span>The simulator page as an LED console.</div></li>
+    <li><span class="d">1 Nov</span><div><span class="k">app</span><strong>SIMPLE-CALC 8</strong>: factorials with
+      every digit, square roots.</div></li>
+  </ul>
+
+  <h2>October <span class="yr">2026</span></h2>
+  <ul class="log">
+    <li><span class="d">31 Oct</span><div><span class="k">app</span><strong>Lite-Writer 3</strong> (now
+      LTWRITER): documents longer than memory, up to 60,000 bytes, a part at a time.
+      <span class="k">LTOS</span><strong>NANO</strong>, a small nano-like editor in 1802 code.</div></li>
+    <li><span class="d">30 Oct</span><div><span class="k">LTOS</span><strong>EROFF</strong> (a small nroff),
+      <strong>PWD</strong>, <strong>SORT</strong>, <strong>UNIQ</strong>; text from the card printed on the Mac.</div></li>
+    <li><span class="d">29 Oct</span><div><span class="k">app</span>Esc quits every STELLAR app. APPS lists the
+      VMs an app really runs in. STELLAR ORBIT gets its Saturn rocket.</div></li>
+    <li><span class="d">28 Oct</span><div><span class="k">LTOS</span><strong>LTOS 0.5</strong>, with a shell:
+      <code>.SH</code> scripts with variables, loops, functions, <code>case</code> and <code>$(command)</code>.
+      <span class="k">tools</span>LTOS runs in the browser on the LTOS page. GALAXIA's keys fixed.</div></li>
+    <li><span class="d">25 Oct</span><div><span class="k">firmware</span><strong>V0061.36</strong> is the official
+      firmware. <span class="k">LTOS</span><strong>FW</strong> loads STELLAR into memory from the card.</div></li>
+    <li><span class="d">24 Oct</span><div><span class="k">LTOS</span>Every command's output can go to a file
+      (<code>&gt;</code>, <code>&gt;&gt;</code>, <code>&gt; NUL</code>); ECHO, CAT, HEAD, TAIL, TOUCH.
+      <span class="k">app</span><strong>SAWK</strong>, awk with decimals for STELLAR.</div></li>
+    <li><span class="d">23 Oct</span><div><span class="k">LTOS</span><strong>XFER</strong>: files of any size between
+      a Mac and the card. <strong>RAWK</strong>, awk in 1802 code.</div></li>
+    <li><span class="d">21&ndash;22 Oct</span><div><span class="k">LTOS</span><strong>WC</strong>,
+      <strong>GREP</strong>, <strong>FIND</strong>, <strong>TREE</strong>, <strong>SEND</strong>, <strong>FSCK</strong>.
+      <span class="k">language</span>Stellar C multitasking: tasks, shared variables, channels, atomic blocks,
+      stop and start, over STELLAR's four VMs.</div></li>
+    <li><span class="d">19&ndash;20 Oct</span><div><span class="k">LTOS</span>A command-line editor with the arrow
+      keys; STELLAR apps end back in LTOS; an app's name alone starts it. Lite-Writer 2 saves its files to the card.
+      <span class="k">app</span>STELLAR SNOWFLAKE.</div></li>
+    <li><span class="d">16&ndash;17 Oct</span><div><span class="k">LTOS</span><strong>LTOS 0.3 and 0.4</strong>:
+      writing files, STELLAR and its apps loaded from the card, DATE and TIME, folders (MKDIR, CD, RMDIR,
+      paths), MV and COPY with wildcards.</div></li>
+    <li><span class="d">12&ndash;14 Oct</span><div><span class="k">LTOS</span><strong>LTOS begins</strong>: a CF card
+      driver, a boot sector, a serial installer, the kernel and its <code>LTOS&gt;</code> prompt, then DIR, TYPE,
+      FREE, LOAD and RUN - first booted on an 8 MB SanDisk card.</div></li>
+    <li><span class="d">8&ndash;11 Oct</span><div><span class="k">app</span><strong>STELLAR ORBIT</strong>: an
+      Apollo 7 mission - launch, orbit, the de-orbit burn, re-entry and splashdown - across all four VMs.</div></li>
+    <li><span class="d">6&ndash;7 Oct</span><div><span class="k">app</span><strong>CANONBALL</strong>, alone or
+      against the computer. <span class="k">tools</span>The Apps page on the web, with Tetris, the mazes and the
+      multitasking demos.</div></li>
+    <li><span class="d">2&ndash;5 Oct</span><div><span class="k">firmware</span>The <strong>clock opcode</strong>
+      ($07, the DS12887 real-time clock): <strong>V0061.35</strong>. <span class="k">app</span>A VM scheduler
+      (CRON for VMs), <strong>Big Clock</strong> with a chime, an alarm and a timer, Time Grab.
+      <span class="k">language</span>Stellar C gets terminal, number, line-input and clock built-ins, arrays,
+      signed numbers, <code>switch</code> and a step-by-step guide.</div></li>
+    <li><span class="d">1 Oct</span><div><span class="k">app</span><strong>Breakout</strong>, <strong>Getting
+      Warmer</strong>, <strong>Pi</strong> by the spigot (1,526 digits) and <strong>Battleship</strong>; STELLAR
+      measured against CHIP-8 on the same 1802.</div></li>
+  </ul>
+
+  <h2>September <span class="yr">2026</span></h2>
+  <ul class="log">
+    <li><span class="d">29&ndash;30 Sep</span><div><span class="k">language</span><strong>Stellar C</strong>: a
+      C-like language compiled to STELLAR commands, with <code>asm { }</code> and native 1802 blocks and the
+      Elf2K's I/O. <span class="k">app</span>STELLAR TETRIS. <span class="k">firmware</span>The EF-line opcodes
+      fixed (DEFEF, WIP, GETEFA).</div></li>
+    <li><span class="d">26&ndash;28 Sep</span><div><span class="k">app</span><strong>Lite-Writer 2</strong>, a
+      full-screen word processor; <strong>MOONBASE</strong>, a text adventure; <strong>Snake</strong>; a faster
+      Bouncing Ball.</div></li>
+    <li><span class="d">25 Sep</span><div><span class="k">app</span><strong>Lunar Lander</strong> (easy and hard);
+      the <strong>Morse sender</strong> on Q and a <strong>Morse receiver</strong> that learns the operator's hand.</div></li>
+    <li><span class="d">24 Sep</span><div><span class="k">firmware</span><strong>V0061.31 to V0061.34</strong>.
+      <span class="k">app</span>A big day for apps: <strong>Simple-Calc 5 and 8</strong>, <strong>ELIZA</strong>
+      v3, <strong>Maze</strong> and <strong>Maze Race</strong> (one VM builds the maze, others solve it),
+      <strong>Life-Race</strong>, <strong>Racer</strong>, <strong>Mandelbrot</strong> on four VMs at once, a sort
+      you can watch, and a demonstration of a race between two VMs and the lock that fixes it.</div></li>
+    <li><span class="d">22&ndash;23 Sep</span><div><span class="k">firmware</span>The firmware rebuilt in the order
+      of its document (<strong>V0061.27 to .30</strong>); <strong>SETSIZE</strong> lets an app use more than one
+      4 KB block.</div></li>
+    <li><span class="d">1&ndash;10 Sep</span><div><span class="k">tools</span>Tools to lay out the firmware again
+      (a packer and a disassembler that round-trips), and why a short branch takes its operand's page.</div></li>
+  </ul>
+
+  <h2>August <span class="yr">2026</span></h2>
+  <ul class="log">
+    <li><span class="d">26&ndash;28 Aug</span><div><span class="k">firmware</span><strong>V0061.25</strong>: opcode
+      sweeps group by group, every fix checked on the Elf2K.</div></li>
+    <li><span class="d">22&ndash;25 Aug</span><div><span class="k">app</span><strong>Bouncing Ball</strong>,
+      <strong>STELLAR INVADERS</strong>, <strong>Starship</strong>, <strong>Starfield</strong>, <strong>Pong</strong>
+      against the computer; the Game of Life 140 times faster with raw 1802 through RUNMC.</div></li>
+    <li><span class="d">18&ndash;21 Aug</span><div><span class="k">firmware</span><strong>V0061.24</strong>:
+      <strong>GETSTR</strong> (typed lines), opcodes merged to make room, dozens of fixes; the COMMANDS reference
+      rewritten group by group.</div></li>
+    <li><span class="d">14&ndash;17 Aug</span><div><span class="k">firmware</span><strong>V0061.23</strong>, the new
+      standard MAIN; <strong>OUTDEC</strong>; a test suite for the multitasking opcodes.
+      <span class="k">tools</span>A STELLAR disassembler. <span class="k">app</span>ELIZA.</div></li>
+    <li><span class="d">7&ndash;10 Aug</span><div><span class="k">firmware</span><strong>PRINTSTR</strong> for strings.
+      <span class="k">app</span>The <strong>Game of Life</strong>; <strong>Lite-Writer</strong> as a full-screen VT100
+      editor.</div></li>
+  </ul>
+
+  <h2>July <span class="yr">2026</span></h2>
+  <ul class="log">
+    <li><span class="d">13&ndash;17 Jul</span><div><span class="k">firmware</span>Multiply and divide done in the
+      firmware itself (shift and add, shift and subtract), and the 32-bit MA register widened.
+      <span class="k">app</span>Calc-Float, a floating-point calculator.</div></li>
+    <li><span class="d">9&ndash;12 Jul</span><div><span class="k">app</span><strong>Mandelbrot</strong>, a big-letter
+      <strong>Banner</strong>, Simple-Calc's decimal engine.</div></li>
+    <li><span class="d">5&ndash;8 Jul</span><div><span class="k">firmware</span><strong>READIDX</strong> and
+      <strong>WRITEIDX</strong> for arrays (V0061.1D and .1E). <span class="k">app</span>Tic-Tac-Toe, the Morse
+      sender, Prime-Gen.</div></li>
+  </ul>
+
+  <h2>February to June <span class="yr">2026</span></h2>
+  <ul class="log">
+    <li><span class="d">Mar&ndash;Jun</span><div><span class="k">firmware</span>Two VMs running together without
+      crashing (1 April); a VM that crashes is stopped on its own; the START opcode; the labels' pre-pass
+      rewritten; the cooperative yield (WIP). <span class="k">app</span>STAR-Writer, a text-entry terminal.</div></li>
+    <li><span class="d">15 Feb</span><div><span class="k">firmware</span>STELLAR's source under version control, and
+      an audit of every opcode begins: math, tests, labels and branches, the stack - dozens of fixes.</div></li>
+  </ul>
+
+  <h2>Before <span class="yr">2026</span></h2>
+  <p>STELLAR began as MPL02 during the COVID months: twenty commands written by hand in machine code, then
+  more than 150, then four virtual machines sharing one 1802. Craig tells the story on the
+  <a href="about.html#history">About page</a>.</p>
+</main>
+
+<footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
+<script src="js/nav.js?v=204"></script>
+</body>
+</html>

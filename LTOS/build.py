@@ -110,11 +110,11 @@ def help_list():
     return t
 
 
-def help_dats(most=12500):
+def help_dats(most=13000):
     """HELP.HLP, HELP2.HLP, HELP3.HLP (and HELP4.HLP): the records split where one starts, each ending with a 0 - so each fits in
     one part of LTOS-SYSTEM, and in memory: HELP.PRG holds one at a time (the next once it reaches one's end).
     most: RECV takes 13,312 bytes a file ($3800-$6BFF), HELP.PRG 14,216 ($3478-$6BFF); 12,500 since HELP LC
-    (2026-11-23: at 12,000 the records' cuts needed a fifth part)."""
+    (2026-11-23: at 12,000 the records' cuts needed a fifth part); 13,000 since HELP CC (2026-11-28)."""
     b = help_dat()[:-1]
     starts = [i for i in range(len(b)) if b[i] in (1, 2) and (i == 0 or b[i - 1] == 0)] + [len(b)]
     parts, at = [], 0
@@ -275,7 +275,7 @@ def samples():
             (b'ECHO    PRG', prg('echo')), (b'CAT     PRG', prg('cat')), (b'HEAD    PRG', prg('head')), (b'TAIL    PRG', prg('tail')), (b'TOUCH   PRG', prg('touch')), (b'SH      PRG', prg('sh')), (b'EROFF   PRG', prg('eroff')), (b'PWD     PRG', prg('pwd')), (b'SORT    PRG', prg('sort')), (b'UNIQ    PRG', prg('uniq')),
             (b'ATTACH  PRG', prg('attach')), (b'HELP    PRG', prg('help')), (b'NANO    PRG', prg('enano')), (b'NANO    OVL', enano_ovl()),
             (b'GETSTR  PRG', prg('getstr')), (b'FETCH   PRG', prg('fetch')), (b'POS     PRG', prg('pos')),
-            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'MEMVERSEPRG', prg('memverse')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PLAY    PRG', prg('play')), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CONTACTSPRG', prg('contacts')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + help_dats()
+            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'MEMVERSEPRG', prg('memverse')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PLAY    PRG', prg('play')), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + help_dats()
 
 
 def stl_of(lst):
@@ -321,7 +321,7 @@ def pak(files):
 
 
 SYSPARTS = []
-SYSMAX = 24                                                   # LTOS-SYSTEM's parts at most (each one RECV SYSTEM)
+SYSMAX = 25                                                   # LTOS-SYSTEM's parts at most (each one RECV SYSTEM)
 
 
 def build(kernel=b''):

@@ -847,6 +847,41 @@ code already made (a18 allows it).
   START:  LDI     HIGH(MSG)
           PHI     RF
 # System
+@RCBASIC,BASIC Rc/Basic L2: a BASIC interpreter (Mike Riley's)
+Usage:  RCBASIC
+
+Mike Riley's Rc/Basic Level II (2006), made to run under LTOS. Type a
+line with a number to store it, without one to run it at once. Numbers
+are whole, -32768 to 32767; strings (A$) and arrays (DIM) too. About
+7 KB for the program, its strings and arrays. HELP BASICLANG: the words.
+
+  >10 FOR I=1 TO 5: PRINT I*I;" ";: NEXT I
+  >RUN
+  1 4 9 16 25
+  >SAVE "SQUARES.BAS"        to the card (any LTOS path), LOAD "..." back
+  >BYE                       back to LTOS>
+
+Esc stops a running program (ERROR:0). An error shows ERROR:n:
+  1 not in direct mode  2 syntax  3 no such line  4 RETURN, no GOSUB
+  5 a bad value  6 file (not there, or the card full)  7 bad loop
+  8 NEXT, no FOR  9 no DATA left  10 out of memory  11 bad DIM
+  12 not supported
+SAVE writes the program in Rc/Basic's own form (not text: TYPE won't
+show it). Rc/Basic is (c) 2006 Michael H. Riley: free to use, change,
+copy and share, not in anything sold without his leave: TYPE
+/RCBASIC.TXT for his notice.
+@BASICLANG What Rc/Basic L2 holds
+  PRINT (or ?) a;b, "text"   LET  INPUT A,B$   IF c THEN s   GOTO n
+  GOSUB n / RETURN   FOR I=a TO b STEP c / NEXT I   ON e GOTO a,b,c
+  END  REM  DATA 1,2  READ A  RESTORE  DIM A(9)  CLEAR  RANDOM
+  RUN  LIST [n]  NEW  SAVE "name"  LOAD "name"  BYE
+  POKE a,b  PEEK(a)  OUT p,b  INP(p)  USR(a)  FRE()  VARPTR(A$)
+  RND(n) a random number  FLG() the EF lines  PLOT x,y the cursor
+  LEN(A$) ASC(A$) VAL(A$) STR$(n) CHR$(n) LEFT$ RIGHT$ MID$(A$,s,n)
+  + - * /  AND OR & |  = <> < > <= >=  (true is -1, false 0)
+  Several statements on a line with ':'. Names: letters and digits,
+  as COUNT or X2; A$ a string. A minus in front takes all that
+  follows: -2+1 is -3, so write 1-2.
 @SC Tiny Stellar C: NAME.SC -> NAME.STL (a STELLAR app)
 Usage:  SC name          (no extension: name.SC)
 
@@ -879,6 +914,29 @@ back as they were: copy one to change it.
 
   void main() { u16 i; for (i = 1; i <= 5; i++) { printu(i * i);
       putc(32); } print("\r\n"); }
+@CC A tiny C, compiled to 1802 code: NAME.C -> NAME.ASM, then ASM
+Usage:  CC name          (no extension: name.C)
+
+Compiles a small C of its own (not standard C: HELP SCLANG, and the
+more below) into 1802 code - an LTOS program, not a STELLAR app: 5 to
+20 times as fast as SC's, up to 15 KB with its strings and variables.
+CC writes NAME.ASM; ASM NAME makes NAME.PRG; type NAME to run it. A
+mistake: shown with its line, nothing saved ($? 1). CC copies its
+runtime from /BIN/CC.LIB. SC/tsn.py on a PC makes the same .ASM. A
+.SC file compiles too: CC NAME.SC.
+
+  CC MEMVERSE             MEMVERSE.C -> MEMVERSE.ASM    (about 80 s)
+  ASM MEMVERSE            MEMVERSE.ASM -> MEMVERSE.PRG  (2 1/2 min)
+
+More than SC's language holds (so SC does not take these):
+  u8 b[4097];        an array of bytes (outside functions): 0-255 each
+  print(b)           a u8 array holding text, 0 at its end
+  fopen("/DIR/F.TXT")  1 if the file is there (read from its start)
+  fgetc()            the file's next byte; 65535 at its end
+  fgets(b)           its next line into b (as much as fits; a CR left
+                     out) -> the line's length; 65535 at the end
+A program that uses fopen works with this LTOS's kernel: after an
+update it says so - compile it again.
 @REDIR,OUTPUT Sending what a command prints to a file
 Any command's output can go to a file instead of the screen:
 

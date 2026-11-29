@@ -79,6 +79,8 @@ What it can do:
 - **make:** MAKE remakes the files that are older than what they are made from, by the rules in a MAKEFILE (variables, `$@ $< $^`, `.PHONY`), as Unix make does.
 - **An assembler:** ASM turns 1802 assembly into a program on the Elf2K itself, taking the same source as the a18 assembler LTOS is built with (it makes most of LTOS's own programs byte for byte).
 - **A C compiler:** SC compiles Tiny Stellar C (16-bit numbers, functions, if/while/for, arrays) into a STELLAR app on the Elf2K itself; `SC PRIMES` makes PRIMES.STL from PRIMES.SC, then `PRIMES` runs it.
+- **A native C compiler:** CC compiles a small C (Tiny Stellar C, with byte arrays and reading files a byte or a line at a time) into 1802 code on the Elf2K itself: `CC MEMVERSE` makes MEMVERSE.ASM from MEMVERSE.C, `ASM MEMVERSE` makes the program. Its programs run 5 to 20 times as fast as STELLAR apps. `SC/tsn.py` is the same compiler on a PC, line for line.
+- **BASIC:** RCBASIC is Mike Riley's Rc/Basic Level II, made to run under LTOS, with SAVE and LOAD on the card.
 - **An address book:** CONTACTS keeps names, addresses, phone numbers, birthdays and notes in a plain text file, finds them by any word (or a word in one field, such as CITY), and changes or deletes them.
 - **Moving files:** XFER sends files of any size to and from a PC/Mac/Linux with error checking. RECV and SEND use plain Intel HEX.
 - **Looking after the card:** FSCK checks it, FREE shows the space, and DISKINFO reports everything about the card.
@@ -171,6 +173,9 @@ STELLAR is a project started back in 2020 (Covid days) to make the 1802 micropro
 - **12 October:** LTOS began as a CompactFlash driver, boot sector and serial installer.
 - **Later in October:** LTOS gained folders, the line editor, its tools, FSCK and XFER, then RAWK, the shell with scripts, EROFF, Lite-Writer 3 and NANO. V0061.36 added one-shot absolute addressing and register-based array access, and LTOS 0.5 became the main line. Stellar C gained multitasking, and LTOS joined the website.
 - **November:** Every command got worked examples on the Opcodes page. A review of the test programs led to V0061.37, which uses all 32 bits of the Math Accumulator everywhere, converts 8 digits both ways, and fixes indirect jumps. LTOS gained DELETE, EMPTY, RUNNING and progress dots, and now runs on Emma 02.
+- **Later in November:** LTOS gained a spreadsheet, PLAY, MORSE, MAKE, an assembler (ASM), CRON, the LC file manager and three games in 1802 code; the Elf2K card tool came for Mac, Windows and Linux. On 28 November RCBASIC arrived, and CC, a C compiler that runs on the Elf2K itself.
+
+The website keeps the full list, by date, on its [What's new](https://stellar-1802.dev/news.html) page.
 
 ## Ideas for the future
 
@@ -186,8 +191,7 @@ STELLAR is a project started back in 2020 (Covid days) to make the 1802 micropro
 
 - A standard library for strings and file access.
 - Structs, and long (32-bit) numbers using the Math Accumulator.
-- File access under LTOS, so that a Stellar C program can read and write the card.
-- A compiler that runs on LTOS itself, which would need a much smaller design.
+- Writing files from C programs (CC's programs can read them now).
 - Better error messages that point at the line and show what was expected.
 
 **LTOS**
@@ -214,11 +218,11 @@ LTOS, the STELLAR firmware, the Stellar C compiler and the programs here are fre
 
 **Programs you compile are yours.** The Stellar C compiler copies some of its library routines into your program, so an exception (`COPYING.EXCEPTION`) lets you use what it produces on any terms you like.
 
-The source of LTOS is in the `LTOS` folder; the Stellar C compiler in `SC` (`scc.py`, with its tests and examples, and `tsc.py`, the Tiny Stellar C that LTOS's SC.PRG matches byte for byte; it uses `Firmware-Math/mini.py`, `Firmware-Math/stellar_ops.py` and `tools/stellar_disasm.py`), and the same compiler for the browser in `web/sc`; the Elf2K card tool in `tools` (see `tools/README.md`); and the programs in `APPLICATIONS` and `web/samples`.
+The source of LTOS is in the `LTOS` folder; the Stellar C compiler in `SC` (`scc.py`, with its tests and examples, and `tsc.py`, the Tiny Stellar C that LTOS's SC.PRG matches byte for byte; it uses `Firmware-Math/mini.py`, `Firmware-Math/stellar_ops.py` and `tools/stellar_disasm.py`), and the same compiler for the browser in `web/sc`; CC, the C compiler that runs on the Elf2K, in `LTOS/cc.asm` with its runtime `LTOS/cc.lib`, and the same compiler for a PC in `SC/tsn.py`; the Elf2K card tool in `tools` (see `tools/README.md`); and the programs in `APPLICATIONS` and `web/samples`.
 
 The documentation, including this README and the Stellar C guide, is under the Creative Commons Attribution-ShareAlike 4.0 licence (CC BY-SA 4.0).
 
-Some things here belong to others and have their own terms: the Elf2K ROM (Spare Time Gizmos, not included), Emma 02 (Marcel van Tongeren) and Pyodide, which the website loads to run the compiler in the browser.
+Some things here belong to others and have their own terms: the Elf2K ROM (Spare Time Gizmos, not included), Emma 02 (Marcel van Tongeren) and Pyodide, which the website loads to run the compiler in the browser. Rc/Basic (`LTOS/rcbasic.asm`, RCBASIC.PRG on the card) is Mike Riley's, under the terms in that file, not the GPL: free to use, change, copy and share with his notice kept, but not in anything sold without his permission.
 
 ## Thanks
 

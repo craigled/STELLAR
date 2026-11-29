@@ -59,8 +59,9 @@ THE EVERYDAY COMMANDS
   ECHO SLEEP GETSTR FETCH POS CLS    for scripts and the screen
 
 To and from a PC or Mac over the serial line: RECV and SEND, XFER (any
-size), and SYSRX, which brings a whole new LTOS in one go. On the Mac the
-"Elf2K Card" tool formats a card, updates it, backs it up and checks it.
+size), and SYSRX, which brings a whole new LTOS in one go. The "Elf2K
+Card" tool, for a Mac, a Windows PC or Linux, formats a card, updates
+it, backs it up and checks it.
 
 
 OFFICE
@@ -94,10 +95,13 @@ WRITING PROGRAMS ON THE 1802 ITSELF
   SC         Tiny Stellar C: a C-like language compiled on the Elf2K into a
              STELLAR app. Examples in /SRC: CD /SRC, SC FIRST, then FIRST.
              It reaches the hardware too: the clock, Q and the EF lines.
+  CC         a tiny C compiled into 1802 code: CC NAME (NAME.C -> NAME.ASM),
+             then ASM NAME. Try /SRC/MEMVERSE.C. Files: fopen, fgets, fgetc.
   ASM        an 1802 assembler (a18's language): NAME.ASM -> NAME.PRG
   MAKE       remakes what is out of date, by a MAKEFILE
   SH         scripts: if, while, for, functions, case, $( ) and more
   RAWK SAWK  awk: whole numbers in 1802 code, decimals on STELLAR
+  RCBASIC    BASIC: Mike Riley's Rc/Basic L2 - SAVE and LOAD on the card
   1802       runs a raw program on the bare machine (examples /BIN/RAW)
   LOAD SAVE DUMP MON FW   memory, the monitor and the firmware
 

@@ -1,0 +1,754 @@
+; CC.LIB - the text CC.PRG (and SC/tsn.py) copies into each .ASM it writes: ;@NAME starts a part
+; (HEAD always, the others only if the program uses them). Not a file to assemble by itself.
+;@HEAD
+; written by CC (CC.PRG on LTOS, SC/tsn.py on a Mac: Tiny Stellar C, native) - for LTOS's ASM or a18
+	CPU	1802
+R2	EQU	2
+R3	EQU	3
+R4	EQU	4
+R5	EQU	5
+R6	EQU	6
+R7	EQU	7
+R8	EQU	8
+R9	EQU	9
+RA	EQU	10
+RB	EQU	11
+RC	EQU	12
+RD	EQU	13
+RE	EQU	14
+RF	EQU	15
+F_TYPE	EQU	0FF03H
+F_READ	EQU	0FF06H
+K_MAIN	EQU	0309H
+K_PIN	EQU	0312H
+K_PARSE EQU	032AH
+K_STAMP EQU	032DH
+	ORG	2FFAH
+	DW	3000H, _BSS - 3000H, _START
+	ORG	3000H
+_START: SEX	R2		; the variables: 0
+	LDI	HIGH(_BSS)
+	PHI	RF
+	LDI	LOW(_BSS)
+	PLO	RF
+	LDI	HIGH(_BEND - _BSS)
+	PHI	RD
+	LDI	LOW(_BEND - _BSS)
+	PLO	RD
+_Z1:	GHI	RD
+	STR	R2
+	GLO	RD
+	OR
+	LBZ	_Z2
+	LDI	0
+	STR	RF
+	INC	RF
+	DEC	RD
+	LBR	_Z1
+_Z2:
+	SEP	R4
+	DW	F_main
+	SEP	R4
+	DW	K_MAIN
+;@PUTS
+_PUTS:	LDA	RF		; the 0-ended string at RF -> F_TYPE (KOUT keeps RF)
+	LBZ	_PS9
+	SEP	R4
+	DW	F_TYPE
+	LBR	_PUTS
+_PS9:	SEP	R5
+;@PUTC
+_PUTC:	SEP	R4		; D -> F_TYPE
+	DW	F_TYPE
+	SEP	R5
+;@GETC
+_GETC:	SEP	R4		; a key -> RD.0
+	DW	F_READ
+	PLO	RD
+	SEP	R5
+;@PRINTU
+_PRINTU: LDI	HIGH(_PTAB)	; RF in decimal: R7 the table, R8 the power, R9.0 the digit, R9.1 = 1 once one shown
+	PHI	R7
+	LDI	LOW(_PTAB)
+	PLO	R7
+	LDI	0
+	PHI	R9
+_PU1:	LDA	R7
+	PHI	R8
+	LDA	R7
+	PLO	R8
+	STR	R2
+	GHI	R8
+	OR
+	LBZ	_PU9
+	LDI	0
+	PLO	R9
+_PU2:	GLO	R8		; RF - the power: no borrow -> one more
+	STR	R2
+	GLO	RF
+	SM
+	PLO	RA
+	GHI	R8
+	STR	R2
+	GHI	RF
+	SMB
+	LBNF	_PU3
+	PHI	RF
+	GLO	RA
+	PLO	RF
+	INC	R9
+	LBR	_PU2
+_PU3:	GLO	R9
+	LBNZ	_PU4
+	GHI	R9
+	LBNZ	_PU4
+	GLO	R8		; a leading 0: not shown, unless it is the last digit
+	XRI	1
+	STR	R2
+	GHI	R8
+	OR
+	LBNZ	_PU1
+_PU4:	LDI	1
+	PHI	R9
+	GLO	R9
+	ADI	'0'
+	PLO	RA
+	GLO	R7		; (R7, R9 and RF kept over F_TYPE)
+	STXD
+	GHI	R7
+	STXD
+	GLO	R9
+	STXD
+	GHI	R9
+	STXD
+	GLO	RF
+	STXD
+	GHI	RF
+	STXD
+	GLO	RA
+	SEP	R4
+	DW	F_TYPE
+	IRX
+	LDXA
+	PHI	RF
+	LDXA
+	PLO	RF
+	LDXA
+	PHI	R9
+	LDXA
+	PLO	R9
+	LDXA
+	PHI	R7
+	LDX
+	PLO	R7
+	LBR	_PU1
+_PU9:	SEP	R5
+_PTAB:	DW	10000, 1000, 100, 10, 1, 0
+;@MUL
+_MUL:	LDI	0		; RF = RF * RD (the low 16 bits), R7 the sum
+	PHI	R7
+	PLO	R7
+_MU1:	GHI	RD
+	STR	R2
+	GLO	RD
+	OR
+	LBZ	_MU9
+	GHI	RD		; RD >>= 1, its low bit into DF
+	SHR
+	PHI	RD
+	GLO	RD
+	SHRC
+	PLO	RD
+	LBNF	_MU2
+	GLO	RF
+	STR	R2
+	GLO	R7
+	ADD
+	PLO	R7
+	GHI	RF
+	STR	R2
+	GHI	R7
+	ADC
+	PHI	R7
+_MU2:	GLO	RF		; RF <<= 1
+	SHL
+	PLO	RF
+	GHI	RF
+	SHLC
+	PHI	RF
+	LBR	_MU1
+_MU9:	GHI	R7
+	PHI	RF
+	GLO	R7
+	PLO	RF
+	SEP	R5
+;@DIV
+_DIV:	SEP	R4		; RF = RF / RD
+	DW	_DM
+	SEP	R5
+;@MOD
+_MOD:	SEP	R4		; RF = RF % RD
+	DW	_DM
+	GHI	R7
+	PHI	RF
+	GLO	R7
+	PLO	RF
+	SEP	R5
+;@DM
+_DM:	LDI	0		; RF / RD: RF the quotient, R7 the remainder (shift and subtract, 16 steps)
+	PHI	R7
+	PLO	R7
+	LDI	16
+	PLO	R8
+_DM1:	GLO	RF		; R7:RF <<= 1
+	SHL
+	PLO	RF
+	GHI	RF
+	SHLC
+	PHI	RF
+	GLO	R7
+	SHLC
+	PLO	R7
+	GHI	R7
+	SHLC
+	PHI	R7
+	GLO	RD		; R7 - RD: no borrow -> take it, and a 1 in the quotient
+	STR	R2
+	GLO	R7
+	SM
+	PLO	R9
+	GHI	RD
+	STR	R2
+	GHI	R7
+	SMB
+	LBNF	_DM2
+	PHI	R7
+	GLO	R9
+	PLO	R7
+	INC	RF
+_DM2:	DEC	R8
+	GLO	R8
+	LBNZ	_DM1
+	SEP	R5
+;@BLINK
+_BLINK: PLO	R9		; D blinks of Q: on, a pause, off, a pause
+_BL1:	SEQ
+	SEP	R4
+	DW	_PAUSE
+	REQ
+	SEP	R4
+	DW	_PAUSE
+	DEC	R9
+	GLO	R9
+	LBNZ	_BL1
+	SEP	R5
+_PAUSE: LDI	HIGH(6000)	; about 1/8 s at 3 MHz
+	PHI	R8
+	LDI	LOW(6000)
+	PLO	R8
+_PA1:	DEC	R8
+	GHI	R8
+	LBNZ	_PA1
+	SEP	R5
+;@RTC
+_RTC:	PLO	R9		; rtc(D) -> RD: the DS12887 (0 sec 1 min 2 hour 3 weekday 4 day 5 month 6 year 7 a clock?)
+	LDI	8BH		; register B ($FF: no clock) in RB.0
+	SEP	R4
+	DW	_RTCRD
+	PLO	RB
+	GLO	R9
+	XRI	7
+	LBNZ	_RT1
+	GLO	RB
+	XRI	0FFH
+	LBZ	_RT0
+	LDI	1
+	PLO	RD
+	LDI	0
+	PHI	RD
+	SEP	R5
+_RT0:	LDI	0
+	PLO	RD
+	PHI	RD
+	SEP	R5
+_RT1:	GLO	RB
+	XRI	0FFH
+	LBZ	_RT0
+	LDI	0		; wait while it updates (register A's bit 7)
+	PLO	RA
+_RTW:	LDI	8AH
+	SEP	R4
+	DW	_RTCRD
+	ANI	80H
+	LBZ	_RT2
+	DEC	RA
+	GLO	RA
+	LBNZ	_RTW
+_RT2:	GLO	R9		; the weekday: worked out from the date (as STELLAR and LTOS do)
+	XRI	3
+	LBZ	_WD
+	GLO	R9		; the register
+	ADI	LOW(_RTTAB)
+	PLO	RF
+	LDI	HIGH(_RTTAB)
+	ADCI	0
+	PHI	RF
+	LDN	RF
+	SEP	R4
+	DW	_RTCRD
+	PLO	R8
+	LDI	0
+	PHI	R8
+	GLO	R9		; the hour, on a 12-hour clock: its PM bit apart
+	XRI	2
+	LBNZ	_RT3
+	GLO	RB
+	ANI	02H
+	LBNZ	_RT3
+	GLO	R8
+	ANI	80H
+	PHI	R8
+	GLO	R8
+	ANI	7FH
+	SEP	R4
+	DW	_RTBIN
+	PLO	R8
+	XRI	12		; 12 -> 0, then PM: + 12
+	LBNZ	_RTH
+	PLO	R8
+_RTH:	GHI	R8
+	LBZ	_RT5
+	GLO	R8
+	ADI	12
+	PLO	R8
+	LBR	_RT5
+_RT3:	GLO	R8
+	SEP	R4
+	DW	_RTBIN
+	PLO	R8
+	GLO	R9		; the weekday: 7 (Sunday) -> 0
+	XRI	3
+	LBNZ	_RT4
+	GLO	R8
+	XRI	7
+	LBNZ	_RT5
+	PLO	R8
+	LBR	_RT5
+_RT4:	GLO	R9		; the year: binary 1972 + it, BCD 2000 + it
+	XRI	6
+	LBNZ	_RT5
+	GLO	RB
+	ANI	04H
+	LBZ	_RTY2
+	GLO	R8
+	ADI	LOW(1972)
+	PLO	RD
+	LDI	HIGH(1972)
+	ADCI	0
+	PHI	RD
+	SEP	R5
+_RTY2:	GLO	R8
+	ADI	LOW(2000)
+	PLO	RD
+	LDI	HIGH(2000)
+	ADCI	0
+	PHI	RD
+	SEP	R5
+_RT5:	GLO	R8
+	PLO	RD
+	LDI	0
+	PHI	RD
+	SEP	R5
+_RTCRD: STR	R2		; D = $80 + a register -> D = its value
+	OUT	2
+	DEC	R2
+	INP	3
+	SEP	R5
+_RTBIN: PLO	RE		; D -> binary, from BCD unless register B (RB.0) bit 2 says binary
+	GLO	RB
+	ANI	04H
+	LBNZ	_RB9
+	GLO	RE
+	SHR
+	SHR
+	SHR
+	SHR
+	STR	R2
+	SHL
+	SHL
+	ADD
+	SHL
+	STR	R2
+	GLO	RE
+	ANI	0FH
+	ADD
+	SEP	R5
+_RB9:	GLO	RE
+	SEP	R5
+_RTTAB: DB	80H, 82H, 84H, 86H, 87H, 88H, 89H
+_WD:	LDI	89H		; Y = the year - 2000 + 28, less 1 in January and February;
+	SEP	R4		;  (Y + Y / 4 + _WDT[month - 1] + day) mod 7: 0 = Sunday (2000-2099)
+	DW	_RTCRD
+	SEP	R4
+	DW	_RTBIN
+	PLO	R8
+	GLO	RB
+	ANI	04H
+	LBZ	_WD1
+	GLO	R8		; binary: 1972 + it
+	SMI	28
+	PLO	R8
+_WD1:	LDI	88H
+	SEP	R4
+	DW	_RTCRD
+	SEP	R4
+	DW	_RTBIN
+	PLO	R7
+	LDI	87H
+	SEP	R4
+	DW	_RTCRD
+	SEP	R4
+	DW	_RTBIN
+	PLO	RA
+	GLO	R8
+	ADI	28
+	PLO	R8
+	GLO	R7
+	SMI	3
+	LBDF	_WD2
+	GLO	R8
+	SMI	1
+	PLO	R8
+_WD2:	GLO	R8
+	SHR
+	SHR
+	STR	R2
+	GLO	R8
+	ADD
+	PLO	R8
+	GLO	R7
+	ADI	LOW(_WDT - 1)
+	PLO	RF
+	LDI	HIGH(_WDT - 1)
+	ADCI	0
+	PHI	RF
+	LDN	RF
+	STR	R2
+	GLO	R8
+	ADD
+	STR	R2
+	GLO	RA
+	ADD
+_WD3:	SMI	7
+	LBDF	_WD3
+	ADI	7
+	PLO	RD
+	LDI	0
+	PHI	RD
+	SEP	R5
+_WDT:	DB	0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4
+;@FILE
+_FOPEN: LDI	HIGH(K_STAMP)	; the file named at RF, from its start: RD = 1, or 0 if it is not there
+	PHI	RD		; (the kernel's own routines: this kernel's?)
+	LDI	LOW(K_STAMP)
+	PLO	RD
+	LDA	RD
+	XRI	HIGH(KS_STAMPV)
+	LBNZ	_OLD
+	LDN	RD
+	XRI	LOW(KS_STAMPV)
+	LBZ	_FO1
+_OLD:	SEP	R4
+	DW	K_PIN
+	DB	'Not for this kernel - compile it again.',0DH,0AH,0
+	SEP	R4
+	DW	K_MAIN
+_FO1:	GLO	RF
+	STXD
+	GHI	RF
+	STXD
+	SEP	R4
+	DW	KS_MNTCHK
+	IRX
+	LDXA
+	PHI	RF
+	LDX
+	PLO	RF
+	LDI	HIGH(_FN11)
+	PHI	RD
+	LDI	LOW(_FN11)
+	PLO	RD
+	SEP	R4
+	DW	K_PARSE
+	LBDF	_FO0
+	LDI	HIGH(_FN11)
+	PHI	RD
+	LDI	LOW(_FN11)
+	PLO	RD
+	SEP	R4
+	DW	KS_FINDN
+	LBDF	_FO0
+	LDI	HIGH(KS_DATTR)	; a folder: no
+	PHI	RD
+	LDI	LOW(KS_DATTR)
+	PLO	RD
+	LDN	RD
+	ANI	10H
+	LBNZ	_FO0
+	SEP	R4
+	DW	KS_FOPEN
+	LDI	HIGH(_FCNT)	; nothing read yet, not at the end
+	PHI	RD
+	LDI	LOW(_FCNT)
+	PLO	RD
+	LDI	0
+	STR	RD
+	INC	RD
+	STR	RD
+	INC	RD
+	INC	RD
+	INC	RD
+	STR	RD
+	LDI	1
+	PLO	RD
+	LDI	0
+	PHI	RD
+	SEP	R5
+_FO0:	LDI	HIGH(_FEOF)
+	PHI	RD
+	LDI	LOW(_FEOF)
+	PLO	RD
+	LDI	1
+	STR	RD
+	LDI	0
+	PLO	RD
+	PHI	RD
+	SEP	R5
+_FGETC: LDI	HIGH(_FCNT)	; the next byte of the file -> RD, or $FFFF at its end (_FPTR after _FCNT)
+	PHI	RF
+	LDI	LOW(_FCNT)
+	PLO	RF
+	LDA	RF
+	STR	R2
+	LDN	RF
+	OR
+	LBZ	_FG1
+	LDN	RF		; the count down
+	SMI	1
+	STR	RF
+	DEC	RF
+	LDN	RF
+	SMBI	0
+	STR	RF
+	INC	RF
+	INC	RF
+	LDA	RF		; the pointer
+	PHI	RD
+	LDN	RF
+	PLO	RD
+	LDA	RD		; the byte (kept at M(R2))
+	STR	R2
+	GLO	RD		; the pointer on
+	STR	RF
+	DEC	RF
+	GHI	RD
+	STR	RF
+	LDN	R2
+	PLO	RD
+	LDI	0
+	PHI	RD
+	SEP	R5
+_FG1:	LDI	HIGH(_FEOF)	; none left: the end, or the next sector (RC bytes in KS_DATBUF)
+	PHI	RF
+	LDI	LOW(_FEOF)
+	PLO	RF
+	LDN	RF
+	LBNZ	_FG9
+	SEP	R4
+	DW	KS_FREAD
+	LBDF	_FG8
+	LDI	HIGH(_FCNT)
+	PHI	RF
+	LDI	LOW(_FCNT)
+	PLO	RF
+	GHI	RC
+	STR	RF
+	INC	RF
+	GLO	RC
+	STR	RF
+	INC	RF
+	LDI	HIGH(KS_DATBUF)
+	STR	RF
+	INC	RF
+	LDI	LOW(KS_DATBUF)
+	STR	RF
+	LBR	_FGETC
+_FG8:	LDI	HIGH(_FEOF)
+	PHI	RF
+	LDI	LOW(_FEOF)
+	PLO	RF
+	LDI	1
+	STR	RF
+_FG9:	LDI	0FFH
+	PLO	RD
+	PHI	RD
+	SEP	R5
+;@FGETS
+_FGETS: GLO	RC		; a line of the file into RF (RC bytes at most, the rest left out; a CR left out,
+	PLO	R8		;  0 after it) -> RD = its length, $FFFF at the end (no line)
+	GHI	RC
+	PHI	R8
+	LDI	0
+	PLO	RD
+	PHI	RD
+	PLO	R7		; (R7.0 = 1 once a byte is read)
+	LDI	HIGH(_FEOF)
+	PHI	RB
+	LDI	LOW(_FEOF)
+	PLO	RB
+	LDN	RB
+	LBNZ	_FS8
+	LDI	HIGH(_FCNT)	; R9 the bytes left in KS_DATBUF, RA where
+	PHI	RB
+	LDI	LOW(_FCNT)
+	PLO	RB
+	LDA	RB
+	PHI	R9
+	LDA	RB
+	PLO	R9
+	LDA	RB
+	PHI	RA
+	LDN	RB
+	PLO	RA
+_FS1:	GHI	R9
+	LBNZ	_FS2
+	GLO	R9
+	LBZ	_FS6
+_FS2:	DEC	R9
+	LDA	RA
+	PLO	RE
+	LDI	1
+	PLO	R7
+	GLO	RE
+	XRI	0AH
+	LBZ	_FS5
+	GLO	RE
+	XRI	0DH
+	LBZ	_FS1
+	GHI	R8
+	LBNZ	_FS3
+	GLO	R8
+	LBZ	_FS1
+_FS3:	GLO	RE
+	STR	RF
+	INC	RF
+	DEC	R8
+	INC	RD
+	LBR	_FS1
+_FS5:	LDI	HIGH(_FCNT)	; the line's end: where it got to kept, 0 after the line
+	PHI	RB
+	LDI	LOW(_FCNT)
+	PLO	RB
+	GHI	R9
+	STR	RB
+	INC	RB
+	GLO	R9
+	STR	RB
+	INC	RB
+	GHI	RA
+	STR	RB
+	INC	RB
+	GLO	RA
+	STR	RB
+	LDI	0
+	STR	RF
+	SEP	R5
+_FS6:	GLO	R7		; the next sector (the kernel's read uses R7-RB: RD RF R8 R7 kept)
+	STXD
+	GLO	R8
+	STXD
+	GHI	R8
+	STXD
+	GLO	RF
+	STXD
+	GHI	RF
+	STXD
+	GLO	RD
+	STXD
+	GHI	RD
+	STXD
+	SEP	R4
+	DW	KS_FREAD
+	IRX
+	LDXA
+	PHI	RD
+	LDXA
+	PLO	RD
+	LDXA
+	PHI	RF
+	LDXA
+	PLO	RF
+	LDXA
+	PHI	R8
+	LDXA
+	PLO	R8
+	LDX
+	PLO	R7
+	LBDF	_FS7
+	GHI	RC
+	PHI	R9
+	GLO	RC
+	PLO	R9
+	LDI	HIGH(KS_DATBUF)
+	PHI	RA
+	LDI	LOW(KS_DATBUF)
+	PLO	RA
+	LBR	_FS1
+_FS7:	LDI	HIGH(_FEOF)	; the file's end: the line read so far, if there is one
+	PHI	RB
+	LDI	LOW(_FEOF)
+	PLO	RB
+	LDI	1
+	STR	RB
+	LDI	0
+	PLO	R9
+	PHI	R9
+	GLO	R7
+	LBNZ	_FS5
+_FS8:	LDI	0
+	STR	RF
+	LDI	0FFH
+	PLO	RD
+	PHI	RD
+	SEP	R5
+;@EF
+	ORG	($ + 0FFH) AND 0FF00H
+_EF:	PLO	R9		; D = 1 if EF line D (1-4) is on, else 0 (the tests: one page)
+	SMI	2
+	LBZ	_E2
+	LBDF	_E34
+	LDI	0
+	B1	_EON
+	SEP	R5
+_E2:	B2	_EON
+	SEP	R5
+_E34:	SMI	1		; D was 1 (EF3) or 2 (EF4)
+	LBNZ	_E4
+	B3	_EON
+	SEP	R5
+_E4:	LDI	0
+	B4	_EON
+	SEP	R5
+_EON:	LDI	1
+	SEP	R5
+_WAITEF: PLO	RB		; wait for EF line D to go on, then off
+_WE1:	GLO	RB
+	SEP	R4
+	DW	_EF
+	LBZ	_WE1
+_WE2:	GLO	RB
+	SEP	R4
+	DW	_EF
+	LBNZ	_WE2
+	SEP	R5
+;@END
