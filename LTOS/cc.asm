@@ -69,6 +69,7 @@ BRTC    EQU     20
 BFOPEN  EQU     21
 BFGETC  EQU     22
 BFGETS  EQU     23
+BKEY    EQU     24              ; key(): the key waiting, or 0
 O_EQ    EQU     80H             ; two-character operators (in the order of OPS2)
 O_NE    EQU     81H
 O_LE    EQU     82H
@@ -1096,7 +1097,7 @@ LI9:    LDI     TID
         LBR     SETK
 KWT:    DB      'u16',0,'void',0,'const',0,'if',0,'else',0,'while',0,'for',0,'break',0,'continue',0,'return',0
         DB      'u8',0,'print',0,'printu',0,'putc',0,'getc',0,'halt',0,'q',0,'ef',0,'waitef',0,'rtc',0
-        DB      'fopen',0,'fgetc',0,'fgets',0,0
+        DB      'fopen',0,'fgetc',0,'fgets',0,'key',0,0
 ; NAMEQ: the 0-ended text at RA = TBUF? DF = 0; RA ends past its 0 either way
 NAMEQ:  LOAD    RD, TBUF
         LDI     0
@@ -3647,7 +3648,7 @@ NOWANT: LOAD    RD, BWANT
 NW1:    SEP     R4
         DW      ERRN
         DB      '() gives no value',0
-; BUILTIN: print printu putc getc halt q ef waitef rtc fopen fgetc (NKW; BWANT)
+; BUILTIN: print printu putc getc halt q ef waitef rtc fopen fgetc fgets key (NKW; BWANT)
 BUILTIN: LOAD   RD, NKW
         LDN     RD
         PLO     R7
@@ -3983,7 +3984,7 @@ BFG1:   GHI     RA
         SEP     R4
         DW      PUSHRD
         LBR     DECKNW
-BI10X:  GLO     R7              ; getc halt fgetc: ()
+BI10X:  GLO     R7              ; getc halt fgetc key: ()
         STXD
         LDI     ')'
         SEP     R4
@@ -4010,18 +4011,31 @@ BI10A:  SEP     R4
         SEP     R4
         DW      RESTK
         LBR     PUSHRD
-BI11:   GLO     R7
+BI11:   GLO     R7              ; getc() or key(): GETC's part, _GETC or _KEY
         XRI     BGETC
+        LBZ     BI11G
+        GLO     R7
+        XRI     BKEY
         LBNZ    BI12
+BI11G:  GLO     R7
+        STXD
         SEP     R4
         DW      USES
         DW      U_GETC
         SEP     R4
         DW      SAVEK
+        IRX
+        LDX
+        XRI     BKEY
+        LBZ     BI11K
         SEP     R4
         DW      CALLT
         DB      '_GETC',0
-        SEP     R4
+        LBR     BI11R
+BI11K:  SEP     R4
+        DW      CALLT
+        DB      '_KEY',0
+BI11R:  SEP     R4
         DW      RESTK
         SEP     R4
         DW      PUSHRD0

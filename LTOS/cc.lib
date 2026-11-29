@@ -66,6 +66,20 @@ _GETC:	SEP	R4		; a key -> RD.0
 	DW	F_READ
 	PLO	RD
 	SEP	R5
+_KEY:	LDI	15H		; key(): RD.0 = the key waiting, or 0 - the UART's line status first,
+	STR	R2		;  then its data, read here: no echo (F_READ echoes)
+	OUT	2
+	DEC	R2
+	INP	3
+	ANI	1
+	LBZ	_KEY0
+	LDI	10H
+	STR	R2
+	OUT	2
+	DEC	R2
+	INP	3
+_KEY0:	PLO	RD
+	SEP	R5
 ;@PRINTU
 _PRINTU: LDI	HIGH(_PTAB)	; RF in decimal: R7 the table, R8 the power, R9.0 the digit, R9.1 = 1 once one shown
 	PHI	R7

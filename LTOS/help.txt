@@ -378,6 +378,14 @@ Usage:  MEMVERSE
 
 Shows one line of /BIBLE/MEMVERSE.TXT, picked at random, wrapped at the
 words. Put one verse on each line; blank lines are skipped.
+@TIMER A countdown timer, with a big clock and an alarm
+Usage:  TIMER
+
+Asks for the hours, minutes and seconds (Enter alone: 0), then how to
+show the time left: T a line of text, B a big clock filling the
+screen, N nothing at all. At 0 it beeps like an alarm clock (on Q)
+until a key is pressed. Esc stops it at any time. Up to 99:59:59;
+timed by the clock card's DS12887. Written in C: /SRC/TIMER.C.
 @LTCALC A small spreadsheet
 Usage:  LTCALC [name]
 
@@ -927,6 +935,7 @@ runtime from /BIN/CC.LIB. SC/tsn.py on a PC makes the same .ASM. A
 
   CC MEMV                 MEMV.C -> MEMV.ASM    (about 1 min)
   ASM MEMV                MEMV.ASM -> MEMV.PRG  (about 1 1/2 min)
+  /SRC/TIMER.C: a countdown with a big clock and a chime (key()).
 
 More than SC's language holds (so SC does not take these):
   u8 b[4097];        an array of bytes (outside functions): 0-255 each
@@ -935,6 +944,7 @@ More than SC's language holds (so SC does not take these):
   fgetc()            the file's next byte; 65535 at its end
   fgets(b)           its next line into b (as much as fits; a CR left
                      out) -> the line's length; 65535 at the end
+  key()              the key waiting, not shown; 0 if none (no wait)
 A program that uses fopen works with this LTOS's kernel: after an
 update it says so - compile it again.
 @REDIR,OUTPUT Sending what a command prints to a file

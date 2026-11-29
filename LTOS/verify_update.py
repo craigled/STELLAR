@@ -28,10 +28,10 @@ N = 16384                                           # an 8 MB card
 def copy_of_ltos(edit=None):
     """A copy of LTOS's sources in a temporary folder; edit(folder) changes it. -> the folder."""
     d = tempfile.mkdtemp(prefix='ltos-')
-    for f in glob.glob(os.path.join(HERE, '*.asm')) + glob.glob(os.path.join(HERE, '*.inc')) + [os.path.join(HERE, 'help.txt')]:
-        shutil.copy(f, d)
-    shutil.copytree(os.path.join(HERE, 'out'), os.path.join(d, 'out'))
-    shutil.copytree(os.path.join(HERE, 'music'), os.path.join(d, 'music'))
+    for pat in ('*.asm', '*.inc', '*.txt', '*.TXT', '*.lib'):          # (the bundle carries ABOUT.TXT, RCBASIC.TXT, CC.LIB)
+        for f in glob.glob(os.path.join(HERE, pat)): shutil.copy(f, d)
+    for sub in ('out', 'music', 'src', 'raw', 'examples'):
+        if os.path.isdir(os.path.join(HERE, sub)): shutil.copytree(os.path.join(HERE, sub), os.path.join(d, sub))
     if edit: edit(d)
     return d
 

@@ -60,7 +60,7 @@ def mv_want():
 
 
 def programs(only):
-    srcs = {'MEMV': open(os.path.join(HERE, '..', 'SC', 'native', 'MEMV.C'), encoding='latin-1').read()}
+    srcs = {n: open(os.path.join(HERE, '..', 'SC', 'native', n + '.C'), encoding='latin-1').read() for n in ('MEMV', 'TIMER')}
     for f in sorted(glob.glob(os.path.join(HERE, 'src', '*.SC'))):
         srcs[os.path.basename(f)[:-3].upper()] = open(f, encoding='latin-1').read()
     srcs['FGTEST'] = FGTEST

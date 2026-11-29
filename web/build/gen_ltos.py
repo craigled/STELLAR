@@ -125,7 +125,8 @@ def add_files(m):
         f = name[:8].decode().strip() + '.SC'
         if os.path.exists(os.path.join(m, f)): os.remove(os.path.join(m, f))
         open(os.path.join(m, 'SRC', f), 'wb').write(d)
-    shutil.copyfile(os.path.join(WORK, 'SC', 'native', 'MEMV.C'), os.path.join(m, 'SRC', 'MEMV.C'))   # CC's example
+    for f in ('MEMV.C', 'TIMER.C'):                                   # CC's examples
+        shutil.copyfile(os.path.join(WORK, 'SC', 'native', f), os.path.join(m, 'SRC', f))
     open(os.path.join(m, 'DOCS', 'LETTER.TXT'), 'wb').write(LETTER)
     open(os.path.join(m, 'DOCS', 'SALES.TXT'), 'wb').write(SALES)
     open(os.path.join(m, 'DOCS', 'BOOK.TXT'), 'wb').write(BOOK)

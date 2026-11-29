@@ -75,6 +75,7 @@ OFFICE
   NANO       a small full-screen editor in 1802 code
   CONTACTS   an address book
   CAL        a calendar, as Unix cal lays it out
+  TIMER      a countdown: as text or a big clock; an alarm at the end
   CALC5 CALC8   pocket calculators (STELLAR)
   EROFF      plain text made into pages (a small nroff); DEROFF undoes it
 
@@ -96,7 +97,8 @@ WRITING PROGRAMS ON THE 1802 ITSELF
              STELLAR app. Examples in /SRC: CD /SRC, SC FIRST, then FIRST.
              It reaches the hardware too: the clock, Q and the EF lines.
   CC         a tiny C compiled into 1802 code: CC NAME (NAME.C -> NAME.ASM),
-             then ASM NAME. Try /SRC/MEMV.C. Files: fopen, fgets, fgetc.
+             then ASM NAME. Try /SRC/MEMV.C, /SRC/TIMER.C. Files: fopen,
+             fgets, fgetc; key() reads a key without waiting.
   ASM        an 1802 assembler (a18's language): NAME.ASM -> NAME.PRG
   MAKE       remakes what is out of date, by a MAKEFILE
   SH         scripts: if, while, for, functions, case, $( ) and more

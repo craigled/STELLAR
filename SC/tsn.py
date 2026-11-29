@@ -3,7 +3,7 @@
 """tsn - Tiny Stellar C, native: the language of tsc (SC.PRG), compiled to 1802 code for LTOS instead of
 STELLAR's. It writes a18 source (the language of LTOS's own ASM), so on the Elf2K it would go
 NAME.C -> CC -> NAME.ASM -> ASM -> NAME.PRG (CC.PRG makes this same .ASM); here on the Mac a18 assembles it.
-A .SC file (Tiny Stellar C, SC.PRG's) compiles too: CC's language is that, and u8 arrays, fopen, fgetc, fgets.
+A .SC file (Tiny Stellar C, SC.PRG's) compiles too: CC's language is that, and u8 arrays, fopen, fgetc, fgets, key().
 
     python3 SC/tsn.py prog.c             -> prog.ASM beside it (and prog.PRG, with -p: a18 runs)
 
@@ -32,7 +32,7 @@ class Lexer(TscLexer):
         return TscLexer.name(s)
 
 
-BUILTINS = TSC_BUILTINS + ('fopen', 'fgetc', 'fgets')
+BUILTINS = TSC_BUILTINS + ('fopen', 'fgetc', 'fgets', 'key')
 KSYMS = os.path.join(HERE, '..', 'LTOS', 'out', 'ksyms.inc')
 
 
@@ -376,8 +376,8 @@ class Native:
             s.used.add('FILE'); s.saveregs(s.k); s.call('_FGETC'); s.restregs(s.k)
             r = s.push(); s.op('GHI', 'RD'); s.op('PHI', r); s.op('GLO', 'RD'); s.op('PLO', r)
             return
-        if n == 'getc':
-            s.used.add('GETC'); s.saveregs(s.k); s.call('_GETC'); s.restregs(s.k)
+        if n in ('getc', 'key'):                # key(): the key waiting, or 0 (no wait) - in GETC's part
+            s.used.add('GETC'); s.saveregs(s.k); s.call('_GETC' if n == 'getc' else '_KEY'); s.restregs(s.k)
             r = s.push(); s.op('GLO', 'RD'); s.op('PLO', r); s.op('LDI', '0'); s.op('PHI', r)
             if not want: s.k -= 1
             return
