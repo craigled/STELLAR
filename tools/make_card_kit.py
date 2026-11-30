@@ -90,6 +90,7 @@ GOOD TO KNOW
   * Update sends only what differs from this copy: the kernel, system files and STELLAR.BIN.
   * Your own files are never moved or replaced unless you say so.
   * Esc leaves every LTOS program; if the Elf2K stops answering, press its Reset and pick R (read again).
+  * Every yes/no question takes y, n or q: q quits the tool there and then (Q at the menu does too).
 
 LTOS and STELLAR are by Craig Ledbetter. Free software: GPL-3.0-or-later (COPYING).
 RCBASIC (Mike Riley's Rc/Basic Level II) keeps its author's own terms, not the GPL: RCBASIC.TXT.

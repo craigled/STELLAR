@@ -28,6 +28,7 @@
      copy is kept in Downloads; asks first, with the size and about how many pages
   R  Read the card again (after changing cards)
 
+Every yes/no question takes y, n or q (q quits the tool there and then, as Q at the menu does).
 The serial port must be free (no terminal program on it). Built on LTOS/elfser.py (XFER, SYSRX, the port),
 LTOS/cardfiles.py (the backup) and tools/cardsync.py (the port on a PC, the Emma card image). Every step is a session
 generator yielding ('send', bytes) / ('recv', n, quiet seconds) / ('ask', question, default), so
@@ -135,9 +136,15 @@ def ask(question, default=''):
     return (yield ('ask', question, default))
 
 
+class Quit(Exception):
+    """q at a yes/no question: the tool stops what it is doing and closes (as Q at the menu)."""
+
+
 def yes(question, default=False):
-    a = yield from ask(question + (' (Y/n) ' if default else ' (y/N) '), 'y' if default else 'n')
+    """A yes/no question: y or n (Enter = the default, the capital one), or q to quit the tool there and then."""
+    a = yield from ask(question + (' (Y/n/q) ' if default else ' (y/N/q) '), 'y' if default else 'n')
     a = (a or '').strip().lower()
+    if a.startswith('q'): raise Quit()
     return default if not a else a.startswith('y')
 
 
@@ -677,9 +684,9 @@ def job_print(b, say):
     who, go = printer()
     if who is None: say('Saved as %s, but not printed: %s.' % (dest, go)); return
     pages = max(1, sum(max(1, -(-len(l) // 96)) for l in text.split(b'\n')) // 66 + 1)
-    a = (yield from ask('%s: %d bytes, %d lines, about %d page%s. Print it on %s? (Y/N) ' % (path, len(text), lines, pages,
-                                                                                              's' * (pages != 1), who), 'n')).strip().upper()
-    if a != 'Y': say('Not printed (a copy is in %s).' % dest); return
+    if not (yield from yes('%s: %d bytes, %d lines, about %d page%s. Print it on %s?' % (path, len(text), lines, pages,
+                                                                                         's' * (pages != 1), who))):
+        say('Not printed (a copy is in %s).' % dest); return
     ok, msg = go(dest)
     say('Sent to %s.%s' % (who, '' if ok else '  ** The printer said: %s' % msg) if ok else '** It was not printed: %s' % (msg or 'the print command failed'))
 
@@ -902,10 +909,12 @@ def main():
         port.quiet()
         try: port.run(answering(job(b, say), lambda q, d: input(q)))
         except KeyboardInterrupt: say('\n(stopped)')
+        except Quit:
+            say('Quitting - stopped there.'); return 'quit'
         finally: port.close()
     say('Elf2K card tool - this build: LTOS kernel stamp $%04X, %d system files, STELLAR V00%s'
         % (b.stamp, len(b.files), b.fw_version))
-    run(job_look)
+    if run(job_look) == 'quit': return
     while True:
         say('')
         for k, t, f in MENU: say('  %-2s %s' % (k, t))
@@ -914,7 +923,9 @@ def main():
         except EOFError: c = 'Q'
         if c == 'Q': break
         job = {k: f for k, t, f in MENU}.get(c)
-        if job: say(''); run(job)
+        if job:
+            say('')
+            if run(job) == 'quit': break
 
 
 if __name__ == '__main__':
