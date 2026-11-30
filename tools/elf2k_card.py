@@ -24,6 +24,8 @@
      left as the card has them unless you say; sizes and FSCK checked after
   11 Delete a file (to /TRASH by default, or for good) or a folder and all in it (for good, after asking)
   12 Run a raw 1802 program: one in /BIN/RAW, or a .BIN from Downloads put there first - 1802 /BIN/RAW/NAME
+  P  Print a text file from the card on this computer's printer (lpr on a Mac or Linux, Notepad on Windows) - a
+     copy is kept in Downloads; asks first, with the size and about how many pages
   R  Read the card again (after changing cards)
 
 The serial port must be free (no terminal program on it). Built on LTOS/elfser.py (XFER, SYSRX, the port),
@@ -194,10 +196,10 @@ def paste_hex(path, what, say):
     return True
 
 
-def installer(choice, b, say):
-    """INSTALL.HEX pasted, CALL 3000, answered F or U. -> 'done', 'firmware' (F: STELLAR is not the right one in RAM -
-    nothing written) or None (it failed: its words are shown)."""
-    if not (yield from paste_hex(b.install, 'INSTALL.HEX', say)): return None
+def installer(choice, b, say, paste=True):
+    """INSTALL.HEX pasted (unless paste=False: it is in memory already), CALL 3000, answered F or U. -> 'done',
+    'firmware' (F: STELLAR is not the right one in RAM - nothing written) or None (it failed: its words are shown)."""
+    if paste and not (yield from paste_hex(b.install, 'INSTALL.HEX', say)): return None
     yield from mon_line('CALL 3000')
     got = (yield from until([b'Which? ', MON, MON + b' '], 60.0)).decode('latin1')
     if not got.endswith('Which? '):
@@ -349,18 +351,19 @@ def start(say, cr=None):
     return False
 
 
-def job_format(b, say):
-    """1: format + LTOS + STELLAR + the system + the starter files + FSCK."""
-    w = yield from where()
+def job_format(b, say, known=None):
+    """1: format + LTOS + STELLAR + the system + the starter files + FSCK. known: what job_look found a moment ago
+    ('blank' or 'other') and the person already said yes to - not looked at, nor a blank card asked about, again."""
+    w = 'monitor' if known else (yield from where())    # (job_look has just seen the monitor's >>>)
     blank = False
     if w == 'monitor':
-        c = yield from probe(say)                       # (always looked at again: the card may have been changed)
+        c = known or (yield from probe(say))            # (else looked at again: the card may have been changed)
         if c == 'ltos':
             say('An LTOS card: BOOT, to see what is on it ...')
             if not (yield from boot(say)): say('** It did not start - nothing done.'); return
             w = 'ltos'
         elif c in ('blank', 'other'):
-            say('The card is %s.' % ('blank (never formatted)' if c == 'blank' else 'formatted for something else'))
+            if not known: say('The card is %s.' % ('blank (never formatted)' if c == 'blank' else 'formatted for something else'))
             blank = True
         else: say('** The card could not be looked at - nothing done.'); return
     elif w is None:
@@ -374,7 +377,7 @@ def job_format(b, say):
         if not (yield from yes('Reformat this card - erase everything and install LTOS fresh?')):
             say('Nothing done.'); return
         if not (yield from to_monitor(say)): return
-    else:
+    elif known != 'blank':                              # (a blank card: the yes in job_look is enough)
         if not (yield from yes('Format this card - ERASE everything on it - and install LTOS?')):
             say('Nothing done.'); return
     t0 = time.time()
@@ -382,7 +385,8 @@ def job_format(b, say):
     if r == 'firmware':
         say('  STELLAR V00%s is not in the Elf2K\'s memory: putting it there first (it is saved as STELLAR.BIN) ...' % b.fw_version)
         if not (yield from paste_hex(FIRMWARE, 'the STELLAR firmware', say)): return
-        r = yield from installer('F', b, say)
+        r = yield from installer('F', b, say, paste=False)  # (the firmware is $0000-$2EFF: INSTALL.HEX, $3000 up, is
+                                                            #  still there, and checks itself as it starts - CHKIMG)
     if r != 'done': say('** Formatting did not finish - see above.'); return
     if not (yield from paste_hex(b.install2, 'INSTALL2.HEX', say)): return
     yield from mon_line('CALL 3003')
@@ -611,27 +615,73 @@ def pick(say, options, what):
     return options[int(a) - 1] if a.isdigit() and 1 <= int(a) <= len(options) else None
 
 
-def job_get(b, say):
-    """8: a file from the card into Downloads (a full path, or a name looked for everywhere on the card)."""
-    if not (yield from start(say)): return
-    want = (yield from ask('Which file on the card? (a path like /BIN/GAMES/RACER.STL, or a name to look for): ', '')).strip().upper()
-    if not want: return
+def read_one(say, example='/BIN/GAMES/RACER.STL'):
+    """A file asked for (a full path, or a name looked for in every folder) and read off the card -> (path, data),
+    or (None, None)."""
+    want = (yield from ask('Which file on the card? (a path like %s, or a name to look for): ' % example, '')).strip().upper()
+    if not want: return None, None
     if '/' in want: path = want if want.startswith('/') else '/' + want
     else:
         say('Looking for %s in every folder ...' % want)
         files, dirs = yield from walk_all(say)
         hits = sorted(p for p in files if p.rsplit('/', 1)[1] == want or p.rsplit('/', 1)[1].split('.')[0] == want)
-        if not hits: say('There is no %s on the card.' % want); return
+        if not hits: say('There is no %s on the card.' % want); return None, None
         path = hits[0] if len(hits) == 1 else (yield from pick(say, hits, 'one'))
-        if not path: return
+        if not path: return None, None
     say('Reading %s ...' % path)
     data = yield from CF.pull(path, say)
-    if data is None: say('** %s was not read (is the name right?)' % path); return
+    if data is None: say('** %s was not read (is the name right?)' % path); return None, None
+    return path, data
+
+
+def job_get(b, say):
+    """8: a file from the card into Downloads (a full path, or a name looked for everywhere on the card)."""
+    if not (yield from start(say)): return
+    path, data = yield from read_one(say)
+    if path is None: return
     name = path.rsplit('/', 1)[1]
     dest = os.path.join(DOWNLOADS, name); base, ext = os.path.splitext(dest); k = 1
     while os.path.exists(dest): dest = '%s-%d%s' % (base, k, ext); k += 1     # (never over one already there)
     open(dest, 'wb').write(data)
     say('%s -> %s (%d bytes)' % (path, dest, len(data)))
+
+
+def printer():
+    """How this computer prints a text file: (a name for it, a function file -> (ok, message)), or (None, why not)."""
+    import shutil, subprocess
+    if sys.platform.startswith('win'):
+        return 'the default printer (Notepad prints it)', lambda f: (subprocess.run(['notepad', '/p', f]).returncode == 0, '')
+    if not shutil.which('lpr'): return None, 'this computer has no lpr command (CUPS) to print with'
+    d = subprocess.run(['lpstat', '-d'], capture_output=True, text=True) if shutil.which('lpstat') else None
+    dest = d.stdout.split(':', 1)[1].strip() if d and ':' in d.stdout else ''
+    if not dest: return None, 'no default printer is set up on this computer (System Settings, Printers & Scanners)'
+    def lp(f):
+        r = subprocess.run(['lpr', '-P', dest, '-o', 'wrap=true', '-o', 'cpi=12', '-o', 'lpi=7', f], capture_output=True, text=True)
+        return r.returncode == 0, (r.stderr or r.stdout).strip()
+    return dest, lp
+
+
+def job_print(b, say):
+    """P: a text file from the card printed on this computer's printer (a copy kept in Downloads)."""
+    if not (yield from start(say)): return
+    path, data = yield from read_one(say, '/DOCS/CHRISTMS.TXT')
+    if path is None: return
+    if b'\0' in data or sum(c < 9 or 13 < c < 32 for c in data) > len(data) // 100:
+        say('%s is not a text file (a program or data): not printed.' % path); return
+    text = data.replace(b'\r\n', b'\n').replace(b'\r', b'\n')
+    name = path.rsplit('/', 1)[1]
+    dest = os.path.join(DOWNLOADS, name); base, ext = os.path.splitext(dest); k = 1
+    while os.path.exists(dest): dest = '%s-%d%s' % (base, k, ext); k += 1
+    open(dest, 'wb').write(text)
+    lines = text.count(b'\n') + (not text.endswith(b'\n'))
+    who, go = printer()
+    if who is None: say('Saved as %s, but not printed: %s.' % (dest, go)); return
+    pages = max(1, sum(max(1, -(-len(l) // 96)) for l in text.split(b'\n')) // 66 + 1)
+    a = (yield from ask('%s: %d bytes, %d lines, about %d page%s. Print it on %s? (Y/N) ' % (path, len(text), lines, pages,
+                                                                                              's' * (pages != 1), who), 'n')).strip().upper()
+    if a != 'Y': say('Not printed (a copy is in %s).' % dest); return
+    ok, msg = go(dest)
+    say('Sent to %s.%s' % (who, '' if ok else '  ** The printer said: %s' % msg) if ok else '** It was not printed: %s' % (msg or 'the print command failed'))
 
 
 def job_put(b, say):
@@ -802,7 +852,7 @@ def job_look(b, say):
         if LASTCARD[0] in ('blank', 'other'):
             q = ('Format this card and install LTOS + STELLAR now?' if LASTCARD[0] == 'blank' else
                  'Format this card for LTOS now - ERASING what is on it - and install LTOS + STELLAR?')
-            if (yield from yes(q)): yield from job_format(b, say)
+            if (yield from yes(q)): yield from job_format(b, say, LASTCARD[0])
         return
     card = yield from card_id(say)
     v = yield from CF.cmd('VER', 10.0)
@@ -825,6 +875,7 @@ MENU = [('1', 'Format the card and install LTOS + STELLAR', job_format),
         ('10', 'Restore a backup onto the card', job_restore),
         ('11', 'Delete a file or folder on the card', job_delete),
         ('12', 'Run a raw 1802 program (.BIN)', job_runbin),
+        ('P', 'Print a text file from the card on this computer\'s printer', job_print),
         ('R', 'Read the card again (after changing cards)', job_look)]
 
 

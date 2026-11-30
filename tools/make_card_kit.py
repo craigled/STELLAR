@@ -25,7 +25,7 @@ FILES = [  # (path in the project, executable)
     ('LTOS/out/CARDCHK.HEX', False), ('LTOS/out/ksyms.inc', False),
     (os.path.relpath(T.FIRMWARE, TOP), False), ('EMMA02/card-share.img', False),
     ('Elf2K Card.command', True), ('Elf2K Card.bat', False), ('elf2k-card.sh', True),
-    ('COPYING', False), ('COPYING.EXCEPTION', False),
+    ('COPYING', False), ('COPYING.EXCEPTION', False), ('LTOS/RCBASIC.TXT', False),
 ]
 
 README = """THE ELF2K CARD TOOL
@@ -39,6 +39,7 @@ Looks after the CompactFlash card in an Elf 2000 (Elf2K) with the Disk/UART/RTC 
    4  Check the card (FSCK, space, bad clusters)        10  Restore a backup onto a card
    5  Name this card                                    11  Delete a file or folder
    6  Arrange the programs into /BIN, /BIN/GAMES ...    12  Run a raw 1802 program
+                                                         P  Print a text file from the card
 
 This copy holds LTOS {ltos} (kernel built {built}) and STELLAR V00{fw}.
 Backups go to the folder Elf2K-backups in your home folder; files got from the card go to Downloads.
@@ -61,6 +62,9 @@ ON A MAC
      followed by the folder.)
   The USB serial port is found by itself. With more than one plugged in, run it from Terminal with
      ./elf2k-card.sh --port /dev/cu.usbserial-XXXX
+  If Terminal first asks "[oh-my-zsh] Would you like to update?", that question comes from your own shell
+     (oh-my-zsh), before the tool starts, and it swallows the start of the launch: answer it, close the window
+     and double-click again. To stop it asking, put this line in ~/.zshrc:  zstyle ':omz:update' mode reminder
 
 
 ON WINDOWS
@@ -77,7 +81,7 @@ ON LINUX
 --------
   ./elf2k-card.sh   (the port is found by itself, or --port /dev/ttyUSB0)
   Your user needs to be allowed the serial port: on most systems  sudo usermod -aG dialout $USER
-  then log out and in again.
+  then log out and in again. P (print) uses lpr, as a Mac does: CUPS with a default printer.
 
 
 GOOD TO KNOW
@@ -88,6 +92,7 @@ GOOD TO KNOW
   * Esc leaves every LTOS program; if the Elf2K stops answering, press its Reset and pick R (read again).
 
 LTOS and STELLAR are by Craig Ledbetter. Free software: GPL-3.0-or-later (COPYING).
+RCBASIC (Mike Riley's Rc/Basic Level II) keeps its author's own terms, not the GPL: RCBASIC.TXT.
 Source, a version that runs in a web browser, and one for the Emma 02 emulator:
 github.com/craigled/STELLAR
 """
