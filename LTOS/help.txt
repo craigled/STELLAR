@@ -869,6 +869,9 @@ are whole, -32768 to 32767; strings (A$) and arrays (DIM) too. About
   >SAVE "SQUARES.BAS"        to the card (any LTOS path), LOAD "..." back
   >BYE                       back to LTOS>
 
+Games in /BASIC: TRAP 23MATCHE LETTERS BLACKJAC SLOTS, and Werewolves
+and Wanderer, WOLF1 and WOLF2: >LOAD "/BASIC/WOLF1.BAS", then >RUN.
+
 Esc stops a running program (ERROR:0). An error shows ERROR:n:
   1 not in direct mode  2 syntax  3 no such line  4 RETURN, no GOSUB
   5 a bad value  6 file (not there, or the card full)  7 bad loop
@@ -884,7 +887,10 @@ copy and share, not in anything sold without his leave: TYPE
   END  REM  DATA 1,2  READ A  RESTORE  DIM A(9)  CLEAR  RANDOM
   RUN  LIST [n]  NEW  SAVE "name"  LOAD "name"  BYE
   POKE a,b  PEEK(a)  OUT p,b  INP(p)  USR(a)  FRE()  VARPTR(A$)
-  RND(n) a random number  FLG() the EF lines  PLOT x,y the cursor
+  RND(n) 0 to n-1 (from the clock; RANDOM n: the same ones again)
+  FLG() the EF lines  PLOT x,y the cursor
+  TYPE "F",n  part n of text file F: its lines after a line #n, to the
+     next #; TYPE n: F again; TYPE "F",0 names F; TYPE "F": all of F
   LEN(A$) ASC(A$) VAL(A$) STR$(n) CHR$(n) LEFT$ RIGHT$ MID$(A$,s,n)
   + - * /  AND OR & |  = <> < > <= >=  (true is -1, false 0)
   Several statements on a line with ':'. Names: letters and digits,

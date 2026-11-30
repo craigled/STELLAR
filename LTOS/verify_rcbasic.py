@@ -35,6 +35,11 @@ PROG = ['10 REM SQUARES',
 WANT_RUN = ['1 4 9 16 25', 'SUB 3 -32766', 'HELLO WORLD 11 HELL', '70', '42', 'BIGGER']
 
 
+TTXT = b'#1\r\nAA\r\n#2\r\nBB\r\nCC\r\n#3\r\nDD\r\n'
+TPROG = ['NEW', '10 TYPE "/D/T.TXT",2', '20 PRINT "X":TYPE 3:TYPE 1', '30 TYPE "/D/T.TXT",0:PRINT "Y"', '40 TYPE "/D/T.TXT"']
+WANT_TYPE = ['BB', 'CC', 'X', 'DD', 'AA', 'Y', '#1', 'AA', '#2', 'BB', 'CC', '#3', 'DD']
+
+
 def prg():
     mem, _ = build.assemble('rcbasic')
     hdr = bytes(mem[a] for a in range(0x2FFA, 0x3000))
@@ -53,17 +58,23 @@ def main():
     n = 16384
     cf, e2k, st = P1.installed_full(mem, n)
     code = prg()
-    img, _ = P2.mac(V.image(cf, n), lambda m: open(os.path.join(m, 'RCBASIC.PRG'), 'wb').write(code))
+    def put(m):
+        open(os.path.join(m, 'RCBASIC.PRG'), 'wb').write(code)
+        os.makedirs(os.path.join(m, 'D'), exist_ok=True)
+        open(os.path.join(m, 'D', 'T.TXT'), 'wb').write(TTXT)
+    img, _ = P2.mac(V.image(cf, n), put)
     P1.load_image(cf, img)
     b_ = lambda x: ('>', x.encode() + b'\r')
     later = [('LTOS> ', b'RCBASIC\r'), b_('PRINT 2+3*4'), b_('A=10'), b_('PRINT A*A-1')]
     later += [b_(l) for l in PROG] + [b_('RUN'), b_('SAVE "SQ.BAS"'), b_('NEW'), b_('LIST'), b_('LOAD "SQ.BAS"'),
                                        b_('LIST 20'), b_('RUN'), b_('LOAD "NOPE.BAS"'), b_('PRINT 99'),
                                        b_('10 PRINT "LOOP"'), b_('20 GOTO 10'), b_('RUN'), ('LOOP', b'\x1b'),
-                                       b_('PRINT 123'), b_('BYE'), ('LTOS> ', b'DIR SQ.BAS\r'), ('LTOS> ', b'MON\r')]
+                                       b_('PRINT 123')] + [b_(l) for l in TPROG] + [b_('RUN')] + \
+             [b_('NEW')] + [b_('%d PRINT "%s"' % (10 * k + 10, 'M' * 240)) for k in range(32)] + [b_('PRINT 7'), b_('LIST 10'),
+              b_('BYE'), ('LTOS> ', b'DIR SQ.BAS\r'), ('LTOS> ', b'MON\r')]
     b = V.Elf2K(cf, keys=b'', later=later)
     b.rtc = P3.clock()
-    s = b.boot_rom(6_000_000_000)
+    s = b.boot_rom(12_000_000_000)
     t = re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', '', b.text().replace('\r', ''))
     if v: print(t[-3000:])
     got = {}
@@ -101,6 +112,18 @@ def main():
     if after('PRINT 123') != ['123']: e.append('after Esc: %r' % after('PRINT 123'))
     if 'SQ      BAS' not in t and 'SQ.BAS' not in t.split('BYE')[-1]: e.append('BYE, DIR: %r' % t.split('BYE')[-1][:300])
     report('Esc stops a running program; BYE goes back to LTOS', e)
+    e = []
+    i = max(j for j, l in enumerate(lines) if l.endswith('RUN'))
+    out = [l for l in lines[i + 1:i + 1 + len(WANT_TYPE)]]
+    if out != WANT_TYPE: e.append('TYPE: %r, wanted %r' % (out, WANT_TYPE))
+    report('TYPE "/D/T.TXT",n prints part n; TYPE n the file named last; ,0 names it; no part: all of it', e)
+
+    e = []
+    full = t.count('ERROR:10')
+    if not 5 <= full <= 20: e.append('ERROR:10 seen %d times (the 240-character lines that did not fit)' % full)
+    if after('PRINT 7') != ['7']: e.append('after memory ran out: %r' % after('PRINT 7'))
+    if not any(l.startswith('10 PRINT "MMM') for l in after('LIST 10')): e.append('LIST 10: %r' % after('LIST 10'))
+    report('lines past BASIC\'s memory: ERROR:10, and BASIC goes on with what fitted', e)
     print('RCBASIC: ALL PASS' if ok else 'RCBASIC: FAILURES')
     return 0 if ok else 1
 

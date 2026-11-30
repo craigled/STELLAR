@@ -229,6 +229,7 @@ def send_system(b, say, rx_sent=False):
     yield from CF.cmd('MKDIR /BIN')
     yield from CF.cmd('MKDIR /MUSIC')
     yield from CF.cmd('MKDIR /SRC')
+    yield from CF.cmd('MKDIR /BASIC')
     if not rx_sent:
         if not (yield from put_file('/SYSRX.PRG', b.files['SYSRX.PRG'], lambda *a: None)):
             say('  (this card\'s XFER could not take the new SYSRX first: the card\'s own SYSRX does it)')
@@ -287,6 +288,7 @@ def compare(b, say):
     def right_place(n, p):                                   # where SYSRX puts each kind (a /BIN folder counts)
         if n.endswith('.MUS'): return p == '/MUSIC/' + n
         if n.endswith('.SC'): return p == '/SRC/' + n
+        if n.endswith(('.BAS', '.BTX')): return p == '/BASIC/' + n
         if n.endswith(('.PRG', '.OVL')): return p.startswith('/BIN/')
         return p == '/' + n
     diff = []

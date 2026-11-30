@@ -4,7 +4,7 @@
 ;   The one file out/LTOS-ALL.PAK comes in XFER's frames: block 0 says how many parts and how many blocks in each;
 ;   each part (an LPAK bundle, as RECV SYSTEM's) is gathered in memory, and its files saved before the ACK of its
 ;   last block, so the sender waits for the card. Each .PRG, .STL and .OVL goes in /BIN if there is one, each .MUS in
-;   /MUSIC if there is one, the rest in the root. RECV SYSTEM stays for a plain terminal program, which has no way to wait.
+;   /MUSIC if there is one (.SC in /SRC, .BAS and .BTX in /BASIC), the rest in the root. RECV SYSTEM stays for a plain terminal program, which has no way to wait.
 ;   Fixed K_ calls only, except BINWALK behind a stamp check (UPDIR): it still works right after U puts a new kernel on.
 ; The receive code is XFER's. Nothing is printed until the end: the sender is listening for ACKs.
 ; verify_sysrx.py runs it on the simulated Elf2K.
@@ -514,7 +514,7 @@ UP3:    LOAD    RD, FAILS
         STR     RD
         LBR     UP1
 UP9:    SEP     R5
-; UPDIR: a .MUS goes in /MUSIC if the card has one, a .SC in /SRC; with /BIN, the file at PKP goes in /BIN if it is a .PRG, .STL or
+; UPDIR: a .MUS goes in /MUSIC if the card has one, a .SC in /SRC, a .BAS or .BTX in /BASIC; with /BIN, the file at PKP goes in /BIN if it is a .PRG, .STL or
 ;        .OVL (or in the folder in /BIN that has it already); the rest in the root
 UPDIR:  LOAD    RF, PKP         ; RF -> its extension
         LDA     RF
@@ -537,7 +537,7 @@ UPDIR:  LOAD    RF, PKP         ; RF -> its extension
         LOAD    RF, PMUS
         LBR     UPGO
 UPS0:   XRI     'M' XOR 'S'     ; a .SC (the Stellar C examples): in /SRC, if the card has one
-        LBNZ    UPD1
+        LBNZ    UPBA
         LDA     RF
         XRI     'C'
         LBNZ    UPD0
@@ -549,7 +549,23 @@ UPGO:   SEP     R4
         DW      UPAT
         XRI     3
         LBNZ    UPD0
-        SEP     R5              ; (WDIR = /MUSIC or /SRC)
+        SEP     R5              ; (WDIR = /MUSIC, /SRC or /BASIC)
+UPBA:   XRI     'S' XOR 'B'     ; a .BAS or .BTX (RCBASIC's games, their text): in /BASIC, if the card has one
+        LBNZ    UPD1
+        LDA     RF
+        XRI     'A'
+        LBNZ    UPBT
+        LDN     RF
+        XRI     'S'
+        LBNZ    UPD0
+        LBR     UPBG
+UPBT:   XRI     'A' XOR 'T'
+        LBNZ    UPD0
+        LDN     RF
+        XRI     'X'
+        LBNZ    UPD0
+UPBG:   LOAD    RF, PBAS
+        LBR     UPGO
 UPD0:   LOAD    RF, PKP         ; (RF back to its extension)
         LDA     RF
         PHI     RD
@@ -626,6 +642,7 @@ UPAT:   LOAD    RD, NBUF        ; K_PARSE of the path at RF: WDIR = its folder
 PBIN:   DB      '/BIN/',0
 PMUS:   DB      '/MUSIC/',0
 PSRC:   DB      '/SRC/',0
+PBAS:   DB      '/BASIC/',0
 PROOT:  DB      '/',0
 PEND:
 VBEG:

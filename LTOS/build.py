@@ -110,11 +110,11 @@ def help_list():
     return t
 
 
-def help_dats(most=13000):
+def help_dats(most=13200):
     """HELP.HLP, HELP2.HLP, HELP3.HLP (and HELP4.HLP): the records split where one starts, each ending with a 0 - so each fits in
     one part of LTOS-SYSTEM, and in memory: HELP.PRG holds one at a time (the next once it reaches one's end).
     most: RECV takes 13,312 bytes a file ($3800-$6BFF), HELP.PRG 14,216 ($3478-$6BFF); 12,500 since HELP LC
-    (2026-11-23: at 12,000 the records' cuts needed a fifth part); 13,000 since HELP CC (2026-11-28)."""
+    (2026-11-23: at 12,000 the records' cuts needed a fifth part); 13,000 since HELP CC (2026-11-28); 13,200 since TYPE in HELP BASICLANG (2026-11-30)."""
     b = help_dat()[:-1]
     starts = [i for i in range(len(b)) if b[i] in (1, 2) and (i == 0 or b[i - 1] == 0)] + [len(b)]
     parts, at = [], 0
@@ -256,9 +256,18 @@ def srcfiles():
             for f in sorted(os.listdir(d)) if f.upper().endswith('.SC')]
 
 
+def basfiles():
+    """RCBASIC's games (basic/*.BAS) and the text their TYPE reads (basic/*.BTX) for /BASIC: in the system bundle only
+    (SYSRX puts a .BAS or .BTX in /BASIC)."""
+    d = os.path.join(HERE, 'basic')
+    if not os.path.isdir(d): return []
+    return [((f.upper().split('.')[0].ljust(8) + f.upper().split('.')[1]).encode(), open(os.path.join(d, f), 'rb').read())
+            for f in sorted(os.listdir(d)) if f.upper().endswith(('.BAS', '.BTX'))]
+
+
 def system_files():
-    """Everything the system bundle carries: samples(), PLAY's songs and the Stellar C examples."""
-    return samples() + songs() + srcfiles()
+    """Everything the system bundle carries: samples(), PLAY's songs, the Stellar C examples and RCBASIC's games."""
+    return samples() + songs() + srcfiles() + basfiles()
 
 
 def samples():
@@ -321,7 +330,7 @@ def pak(files):
 
 
 SYSPARTS = []
-SYSMAX = 26                                                   # LTOS-SYSTEM's parts at most (each one RECV SYSTEM)
+SYSMAX = 32                                                   # LTOS-SYSTEM's parts at most (each one RECV SYSTEM)
 
 
 def build(kernel=b''):

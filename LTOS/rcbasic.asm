@@ -378,6 +378,7 @@ cmd_table: dw      ex_print            ; 0
            dw      ex_bye              ; 21
            dw      ex_save             ; 22
            dw      ex_load             ; 23
+           dw      ex_type             ; LTOS: 40 (TYPE)
 
 restart:   ldi     high group_7        ; setup group 7 subroutines
            phi     r7
@@ -423,6 +424,10 @@ start:     sep     scall               ; display welcome message
            db      LOW(set_word)
            dw      basic
            dw      0
+           sep     r7                  ; LTOS: no TYPE file yet
+           db      LOW(set_word)
+           dw      tyfile
+           dw      0
            sep     r7                  ; set initial value in lfsr
            db      LOW(set_word)
            dw      lfsr
@@ -431,6 +436,31 @@ start:     sep     scall               ; display welcome message
            db      LOW(set_word)
            dw      (lfsr+2)
            dw      1
+           ldi     high (lfsr+2)       ; LTOS: then the clock's minutes and seconds into its low word, so RND
+           phi     rf                  ;   differs each run (lfsr+1 stays 1: never all 0s; no clock: $FFFF)
+           ldi     low (lfsr+2)
+           plo     rf
+           ldi     82h                 ; the DS12887's minutes
+           str     r2
+           out     SELPORT
+           dec     r2
+           inp     DATPORT
+           str     rf
+           inc     rf
+           ldi     80h                 ; its seconds
+           str     r2
+           out     SELPORT
+           dec     r2
+           inp     DATPORT
+           str     rf
+           ldi     64                  ; LTOS: and stirred 64 steps, so the clock's bits reach all 32
+seedlp:    stxd
+           sep     scall
+           dw      fn_lfsr
+           irx
+           ldx
+           smi     1
+           lbnz    seedlp
            sep     scall               ; setup variable table
            dw      rst_vars
 
@@ -932,6 +962,9 @@ insert_ln: sep     scall               ; setup variable table
            inc     ra
            ldn     ra                  ; retrieve it
            lbz     delete_ln           ; need to delete instead of insert
+           sep     scall               ; LTOS: refuse a line that would run past MEMTOP (ERROR:10)
+           dw      ltos_room
+           lbdf    ltos_full
            dec     ra                  ; move back to line number
            dec     ra
            lda     ra                  ; get line
@@ -2486,7 +2519,7 @@ strcmp1: ldi     255         ; return -1, first string is smaller
          sep     sret        ; return to calelr
 strcmpe: lda     rf          ; get byte from second string
          xri     0ffh        ; check for end of 2nd string
-         bz      strcmpm     ; jump if also zero
+         lbz     strcmpm     ; jump if also zero (LTOS: long, the page edge moved)
          ldi     1           ; first string is smaller (returns -1)
          sep     sret        ; return to caller
 strcmpm: ldi     0           ; strings are a match
@@ -3664,7 +3697,7 @@ save_lp1:  lda     ra                  ; get next character
            lbr     save_lp1            ; loop until full filename is copied
 save_go:   ldi     0                   ; terminate filename
            str     rf
-           sep     r7                  ; point rf back to filename
+fl_parse:  sep     r7                  ; point rf back to filename (LTOS: TYPE comes in here, its name in buffer)
            db      LOW(set_buf)
            sep     scall               ; save the registers LTOS uses (RF stays)
            dw      ltos_push
@@ -3791,6 +3824,252 @@ ld_bad:    ldi     high basic          ; read only in part: no program
 ld_fail:   sep     scall               ; registers back
            dw      ltos_pop
            lbr     dsk_err
+
+; LTOS: TYPE "FILE" prints a text file; TYPE "FILE",n prints only its part n: the lines after a line "#n", up to the
+;   next line that starts with '#'. TYPE n: part n of the file named last; TYPE "FILE",0 only names it (prints
+;   nothing). Long text (a game's room descriptions) can live on the card, not in BASIC's memory.
+ex_type:   ldn     ra                  ; a name?
+           smi     TKN_QSTR
+           lbnz    ty_last
+           inc     ra
+           ldi     high tyfile         ; kept (39 characters at most)
+           phi     rf
+           ldi     low tyfile
+           plo     rf
+           ldi     39                  ; (RD.0 counts: RC is the line being run)
+           plo     rd
+ty_cp:     lda     ra
+           xri     0ffh
+           lbz     ty_cpd
+           xri     0ffh
+           str     rf
+           dec     rd
+           glo     rd
+           lbz     syn_err
+           inc     rf
+           lbr     ty_cp
+ty_cpd:    str     rf                  ; (D = 0)
+           ldi     0                   ; part 0, unless ,n
+           plo     rf
+           phi     rf
+           ldn     ra
+           smi     08dh
+           lbnz    ty_name
+           inc     ra
+           sep     scall
+           dw      new_expr
+           lbdf    err_ret
+           sep     r7
+           db      LOW(ex_pop)
+           glo     rf                  ; ,0: only named
+           lbz     chk_term
+           lbr     ty_name
+ty_last:   ldi     high tyfile         ; TYPE n: a file named before?
+           phi     rf
+           ldi     low tyfile
+           plo     rf
+           ldn     rf
+           lbz     syn_err
+           sep     scall
+           dw      new_expr
+           lbdf    err_ret
+           sep     r7
+           db      LOW(ex_pop)
+           glo     rf
+           lbz     chk_term
+ty_name:   glo     rf                  ; the part, while the name goes to fname11
+           stxd
+           sep     r7                  ; tyfile -> buffer -> fname11
+           db      LOW(set_buf)
+           ldi     high tyfile
+           phi     rd
+           ldi     low tyfile
+           plo     rd
+ty_nm:     lda     rd
+           str     rf
+           inc     rf
+           lbnz    ty_nm
+           sep     scall
+           dw      fl_parse
+           irx
+           ldx
+           plo     rf
+           lbdf    dsk_err
+ty_go:     ldi     high tyst           ; part, mode, '#' line, line start, number
+           phi     rd
+           ldi     low tyst
+           plo     rd
+           glo     rf
+           str     rd
+           inc     rd
+           lbz     ty_all
+           ldi     0                   ; looking for "#n"
+           lskp
+ty_all:    ldi     2                   ; the whole file
+           str     rd
+           inc     rd
+           ldi     0
+           str     rd
+           inc     rd
+           ldi     1
+           str     rd
+           sep     scall               ; save the registers
+           dw      ltos_push
+           ldi     high fname11        ; there?
+           phi     rd
+           ldi     low fname11
+           plo     rd
+           sep     scall
+           dw      KS_FINDN
+           lbdf    ld_fail
+           ldi     high KS_DATTR       ; a folder?
+           phi     rd
+           ldi     low KS_DATTR
+           plo     rd
+           ldn     rd
+           ani     10h
+           lbnz    ld_fail
+           sep     scall
+           dw      KS_FOPEN
+ty_sec:    sep     scall               ; the next sector: RC bytes at KS_DATBUF (DF = 1: the end)
+           dw      KS_FREAD
+           lbdf    ty_done
+           ldi     high KS_DATBUF
+           phi     ra
+           ldi     low KS_DATBUF
+           plo     ra
+           ldi     0                   ; R8.0 = 1: skipping a line not shown (only its LF matters)
+           plo     r8
+ty_byte:   glo     rc                  ; bytes left in it?
+           lbnz    ty_b1
+           ghi     rc
+           lbz     ty_sec
+ty_b1:     dec     rc
+           lda     ra
+           plo     re
+           glo     r8
+           lbz     ty_slow
+           glo     re                  ; skipping: on to the LF
+           xri     10
+           lbnz    ty_byte
+           ldi     high (tyst+3)       ; the LF: the next line's start
+           phi     rd
+           ldi     low (tyst+3)
+           plo     rd
+           ldi     1
+           str     rd
+           ldi     0
+           plo     r8
+           lbr     ty_byte
+ty_slow:   glo     re
+           sep     scall               ; DF = 1: the part is over
+           dw      ty_ch
+           lbdf    ty_done
+           ldi     high (tyst+1)       ; looking, not in a '#' line, not at a line's start: skip to its LF
+           phi     rd
+           ldi     low (tyst+1)
+           plo     rd
+           lda     rd
+           lbnz    ty_byte
+           lda     rd
+           lbnz    ty_byte
+           ldn     rd
+           lbnz    ty_byte
+           ldi     1
+           plo     r8
+           lbr     ty_byte
+ty_done:   sep     scall               ; registers back
+           dw      ltos_pop
+           lbr     chk_term
+; ty_ch - one byte (D) of the file: printed, or not
+ty_ch:     plo     re                  ; RE.0 = the byte
+           ldi     high (tyst+1)
+           phi     rd
+           ldi     low (tyst+1)
+           plo     rd                  ; RD -> mode
+           ldn     rd
+           xri     2
+           lbz     ty_out              ; the whole file: every byte
+           inc     rd                  ; RD -> '#' line
+           ldn     rd
+           lbnz    ty_inh
+           inc     rd                  ; RD -> line start
+           ldn     rd
+           lbz     ty_body
+           glo     re
+           xri     '#'
+           lbnz    ty_body
+           dec     rd                  ; a '#' starts a line: RD -> mode
+           dec     rd
+           ldn     rd
+           lbnz    ty_stop             ; printing: the next part starts, this one is over
+           inc     rd                  ; '#' line = 1
+           ldi     1
+           str     rd
+           inc     rd                  ; line start = 0
+           ldi     0
+           str     rd
+           inc     rd                  ; number = 0
+           str     rd
+           lbr     ty_ok
+ty_inh:    inc     rd                  ; in a '#' line: RD -> number
+           inc     rd
+           glo     re
+           xri     10
+           lbz     ty_hend             ; its end
+           glo     re                  ; a digit?
+           smi     '0'
+           lbnf    ty_ok
+           smi     10
+           lbdf    ty_ok
+           ldn     rd                  ; number = number * 10 + the digit
+           shl
+           str     r2
+           shl
+           shl
+           add
+           str     r2
+           glo     re
+           smi     '0'
+           add
+           str     rd
+           lbr     ty_ok
+ty_hend:   ldn     rd                  ; the '#' line ends: its number this part?
+           str     r2
+           ldi     high tyst
+           phi     rd
+           ldi     low tyst
+           plo     rd
+           lda     rd
+           xor
+           lbnz    ty_hn
+           ldi     1                   ; yes: printing from the next line
+           str     rd
+ty_hn:     inc     rd                  ; '#' line = 0
+           ldi     0
+           str     rd
+           inc     rd                  ; line start = 1
+           ldi     1
+           str     rd
+           lbr     ty_ok
+ty_body:   glo     re                  ; RD -> line start: 1 after a LF
+           xri     10
+           lbnz    ty_b0
+           ldi     1
+           lskp
+ty_b0:     ldi     0
+           str     rd
+           dec     rd                  ; RD -> mode
+           dec     rd
+           ldn     rd
+           lbz     ty_ok               ; still looking: not printed
+ty_out:    glo     re
+           sep     scall
+           dw      o_type
+ty_ok:     adi     0
+           sep     sret
+ty_stop:   smi     0
+           sep     sret
 
 ; LTOS: ltos_push / ltos_pop - R7 R8 R9 RA RB RC kept in ltsave while the kernel's calls (which use them) run;
 ; ltos_pop keeps D and DF (the result). Both use RD.
@@ -5220,6 +5499,7 @@ functable: db      ('+'+80h)           ; 0
            db      'BY',('E'+80h)      ; 43
            db      'SAV',('E'+80h)     ; 44
            db      'LOA',('D'+80h)     ; 45
+           db      'TYP',('E'+80h)     ; LTOS: 40 - TYPE
            db      0
 term:      db      0ffh
 crlf:      db      10,13,0
@@ -5267,6 +5547,47 @@ ltos_esc:  ldi     15h                 ; the UART's status
 esc_no:    adi     0
            sep     sret
 
+; LTOS: ltos_room - DF = 1 if the end of the program + this line (RB-RA) + 128 bytes for the heap is past MEMTOP
+;   (Rc/Basic stored any line, writing over LTOS's buffers and kernel once the program was too big)
+ltos_room: sep     scall               ; RF = the end of the program
+           dw      bas_end
+           glo     ra                  ; RF += RB - RA
+           str     r2
+           glo     rb
+           sm
+           str     r2
+           glo     rf
+           add
+           plo     rf
+           ghi     ra
+           str     r2
+           ghi     rb
+           smb
+           str     r2
+           ghi     rf
+           adc
+           phi     rf
+           glo     rf                  ; + 128 for the heap
+           adi     128
+           plo     rf
+           ghi     rf
+           adci    0
+           phi     rf
+           glo     rf                  ; DF = 1 if MEMTOP - RF borrows
+           sdi     low MEMTOP
+           ghi     rf
+           sdbi    high MEMTOP
+           lbdf    room_ok             ; no borrow: it fits
+           smi     0                   ; too big: DF = 1
+           sep     sret
+room_ok:   adi     0                   ; DF = 0
+           sep     sret
+ltos_full: ldi     0                   ; not running: no "in line"
+           plo     rc
+           phi     rc
+           ldi     ERR_NOMEM
+           lbr     error
+
 endrom:    equ     $
 
 
@@ -5291,6 +5612,8 @@ stack:     ds      1
 expstack:  ds      1
 fname11:   ds      11                  ; LTOS: a name for SAVE / LOAD
 ltsave:    ds      12                  ; LTOS: ltos_push's registers
+tyfile:    ds      40                  ; LTOS: TYPE's file (0: none yet)
+tyst:      ds      5                   ; LTOS: TYPE's part, mode (0 looking, 1 printing, 2 all), '#' line, line start, number
 basic:     ds      1
 LDROOM:    equ     MEMTOP-basic-100h   ; LTOS: LOAD takes a program up to this size (room for a little heap)
 

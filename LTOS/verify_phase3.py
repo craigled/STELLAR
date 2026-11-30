@@ -141,7 +141,7 @@ def main():
         if lfn_orphans(img): e.append('%d long-name pieces left without their file' % lfn_orphans(img))
         for w, c in (('Renamed.', 'REN TEST.BIN T2.BIN\r'), ('There is already a PROG.PRG', 'MV T2.BIN PROG.PRG\r'),
                      ('There is no file NOPE.BIN', 'REN NOPE.BIN N2.BIN\r'), ('Renamed.', 'REN ' + l1[0] + ' ONE.TXT\r'),
-                     ('Deleted.', 'RM BIG.BIN\r'), ('3 files match - delete them all? (Y/N) N', 'RM *.TXT\r'),
+                     ('Deleted.', 'RM BIG.BIN\r'), ('%d files match - delete them all? (Y/N) N' % (2 + len([x for x, _ in build.samples() if x[8:] == b'TXT'])), 'RM *.TXT\r'),
                      ('Deleted.', 'DEL ' + l1[1] + '\r'), ('No file matches.', 'RM DOCS\r'), ('No file matches.', 'RM NOPE.*\r'),
                      ('%d files match - delete them all? (Y/N) Y' % (len(build.system_files()) + 4), 'RM *.*\r')):
             if w not in out(t, c): e.append('%r: %r' % (c, out(t, c)[:150]))
