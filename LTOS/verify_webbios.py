@@ -12,6 +12,9 @@ same text on the terminal, the same card afterwards, and the same ending:
   * a STELLAR app (STELLAR.PRG loads the firmware, the app prints and halts; STELLAR's way back is F_BOOT, which
     loads the kernel again) and the prompt after it
   * MON: the ROM's monitor at $8003 (the web BIOS has none - both stop there)
+  * RCBASIC's BIOS calls (F_MUL16 F_DIV16 F_ATOI F_HEXIN F_UINTOUT F_INTOUT F_LTRIM F_ISALPHA F_ISALNUM F_IDNUM
+    F_FINDTKN F_INPUT), each called on both with the same registers and memory (about 650 cases): the same
+    registers back that RCBASIC uses, the same memory
 
     python3 LTOS/verify_webbios.py [-v]
 """
@@ -61,6 +64,61 @@ def run(cls, img, later, stop=0x8003):
     return st, b.text(), V.image(cf, 16384)
 
 
+def bios_call(cls, addr, regs, d=0, mem=None, keys=b''):
+    """A BIOS call on the simulated Elf2K: LDI d / ADI or SMI 0 (DF) / SEP R4 / DW addr / IDL at the monitor's
+    CALL stub, the registers and memory given -> D, DF, R7-RF, $6000-$61FF, what it printed."""
+    b = cls(V.CV.CF(sectors=64), keys=keys)
+    c, M = b.c, b.c.M
+    for a, bs in (mem or {}).items(): M[a:a + len(bs)] = bs
+    M[V.STUB:V.STUB + 8] = bytes([0xF8, d, 0xFC, 0x00, 0xD4, addr >> 8, addr & 0xFF, 0x00])
+    for r, v in regs.items(): c.R[r] = v
+    c.R[2] = 0x7EF0; c.X = 2; c.R[6] = V.STUB; c.R[3] = 0xFF3F; c.P = 3
+    st = b.run(20_000_000)
+    out = {'st': st, 'D': c.D, 'DF': c.DF, 'mem': bytes(M[0x6000:0x6200]), 'tty': b.text()}
+    for r in range(7, 16): out['R%X' % r] = c.R[r]
+    return out
+
+
+def bios_cases():
+    """(name, address, registers, memory, D, keys, what must match) - RCBASIC's calls."""
+    import random
+    rnd = random.Random(7)
+    def R(**kw):
+        b = {r: 0x1111 * r for r in range(7, 16)}
+        for k, v in kw.items(): b[int(k[1:], 16)] = v
+        return b
+    tab = (bytes([ord('+') | 0x80]) + b'<' + bytes([ord('=') | 0x80, ord('<') | 0x80]) + b'PRIN' + bytes([ord('T') | 0x80]) +
+           b'LE' + bytes([ord('T') | 0x80]) + b'GOT' + bytes([ord('O') | 0x80]) + b'T' + bytes([ord('O') | 0x80]) + b'LEN' +
+           bytes([ord('(') | 0x80]) + b'\0')
+    keep = ['R7', 'R8', 'R9', 'RA', 'RB', 'RC']
+    out = []
+    for a, b in [(1234, 56), (65535, 65535), (0, 5), (300, 300)] + [(rnd.randrange(65536), rnd.randrange(65536)) for _ in range(8)]:
+        out.append(('F_MUL16 %d*%d' % (a, b), 0xFF30, R(RF=a, RD=b), {}, 0, b'', ['RB', 'R7', 'R8', 'R9', 'RA']))
+    for a, b in ([(1234, 56), (65535, 7), (5, 9), (100, 0), (65535, 40000), (65535, 1), (40000, 65535), (0, 3)] +
+                 [(rnd.randrange(65536), rnd.randrange(1, 65536)) for _ in range(8)] + [(rnd.randrange(65536), rnd.randrange(1, 300)) for _ in range(6)]):
+        out.append(('F_DIV16 %d/%d' % (a, b), 0xFF33, R(RF=a, RD=b), {}, 0, b'', ['RB', 'RF', 'DF', 'D', 'R7', 'RA', 'RC']))
+    for t in [b'123 X', b'0', b'65535', b'-45', b'7A', b'', b'40000Z', b'99999', b'-', b'-X', b' 5'] + [str(rnd.randrange(70000)).encode() + b';' for _ in range(5)]:
+        out.append(('F_ATOI %r' % t, 0xFF5D, R(RF=0x6000), {0x6000: t + b'\0'}, 0, b'', ['RD', 'RF', 'DF'] + keep))
+    for t in [b'1F,', b'ffff', b'G', b'12345', b'aBcD)', b'0', b'']:
+        out.append(('F_HEXIN %r' % t, 0xFF45, R(RF=0x6000), {0x6000: t + b'\0'}, 0, b'', ['RD', 'RF', 'DF'] + keep))
+    for v in [0, 7, 10, 1234, 32767, 32768, 65535, 40000, 100, 9999] + [rnd.randrange(65536) for _ in range(6)]:
+        for n, a in (('F_UINTOUT', 0xFF60), ('F_INTOUT', 0xFF63)):
+            out.append(('%s %d' % (n, v), a, R(RF=0x6100, RD=v), {}, 0, b'', ['RF', 'RD', 'mem'] + keep))
+    for t in [b'   AB', b'X', b'\t Y', b'', b'  ', b' \t\t Q']:
+        out.append(('F_LTRIM %r' % t, 0xFF15, R(RF=0x6000), {0x6000: t + b'\0'}, 0, b'', ['RF', 'DF', 'RD', 'R7', 'RB', 'RC']))
+    for c in range(256):
+        out.append(('F_ISALPHA $%02X' % c, 0xFF72, R(), {}, c, b'', ['DF', 'D', 'R7', 'RD', 'RF']))
+        out.append(('F_ISALNUM $%02X' % c, 0xFF78, R(), {}, c, b'', ['DF', 'D', 'R7', 'RD', 'RF']))
+    for t in [b'12 ', b'$1F', b'0x', b'A1', b'-5', b'5A', b'9', b'1F ', b'1FH', b'12H', b'ABH', b'0', b'12;', b'12A', b'1fh',
+              b'12h ', b'', b' 1', b'12.5', b'7H7', b'3[', b'3{', b'10G', b'0FFH', b'99E', b'9E2', b'1E)']:
+        out.append(('F_IDNUM %r' % t, 0xFF7B, R(RF=0x6000), {0x6000: t + b'\0'}, 0, b'', ['DF', 'RF', 'RD', 'R7', 'RB', 'RC', 'D?']))
+    for t in [b'PRINT X', b'LET', b'GOTOX', b'print', b'LETTER', b'XYZ', b'PR', b'<=3', b'<3', b'+', b'LEN(A$)', b'TO 5', b'TOP', b'', b'Print', b'GO', b'<']:
+        out.append(('F_FINDTKN %r' % t, 0xFF6F, R(RF=0x6000, R7=0x6100), {0x6000: t + b'\0', 0x6100: tab}, 0, b'', ['DF', 'D', 'RF', 'R7', 'RD', 'RC', 'RB']))
+    for k in [b'HELLO\r', b'AB\x08C\r', b'\x08\x08X\r', b'AB\x03', b'x' * 300 + b'\r', b'\r', b'A\tB\r']:
+        out.append(('F_INPUT %r' % k[:12], 0xFF0F, R(RF=0x6000, RE=0x0100), {}, 0, k, ['DF', 'RF', 'RC', 'RD', 'mem', 'tty', 'R7', 'RB']))
+    return out
+
+
 def main():
     ok = True
     kimg, ksyms = build.kernel()
@@ -86,6 +144,15 @@ def main():
         else: P = 'LTOS> '
     later.insert(3, ('LTOS> ', b'HELP\r')); later.insert(4, ('-- more', b'q'))
     later.append(('LTOS> ', b'MON\r'))
+    e = []
+    cases = bios_cases()
+    for name, addr, regs, mem, d, keys, want in cases:
+        a = bios_call(V.Elf2K, addr, dict(regs), d, mem, keys); w = bios_call(WebElf2K, addr, dict(regs), d, mem, keys)
+        want = [k for k in want if k != 'D?'] + (['D'] if 'D?' in want and not a['DF'] else [])   # (D: only for a number)
+        bad = [k for k in want if a[k] != w[k]] + (['the ending'] if a['st'] != w['st'] else [])
+        if bad: e.append('%s: %s' % (name, ', '.join(bad)))
+    report('RCBASIC\'s BIOS calls, %d cases on the ROM and on the web BIOS: the same results' % len(cases), e[:12])
+
     rom = run(V.Elf2K, img, list(later))
     web = run(WebElf2K, img, list(later))
     e = []
