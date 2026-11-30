@@ -76,6 +76,7 @@ OFFICE
   LTWRITER   Lite-Writer 3, for documents longer than memory
   NANO       a small full-screen editor in 1802 code
   CONTACTS   an address book
+  TODO       a to-do list: due dates, urgent ones first, overdue shown
   CAL        a calendar, as Unix cal lays it out
   TIMER      a countdown: as text or a big clock; an alarm at the end
   CALC5 CALC8   pocket calculators (STELLAR)
