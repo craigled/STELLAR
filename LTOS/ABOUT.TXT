@@ -43,6 +43,7 @@ WHERE THINGS ARE ON THE CARD
   /BASIC        games for RCBASIC (Werewolves' text in the .BTX files)
   /MUSIC        tunes for PLAY
   /BIBLE        the verses MEMVERSE picks from
+  /DOCS         CHRISTMS.TXT: Dickens' A Christmas Carol, Stave 1 - try LTWRITER or NANO
   /TRASH        what DELETE moved there (EMPTY empties it)
 
 A name typed alone is looked for in the folder you are in, then in /BIN

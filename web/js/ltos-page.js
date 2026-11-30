@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var V = '210';                                    // the ?v= the card is fetched with
+  var V = '211';                                    // the ?v= the card is fetched with
   var KEY = null;                                   // what saved changes are kept under: this card's fingerprint
   var ELF2K = 170000;                               // 1802 instructions a second on Craig's 3 MHz Elf2K
   var CPS = 375000;                                 // its machine cycles a second (3 MHz / 8)
@@ -26,8 +26,8 @@
     ['DEMO you', 'DEMO.SH: functions, loops, case, $( )'],
     ['SH -x TEST', 'each line shown as it runs'],
     ['CAL', 'a calendar, as Unix cal lays it out: this month, today reversed; CAL 2026 a year; CAL 9 1752 the month with 11 days gone'],
-    ['LTWRITER DOCS/BOOK.TXT', 'Lite-Writer 3: a 20 KB file, a part at a time (Ctrl-N, Ctrl-P)'],
-    ['NANO DOCS/BOOK.TXT', 'NANO: a small editor in 1802 code - long lines wrapped, Shift+arrow selects (Ctrl-G: every key)'],
+    ['LTWRITER DOCS/CHRISTMS.TXT', 'Lite-Writer 3: A Christmas Carol (Stave 1, 36 KB), a part at a time (Ctrl-N, Ctrl-P)'],
+    ['NANO DOCS/CHRISTMS.TXT', 'NANO: a small editor in 1802 code - Dickens\' long paragraphs wrapped, Shift+arrow selects (Ctrl-G: every key)'],
     ['LTCALC DOCS/BUDGET', 'LTCALC: a small spreadsheet in 1802 code; change a number and watch the totals'],
     ['PLAY -s 3 /MUSIC/ODE', 'music on Q: press Sound first - it sets the clock to Elf2K (-s 3: this Elf2K runs at 3 MHz). Also TWINKLE, GRACE, CHIMES; HELP PLAY'],
     ['COSMO', 'COSMO KID: a platform game in 1802 code - arrows move, Up or Space jumps, Esc quits (Sound on: Q\u2019s tunes)'],
