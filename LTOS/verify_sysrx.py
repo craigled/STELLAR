@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
 """SYSRX and elfser.py system on the simulated Elf2K: a card fresh from the installer (F and INSTALL2), MKDIR /BIN,
-MKDIR /MUSIC /SRC /BASIC, then LTOS-ALL.PAK: every program in /BIN, PLAY's songs in /MUSIC, the Stellar C examples in /SRC (in the
+MKDIR /MUSIC /SRC /BASIC, then LTOS-ALL.PAK: every program (and CC.LIB) in /BIN, PLAY's songs in /MUSIC, the Stellar C examples in /SRC (in the
 root on a card without them),
 the rest in the root, byte for byte; fsck clean; programs run. Over a card
 that has them already. Damaged frames, a lost ACK, and a sender that stops.
@@ -34,7 +34,7 @@ def main():
     want = {}
     for name, d in build.samples() + build.songs() + build.srcfiles() + build.basfiles():
         f = name[:8].decode().strip() + '.' + name[8:].decode().strip()
-        want[('BIN/' if name[8:] in (b'PRG', b'STL', b'OVL') else 'MUSIC/' if name[8:] == b'MUS' else
+        want[('BIN/' if name[8:] in (b'PRG', b'STL', b'OVL', b'LIB') else 'MUSIC/' if name[8:] == b'MUS' else
               'SRC/' if name[8:] == b'SC ' else 'BASIC/' if name[8:] in (b'BAS', b'BTX') else '') + f] = d
     assert any(k.startswith('MUSIC/') for k in want), 'no songs in LTOS-ALL.PAK'
     assert any(k.startswith('SRC/') for k in want), 'no Stellar C examples in LTOS-ALL.PAK'
@@ -67,10 +67,11 @@ def main():
     report('A fresh card: %d files from one LTOS-ALL.PAK' % len(want), e)
 
     e = []
-    u, st, t, img2 = go(img, first=b'\r')
+    old, _ = P2.mac(img, lambda m: open(os.path.join(m, 'BIN', 'CC.LIB'), 'wb').write(b';@OLD\r\n' * 300))   # an older CC.LIB
+    u, st, t, img2 = go(old, first=b'\r')
     if u.result is not True or 'NOT saved' in t: e.append('%r %r' % (u.result, t[-200:]))
     check(img2, e)
-    report('Again over the same card: every file replaced', e)
+    report('Again over the same card: every file replaced (an older /BIN/CC.LIB too)', e)
 
     e = []
     def sendf(k, d): return bytes([d[0] ^ 0x40]) + d[1:] if k in (5, 40) and len(d) > 100 else (d[:300] if k == 70 and len(d) > 100 else d)

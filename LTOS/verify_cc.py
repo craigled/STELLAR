@@ -164,7 +164,7 @@ def chain():
     def put(m):
         b = os.path.join(m, 'BIN'); os.makedirs(b, exist_ok=True)
         for p in ('CC', 'ASM', 'CD'): open(os.path.join(b, p + '.PRG'), 'wb').write(build.prg(p.lower()))
-        open(os.path.join(m, 'CC.LIB'), 'wb').write(open(os.path.join(HERE, 'cc.lib'), 'rb').read())   # (the root: SYSRX's place)
+        open(os.path.join(m, 'CC.LIB'), 'wb').write(open(os.path.join(HERE, 'cc.lib'), 'rb').read())   # (the root: where CC looks after /BIN)
         os.makedirs(os.path.join(m, 'BIBLE'), exist_ok=True)
         open(os.path.join(m, 'BIBLE', 'MEMVERSE.TXT'), 'wb').write(MVFILE)
         d = os.path.join(m, 'SRC'); os.mkdir(d)
