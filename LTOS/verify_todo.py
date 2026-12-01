@@ -22,6 +22,13 @@ LONG = 'This task has far more words in it than TODO keeps for one task, so the 
 ODD = (b'no box task\r\n\r\n   \t  \r\n[X] 2026-01-01 ! old one\r\n[ ]\t2026-12-24   !   tabs and spaces   \r\n'
        b'!important not urgent\nTake bins out\n[*] done star\n2026-13-01 not a date\n[ ] ' + LONG.encode() +
        b'\n[x]\nlast line no newline')
+# the list as it is before TODO -d 2, numbered; then what each when shows (the overdue first), today Monday 2026-11-30
+LN = {1: '  1 [ ] 2026-12-01 ! Ring the bank', 2: '  2 [ ] 2026-11-20   Pay the gas bill  (overdue)',
+      3: '  3 [ ] 2026-11-30   Water the plants  (today)', 4: '  4 [ ] 2026-12-03   Post the parcel',
+      5: '  5 [ ] 2026-12-25   Christmas dinner', 6: '  6 [ ] 2027-01-05   Return library books'}
+WHEN = [('TODO -l today', [2, 3]), ('TODO -l TOMORROW', [2, 1]), ('TODO -l week', [2, 1, 3, 4]),
+        ('TODO -l nextweek', [2]), ('TODO -l overdue', [2]), ('TODO -l month', [2, 3]), ('TODO -l +30', [2, 1, 3, 4, 5]),
+        ('TODO -l 12-01 12-24', [2, 1, 4]), ('TODO -l 2027-01-05', [2, 6]), ('TODO -l t', [2, 3])]
 FULL = L(*['[ ] task %02d' % k for k in range(50)])
 TOOMANY = L(*['[ ] task %02d' % k for k in range(51)])
 
@@ -51,12 +58,13 @@ def main():
     P = 'LTOS> '
     cmds1 = ['TODO -l', 'TODO Buy stamps', 'TODO -u -t 2026-12-01 Ring the bank', 'TODO -t t Water the plants',
              'TODO -t 2026/11/20 Pay the gas bill', 'TODO -t +3 Post the parcel', 'TODO -t 12-25 Christmas dinner',
-             'TODO -t 01-05 Return library books', 'TODO -l', 'TODO -d 2', 'TODO -l > L.TXT', 'TODO -d 7',
+             'TODO -t 01-05 Return library books', 'TODO -l'] + [c for c, w in WHEN] + ['TODO -d 2', 'TODO -l > L.TXT', 'TODO -d 7',
              'TODO -t 2026-02-29 Leap', 'TODO -t today2 x', 'TODO -r 99', 'TODO -x', 'TODO -u', 'TODO -b SHOP Milk',
-             'TODO -b /SHOP.TXT -l']
+             'TODO -b /SHOP.TXT -l', 'TODO -l someday', 'TODO -b SHOP -l today']
     later = [(P, c.encode() + b'\r') for c in cmds1]
     keys = (b'\x1b[B' + b' ' + b'a' + b'Fix the Q LED\r' + b'\r' + b'u' + b't' + b'+1\r' + b'e' + b'\x08\x7f\x08' +
-            b'LEDs\r' + b'\x1b[B' + b'd' + b'y' + b't' + b'\x08' * 10 + b'\r' + b'\x1b')
+            b'LEDs\r' + b'\x1b[B' + b'd' + b'y' + b't' + b'\x08' * 10 + b'\r' + b'f' + b'someday\r' + b'\x08' * 7 +
+            b'week\r' + b'\x1b')
     later += [(P, b'TODO\r'), ('Esc quit', keys)]
     cmds2 = ['TODO -c', 'TODO -c', 'TODO -r 1', 'TODO -b ODD -l', 'TODO -b ODD -c', 'TODO -b FULL x', 'TODO -b TOOMANY -l']
     later += [(P, c.encode() + b'\r') for c in cmds2]
@@ -106,8 +114,12 @@ def main():
             '  7 [ ]              Buy stamps\n'
             '7 to do, 0 done, 1 overdue.\n')
     if body != want or rc != 0: e.append('-l: %r' % body)
+    for cmd, want in WHEN:
+        c, body, rc = seg(cmd)
+        w = ''.join(LN[k] + '\n' for k in want) + '%d due then; 7 to do, 0 done, 1 overdue.\n' % len(want)
+        if body != w or rc != 0: e.append('%s: %r %r' % (cmd, body, rc))
     report('add: -u, -t YYYY-MM-DD / YYYY/MM/DD, T, +3, MM-DD (12-25 this year, 01-05 next); -l in order, numbered, '
-           '(today) (overdue), the counts', e)
+           '(today) (overdue), the counts; -l today tomorrow week nextweek overdue month +30, two dates, one', e)
 
     e = []
     c, body, rc = seg('TODO -d 2')
@@ -121,6 +133,10 @@ def main():
         if not body.startswith('Not a date') or rc != 1: e.append('%s: %r %r' % (cmd, body, rc))
     c, body, rc = seg('TODO -r 99')
     if not body.startswith('There is no such task') or rc != 1: e.append('-r 99: %r %r' % (body, rc))
+    c, body, rc = seg('TODO -l someday')
+    if not body.startswith('When? today') or rc != 1: e.append('-l someday: %r %r' % (body, rc))
+    c, body, rc = seg('TODO -b SHOP -l today')
+    if body != 'Nothing due then. 1 to do, 0 done.\n' or rc != 1: e.append('SHOP -l today: %r %r' % (body, rc))
     for cmd in ('TODO -x', 'TODO -u'):
         c, body, rc = seg(cmd)
         if not body.startswith('Usage:') or rc != 1: e.append('%s: %r %r' % (cmd, body, rc))
@@ -135,6 +151,8 @@ def main():
     if '\x1b[7m TODO \x1b[0m  /TODO.TXT   6 to do, 1 done' not in scr: e.append('the top line: %r' % plain(scr)[:300])
     if 'Monday 2026-11-30' not in scr: e.append('no date on the top line')
     if '\x1b[1m2026-11-30\x1b[0m' not in scr: e.append('today not bold: %r' % scr[:600])
+    if 'Try: today' not in scr or '  Showing: \x1b[1mweek\x1b[0m   (F and Enter: all)' not in scr:
+        e.append('F: %r' % plain(scr)[-600:])
     if 'Saved /TODO.TXT: 5 to do, 2 done.' not in scr: e.append('the end: %r' % plain(scr)[-300:])
     c, body, rc = seg('TODO -c')
     if body != 'Cleared 2 done tasks.\n' or rc != 0: e.append('-c: %r %r' % (body, rc))
@@ -142,7 +160,7 @@ def main():
     if body != 'No done tasks to clear.\n' or rc != 0: e.append('-c again: %r %r' % (body, rc))
     c, body, rc = seg('TODO -r 1')
     if body != 'Removed: Ring the bank\n' or rc != 0: e.append('-r 1: %r %r' % (body, rc))
-    report('the screen: the top line (counts, Monday 2026-11-30), today bold, Esc saves; -c twice, -r 1', e)
+    report('the screen: the top line (counts, Monday 2026-11-30), today bold, F someday (asked again) then week, Esc saves; -c twice, -r 1', e)
 
     e = []
     c, body, rc = seg('TODO -b ODD -l')
@@ -193,7 +211,8 @@ def main():
     report('the lists byte for byte: /TODO.TXT after the screen, -c and -r; L.TXT; /SHOP.TXT; ODD.TXT tidied by -c; '
            'FULL and TOOMANY untouched; fsck', e)
     e = []
-    nc = ['TODO -b NC -t t x', 'TODO -b NC -t +1 x', 'TODO -b NC -t 12-01 x', 'TODO -b NC -t 2020-01-01 Old', 'TODO -b NC -l']
+    nc = ['TODO -b NC -t t x', 'TODO -b NC -t +1 x', 'TODO -b NC -t 12-01 x', 'TODO -b NC -t 2020-01-01 Old', 'TODO -b NC -l',
+          'TODO -b NC -l week', 'TODO -b NC -l 2020-01-01']
     b = V.Elf2K(cf, keys=b'', later=[(P, c.encode() + b'\r') for c in nc] + [(P, b'MON\r')])
     b.rtc = lambda r: 0xFF                              # no clock card: the bus reads $FF
     s = b.boot_rom(10_000_000_000)
@@ -203,7 +222,26 @@ def main():
     for c in nc[:3]:
         if not pp.get(c, '').startswith('Not a date'): e.append('%s: %r' % (c, pp.get(c)))
     if pp.get('TODO -b NC -l') != '  1 [ ] 2020-01-01   Old\n1 to do, 0 done.\n': e.append('-l: %r' % pp.get('TODO -b NC -l'))
+    if not pp.get('TODO -b NC -l week', '').startswith('When?'): e.append('-l week: %r' % pp.get('TODO -b NC -l week'))
+    if pp.get('TODO -b NC -l 2020-01-01') != '  1 [ ] 2020-01-01   Old\n1 due then; 1 to do, 0 done.\n':
+        e.append('-l 2020-01-01: %r' % pp.get('TODO -b NC -l 2020-01-01'))
     report('no clock: T, +n and MM-DD are not dates, YYYY-MM-DD is; nothing overdue', e)
+    e = []                                              # a Sunday: week is today alone, nextweek Monday to Sunday
+    sun = ['TODO -b SU -t 12-06 a', 'TODO -b SU -t 12-07 b', 'TODO -b SU -t 12-13 c', 'TODO -b SU -t 12-14 d',
+           'TODO -b SU -t 12-31 e', 'TODO -b SU -t 2027-01-01 f']
+    ask = {'TODO -b SU -l week': 'a', 'TODO -b SU -l nextweek': 'bc', 'TODO -b SU -l tomorrow': 'b',
+           'TODO -b SU -l month': 'abcde', 'TODO -b SU -l +25': 'abcde', 'TODO -b SU -l +26': 'abcdef'}
+    b = V.Elf2K(cf, keys=b'', later=[(P, c.encode() + b'\r') for c in sun + list(ask)] + [(P, b'MON\r')])
+    b.rtc = P3.clock(26, 12, 6)
+    s = b.boot_rom(10_000_000_000)
+    raw = b.text().replace('\r', '')
+    pp = dict((p.split('\n', 1)[0], p.split('\n', 1)[1]) for p in re.split(r'(?m)^LTOS> ', raw)[1:] if '\n' in p)
+    if s != 'stop': e.append('the end: %s' % s)
+    for c, w in ask.items():
+        got = ''.join(re.findall(r'(?m)^ +\d+ \[ \] \d{4}-\d\d-\d\d   (\w)', pp.get(c, '')))
+        if got != w: e.append('%s: %r, want %r (%r)' % (c, got, w, pp.get(c)))
+    report('a Sunday (2026-12-06): week = today, nextweek 12-07 to 12-13, tomorrow, month to the 31st, +25 / +26 '
+           'across the year', e)
     print('\nTODO: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok
 

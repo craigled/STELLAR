@@ -441,14 +441,15 @@ matches. What a search shows is in the same form: CONTACTS LONDON > L.TXT
 makes a smaller book. Any size: it is read and written a sector at a time.
 A contact over 3,840 bytes is kept as it is but not searched.
 @TODO A to-do list
-Usage:  TODO [-b file] [-u] [-t date] [text] | -l | -d n | -r n | -c
+Usage:  TODO [-b file] [-u] [-t date] [text] | -l [when] | -d n | -r n | -c
 
-  TODO              the list on the screen: Space done, A add, E edit,
-                    T date, U urgent, D remove, C clear done, Esc quit
-  TODO [-u] [-t date] text   add one (-u urgent)    TODO -l   numbered
-  TODO -d 3 / -r 3 / -c      3 done / 3 removed / clear the done ones
-Dates: 2026-12-05, 12-05, T (today), +3. The list: /TODO.TXT (-b another),
-"[ ] 2026-12-05 ! text" a line, urgent first, then by date; 50 at most.
+  TODO              on the screen: Space done, A add, E edit, T date,
+                    U urgent, D remove, C clear, F show when, Esc
+  TODO -u -t +2 Ring the bank   add one: -u urgent, -t due date
+  TODO -l [when]    numbered; when: today tomorrow week nextweek month
+                    overdue, +7 (next 7 days), a date, or two (from-to)
+  TODO -d 3 / -r 3 / -c      3 done / 3 removed / clear done ones
+Dates: 2026-12-05, 12-05, T, +3. The list: /TODO.TXT, urgent first.
 @RUNNING A man on the move, in 1802 code
 Usage:  RUNNING
 
