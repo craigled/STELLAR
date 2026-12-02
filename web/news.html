@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=215">
+<link rel="stylesheet" href="css/site.css?v=216">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,14 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">2 Dec</span><div><span class="k">app</span><strong>LTPLAN</strong>: a project planner in 1802
+      code that works with TODO. A project holds up to 40 tasks, each with a status, a due date, a start date and
+      the tasks it comes after; <code>LTPLAN</code> shows every project with a progress bar, <code>L</code> draws a
+      project's timeline in days or weeks, and <code>LTPLAN -r XMAS</code> reports what is late, ready and waiting.
+      Only tasks that are ready to start go into TODO's list, as <code>XMAS/3: Order the turkey</code>; tick one
+      there and LTPLAN marks it done, so the next ones appear. Finished projects archive to
+      <code>/PLANS/DONE</code>, and <code>LTPLAN -t</code> makes a new project from an old one with every date
+      moved on. Five example projects come in <code>/PLANS</code>. In <code>/BIN/OFFICE</code>.</div></li>
     <li><span class="d">1 Dec</span><div><span class="k">app</span><strong>TODO: what is due when</strong>.
       <code>TODO -l today</code>, <code>tomorrow</code>, <code>week</code> (today to Sunday), <code>nextweek</code>,
       <code>month</code>, <code>overdue</code>, <code>+7</code> (the next seven days), a date, or two dates for
@@ -254,6 +262,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=215"></script>
+<script src="js/nav.js?v=216"></script>
 </body>
 </html>

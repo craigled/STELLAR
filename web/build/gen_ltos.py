@@ -65,7 +65,7 @@ Some things to try:
   SORT -n -r DOCS/SALES.TXT    SORT, UNIQ, WC, GREP ... - HELP has them all
   RAWK '{ s += $2 } END { print s }' DOCS/SALES.TXT
   PLAY -s 3 /MUSIC/ODE      music on Q: press Sound, clock Elf2K (3 MHz)
-  CONTACTS          an address book        SC PRIMES      Tiny Stellar C
+  CONTACTS  an address book   LTPLAN  a planner   SC PRIMES  Tiny Stellar C
   CC /SRC/MEMV, then ASM /SRC/MEMV   C compiled on the 1802
   ECHO hello > HI.TXT ; TYPE HI.TXT ; FSCK
 Changes you make stay in this browser. "Restore the card" puts every file back.
@@ -136,6 +136,9 @@ def add_files(m):
     open(os.path.join(m, 'DOCS', 'SALES.TXT'), 'wb').write(SALES)
     open(os.path.join(m, 'DOCS', 'BOOK.TXT'), 'wb').write(BOOK)
     shutil.copyfile(os.path.join(LTOS, 'docs', 'CHRISTMS.TXT'), os.path.join(m, 'DOCS', 'CHRISTMS.TXT'))   # A Christmas Carol
+    os.makedirs(os.path.join(m, 'PLANS'), exist_ok=True)              # LTPLAN's example projects
+    for f in sorted(os.listdir(os.path.join(LTOS, 'plans'))):
+        if f.upper().endswith('.PLN'): shutil.copyfile(os.path.join(LTOS, 'plans', f), os.path.join(m, 'PLANS', f.upper()))
     open(os.path.join(m, 'DOCS', 'BUDGET.CLC'), 'wb').write(BUDGET)
     sys.path.insert(0, os.path.join(WORK, 'tools'))                   # the card layout template (LTOS/layout.txt):
     import card_layout                                                #  /BIN/GAMES, /BIN/OFFICE, /BIN/SYSTEM ...

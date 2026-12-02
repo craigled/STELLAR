@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  var V = '?v=215';
+  var V = '?v=216';
   var PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.29.3/full/';
   var DRAFT = 'stellarc-draft';
 

@@ -450,6 +450,23 @@ Usage:  TODO [-b file] [-u] [-t date] [text] | -l [when] | -d n | -r n | -c
                     overdue, +7 (next 7 days), a date, or two (from-to)
   TODO -d 3 / -r 3 / -c      3 done / 3 removed / clear done ones
 Dates: 2026-12-05, 12-05, T, +3. The list: /TODO.TXT, urgent first.
+@LTPLAN,LTPSYNC A planner: projects, their tasks, and TODO
+Usage:  LTPLAN [NAME] | -n NAME [title] | -l [NAME] | -d NAME n | -c NAME
+        -r NAME | -a NAME | -t OLD NEW [date] | -s
+
+  LTPLAN            the projects: progress bars; Enter open, N new,
+                    S status, R report, A archive, Y sync, Esc quit
+  LTPLAN XMAS       a project's tasks: Space next status ([ ] [~] [x])
+                    W waiting [?], A add, E edit, T due, S start, U urgent,
+                    M milestone, P comes after, D remove, H title, L timeline
+  LTPLAN -c XMAS    the timeline as text (days, or weeks if it is long)
+  LTPLAN -r XMAS    a report: late, ready now, waiting, done
+  LTPLAN -a XMAS    archive a finished one into /PLANS/DONE
+  LTPLAN -t XMAS XMAS27 2027-11-20   a copy, its dates moved on
+A project is /PLANS/NAME.PLN, plain text: 20 projects, 40 tasks each.
+Only ready tasks (all the tasks they come after done) go into TODO, as
+"XMAS/3: text". Tick one in TODO and LTPLAN marks it done: LTPSYNC
+(LTPLAN -s, Y, and on leaving LTPLAN after a change) keeps them in step.
 @RUNNING A man on the move, in 1802 code
 Usage:  RUNNING
 

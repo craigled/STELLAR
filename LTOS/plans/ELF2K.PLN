@@ -1,0 +1,11 @@
+PROJECT: Build an Elf2K kit
+STATUS: active
+ENDS: 2027-02-28
+NOTE: from the parts list to LTOS on its card
+1 [ ] 2026-12-10 Order the kit and the parts
+2 [ ] 2027-01-08 <1 Solder the board
+3 [ ] 2027-01-15 <2 Fit the CF card adapter
+4 [ ] 2027-01-22 <2 Program the EPROM
+5 [ ] 2027-01-25 <3,4 * First boot
+6 [ ] 2027-02-15 <5 Install LTOS on the card
+7 [ ] 2027-02-28 <6 Write it up for the club

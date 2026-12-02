@@ -1,0 +1,12 @@
+PROJECT: Christmas 2026
+STATUS: active
+ENDS: 2026-12-25
+NOTE: cards, presents and the dinner
+1 [x] 2026-11-28 =2026-11-27 Write the card list
+2 [~] 2026-12-08 <1 Buy and post the cards
+3 [ ] 2026-12-12 ! Order the turkey
+4 [ ] 2026-12-18 Buy the presents
+5 [ ] 2026-12-21 <4 Wrap the presents
+6 [ ] 2026-12-20 Carol service rota
+7 [ ] 2026-12-24 <3 Collect the turkey
+8 [ ] 2026-12-25 <5,7 * Christmas Day

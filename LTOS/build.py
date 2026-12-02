@@ -111,7 +111,7 @@ def help_list():
 
 
 def help_dats(most=13200):
-    """HELP.HLP, HELP2.HLP, HELP3.HLP (and HELP4.HLP): the records split where one starts, each ending with a 0 - so each fits in
+    """HELP.HLP, HELP2.HLP ... HELP5.HLP: the records split where one starts, each ending with a 0 - so each fits in
     one part of LTOS-SYSTEM, and in memory: HELP.PRG holds one at a time (the next once it reaches one's end).
     most: RECV takes 13,312 bytes a file ($3800-$6BFF), HELP.PRG 14,216 ($3478-$6BFF); 12,500 since HELP LC
     (2026-11-23: at 12,000 the records' cuts needed a fifth part); 13,000 since HELP CC (2026-11-28); 13,200 since TYPE in HELP BASICLANG (2026-11-30)."""
@@ -122,7 +122,7 @@ def help_dats(most=13200):
         cut = max(i for i in starts if i <= at + most - 1)
         assert cut > at, 'a help record is too big'
         parts.append(b[at:cut] + b'\0'); at = cut
-    assert len(parts) <= 4, 'the help needs a HELP5.HLP (HELP.PRG reads 4 parts at most)'
+    assert len(parts) <= 5, 'the help needs a HELP6.HLP (HELP.PRG reads 5 parts at most; 5 since LTPLAN, 2026-12-02)'
     return [((b'HELP%-4sHLP' % (b'' if k == 0 else str(k + 1).encode())), p) for k, p in enumerate(parts)]
 
 
@@ -175,6 +175,23 @@ def lc_ovl():
         m, sy = assemble(nm)
         room = syms['OVLA'] + syms['OVSECS'] * 512
         assert sy['OVEND'] <= room, '%s runs to $%04X, past $%04X' % (nm, sy['OVEND'], room)
+        parts.append(bytes(m.get(a, 0) for a in range(syms['OVLA'], sy['OVEND'])))
+    return parts
+
+
+def ltplan_ovl():
+    """LTPLAN's parts: LTPLAN0.OVL the overview (ltplanov0.asm), assembled at OVLA with LTPLAN.PRG's names
+    (out/ltplansyms.inc, from ltplan.asm's listing: every name it makes, its own EQUs too). -> [bytes]"""
+    mem, syms = assemble('ltplan')
+    skip = set(re.findall(r'^([A-Z_][A-Z0-9_]*)\s+EQU\b', open(os.path.join(HERE, 'ltos.inc')).read() +
+                          open(os.path.join(HERE, 'kapi.inc')).read() + open(os.path.join(OUT, 'ksyms.inc')).read(), re.M))
+    lines = ['%-10s EQU     0%04XH' % (n, v) for n, v in sorted(syms.items()) if n not in skip and not n.startswith('KS_')]
+    open(os.path.join(OUT, 'ltplansyms.inc'), 'w').write("; out/ltplansyms.inc - LTPLAN.PRG's names for its parts (build.py ltplan_ovl)\n" + '\n'.join(lines) + '\n')
+    parts = []
+    for nm in ('ltplanov0', 'ltplanov1', 'ltplanov2', 'ltplanov3'):
+        m, sy = assemble(nm)
+        top = syms['OVTOP'] if nm == 'ltplanov0' else syms['FBTOP']    # the overview: no project open; the rest: its tasks kept
+        assert sy['OVEND'] <= top, '%s runs to $%04X, past $%04X' % (nm, sy['OVEND'], top)
         parts.append(bytes(m.get(a, 0) for a in range(syms['OVLA'], sy['OVEND'])))
     return parts
 
@@ -284,7 +301,7 @@ def samples():
             (b'ECHO    PRG', prg('echo')), (b'CAT     PRG', prg('cat')), (b'HEAD    PRG', prg('head')), (b'TAIL    PRG', prg('tail')), (b'TOUCH   PRG', prg('touch')), (b'SH      PRG', prg('sh')), (b'EROFF   PRG', prg('eroff')), (b'PWD     PRG', prg('pwd')), (b'SORT    PRG', prg('sort')), (b'UNIQ    PRG', prg('uniq')),
             (b'ATTACH  PRG', prg('attach')), (b'HELP    PRG', prg('help')), (b'NANO    PRG', prg('enano')), (b'NANO    OVL', enano_ovl()),
             (b'GETSTR  PRG', prg('getstr')), (b'FETCH   PRG', prg('fetch')), (b'POS     PRG', prg('pos')),
-            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PLAY    PRG', prg('play')), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + help_dats()
+            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PLAY    PRG', prg('play')), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + help_dats()
 
 
 def stl_of(lst):
