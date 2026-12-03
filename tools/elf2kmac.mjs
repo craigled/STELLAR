@@ -59,6 +59,10 @@ for (let l = 0; l < sectors; l++) {
 
 // ---- the terminal: what the 1802 sends goes to stdout; the keys typed here go to its UART
 const out = [];
+const TTY = process.stdout.isTTY;          // into a file or a pipe: Mac line ends (LF), no screen codes at the end
+process.stdout.on('error', () => process.exit(0));      // (piped into head and such: it stopped reading)
+const write = process.stdout.write.bind(process.stdout);
+process.stdout.write = d => write(TTY ? d : Buffer.from(Buffer.from(d).toString('latin1').replace(/\r/g, ''), 'latin1'));
 const m = new E.Machine({ bios, firmware, sectors, card: map, onOutput: b => out.push(b) });
 let shown = command ? 'boot' : 'all';      // boot: nothing shown until the command runs; then all; done: leaving
 let text = '';                             // (one command: the recent output, to see the prompt)
@@ -94,7 +98,7 @@ let held = '';
 function leave(code) {
   shown = 'done';
   if (process.stdin.isTTY) process.stdin.setRawMode(false);
-  process.stdout.write('\x1b[0m\x1b[?25h');          // plain text and the cursor back, whatever the program left
+  if (TTY) process.stdout.write('\x1b[0m\x1b[?25h');          // plain text and the cursor back, whatever the program left
   process.exit(code);
 }
 
