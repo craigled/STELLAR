@@ -1,0 +1,125 @@
+#!/usr/bin/env node
+// Copyright (C) 2026 Craig Ledbetter
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// tools/elf2kmac.mjs - LTOS's own programs, run in Terminal on a Mac (or Linux): the web demo's Elf2K (web/js/elf2k.js,
+// the same 1802 code as the real one) with its serial port joined to this terminal, booting from a card image here.
+//
+//   node tools/elf2kmac.mjs                     the LTOS prompt (Ctrl-] leaves, back to the Mac)
+//   node tools/elf2kmac.mjs LTPLAN XMAS         that one command, then back to the Mac when it ends
+//   options: --card FILE   the card image (default ~/Elf2K-Mac/card.img: a raw LTOS card, as Emma 02's)
+//            --speed N     N times the Elf2K (3 MHz) - default 20; 0: as fast as this Mac goes
+//
+// Everything the program writes goes straight into the card image (a sector at a time, as it is written), so
+// nothing is lost if Terminal is closed. The Mac's clock is the Elf2K's clock.
+import { readFileSync, openSync, writeSync, fstatSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { homedir } from 'node:os';
+
+const require = createRequire(import.meta.url);
+const HERE = dirname(fileURLToPath(import.meta.url));
+const JS = join(HERE, '..', 'web', 'js');
+const E = require(join(JS, 'elf2k.js'));
+const firmware = require(join(JS, 'firmware-0061-37.js'));
+const bios = Uint8Array.from(Buffer.from(/LTOS_WEBBIOS = "([^"]+)"/.exec(readFileSync(join(JS, 'webbios.js'), 'utf8'))[1], 'base64'));
+
+// ---- the command line
+const args = process.argv.slice(2);
+let cardPath = join(homedir(), 'Elf2K-Mac', 'card.img'), speed = 20;
+const words = [];
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--card') cardPath = args[++i];
+  else if (args[i] === '--speed') speed = Number(args[++i]);
+  else words.push(args[i]);
+}
+const command = words.join(' ');
+if (!existsSync(cardPath)) {
+  console.error(`No card image at ${cardPath}.\nMake one first (a copy of an Emma 02 card, or the Elf2K's card fetched to the Mac).`);
+  process.exit(1);
+}
+
+// ---- the card: read whole, every sector written goes back into the file at once
+const fd = openSync(cardPath, 'r+');
+const size = fstatSync(fd).size, sectors = Math.floor(size / 512);
+const img = readFileSync(cardPath);
+class Card extends Map {
+  set(lba, data) {
+    super.set(lba, data);
+    if (lba < sectors) writeSync(fd, data, 0, 512, lba * 512);
+    return this;
+  }
+}
+const map = new Card();
+for (let l = 0; l < sectors; l++) {
+  const s = img.subarray(l * 512, l * 512 + 512);
+  if (s.some(b => b)) Map.prototype.set.call(map, l, Uint8Array.from(s));
+}
+
+// ---- the terminal: what the 1802 sends goes to stdout; the keys typed here go to its UART
+const out = [];
+const m = new E.Machine({ bios, firmware, sectors, card: map, onOutput: b => out.push(b) });
+let shown = command ? 'boot' : 'all';      // boot: nothing shown until the command runs; then all; done: leaving
+let text = '';                             // (one command: the recent output, to see the prompt)
+function flush() {
+  if (!out.length) return;
+  const b = Buffer.from(out); out.length = 0;
+  if (shown === 'all' && !command) { process.stdout.write(b); return; }
+  text += b.toString('latin1');
+  if (shown === 'boot') {
+    text = text.slice(-200);
+    if (text.endsWith('LTOS> ')) { shown = 'typed'; text = ''; m.keys(Buffer.from(command + '\r', 'latin1')); }
+    return;
+  }
+  if (shown === 'typed') {                 // the command echoed: shown from the line after it
+    const i = text.indexOf('\n');
+    if (i < 0) return;
+    shown = 'all'; const rest = text.slice(i + 1); text = rest.slice(-200);
+    process.stdout.write(Buffer.from(rest, 'latin1'));
+    return;
+  }
+  // the command's own output: all of it, until LTOS's prompt comes back (that is held back, then we leave).
+  // The end of a piece that could be the prompt's start waits for the next piece.
+  const t = held + b.toString('latin1'); held = '';
+  text = text.slice(-200);
+  if (text.endsWith('LTOS> ')) { process.stdout.write(Buffer.from(t.slice(0, Math.max(0, t.length - 6)), 'latin1')); leave(0); }
+  let k = 5;
+  while (k > 0 && !t.endsWith('LTOS> '.slice(0, k))) k--;
+  held = t.slice(t.length - k);
+  process.stdout.write(Buffer.from(t.slice(0, t.length - k), 'latin1'));
+}
+let held = '';
+
+function leave(code) {
+  shown = 'done';
+  if (process.stdin.isTTY) process.stdin.setRawMode(false);
+  process.stdout.write('\x1b[0m\x1b[?25h');          // plain text and the cursor back, whatever the program left
+  process.exit(code);
+}
+
+if (process.stdin.isTTY) process.stdin.setRawMode(true);
+process.stdin.on('data', d => {
+  const k = [];
+  for (let i = 0; i < d.length; i++) {
+    const c = d[i];
+    if (c === 0x1D) { if (!command) process.stdout.write('\r\n'); leave(0); }    // Ctrl-]: back to the Mac
+    if (c === 0x7F) k.push(0x08);                    // the Mac's Backspace is DEL; LTOS's is BS
+    else if (c === 0x1B && d[i + 1] === 0x4F && d[i + 2] >= 0x41 && d[i + 2] <= 0x48) { k.push(0x1B, 0x5B, d[i + 2]); i += 2; }
+    else k.push(c);
+  }
+  if (shown !== 'boot' && shown !== 'typed') m.keys(k);
+});
+process.stdin.on('end', () => { if (!command) leave(0); });   // (keys from a pipe, all sent: the prompt alone ends)
+
+// ---- run: a slice every few milliseconds, as many machine cycles as the speed allows (0: a fixed, large slice)
+const CPS = 375000;                       // the Elf2K's machine cycles a second (3 MHz)
+let last = Date.now();
+function tick() {
+  const now = Date.now(), dt = Math.min(now - last, 50); last = now;
+  const ok = speed > 0 ? m.runCycles(Math.max(1, Math.round(CPS * speed * dt / 1000))) : m.run(400000);
+  flush();
+  if (!ok) { process.stdout.write('\r\n(the 1802 stopped)\r\n'); leave(1); }
+  setTimeout(tick, 4);
+}
+tick();
