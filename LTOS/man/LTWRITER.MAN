@@ -1,0 +1,173 @@
+LTWRITER - THE USER MANUAL
+==========================
+
+LTWRITER is Lite-Writer 3, a word processor for documents longer than
+memory: letters, articles, chapters, up to 60,000 bytes. It is written in
+STELLAR, the multitasking language layer of the Elf2K, with its card work
+done in 1802 code.
+
+Lite-Writer 2 (LW2) is its smaller sister, for documents up to 5,204
+characters held wholly in memory. It has the same keys, except that it has
+no parts (section 6): in LW2, ^N starts a new document instead. Its ^S and
+^L (save and load slots) are only for Lite-Writer run on its own, with no
+card.
+
+Contents
+  1. A first look
+  2. The screen
+  3. Typing and deleting
+  4. Moving around
+  5. Cut and paste, and find
+  6. Long documents: parts
+  7. Saving and leaving
+  8. Files from a PC or Mac
+  9. Limits and messages
+ 10. All the keys
+
+
+1. A FIRST LOOK
+---------------
+
+  LTWRITER LETTER.TXT
+
+opens LETTER.TXT, or starts a new document of that name. LTWRITER alone
+starts a document with no name: the first ^W asks for one.
+
+A title screen comes first: press any key. Then type. Words wrap by
+themselves at the end of the line. Press ^W to write the document to the
+card, and ^X (or Esc) to leave. ^G shows the help screen at any time.
+
+^ means hold Ctrl: ^W is Ctrl and W together.
+
+
+2. THE SCREEN
+-------------
+
+The top line is the status bar, in reverse video: LITE-WRITER 3, the
+document's name, the line and column the cursor is on, and MODIFIED once
+you have changed something that is not yet written to the card.
+
+The line number counts from the top of the whole document, not of the part
+in memory.
+
+Below it is the text, 72 characters wide.
+
+
+3. TYPING AND DELETING
+----------------------
+
+Type anywhere: the text goes in at the cursor. Words wrap at column 72, so
+just keep typing; press Enter only to end a paragraph or make a new line.
+
+  Backspace     delete the character before the cursor
+  ^D            delete the character under the cursor
+
+
+4. MOVING AROUND
+----------------
+
+  Arrows        a character or a line
+  ^A / ^E       the start / end of the line
+  ^R / ^C       a page up / down
+  ^T / ^B       the top / bottom of the whole document
+  ^P / ^N       the part before / after (see 6)
+
+
+5. CUT AND PASTE, AND FIND
+--------------------------
+
+  ^K            cut the cursor's line
+  ^U            paste it, above the cursor's line
+
+To move a line: ^K on it, go to where it belongs, ^U.
+
+  ^F            find text: type it and press Enter. Any case matches.
+                ^F then Enter alone finds the same text again.
+                Esc: no search.
+
+Find looks from the cursor on through the rest of the document, part by
+part. If the text is not there, it goes back to where you were, then looks
+from the top of the part you are in.
+
+
+6. LONG DOCUMENTS: PARTS
+------------------------
+
+A long document stays on the card. Only a PART of it, about 1,800 bytes
+with room for 1,000 more that you type, is in memory at a time.
+
+Moving past the top or bottom of the part brings in the part before or
+after it, by itself. ^P and ^N do the same on purpose, and ^T and ^B go to
+the top and bottom of the whole document.
+
+IMPORTANT: every move to another part WRITES THE DOCUMENT FIRST, if the
+part has changed. The changed part goes back into its place in the file,
+and the rest of the file moves along the card to make room. So in a long
+document, moving between parts is also saving: there is no going back to
+how the file was before.
+
+If you type so much that a part fills up, LTWRITER writes the document and
+starts a new part at the cursor's line, and you carry on.
+
+
+7. SAVING AND LEAVING
+---------------------
+
+  ^W            write the document to the card. With no name yet, it
+                asks: "Save as (Esc = cancel):"
+  ^X or Esc     leave
+
+If there are changes not yet written, leaving asks:
+
+  Write your changes to LETTER.TXT before leaving? (Y/N, Esc = keep editing)
+
+Y writes and leaves, N leaves without writing, Esc goes back to the text.
+
+A name is NAME or NAME.EXT, such as LETTER.TXT. A name already used by
+another file in the folder is refused.
+
+
+8. FILES FROM A PC OR MAC
+-------------------------
+
+A paragraph typed on a PC or Mac is often one very long line. LTWRITER
+shows a line longer than 72 characters wrapped on the screen, but the file
+keeps it as one line, so it goes back to the PC unchanged. The line
+numbers count the rows on the screen.
+
+Put files on the card with XFER or the card tool; bring them back the same
+way. EROFF can lay a document out in pages for printing (/MAN/EROFF.MAN).
+
+
+9. LIMITS AND MESSAGES
+----------------------
+
+  LTWRITER: up to 60,000 bytes; a part about 1,800 bytes plus 1,000 typed
+  LW2:      up to 5,204 characters, all in memory
+  a line:   kept as one line, however long, but a line typed in LTWRITER
+            cannot grow past what a part holds
+
+  "The document is full"
+        The part cannot take more: move to another part, or ^W.
+  "The file is full (64 KB) - NOT written"
+        The document has reached its limit: split it into two files.
+  "That line would be too long"
+        Press Enter to break it.
+  "That name is in use here"
+        Choose another name.
+  "The file did not open"
+        Check the name, and that the card is in.
+
+
+10. ALL THE KEYS
+----------------
+
+  Typing     type anywhere; words wrap at column 72; Enter: a new line
+  Deleting   Backspace: the character before; ^D: the one under the cursor
+  Moving     arrows; ^A / ^E start / end of line; ^R / ^C page up / down;
+             ^T / ^B top / bottom of the document
+  Parts      ^P / ^N the part before / after (moving SAVES first)
+  Lines      ^K cut the line; ^U paste it above the cursor's line
+  Find       ^F find (Enter alone: again)
+  Card       ^W write the document (no name yet: it asks)
+  Screen     ^V redraw; ^G help; ^X or Esc leave

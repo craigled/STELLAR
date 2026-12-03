@@ -1,0 +1,102 @@
+DEROFF - THE USER MANUAL
+========================
+
+DEROFF takes the formatting out of an EROFF or nroff file and leaves the
+plain text: the words alone, without the requests and codes. It works as
+deroff does on Unix.
+
+Use it to read a document's text quickly, to count its words, to check its
+spelling against a word list, or to send the text somewhere that does not
+know EROFF.
+
+Contents
+  1. A first look
+  2. What is taken out, and what is kept
+  3. A list of the words: DEROFF -w
+  4. Ideas
+  5. Limits
+
+
+1. A FIRST LOOK
+---------------
+
+  DEROFF NOTE.RF                  the plain text, on the screen
+  DEROFF NOTE.RF > PLAIN.TXT      kept in a file
+  DEROFF -w NOTE.RF               the words, one to a line
+
+For a file such as
+
+  .sh Harvest supper
+  .pp
+  The supper is on \fBSaturday\fR at seven.
+
+DEROFF gives
+
+  Harvest supper
+  The supper is on Saturday at seven.
+
+
+2. WHAT IS TAKEN OUT, AND WHAT IS KEPT
+--------------------------------------
+
+Taken out:
+
+  - every request line: a line that starts with . or '
+  - a table (.TS to .TE) or an equation (.EQ to .EN), whole
+  - codes in the text: fonts (\fB \fI \fR \fP), sizes (\s+2), special
+    characters (\(em), strings (\*x) and numbers (\nx)
+  - a comment: \" and the rest of its line
+  - \& \% \c \| and \^
+
+Kept, from request lines, because EROFF prints them:
+
+  .sh text           the heading's text
+  .nh L text         the numbered heading's text (not the number)
+  .ip TAG            the tag ("two words" in quotes: both)
+  .B text, .I text and .R text      the text
+
+Changed:
+
+  \-                 becomes -
+  \e and \\          become \
+  "\ " and \0        become a space
+  any other \x       becomes x
+
+Everything else, line for line, is your text.
+
+
+3. A LIST OF THE WORDS: DEROFF -w
+---------------------------------
+
+  DEROFF -w NOTE.RF
+
+gives the words instead, one to a line: runs of letters, digits, & and '
+(an apostrophe inside a word, as in "don't"), with two letters or more.
+So "a" and "7" are left out, but "it's" and "R2D2" are kept.
+
+With SORT, UNIQ and WC this answers many questions:
+
+  DEROFF -w BOOK.RF > W.TXT ; WC W.TXT
+        how many words
+  DEROFF -w BOOK.RF > W.TXT ; SORT -u W.TXT
+        every word used, once each, in order
+  DEROFF -w BOOK.RF > W.TXT ; SORT W.TXT > S.TXT ; UNIQ -c S.TXT
+        how often each word is used
+
+
+4. IDEAS
+--------
+
+  - Before sending a document by e-mail, DEROFF it into a .TXT.
+  - GREP works better on DEROFF's output than on the source:
+    DEROFF BOOK.RF > B.TXT ; GREP -i "harvest" B.TXT
+  - DEROFF also reads nroff and troff files from Unix, such as manual
+    pages.
+
+
+5. LIMITS
+---------
+
+  - A line over 1,000 characters goes out in 1,000-character pieces.
+  - In -w, a word longer than 63 characters is cut to 63.
+  - CR in the file is dropped; lines end where LF is.

@@ -1,0 +1,168 @@
+CONTACTS - THE USER MANUAL
+==========================
+
+CONTACTS is an address book. It keeps names, addresses, telephone numbers,
+e-mail addresses and birthdays in a plain text file on the card, and finds
+them again by any word you remember.
+
+Contents
+  1. A first look
+  2. Adding a contact
+  3. Finding contacts
+  4. Editing and deleting
+  5. More than one book
+  6. The book file
+  7. Limits and messages
+  8. Ideas
+
+
+1. A FIRST LOOK
+---------------
+
+Type CONTACTS alone and it asks for each part of a new contact in turn:
+
+  NAME: Ada Lovelace
+  ADDRESS: 12 St James's Square
+  ADDRESS2:
+  CITY: London
+  ...
+
+Later, find her by any word:
+
+  CONTACTS lovelace
+  CONTACTS london
+
+
+2. ADDING A CONTACT
+-------------------
+
+CONTACTS alone (or CONTACTS -a) asks for eleven fields, one after another:
+
+  NAME       the person's name
+  ADDRESS    the first line of the address
+  ADDRESS2   a second line
+  CITY       the town or city
+  STATE/CO   the state or county
+  POSTCODE   the postcode or ZIP code
+  COUNTRY    the country
+  TEL        a telephone number
+  EMAIL      an e-mail address
+  BDAY       a birthday, as you like to write it
+  NOTE       anything else
+
+Press Enter alone to leave a field empty. Press Esc at any question to
+stop: nothing is added. A field can hold up to 70 characters.
+
+When the last field is answered the contact is added to the book.
+
+
+3. FINDING CONTACTS
+-------------------
+
+  CONTACTS word                every contact with that word in it
+  CONTACTS word word ...       every contact with ALL of the words
+  CONTACTS -f CITY london      the word in that field only
+  CONTACTS -l                  the names of everyone
+  CONTACTS -l word             the names of those with the word
+
+Any case matches: london, London and LONDON are the same. A word matches
+part of a field too: "smi" finds Smith and Smithson.
+
+To look for two words together, put them in quotes, and they count as one:
+
+  CONTACTS "new york"
+
+-f looks in one field only: -f TEL 555, -f BDAY december. -f ADDRESS also
+looks in ADDRESS2.
+
+A contact is shown in the same form as the book keeps it, with its empty
+fields left out. So a search can make a smaller book of its own:
+
+  CONTACTS london > LONDON.TXT
+
+
+4. EDITING AND DELETING
+-----------------------
+
+  CONTACTS -e word             edit the contacts with that word
+  CONTACTS -d word             delete the contacts with that word
+
+Each contact found is shown in turn, and CONTACTS asks:
+
+  Y   yes, this one
+  N   no, go on to the next
+  Q   stop asking: leave the rest alone
+
+Editing (Y after -e) asks every field again, showing what it holds now.
+Press Enter to keep a field as it is; Backspace or Ctrl-U to change it;
+Esc to leave the contact unchanged.
+
+The book is written again only when something changed. The new copy is
+complete before the old one is let go, so a power cut never loses the book.
+
+
+5. MORE THAN ONE BOOK
+---------------------
+
+The book is /CONTACTS.TXT unless you give another with -b:
+
+  CONTACTS -b CHURCH.TXT              add to CHURCH.TXT
+  CONTACTS -b CHURCH.TXT smith        look in it
+  CONTACTS -b CHURCH.TXT -l           its names
+
+Give the name in full, with its extension.
+
+
+6. THE BOOK FILE
+----------------
+
+The book is plain text: one "FIELD: value" line each, and a blank line
+after each contact.
+
+  NAME: Ada Lovelace
+  ADDRESS: 12 St James's Square
+  ADDRESS2:
+  CITY: London
+  STATE/CO: Middlesex
+  POSTCODE: SW1Y 4LE
+  COUNTRY: England
+  TEL: 555 0100
+  EMAIL: ada@example.com
+  BDAY: 10 December
+  NOTE: the first programmer
+
+So TYPE shows it, NANO edits it, and GREP, SED and RAWK work on it.
+
+You may add fields of your own with NANO, such as "WEB: example.com".
+CONTACTS keeps them, searches them and shows them.
+
+In RAWK, set RS = "" and each contact is one record:
+
+  RAWK 'BEGIN { RS = "" } /London/ { n++ } END { print n }' CONTACTS.TXT
+
+
+7. LIMITS AND MESSAGES
+----------------------
+
+  The book can be any size: it is read a sector at a time.
+  A field typed in: 70 characters at most.
+  A contact: up to 3,840 bytes. A longer one (made with NANO) is kept as it
+  is, but not searched.
+
+  "No contact found."
+        Check the spelling, or use fewer words.
+  "There is no /CONTACTS.TXT yet - CONTACTS alone adds a contact."
+        The book is made by the first contact you add.
+  "Too long to edit here - NANO edits it."
+        A contact over 3,840 bytes: change it with NANO.
+  "CONTACTS: the folder is full."
+        Free some room in the folder, then try again.
+
+
+8. IDEAS
+--------
+
+  - CONTACTS -f BDAY december: whose birthday is coming.
+  - CONTACTS -l > NAMES.TXT, then SORT NAMES.TXT for an alphabetical list.
+  - A Christmas card list: CONTACTS -b XMAS.TXT, then the card tool
+    prints it.

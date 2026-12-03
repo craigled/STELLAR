@@ -1,0 +1,224 @@
+LTCALC - THE USER MANUAL
+========================
+
+LTCALC is a small spreadsheet in 1802 code. A sheet has 8 columns, A to H,
+and 32 rows: 256 cells. A cell holds a number, a piece of text, or a
+formula that works something out from other cells, and every formula is
+worked out again as soon as a cell it uses changes.
+
+Contents
+  1. A first look
+  2. The screen
+  3. Moving and typing
+  4. Numbers and text
+  5. Formulas
+  6. Rows and columns
+  7. Saving and opening
+  8. CSV: sheets from a PC or Mac
+  9. The sheet file
+ 10. Limits and messages
+ 11. All the keys
+
+
+1. A FIRST LOOK
+---------------
+
+  LTCALC BUDGET
+
+opens BUDGET.CLC, or starts a new sheet of that name. Try:
+
+  in A1 type  Rent        and press Enter
+  in B1 type  450         and press Enter
+  in A2 type  Food        in B2  120
+  in A3 type  Total       in B3  =B1+B2
+
+B3 shows 570.00. Change B2 to 150, and B3 becomes 600.00 at once.
+Press ^S to save, then Esc to leave.
+
+
+2. THE SCREEN
+-------------
+
+     A        B        C        D        E        F        G        H
+   1 Rent       450.00
+   2 Food       120.00
+   3 Total      570.00
+
+The column letters run across the top, the row numbers down the left. The
+cell under the cursor is highlighted, and the line above the sheet shows
+everything that cell holds: its number, its text, or its formula in full.
+
+Each column is 8 characters wide, with a space between columns. The screen
+shows 20 rows at a time; moving below row 20 (or back above the top) moves
+the view with you.
+
+The bottom line reminds you of the main keys:
+
+  ^S save  ^A save as  ^O open  ^E edit  Esc quit
+
+
+3. MOVING AND TYPING
+--------------------
+
+  Arrows       move to the next cell
+  Tab          move right
+  Enter        move down
+
+To fill a cell, move to it and type. What you type replaces what the cell
+held. Arrows, Tab or Enter finish it and move on; Esc drops what you typed
+and leaves the cell as it was.
+
+  ^E           edit what is in the cell, instead of typing it again
+  Backspace    empty the cell
+
+
+4. NUMBERS AND TEXT
+-------------------
+
+A NUMBER is shown with two decimals: 450 shows as 450.00. Numbers can be
+negative (-12.5) and go up to 21,474,836.47 either way. A number too wide
+for its column shows as ######### on the sheet; the line above shows it in
+full.
+
+TEXT is anything that is not a number or a formula: a label, a name, a
+heading. A cell's text can be longer than its column; the line above the
+sheet shows it all.
+
+
+5. FORMULAS
+-----------
+
+A formula starts with =. It can use numbers, cells, + - * /, and brackets:
+
+  =A1+B1*2          * and / are done before + and -
+  =(A1-B2)/3        brackets first
+  =B1*12            a year of a monthly sum
+
+And five functions, each over a range of cells (A1:A10 means A1 to A10) or
+a list of ranges:
+
+  =SUM(B1:B10)          the total
+  =AVG(B1:B10)          the average
+  =MIN(B1:B10)          the smallest
+  =MAX(B1:B10)          the largest
+  =COUNT(B1:B10)        how many cells hold numbers
+  =SUM(A1:A3,C1:C3)     a list of ranges
+
+When a cell changes, every formula that uses it is worked out again, and
+every formula that uses those, in the right order.
+
+ERR in a cell means the formula could not be worked out:
+
+  - it is written wrongly (=A1+, =SUM(A1));
+  - the answer is too big (over 21,474,836.47);
+  - it divides by 0;
+  - it needs itself, directly or through other cells (A1 =B1, B1 =A1).
+
+
+6. ROWS AND COLUMNS
+-------------------
+
+  ^R then I    insert an empty row above the cursor's row
+  ^R then D    delete the cursor's row
+  ^L then I    insert an empty column left of the cursor's column
+  ^L then D    delete the cursor's column
+  (Esc after ^R or ^L: nothing done)
+
+Formulas follow the move: if a row is inserted above row 2, =SUM(A1:A3)
+becomes =SUM(A1:A4). A formula that named a deleted cell shows ERR.
+
+Inserting is refused if it would push something off the sheet: when row 32
+or column H is not empty, LTCALC says so and does nothing.
+
+
+7. SAVING AND OPENING
+---------------------
+
+  ^S       save the sheet under its name
+  ^A       save as: type a new name
+  ^O       open another sheet (if this one has changed, it asks first)
+  Esc      leave (if the sheet has changed, it asks "Quit without
+           saving? Y/N")
+
+A name with no extension gets .CLC: BUDGET is saved as BUDGET.CLC. A name
+with its own extension, such as CHURCH.CAL, is used as it is.
+
+
+8. CSV: SHEETS FROM A PC OR MAC
+-------------------------------
+
+CSV is the plain-text form that Excel, Numbers and LibreOffice save and
+read. Copy a .CSV file onto the card (XFER, or the card tool), then:
+
+  LTCALC SALES.CSV         (or ^O and the name)
+
+reads it in: each line of the file is a row, its fields go in A to H.
+Numbers with commas, such as 1,234.50, come in as numbers. Anything past
+column H or row 32 is left out. The sheet has no name yet: save it with
+^A as a sheet (SALES saves SALES.CLC).
+
+To send a sheet back to a PC or Mac, press ^A and give a name ending in
+.CSV. LTCALC writes the VALUES: numbers with two decimals, each formula as
+its answer. The sheet itself keeps its own name and its formulas.
+
+CSV2CLC does the reading on its own, from the prompt:
+
+  CSV2CLC SALES.CSV        makes SALES.CLC beside it
+
+It never writes over a .CLC already there. A CSV file can be up to 6,000
+bytes.
+
+
+9. THE SHEET FILE
+-----------------
+
+A sheet is plain text, one line for each cell that holds something:
+
+  A1 Rent
+  B1 450
+  A2 Food
+  B2 120
+  A3 Total
+  B3 =B1+B2
+
+So TYPE shows it, NANO edits it, and GREP and RAWK work on it:
+
+  GREP = BUDGET.CLC          every formula in the sheet
+
+
+10. LIMITS AND MESSAGES
+-----------------------
+
+  8 columns (A-H) by 32 rows: 256 cells
+  numbers to 21,474,836.47 either way, with two decimals
+  about 4,000 bytes for all the cells' contents together
+
+  "The sheet is full."
+        The cells hold all the text memory has room for.
+  "Row 32 is not empty: nothing done."  (and "Column H ...")
+        Inserting would push it off: empty it first.
+  "No room to do that."
+        Not enough memory to move the rows or columns.
+  "There is no such file."
+        Check the name (with ^O, or LTCALC NAME).
+  "That file cannot be opened as a sheet."
+        It is not a .CLC sheet or a .CSV file.
+  "Not saved: the card or the folder may be full."
+        Free some room (FREE shows how much), then ^S again.
+
+A sheet with many formulas takes a moment after each change. Keys you type
+meanwhile are kept, not lost.
+
+
+11. ALL THE KEYS
+----------------
+
+  Arrows Tab Enter   move (and finish what you typed)
+  Esc                drop what you typed; on its own, leave
+  Backspace          empty the cell
+  ^E                 edit the cell
+  ^S                 save
+  ^A                 save as (a name ending .CSV: save the values as CSV)
+  ^O                 open another sheet or a .CSV file
+  ^R  I / D          insert a row above / delete this row
+  ^L  I / D          insert a column left / delete this column

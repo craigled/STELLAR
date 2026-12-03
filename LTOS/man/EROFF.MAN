@@ -1,0 +1,217 @@
+EROFF - THE USER MANUAL
+=======================
+
+EROFF lays text out in pages. You write plain text with a few commands on
+lines of their own; EROFF fills the words into lines of an even width,
+justifies them, and makes pages with a header and a footer - ready to read
+or to print. It is a small version of nroff, the Unix text formatter, with
+the most useful parts of its -ms macros.
+
+DEROFF does the reverse: it takes the commands out again. See
+/MAN/DEROFF.MAN.
+
+Contents
+  1. A first look
+  2. How EROFF reads a file
+  3. Lines and spacing
+  4. Paragraphs and headings
+  5. Indents, centring and displays
+  6. Pages, headers and footers
+  7. Bold and italic
+  8. Printing
+  9. Every request
+ 10. Limits and tips
+
+
+1. A FIRST LOOK
+---------------
+
+Make a file with NANO, say NOTE.RF:
+
+  .he ''Parish Notes''
+  .fo ''- % -''
+  .sh Harvest supper
+  .pp
+  The harvest supper will be held in the hall on Saturday at seven.
+  Please bring a plate, and a friend.
+  .pp
+  Tickets are on sale after the morning service.
+
+Then:
+
+  EROFF NOTE.RF                 shows it on the screen
+  EROFF NOTE.RF > NOTE.TXT      keeps it in a file, ready to print
+
+The words are filled into lines 65 characters wide, both edges straight,
+"Parish Notes" centred at the top of each page and the page number at the
+foot. The example EROFF.RF (in the root or in /DOCS, on most cards) shows
+most of what EROFF can do.
+
+
+2. HOW EROFF READS A FILE
+-------------------------
+
+A line that starts with a dot is a REQUEST: a command to EROFF, such as .pp
+(a new paragraph) or .ce (centre). The request is two letters; case does
+not matter; one EROFF does not know is ignored.
+
+Every other line is TEXT. EROFF does not keep your line breaks: it fills
+the words into lines of the right width, as many as fit, and spreads the
+spaces so both edges are straight. The end of each line you typed counts
+as one space.
+
+  A blank line         ends the line and leaves a blank line
+  A line that starts   ends the line, and the new one starts that far in
+  with spaces
+  \&                   nothing: put it first to start a line with a dot,
+                       such as \&.5 litre
+
+Numbers in requests can be +N or -N, meaning more or less than now (.in +4).
+
+
+3. LINES AND SPACING
+--------------------
+
+  .br          break: the words so far go out as a line of their own
+  .sp N        break, then N blank lines (1 if no N)
+  .fi          fill: words are filled into lines (the default)
+  .nf          no fill: each line goes out as you typed it
+  .ad          justify: both edges straight (the default)
+  .na          ragged right: the right edge left as it falls
+  .ll N        the line length, 10 to 132 (65 to start)
+
+.sp can also take a measure, as on paper:
+
+  .sp 1i       one inch (6 lines)       .sp 2c     two centimetres
+  .sp 24p      24 points (2 lines)      .sp 3v     three lines
+
+
+4. PARAGRAPHS AND HEADINGS
+--------------------------
+
+  .pp          a paragraph: a blank line, its first line indented 5
+  .lp          a paragraph: a blank line, not indented
+  .sh text     a heading, in bold
+  .nh L text   a numbered heading, at level L (1 to 5):
+
+  .nh 1 Getting started         1. Getting started
+  .nh 2 The card                1.1. The card
+  .nh 2 The keyboard            1.2. The keyboard
+  .nh 1 Going further           2. Going further
+
+An indented paragraph hangs a tag in the margin, for lists and glossaries:
+
+  .ip Rent 10
+  Due on the first of each month.
+  .ip "Water rates" 14
+  Twice a year.
+
+The text goes 10 (or 14) in, with the tag on the left. A tag too long for
+its room goes on a line of its own. .pp, .lp, .sh and .nh end it.
+
+
+5. INDENTS, CENTRING AND DISPLAYS
+---------------------------------
+
+  .in N        indent every line N from here on (.in 0: no indent)
+  .ti N        indent the next line only
+  .ce N        centre the next N lines (1 if no N)
+
+A DISPLAY is text kept just as you typed it, and kept on one page:
+
+  .ds          indented 5          .ds L     at the left margin
+  .ds C        each line centred
+  ...the lines...
+  .de          the end of the display
+
+Use one for addresses, poems, tables or code. If the display will not fit
+on what is left of the page, it starts on the next.
+
+
+6. PAGES, HEADERS AND FOOTERS
+-----------------------------
+
+A page is 60 lines: the header, 2 blank lines, 54 lines of text, 2 blank
+lines, the footer.
+
+  .pl N        the page length, 7 to 255 (60); .pl 0: no pages at all
+  .bp          start a new page
+  .ne N        start a new page unless N lines still fit on this one
+               (put it before a heading, so it is not left alone at the
+               foot of a page)
+  .he 'l'c'r'  the header: left, centre and right parts
+  .fo 'l'c'r'  the footer
+  .tl 'l'c'r'  a title line of three parts, here in the text
+
+In all three, % is the page number. Leave a part empty to leave it out:
+
+  .he 'Minutes''March 2027'
+  .fo ''Page %''
+
+The character after the request marks the parts; ' is usual, but any will
+do: .he /a/b/c/.
+
+On the screen the pages simply follow one another. Into a file, each page
+ends with a form feed, so a printer starts a new sheet.
+
+
+7. BOLD AND ITALIC
+------------------
+
+  \fB          bold, in the middle of text      \fI   italic
+  \fR          roman (plain)                    \fP   the one before
+  .B text      the text in bold                 .I text   in italic
+  .B  alone    bold from here on                .R    back to plain
+
+  The meeting is on \fBTuesday\fR, not Monday.
+
+On the screen bold and italic are left out (the Elf2K's terminal shows
+plain text). Into a file they are kept as \fB, \fI and \fR, and elfprint
+prints them as real bold and italic. They take no room in the line.
+
+
+8. PRINTING
+-----------
+
+  EROFF NOTE.RF > NOTE.TXT
+
+Then either:
+
+  - the card tool's P (Print) prints NOTE.TXT from the card on the
+    computer's printer, as plain text; or
+  - on a Mac, elfprint (in LTOS's source: LTOS/elfprint) fetches the file
+    from the card over the serial cable, with LTOS at its prompt:
+
+      elfprint -p NOTE.TXT
+
+    It makes a PDF with real bold, italic and a page for each of EROFF's,
+    and sends it to the printer (without -p it opens it to look at).
+
+
+9. EVERY REQUEST
+----------------
+
+  .br              break                 .sp N    blank lines
+  .bp              new page              .ne N    new page unless N fit
+  .fi / .nf        fill on / off         .ad / .na   justify / ragged
+  .ce N            centre N lines        .ll N    line length (65)
+  .in N            indent                .ti N    indent the next line
+  .pl N            page length (60)      .pp / .lp   paragraph
+  .sh text         heading               .nh L text  numbered heading
+  .ip TAG N        indented paragraph    .ds [L|C] ... .de   display
+  .he 'l'c'r'      header                .fo 'l'c'r'  footer
+  .tl 'l'c'r'      title line            .\" text    a comment
+  .B .I .R [text]  bold, italic, plain   \fB \fI \fR \fP  in text
+
+
+10. LIMITS AND TIPS
+-------------------
+
+  line length 10 to 132; page length 7 to 255, or 0 for no pages
+  a display kept together: 60 lines or 3,000 bytes (more goes in parts)
+  heading levels: 1 to 5
+
+  - Keep the source (.RF) and make the .TXT afresh each time you change
+    it: the .TXT is only for reading and printing.
+  - NANO or LTWRITER edit the source; HELP EROFF is a one-screen summary.
+  - A comment line (.\" ...) is a good place for notes to yourself.

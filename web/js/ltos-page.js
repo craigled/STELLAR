@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var V = '217';                                    // the ?v= the card is fetched with
+  var V = '218';                                    // the ?v= the card is fetched with
   var KEY = null;                                   // what saved changes are kept under: this card's fingerprint
   var ELF2K = 170000;                               // 1802 instructions a second on Craig's 3 MHz Elf2K
   var CPS = 375000;                                 // its machine cycles a second (3 MHz / 8)
@@ -47,7 +47,7 @@
     ['TIMER', 'a countdown: answer 0, 0, 10 and B for a big clock (choose Sound to hear the alarm at the end; Esc stops it). Written in C: TYPE /SRC/TIMER.C'],
     ['TODO Buy stamps', 'a to-do list: add a few (TODO -u -t +2 Ring the bank: urgent, due in 2 days), TODO -l lists them, TODO -l week (or today, tomorrow, nextweek, month, overdue, +7, a date or two) what is due then; TODO alone shows the list on the screen (Space ticks one done, A adds, F shows what is due when, Esc saves)'],
     ['LTPLAN', 'a planner: the overview of five example projects with progress bars (Enter opens one; L shows its timeline, R on the overview a report); LTPLAN -c XMAS draws the timeline as text; each project\'s ready tasks go into TODO (Y on the overview syncs), and HELP LTPLAN tells the rest'],
-    ['TYPE /MAN/LTPLAN.MAN', 'LTPLAN\'s user manual, a screen at a time (Q stops): /MAN holds the manuals'],
+    ['DIR /MAN', 'the user manuals: LTPLAN, TODO, CONTACTS, NANO, LTCALC, LTWRITER, EROFF, DEROFF; TYPE /MAN/NANO.MAN reads one a screen at a time (Q stops)'],
     ['CONTACTS', 'an address book: it asks NAME, ADDRESS ... NOTE; then CONTACTS london finds it (-e edits, -d deletes)'],
     ['CD /SRC', 'the Tiny Stellar C examples: DIR to see them, then SC FIRST and FIRST; try SC OXO and OXO (noughts and crosses), GLIDER, BUBBLE, PIDIGITS, MOONLAND (each .SC compiled on the 1802; HELP SCLANG: the language)'],
     ['SC PRIMES', 'Tiny Stellar C, compiled on the 1802: PRIMES.SC made into PRIMES.STL; then type PRIMES (TYPE PRIMES.SC: the program)'],

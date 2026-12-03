@@ -1,0 +1,193 @@
+TODO - THE USER MANUAL
+======================
+
+TODO keeps a to-do list on the card: the things you have to do, when they
+are due, and which are urgent. Use it on the whole screen, or straight
+from the LTOS prompt, from a script, or from CRON.
+
+Contents
+  1. A first look
+  2. Tasks and dates
+  3. The screen
+  4. The command line
+  5. What is due when: TODO -l today, week ...
+  6. The list file
+  7. TODO and LTPLAN
+  8. Limits and messages
+  9. Ideas
+
+
+1. A FIRST LOOK
+---------------
+
+Add a few tasks from the prompt:
+
+  TODO Buy stamps
+  TODO -u -t +2 Ring the bank
+  TODO -t 12-24 Collect the turkey
+
+Then type TODO alone to see the list on the screen:
+
+  [ ] 2026-12-05 ! Ring the bank
+  [ ] 2026-12-24   Collect the turkey
+  [ ]              Buy stamps
+
+Urgent tasks (!) come first, then the rest by date, then those with no
+date. Move with the arrows, press Space to tick one done, and Esc to save
+and leave.
+
+
+2. TASKS AND DATES
+------------------
+
+A task has:
+
+  its text   up to 59 characters
+  a date     the day it is due (it may have none)
+  urgent     shown as ! - urgent tasks come first
+  done       [x] when done, [ ] when not
+
+Done tasks stay on the list, ticked, at the bottom, until you clear them
+(C on the screen, or TODO -c), so you can see what you have finished.
+
+Dates can be typed as:
+
+  2026-12-25    a full date (/ or . between the parts works too)
+  12-25         the next 25 December to come
+  T or TODAY    today
+  +3            three days from today
+
+T, TODAY, +n and MM-DD need the Elf2K's clock. Without a clock, type the
+full date.
+
+On the screen, a task that is overdue shows its date in reverse video, and
+one due today shows it in bold.
+
+
+3. THE SCREEN
+-------------
+
+TODO alone shows the whole list. The keys:
+
+  Up / Down   choose a task
+  Space       tick it done, or not done again
+  A           add a task: its text, then its date (Enter: none)
+  E           edit the task's text
+  T           its date (Enter alone: no date)
+  U           urgent on / off
+  D or Del    remove the task (asks Y/N)
+  C           clear: remove every done task (asks Y/N)
+  F           show what is due when (see 5): type today, week, a date ...
+              F then Enter alone shows the whole list again
+  Esc         save (if anything changed) and leave
+
+The list is kept in order as you work: not done before done, urgent first,
+then by date, soonest first.
+
+
+4. THE COMMAND LINE
+-------------------
+
+  TODO                        the list on the screen
+  TODO text                   add a task
+  TODO -u text                add an urgent task
+  TODO -t date text           add a task due on that date
+  TODO -u -t +2 text          both
+  TODO -l                     the list, numbered
+  TODO -l when                only what is due then (see 5)
+  TODO -d 3                   task 3 done
+  TODO -r 3                   remove task 3
+  TODO -c                     clear the done tasks
+  TODO -b file ...            use another list instead of /TODO.TXT
+
+The numbers are the ones TODO -l shows. TODO -l prints plain text, so
+
+  TODO -l > LIST.TXT
+
+keeps a copy, and the card tool can print it.
+
+-b keeps more than one list: TODO -b SHOP Milk adds to SHOP.TXT (a name
+with no extension gets .TXT), and TODO -b SHOP shows it.
+
+
+5. WHAT IS DUE WHEN
+-------------------
+
+TODO -l followed by a word or dates shows only the tasks not done that are
+due then. On the screen, F asks the same question.
+
+  today        due today
+  tomorrow     due tomorrow
+  week         today to Sunday
+  nextweek     next Monday to Sunday
+  month        today to the end of the month
+  overdue      every date already past
+  +7           today and the next 7 days
+  2026-12-24   that day
+  12-20 12-31  from the first date to the second
+
+Overdue tasks are always listed first, whatever you ask for, so nothing is
+forgotten. Tasks with no date are not shown. The numbers stay the ones of
+the full list, so TODO -d works on them directly:
+
+  TODO -l week
+    2 [ ] 2026-12-01 ! Ring the bank  (overdue)
+    4 [ ] 2026-12-03   Post the cards  (today)
+  TODO -d 4
+
+If nothing is due then, TODO says "Nothing due then." and sets $? to 1,
+so a script can test it.
+
+
+6. THE LIST FILE
+----------------
+
+The list is /TODO.TXT, plain text, one task a line:
+
+  [ ] 2026-12-01 ! Ring the bank
+  [ ] 2026-12-05 Buy stamps
+  [ ] Fix the Q LED
+  [x] Back up the card
+
+So TYPE, NANO, GREP and SED all work on it, and you can edit it by hand.
+A line with no box is taken as a task not done; blank lines are left out.
+TODO writes the list back in its own order each time it saves.
+
+
+7. TODO AND LTPLAN
+------------------
+
+LTPLAN, the project planner, puts the tasks you can start now into this
+same list, with the project's name and the task's number in front:
+
+  [ ] 2026-12-12 ! XMAS/3: Order the turkey
+
+Work with them as with any task. When you tick one done, LTPLAN marks it
+done in its project at its next sync, and the tasks that were waiting on
+it appear here. See /MAN/LTPLAN.MAN.
+
+
+8. LIMITS AND MESSAGES
+----------------------
+
+  50 tasks in a list
+  59 characters of text in a task
+
+  "Not a date: YYYY-MM-DD, MM-DD, T (today) or +n (days on)."
+        Type it as 2026-12-25, 12-25, T or +3.
+  "Nothing due then."
+        No task that is not done is due in that time.
+  "There is no such task: TODO -l numbers them."
+        Check the number with TODO -l.
+  "The list is full (50 tasks): TODO -c clears the done ones."
+        Clear the done tasks, or start another list with -b.
+  "Not saved: the card or the folder may be full."
+        Free some room (FREE shows how much), then save again.
+
+
+9. IDEAS
+--------
+
+  - Put TODO -l today in a start-up script, and the day's list greets you.
+  - TODO -l overdue > LATE.TXT, then the card tool prints it.
+  - A list for each part of life: TODO -b WORK, TODO -b HOME.

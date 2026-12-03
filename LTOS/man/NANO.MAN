@@ -1,0 +1,166 @@
+NANO - THE USER MANUAL
+======================
+
+NANO is a small full-screen text editor in 1802 code, in the style of the
+nano editor on Linux. It edits any text file on the card up to 60,000
+bytes: notes, scripts, lists, the files other programs keep (TODO.TXT,
+CONTACTS.TXT, a project's .PLN), and these manuals.
+
+Contents
+  1. A first look
+  2. The screen
+  3. Moving around
+  4. Typing and deleting
+  5. Cut, copy and paste
+  6. Finding and going to a line
+  7. Saving and leaving
+  8. Long files
+  9. Limits and messages
+ 10. All the keys
+
+
+1. A FIRST LOOK
+---------------
+
+  NANO NOTES.TXT
+
+opens NOTES.TXT, or starts it if there is none. NANO alone asks for a
+name. Type, move with the arrows, then press ^O to write the file and ^X to
+leave. ^G shows every key at any time.
+
+^ means hold Ctrl: ^O is Ctrl and O together. Alt-A means press Esc, then
+A (or hold Alt, if your terminal sends it).
+
+
+2. THE SCREEN
+-------------
+
+The top 23 rows show the text. A line longer than the screen is shown
+whole, wrapped onto as many rows as it needs; in the file it stays one
+line.
+
+The bottom row is the status line. When you stop typing it shows the
+file's name, the line and the column; it also shows messages and asks
+questions.
+
+
+3. MOVING AROUND
+----------------
+
+  Arrows           a character or a line
+  ^P / ^N          up / down a line
+  ^A or Home       the start of the line
+  ^E or End        the end of the line
+  ^Y or PgUp       a screen up
+  ^V or PgDn       a screen down
+  ^T               the top of the file
+  ^B               the end of the file
+  ^_               go to a line: type its number
+  ^C               where am I: the line, the column and the bytes
+
+
+4. TYPING AND DELETING
+----------------------
+
+Type anywhere: the text goes in at the cursor. Enter starts a new line.
+
+  Backspace        delete the character before the cursor
+  ^D or Delete     delete the character at the cursor
+  Tab              spaces to the next 4th column
+  ^L               draw the screen again
+
+
+5. CUT, COPY AND PASTE
+----------------------
+
+  ^K               cut the cursor's line. Press ^K again to add the next
+                   line to what was cut, and so on.
+  ^U               paste what was cut, at the cursor
+
+To work on any piece of text, mark it first:
+
+  ^^ or Alt-A      mark the spot where the cursor is (again: no mark)
+  Shift+arrow      mark and move at the same time
+
+Then move the cursor: the text from the mark to the cursor is highlighted.
+
+  ^K               cut the marked text
+  Alt-6            copy the marked text
+  ^U               paste it, at the cursor
+  Esc              drop the mark
+
+Up to 768 bytes can be cut or copied at once.
+
+
+6. FINDING AND GOING TO A LINE
+------------------------------
+
+  ^W or ^F         find: type the text and press Enter. Any case matches.
+                   ^W then Enter alone finds the same text again.
+  ^_               go to a line: type its number and press Enter
+
+When the search reaches the end it goes on from the top, and says "Search
+wrapped". "This is the only one" means there is no other.
+
+
+7. SAVING AND LEAVING
+---------------------
+
+  ^O or ^S         write the file to the card
+  ^X or Esc        leave
+
+If the file has changed since it was last written, leaving asks:
+
+  Save the changes?  Y yes   N no   ^C back
+
+Y writes it and leaves, N leaves without writing, ^C goes back to the text.
+
+NANO writes each line ending as LF alone. A file with CR LF ends (from a
+PC, or from other LTOS programs) is read in correctly, and written back
+with LF.
+
+
+8. LONG FILES
+-------------
+
+A file up to 60,000 bytes can be edited, but only about 5,600 bytes of it
+are in memory at a time: a PART. The rest waits on the card.
+
+Moving past the top or the end of the part brings in the next part. If the
+part you were in has changed, NANO WRITES THE FILE FIRST, then moves. So in
+a long file, moving far is also saving.
+
+The line numbers and ^_ count from the top of the whole file.
+
+
+9. LIMITS AND MESSAGES
+----------------------
+
+  60,000 bytes in a file
+  768 bytes cut or copied at once
+  NANO needs NANO.OVL and ATTACH.PRG on the card (they come with LTOS).
+
+  "Full: 60,000 bytes at most"     the file can grow no further
+  "Too much to cut or copy (768 bytes at most)"
+                                   cut it in smaller pieces
+  "Not found"                      the text is not in the file
+  "The card failed"                the card could not be read or written
+  "NANO.OVL is missing (or from another NANO): RECV SYSTEM again."
+                                   put LTOS's programs back on the card
+
+
+10. ALL THE KEYS
+----------------
+
+  ^O ^S     write the file          ^X Esc    leave (asks if changed)
+  ^W ^F     find                    ^C        where am I
+  ^K        cut the line / marked   ^U        paste
+  ^A Home   start of the line       ^E End    end of the line
+  ^Y PgUp   a screen up             ^V PgDn   a screen down
+  ^P ^N     line up / down          ^T ^B     the file's top / end
+  ^_        go to a line            ^L        draw the screen again
+  ^D Del    delete at the cursor    Bksp      delete before it
+  ^^ Alt-A  mark here               Alt-6     copy the marked text
+  Tab       to the next 4th column  ^G        every key, on the screen
+
+Arrows, Home, End, PgUp, PgDn and Delete work as their keys say.
