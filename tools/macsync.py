@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""tools/macsync.py - keeps the Mac's LTOS card (~/Elf2K-Mac/card.img, the card the elf2k / ltplan / enano ... commands
+"""tools/macsync.py - keeps the Mac's LTOS card (~/Elf2K-Mac/card.img, the card the elf2k / lt / ltplan ... commands
 use) and the Elf2K's own card in step, both ways, over the serial cable.
 
     python3 tools/macsync.py [status]     what a sync would do; nothing copied

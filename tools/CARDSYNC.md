@@ -95,5 +95,5 @@ one, is asked. A losing copy is kept in `~/Elf2K-Mac/set-aside`. Close elf2kmac.
 Tests: `python3 tools/verify_macsync.py` (the simulated Elf2K, about 5 minutes).
 
 Shorter names, as Craig's Mac has them (small scripts in `~/.local/bin`): `lt` and `elf2k` for elf2kmac.mjs (`lt dir
-/PLANS`), `ltplan`, `ltcalc`, `todo`, `enano` ... for one app each, and `elf2k-sync` for macsync.py. Not bare LTOS
+/PLANS`), `ltplan`, `ltcalc`, `todo` ... for one app each (`lt nano` for LTOS's NANO: the Mac has a nano of its own), and `elf2k-sync` for macsync.py. Not bare LTOS
 names such as FIND or RM: a Mac's disk ignores case, so they would hide the Mac's own find and rm.
