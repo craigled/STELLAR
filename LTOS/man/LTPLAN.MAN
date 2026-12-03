@@ -1,0 +1,395 @@
+LTPLAN - THE USER MANUAL
+========================
+
+LTPLAN is a project planner for LTOS. It keeps your projects, each with its
+own tasks, dates and status, and it works hand in hand with TODO: the tasks
+you can start now appear in your to-do list, and when you tick one off in
+TODO, LTPLAN marks it done in its project.
+
+Contents
+  1. A first look
+  2. Projects and tasks
+  3. The overview screen
+  4. A project's screen
+  5. The timeline
+  6. Working with TODO
+  7. Reports, archiving and templates
+  8. The command line
+  9. The project file
+ 10. Limits, and when things go wrong
+ 11. A worked example
+
+
+1. A FIRST LOOK
+---------------
+
+Type LTPLAN at the LTOS prompt. You see every project, one a line, with a
+progress bar showing how much of it is done:
+
+LTPLAN   5 projects, 3 active                       Thursday 2026-12-03
+  Name     Title            Status  Progress    Done Next due   Late Ends
+> ELF2K    Build an Elf2K k active  ..........  0/7  2026-12-10      2027-02-28
+  TRIP     Weekend in Galwa active  ..........  0/4  2027-01-10      2027-03-14
+  XMAS     Christmas 2026   active  #.........  1/8  2026-12-08      2026-12-25
+  GARDEN   Vegetable garden planned ..........  0/6  2027-01-31      2027-06-30
+  SHELVES  Kitchen shelves  on hold #####.....  2/4
+
+Move with the Up and Down arrows and press Enter to open a project. Press
+L there to see its timeline. Esc always takes you back a step, and Esc on
+the overview returns you to LTOS.
+
+Five example projects come in /PLANS to try it on: XMAS, ELF2K, TRIP,
+GARDEN and SHELVES. Change them, or remove them once you have your own.
+
+HELP LTPLAN gives a one-screen summary of everything here.
+
+
+2. PROJECTS AND TASKS
+---------------------
+
+A project has:
+
+  a name     up to 8 letters or digits, such as XMAS or ELF21. It is also
+             the project's file name: /PLANS/XMAS.PLN.
+  a title    a few words: "Christmas 2026".
+  a status   planned, active, on hold or done. Only an active project
+             sends its tasks to TODO.
+  an end     the date it should be finished by (it may have none).
+  a note     one line of your own.
+
+A task has:
+
+  a number   given when the task is made, and never changed, so "comes
+             after 3" always means the same task, whatever else is added
+             or removed.
+  its text   47 characters at most.
+  a status   [ ] to do, [~] doing, [?] waiting, [x] done.
+  a due date when it should be done by (it may have none).
+  a start    when work on it begins (optional; used by the timeline).
+  urgent     shown as ! - urgent tasks come first, as in TODO.
+  milestone  shown as * - a dated point with no work of its own, such as
+             "design review" or "Christmas Day".
+  comes after
+             up to four other tasks that must be done before this one can
+             start, written <2,3 ("after tasks 2 and 3").
+
+A task is READY when it is not done, its project is active, and every task
+it comes after is done. Only ready tasks go into TODO.
+
+Dates can be typed as:
+
+  2026-12-25    a full date
+  12-25         the next 25 December to come
+  T or TODAY    today
+  +3            three days from today
+
+T, TODAY and +n need the Elf2K's clock; without a clock, type the full date.
+
+
+3. THE OVERVIEW SCREEN
+----------------------
+
+LTPLAN alone opens the overview. Active projects come first, then planned,
+on hold and done. Each line shows:
+
+  Name, Title, Status
+  Progress    a bar of ten: each # is a tenth of the tasks done
+  Done        tasks done / all the tasks
+  Next due    the soonest due date of a task not yet done (reverse video
+              if it is already past)
+  Late        how many tasks are overdue
+  Ends        the project's end date
+
+The keys:
+
+  Up / Down   choose a project
+  Enter       open it (see 4); Esc there brings you back here
+  N           a new project: it asks for the name, then the title
+              (Enter alone: the title is the name)
+  S           change its status: P planned, A active, H on hold, D done
+  R           its report, a screen at a time (see 7)
+  A           archive it: asks "Y/N" first (see 7)
+  Y           sync with TODO now (see 6), then back to the overview
+  Esc         quit LTPLAN
+
+
+4. A PROJECT'S SCREEN
+---------------------
+
+Enter on the overview, or LTPLAN NAME at the prompt, opens a project:
+
+  LTPLAN   XMAS  Christmas 2026 - active, ends 2026-12-25
+    1 of 8 done   cards, presents and the dinner
+  >  3 [ ] 2026-12-12 !  Order the turkey
+     2 [~] 2026-12-08    Buy and post the cards <1
+     4 [ ] 2026-12-18    Buy the presents
+     5 [ ] 2026-12-21    Wrap the presents <4
+     8 [ ] 2026-12-25  * Christmas Day <5,7
+     1 [x] 2026-11-28    Write the card list
+
+The tasks are in TODO's order: not done before done, urgent first, then by
+due date. An overdue date shows in reverse video, today's in bold.
+
+The keys (the two lines at the foot of the screen remind you):
+
+  Up / Down   choose a task
+  Space       move it on: to do -> doing -> done -> to do again
+  W           waiting [?]: held up by something outside the plan
+  A           add a task: its text, then its due date (Enter: none)
+  E           edit the task's text
+  T           its due date (Enter alone: no date)
+  S           its start date (Enter alone: none)
+  U           urgent on / off
+  M           milestone on / off
+  P           the tasks it comes after: their numbers, such as 2,3
+              (Enter alone: none). LTPLAN refuses a task that would come
+              after itself, or a loop such as 2 after 3 and 3 after 2.
+  D or Del    remove the task (asks Y/N)
+  H           the project itself: its title, status, end date and note
+  L           the timeline (see 5)
+  Esc         save and go back. If anything changed, LTPLAN saves the
+              project and then syncs with TODO as it closes.
+
+When a task is marked done, LTPLAN notes today's date as the day it was
+done.
+
+
+5. THE TIMELINE
+---------------
+
+L on a project's screen draws its timeline: the tasks down the left, time
+across, a column a day or a column a week.
+
+     LTPLAN   XMAS  Christmas 2026 - timeline
+                                  Dec                     Jan
+     | today   > the end  ..........|.................>..........
+   3 Order the turkey               ##########
+   2 Buy and post the car      ###########
+   4 Buy the presents               ################
+   5 Wrap the presents              |              ####
+   8 Christmas Day                  |                     *
+   1 Write the card list       =    |
+
+Each task is a bar from its start to its due date. Its start is its own
+start date if it has one; else when the latest task it comes after is due;
+else today. On the screen the bars are in reverse video; as text they are
+#. The marks:
+
+  *     a milestone, on its date
+  =     a task already done, on the day it was done
+  !     an overdue task
+  |     today
+  >     the project's end
+
+If every date falls within eight weeks the timeline starts with a column a
+day; otherwise a column a week. The keys:
+
+  Left / Right   move through time
+  Up / Down      move through the tasks
+  D              a column a day
+  W              a column a week
+  Esc            back to the project
+
+
+6. WORKING WITH TODO
+--------------------
+
+LTPLAN writes ordinary TODO lines, with the project's name and the task's
+number in front of the text:
+
+  [ ] 2026-12-12 ! XMAS/3: Order the turkey
+
+So TODO -l, TODO -l week, the TODO screen and everything else in TODO work
+on them as on your own tasks, and GREP XMAS/ /TODO.TXT shows one project's.
+
+Keeping the two in step is called a SYNC. It happens:
+
+  - when you leave LTPLAN after changing something,
+  - when you press Y on the overview,
+  - when you type LTPLAN -s (or LTPSYNC) at the prompt, in a script, or
+    from CRON.
+
+Each sync:
+
+  1. A project's line you have ticked in TODO marks its task done in the
+     project, with today as the day done. The line stays ticked in TODO
+     until you clear done tasks there (TODO -c), as your own tasks do.
+  2. Every ready task gets a line in TODO. A line already there is brought
+     up to date: the project is the master copy of the text, the date and
+     the urgent mark.
+  3. A line whose task is no longer ready - its project put on hold or
+     archived, a task it comes after set back to not done, or the task
+     removed - is taken out of TODO (only lines not ticked).
+  4. TODO holds 50 tasks. If they will not all fit, the soonest due go in
+     and LTPSYNC says how many were left out.
+
+Your own TODO lines, without a project's name in front, are never touched.
+TODO.TXT is only written when something has changed.
+
+Things to know:
+
+  - Ticking a task in TODO is enough: the next sync carries it into the
+    project, and the tasks that came after it become ready and appear.
+  - If you delete a project's line from TODO by hand, it comes back at the
+    next sync while its task is still ready. To drop a task for good, mark
+    it done or remove it in LTPLAN.
+  - Ticks made in TODO show in LTPLAN only after a sync. Press Y on the
+    overview to bring them in at once.
+  - To keep a project out of TODO for a while, set it on hold (S on the
+    overview). Its lines leave TODO at the next sync and come back when you
+    make it active again.
+
+A daily routine: put LTPLAN -s in CRON.TAB or a start-up script, followed by
+TODO -l today, and the day's list is always right without opening LTPLAN.
+
+
+7. REPORTS, ARCHIVING AND TEMPLATES
+-----------------------------------
+
+REPORTS. LTPLAN -r NAME, or R on the overview, tells where a project stands:
+
+  XMAS  Christmas 2026 - active, ends 2026-12-25
+  cards, presents and the dinner
+  Today 2026-12-03
+
+  Tasks: 1 of 8 done.
+
+  Ready now:
+     3 Order the turkey  (due 2026-12-12)
+     2 Buy and post the cards  (due 2026-12-08)
+  Waiting on other tasks:
+     5 Wrap the presents  (due 2026-12-21) after 4
+  Done:
+     1 Write the card list  (done 2026-11-27)
+
+A project with overdue tasks gets a "Late:" part first, with how many days
+late each is. The report is plain text, so it can be kept or printed:
+
+  LTPLAN -r XMAS > XMAS.TXT
+
+On the overview the report shows a screen at a time: a key for more, Esc to
+stop.
+
+ARCHIVING. When a project is finished, LTPLAN -a NAME (or A on the
+overview, then Y) marks it done and moves its file into /PLANS/DONE. Its
+lines leave TODO at the next sync. The new copy is saved before the old one
+is removed, so nothing is lost if the power goes in between. A finished
+project can still be read there (TYPE /PLANS/DONE/XMAS.PLN) and used as a
+template.
+
+TEMPLATES. Many projects come round again: Christmas, a garden year, a
+trip. LTPLAN -t OLD NEW [date] makes a new project NEW from OLD:
+
+  LTPLAN -t XMAS XMAS27 2027-11-20
+
+  - every task is copied and set back to "to do";
+  - the "comes after" links are kept;
+  - every date (due, start and the project's end) is moved on by the same
+    amount, so that the earliest falls on the date you give - or today, if
+    you give none. The gaps between them stay the same.
+
+OLD may be a project in /PLANS or a finished one in /PLANS/DONE. The new
+project starts as active; set it to planned with S if it is not to start
+yet.
+
+
+8. THE COMMAND LINE
+-------------------
+
+Everything can be done without the full screen, from the prompt or a
+script:
+
+  LTPLAN                       the overview
+  LTPLAN NAME                  a project on the screen
+  LTPLAN -n NAME [title]       a new project (/PLANS is made the first time)
+  LTPLAN -l                    the projects, one a line, with # bars
+  LTPLAN -l NAME               a project's tasks, numbered
+  LTPLAN -d NAME n             task n done
+  LTPLAN -c NAME               the timeline as text
+  LTPLAN -r NAME               a report
+  LTPLAN -a NAME               archive it into /PLANS/DONE
+  LTPLAN -t OLD NEW [date]     a new project from OLD, dates moved on
+  LTPLAN -s                    sync with TODO
+  LTPSYNC [-q]                 the same sync (-q: one line said)
+
+-l, -c and -r print plain text, so > sends them to a file. A name that is
+not a project, or a task number that does not exist, says so and sets $?
+to 1, so a script can test for it:
+
+  LTPLAN -d XMAS 3 || echo no such task
+
+
+9. THE PROJECT FILE
+-------------------
+
+Each project is a plain text file, /PLANS/NAME.PLN, so TYPE, NANO, GREP
+and SED all work on it:
+
+  PROJECT: Christmas 2026
+  STATUS: active
+  ENDS: 2026-12-25
+  NOTE: cards, presents and the dinner
+  1 [x] 2026-11-28 =2026-11-27 Write the card list
+  2 [~] 2026-12-08 <1 Buy and post the cards
+  3 [ ] 2026-12-12 ! Order the turkey
+  8 [ ] 2026-12-25 <5,7 * Christmas Day
+
+A task line is: its number; its status ([ ] [~] [?] [x]); its due date
+(if any); then, in any order, <the tasks it comes after, >its start date,
+=the day it was done, ! urgent, * milestone; and last its text.
+
+You may edit the file by hand. A line LTPLAN does not understand is kept as
+it is (up to 512 bytes of such lines), so notes of your own are safe.
+
+
+10. LIMITS, AND WHEN THINGS GO WRONG
+------------------------------------
+
+  20 projects in /PLANS (the overview shows the first 20)
+  40 tasks in a project, 47 characters of text each
+  4 "comes after" tasks for each task
+  50 lines in TODO, your own included
+
+Messages you may see:
+
+  "There is no project X: LTPLAN -n X makes it."
+        The name is wrong, or the project is in /PLANS/DONE.
+  "The project is full: 40 tasks, or as much text as a project can hold."
+        Split it into two projects.
+  "Not saved: the card or the folder may be full."
+        Free some room (FREE shows how much), then make the change again.
+  "Left alone (too big to sync): /PLANS/X.PLN"
+        LTPSYNC skipped a project it could not hold; the rest are synced.
+  "/TODO.TXT is too big to sync."
+        Clear done tasks with TODO -c, then sync again.
+  "There is one of that name in /PLANS/DONE already: rename one first."
+        Archiving would overwrite an older project: REN one of them.
+
+LTPLAN lives in /BIN/OFFICE: LTPLAN.PRG with its four parts, LTPLAN0.OVL
+to LTPLAN3.OVL, and LTPSYNC.PRG. All six must be there.
+
+
+11. A WORKED EXAMPLE
+--------------------
+
+Plan a party for 20 June:
+
+  LTPLAN -n PARTY Summer party
+
+Open it with LTPLAN PARTY, and add the tasks with A:
+
+  1  Book the hall            due 05-01
+  2  Send the invitations     due 05-15      P: after 1
+  3  Order the food           due 06-10      P: after 2
+  4  The party                due 06-20      M (a milestone), P: after 3
+
+Press Esc to save. The sync puts only task 1, "PARTY/1: Book the hall",
+into TODO: the others are waiting on it. When the hall is booked, tick it
+in TODO. At the next sync LTPLAN marks task 1 done, and "Send the
+invitations" appears in TODO in its place.
+
+Next year: LTPLAN -a PARTY when it is over, then
+
+  LTPLAN -t PARTY PARTY28 2028-05-01
+
+gives the same plan again, a year on, ready to go.
