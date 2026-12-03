@@ -47,6 +47,15 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">3 Dec</span><div><span class="k">tools</span><strong>elf2k-sync: the Mac's LTOS card and
+      the Elf2K's, in step</strong>. Edit a plan with <code>lt ltplan</code> on the Mac or with LTPLAN on the Elf2K,
+      then <code>elf2k-sync sync</code> over the serial cable: a file changed on one card is copied to the other,
+      both ways. A file changed on both, or deleted on one, is asked about, and the copy that loses is kept on the
+      Mac, so nothing is lost. Only documents are synced (/DOCS, /PLANS, /SRC, /BASIC and the root's own .TXT, .CLC,
+      .PLN and such); programs stay as each card has them. <code>elf2k-sync</code> alone only shows what it would
+      do; <code>elf2k-sync fresh</code>, the first time, makes the Mac's documents the Elf2K's. It is
+      <a href="https://github.com/craigled/STELLAR/blob/main/tools/macsync.py">tools/macsync.py</a>, built on
+      cardsync (<a href="https://github.com/craigled/STELLAR/blob/main/tools/CARDSYNC.md">how to use them</a>).</div></li>
     <li><span class="d">3 Dec</span><div><span class="k">tools</span><strong>lt: LTOS commands in a Mac's
       Terminal</strong>. <code>lt dir /PLANS</code>, <code>lt tree</code>, <code>lt find XMAS.PLN</code>,
       <code>lt mkdir /DOCS/LETTERS</code> - any LTOS command, run by the real 1802 code in this site's Elf2K

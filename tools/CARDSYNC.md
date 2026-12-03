@@ -71,3 +71,29 @@ Without `--port` it uses the one USB serial port there is; with more than one it
   30 seconds. Emma syncs take under a second.
 - Other options: `-n` (say what would happen, do nothing), `--full` (copy every file again), `--yes` (push without
   asking), `--force` (use a mirror made from another card).
+
+## LTOS on the Mac, and its card (macsync.py)
+
+`tools/elf2kmac.mjs` (in the STELLAR project; needs Node) runs the real LTOS programs in a Mac or Linux terminal,
+in the web demo's Elf2K, on a card image kept on the computer (default `~/Elf2K-Mac/card.img`; to start, copy the
+card image from the Emma 02 kit or the card tool kit there):
+
+    node tools/elf2kmac.mjs                 the LTOS prompt (Ctrl-] back to the Mac)
+    node tools/elf2kmac.mjs DIR /PLANS      one LTOS command, then back
+    node tools/elf2kmac.mjs LTPLAN XMAS     an app, full screen, with the Elf2K's limits
+
+`tools/macsync.py` keeps that image's documents and the Elf2K's card in step, both ways, over the serial cable:
+
+    python3 tools/macsync.py                what would be done; nothing copied
+    python3 tools/macsync.py sync           do it (the list shown, Y to go on)
+    python3 tools/macsync.py fresh          the first time: the image's documents made the same as the Elf2K's
+                                            (the Elf2K's card is only read; what is replaced goes to set-aside)
+
+Only documents: /DOCS /PLANS /SRC /BASIC, and the root's .TXT .CLC .CSV .PLN .RF .SH .SC .BAS .C files (not
+LTOS's own README/HELP/ABOUT/LICENSE). A file changed on one card goes to the other; changed on both, or deleted on
+one, is asked. A losing copy is kept in `~/Elf2K-Mac/set-aside`. Close elf2kmac.mjs first: it holds the image open.
+Tests: `python3 tools/verify_macsync.py` (the simulated Elf2K, about 5 minutes).
+
+Shorter names, as Craig's Mac has them (small scripts in `~/.local/bin`): `lt` and `elf2k` for elf2kmac.mjs (`lt dir
+/PLANS`), `ltplan`, `ltcalc`, `todo`, `enano` ... for one app each, and `elf2k-sync` for macsync.py. Not bare LTOS
+names such as FIND or RM: a Mac's disk ignores case, so they would hide the Mac's own find and rm.
