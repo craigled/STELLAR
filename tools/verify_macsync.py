@@ -9,6 +9,7 @@
   4 again: only the skipped conflict; both cards' documents the same, fsck clean on both, LTOS FSCK clean
   5 fresh: the Mac's documents made the Elf2K's
   6 LTOS left in a folder by a CD: CD / first, then the sync
+  7 a Mac file re-dated with the same bytes (as an LTOS update of the Mac's card does): not copied; an edit is
 
     python3 tools/verify_macsync.py [-v]
 """
@@ -162,6 +163,16 @@ def main():
     if u.result is None or u.result['to_elf'] != ['/DOCS/LEFT.TXT']: e.append('result %r: %r' % (u.result, t[-200:]))
     elif docs(V.image(cf, NB)).get('/DOCS/LEFT.TXT') != b'sent while LTOS sat in /DOCS\r\n': e.append('not on the Elf2K')
     report('6 LTOS left in /DOCS (prompt "LTOS /DOCS> "): CD / typed first, the sync done', e)
+    # 7
+    e = []
+    import time as _t; _t.sleep(61)                    # (a minute on: the FAT's date is to the minute... and 2 s)
+    img_put({'/DOCS/LEFT.TXT': b'sent while LTOS sat in /DOCS\r\n'})       # the same bytes, a new date
+    out, asked, _ = sync('status')
+    if out is None or out['plan']: e.append('re-dated, same bytes: plan %r' % (out and out['plan']))
+    img_put({'/DOCS/LEFT.TXT': b'edited on the Mac\r\n'})
+    out, asked, _ = sync('status')
+    if out is None or out['plan'] != [('/DOCS/LEFT.TXT', 'to_elf')]: e.append('a real edit: plan %r' % (out and out['plan']))
+    report('7 a Mac file written again with the same bytes (new date) not copied; a real edit still is', e)
     shutil.rmtree(work, ignore_errors=True)
     print('\nMACSYNC: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok

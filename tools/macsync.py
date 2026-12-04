@@ -28,7 +28,7 @@ The record (~/Elf2K-Mac/macsync.json) holds each file's size and date on BOTH ca
   on both, never synced          the same: noted; different: asked, as "changed on both"
 Close the Mac's LTOS (elf2k, ltplan ...) first: it holds the card image open.
 """
-import datetime, json, os, re, subprocess, sys, time
+import datetime, json, os, re, subprocess, sys, time, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cardsync as CS
@@ -72,6 +72,9 @@ def img_delete(img, path):
     if not found: return
     for c in img.chain(int.from_bytes(img.img[o + 26:o + 28], 'little')): img.setfat(c, 0)
     img.img[o] = 0xE5
+
+
+def crc(data): return '%08x' % zlib.crc32(data)
 
 
 def mac_running():
@@ -118,6 +121,25 @@ def session(elf, img, state, say, mode='status', ask=None, force=False):
     say('Documents: %d on the Elf2K, %d on the Mac (%.0f s to list)' % (len(E), len(I), time.time() - t0))
     if mode == 'fresh': S.clear()                # (the Mac's documents made the Elf2K's: the old record goes)
     todo = plan(E, I, S)
+    # the Mac's file dated anew but its bytes as at the last sync (an LTOS update of the Mac's card writes the
+    # samples in /SRC /BASIC again, say): not a change - only the record's date moves on
+    redated, kept = [], []
+    for p, a in todo:
+        s = S.get(p)
+        if a in ('to_elf', 'both') and s and s.get('h') and p in I and crc((yield from img.get(p, say))) == s['h']:
+            redated.append(p)
+            if a == 'both': kept.append((p, 'to_img'))
+            continue
+        kept.append((p, a))
+    todo = kept
+    if redated:
+        say('%d on the Mac with a new date but the same bytes as at the last sync: not copied' % len(redated))
+        if mode != 'status':
+            for p in redated: S[p]['i'] = list(I[p][:2])
+    if mode != 'status':                         # (a record from before the bytes were kept: filled in, where the
+        for p in I:                              #  Mac's file is as the record has it)
+            s = S.get(p)
+            if s and 'h' not in s and list(I[p][:2]) == s['i']: s['h'] = crc((yield from img.get(p, say)))
     # on both, never synced: the same bytes -> only recorded
     same, changes = [], []
     for p, a in todo:
@@ -135,7 +157,7 @@ def session(elf, img, state, say, mode='status', ask=None, force=False):
         if not changes: say('Nothing to do: the two cards have the same documents.')
         out['plan'] = changes
         if mode != 'status':
-            for p in same: S[p] = {'e': list(E[p][:2]), 'i': list(I[p][:2])}
+            for p in same: S[p] = {'e': list(E[p][:2]), 'i': list(I[p][:2]), 'h': crc((yield from img.get(p, say)))}
             state['card'] = name
         return out
     if ask and ask('Go ahead? (Y/n) ', 'yn', 'y') != 'y': say('Nothing done.'); return None
@@ -195,7 +217,8 @@ def session(elf, img, state, say, mode='status', ask=None, force=False):
     I2, _ = yield from docs_img(img, say)
     done = set(same) | set(out['to_img']) | set(out['to_elf'])
     for p in done:
-        if p in E2 and p in I2 and E2[p][0] == I2[p][0]: S[p] = {'e': list(E2[p][:2]), 'i': list(I2[p][:2])}
+        if p in E2 and p in I2 and E2[p][0] == I2[p][0]:
+            S[p] = {'e': list(E2[p][:2]), 'i': list(I2[p][:2]), 'h': crc((yield from img.get(p, say)))}
         elif p not in out['failed']: out['failed'].append(p); say('** %s: not the same size on both cards after' % p)
     for p, a in changes:                         # unchanged entries, kept as they were (a conflict stays one)
         if p not in E2 and p not in I2: S.pop(p, None)
