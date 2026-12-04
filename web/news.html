@@ -47,10 +47,10 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
-    <li><span class="d">4 Dec</span><div><span class="k">LTOS</span><strong>PROTECT: files that can't be
-      deleted or written over</strong>. <code>PROTECT /MAN/*.MAN</code> marks files read-only; RM, DELETE, REN, MV,
-      COPY onto them, NANO, Lite-Writer and <code>&gt;</code> all refuse them and say why, while TYPE, copying from
-      them and running them still work. <code>PROTECT -U</code> takes it off. The kernel itself refuses to delete or
+    <li><span class="d">4 Dec</span><div><span class="k">LTOS</span><strong>PROTECT: makes sure designated files
+      can't be deleted or written over</strong>. <code>PROTECT /MAN/*.MAN</code> marks those files read-only. You
+      cannot copy onto them. And RM, DELETE, REN, MV, NANO, Lite-Writer and <code>&gt;</code> redirects are all
+      refused, and say why, while TYPE, copying from them and running them still work. <code>PROTECT -U</code> takes it off. The kernel itself refuses to delete or
       overwrite a protected file, so even a program that doesn't check can't harm it. The manuals in /MAN and the
       HELP files come protected on every new card, and the card tool's update replaces them and keeps them
       protected. PROTECT lives in /BIN/SYSTEM; <code>HELP PROTECT</code> tells more.</div></li>
