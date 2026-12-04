@@ -76,17 +76,16 @@ function flush() {
     if (text.endsWith('LTOS> ')) { shown = 'typed'; text = ''; m.keys(Buffer.from(command + '\r', 'latin1')); }
     return;
   }
+  let piece = b.toString('latin1');
   if (shown === 'typed') {                 // the command echoed: shown from the line after it
     const i = text.indexOf('\n');
     if (i < 0) return;
-    shown = 'all'; const rest = text.slice(i + 1); text = rest.slice(-200);
-    process.stdout.write(Buffer.from(rest, 'latin1'));
-    return;
+    shown = 'all'; piece = text.slice(i + 1); text = piece;   // (its answer, even the prompt, may be in this piece too)
   }
   // the command's own output: all of it, until LTOS's prompt comes back (that is held back, then we leave).
   // The end of a piece that could be the prompt's start waits for the next piece.
   // The prompt names the folder when it is not the root: "LTOS> ", "LTOS /MAN> " (after CD).
-  const t = held + b.toString('latin1'); held = '';
+  const t = held + piece; held = '';
   text = text.slice(-200);
   const p = text.match(PROMPT);
   if (p) {
