@@ -52,7 +52,8 @@ def main():
         print('%s: %s' % (label, 'OK' if not e else 'FAIL')); [print('    ' + x) for x in e]; ok &= not e
 
     # ---- WC
-    HELPTXT = build.help_list().encode()                  # (HELP.TXT is in the root too)
+    HELPTXT = build.help_list().encode()                  # (HELP.TXT is in the root too; ABOUT.TXT, RCBASIC.TXT as well)
+    SAMP = dict(build.samples())
     cf = card(mem)
     cmds = ['WC A.TXT', 'WC *.TXT', 'WC DOCS', 'WC NOPE.TXT', 'WC']
     b, st, t = P3.session(cf, ''.join(c + '\r' for c in cmds).encode() + b'MON\r', rtc=P3.clock())
@@ -60,9 +61,10 @@ def main():
     e = []
     def line(n, d): return '%8d%9d%11d  %s' % (wc(d) + (n,))
     want = {'WC A.TXT': [line('A.TXT', TEXTS['A.TXT'])],
-            'WC *.TXT': [line('HELP.TXT', HELPTXT), line('A.TXT', TEXTS['A.TXT']), line('B.TXT', TEXTS['B.TXT'])],
+            'WC *.TXT': [line('HELP.TXT', HELPTXT), line('ABOUT.TXT', SAMP[b'ABOUT   TXT']), line('RCBASIC.TXT', SAMP[b'RCBASIC TXT']),
+                         line('A.TXT', TEXTS['A.TXT']), line('B.TXT', TEXTS['B.TXT'])],
             'WC DOCS': [line('NOTE.TXT', TEXTS['DOCS/NOTE.TXT'])]}
-    tot = [sum(x) for x in zip(wc(HELPTXT), wc(TEXTS['A.TXT']), wc(TEXTS['B.TXT']))]
+    tot = [sum(x) for x in zip(wc(HELPTXT), wc(SAMP[b'ABOUT   TXT']), wc(SAMP[b'RCBASIC TXT']), wc(TEXTS['A.TXT']), wc(TEXTS['B.TXT']))]
     want['WC *.TXT'].append('%8d%9d%11d  total' % tuple(tot))
     for c, w in want.items():
         got = [l for l in out(t, c).split('\r\n') if l.strip()][1:]

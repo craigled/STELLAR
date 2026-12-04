@@ -58,7 +58,15 @@ M1:     LOAD    RD, SNM
         LBZ     TAKEN
         XRI     1 XOR 2
         LBZ     INTO
-        LBR     KS_CARDF
+        XRI     2 XOR 6
+        LBNZ    KS_CARDF
+        LOAD    RD, SNM         ; "NAME is protected ..."
+        LOAD    RC, KS_FNAME
+        SEP     R4
+        DW      CP11
+        SEP     R4
+        DW      KS_PFNAME
+        LBR     PRTM
 NOF:    LOAD    RD, SNM         ; (the kernel's "There is no file" prints FNAME)
         LOAD    RC, KS_FNAME
         SEP     R4
@@ -76,6 +84,10 @@ DONE:   SEP     R5
 INTO:   SEP     R4
         DW      K_PIN
         DB      'A folder cannot go into itself.',0DH,0AH,0
+        SEP     R5
+PRTM:   SEP     R4
+        DW      K_PIN
+        DB      ' is protected (PROTECT -U to change it).',0DH,0AH,0
         SEP     R5
 ; ---- many: MV *.STL GAMES - each file that matches; NSKIP = the ones left behind (a name already there)
 MW:     LOAD    RD, ISDIR
@@ -116,11 +128,17 @@ MW1:    SEP     R4              ; the next one (moved ones are gone from SDIR: t
         DW      MOVE1
         LBNF    MW2
         XRI     1
+        LBZ     MWT
+        XRI     1 XOR 6
         LBNZ    KS_CARDF        ; (the card failed)
         SEP     R4
         DW      K_PIN
+        DB      ' - protected: left where it is',0DH,0AH,0
+        LBR     MWS
+MWT:    SEP     R4
+        DW      K_PIN
         DB      ' - the folder has one already: left where it is',0DH,0AH,0
-        LOAD    RD, NSKIP
+MWS:    LOAD    RD, NSKIP
         LDN     RD
         ADI     1
         STR     RD

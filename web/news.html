@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=218">
+<link rel="stylesheet" href="css/site.css?v=219">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,13 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">4 Dec</span><div><span class="k">LTOS</span><strong>PROTECT: files that can't be
+      deleted or written over</strong>. <code>PROTECT /MAN/*.MAN</code> marks files read-only; RM, DELETE, REN, MV,
+      COPY onto them, NANO, Lite-Writer and <code>&gt;</code> all refuse them and say why, while TYPE, copying from
+      them and running them still work. <code>PROTECT -U</code> takes it off. The kernel itself refuses to delete or
+      overwrite a protected file, so even a program that doesn't check can't harm it. The manuals in /MAN and the
+      HELP files come protected on every new card, and the card tool's update replaces them and keeps them
+      protected. PROTECT lives in /BIN/SYSTEM; <code>HELP PROTECT</code> tells more.</div></li>
     <li><span class="d">3 Dec</span><div><span class="k">tools</span><strong>elf2k-sync: the Mac's LTOS card and
       the Elf2K's, in step</strong>. Edit a plan with <code>lt ltplan</code> on the Mac or with LTPLAN on the Elf2K,
       then <code>elf2k-sync sync</code> over the serial cable: a file changed on one card is copied to the other,
@@ -289,6 +296,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=218"></script>
+<script src="js/nav.js?v=219"></script>
 </body>
 </html>

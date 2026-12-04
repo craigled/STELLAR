@@ -503,6 +503,9 @@ RMAIN:  LOAD    RD, KS_FNAME    ; the name (a path: WDIR = its folder)
         LDN     RD
         ANI     10H
         LBNZ    KS_ISDIR
+        SEP     R4              ; read-only (PROTECT): said, nothing received
+        DW      PROTQ
+        LBDF    K_MAIN
         LOAD    RD, ESEC        ; the entry to rewrite: its sector, where in DIRBUF; its clusters
         LOAD    RC, KS_DSEC
         LDA     RC
@@ -1018,6 +1021,7 @@ USE:    SEP     R4
         DB      'XFER -R name  (the PC/Mac/Linux to the card: elfser.py put FILE NAME)',0DH,0AH
         DB      'XFER -S name  (the card to the PC/Mac/Linux: elfser.py pull NAME FILE)',0DH,0AH,0
         LBR     K_MAIN
+        INCL    "protq.inc"
 OLD:    SEP     R4
         DW      K_PIN
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0

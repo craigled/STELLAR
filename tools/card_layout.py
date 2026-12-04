@@ -7,11 +7,13 @@ go on a card. Only the names it lists are ever moved - a person's own files neve
     python3 tools/card_layout.py show                     the template
     python3 tools/card_layout.py image CARD.ide [...]     an Emma 02 card image (or any raw LTOS image) arranged to it
                                                           (Emma 02 closed; a copy kept as CARD-before-layout-DATE.ide)
+    python3 tools/card_layout.py protect CARD.ide [...]   /MAN/*.MAN and the HELP files made read-only (LTOS's PROTECT)
 In code:
     moves(files)            {path: ...} of a card -> [(path, the folder it belongs in)]
     arrange_session(say)    on the Elf2K (a session for elf2k_card.py / the simulator): MKDIR, MV
     arrange_dir(top)        a folder tree on the Mac (a mounted card, the web card's files): mkdir, rename
     arrange_image(path)     an image file, its FAT16 changed in Python (no mount)
+    protect_image(path)     the read-only bit on /MAN/*.MAN and the HELP files of an image file
 """
 import datetime, os, shutil, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -122,6 +124,28 @@ def arrange_image(path, say=print, check=True):
     return mv
 
 
+# ---- read-only (PROTECT) on an image file: LTOS's manuals and help, as every card LTOS makes has them
+PROTECTED = ('/MAN/*.MAN', '/HELP.TXT', '/HELP*.HLP')
+
+
+def protect_image(path, pats=PROTECTED, say=print, check=True):
+    """The read-only bit (LTOS's PROTECT) on every file matching pats (fnmatch, card paths). -> the paths set."""
+    import cardsync as CS, fnmatch
+    im = CS.Image(path, check=check)
+    if CS.run(im.open(say)) is None: return None
+    files, dirs = CS.run(im.walk(say))
+    done = []
+    for p in sorted(files):
+        if any(fnmatch.fnmatch(p.upper(), x) for x in pats):
+            folder, name = p.rsplit('/', 1)
+            o, found = im.entry(folder or '/', name)
+            if found and not im.img[o + 11] & 0x10: im.img[o + 11] |= 0x01; done.append(p)
+    tmp = path + '.protect-tmp'
+    with open(tmp, 'wb') as f: f.write(im.img)
+    shutil.copymode(path, tmp); os.replace(tmp, path)
+    return done
+
+
 def main(argv):
     if argv[:1] == ['show']:
         where, folders = load()
@@ -133,6 +157,10 @@ def main(argv):
             if not os.path.exists(bak): shutil.copyfile(p, bak)
             mv = arrange_image(p)
             if mv is not None: print('%s: %d moved (a copy before: %s)' % (p, len(mv), os.path.basename(bak)))
+    elif argv[:1] == ['protect'] and len(argv) > 1:
+        for p in argv[1:]:
+            done = protect_image(p)
+            if done is not None: print('%s: %d protected' % (p, len(done)))
     else: raise SystemExit(__doc__)
 
 

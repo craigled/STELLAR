@@ -204,9 +204,9 @@ CPFIL:  LOAD    RD, WFIRST      ; no chain of its own yet (a stop now gives noth
         SEP     R4
         DW      KS_FINDN
         LBDF    CF2
-        LOAD    RD, KS_DATTR    ; a folder by that name: the file is left
+        LOAD    RD, KS_DATTR    ; a folder by that name, or a read-only file (PROTECT): the file is left
         LDN     RD
-        ANI     10H
+        ANI     11H
         LBNZ    CFLEFT
         SEP     R4              ; ESEC EPTR CLOLD: the entry to rewrite, the old file's chain
         DW      CFKEEP

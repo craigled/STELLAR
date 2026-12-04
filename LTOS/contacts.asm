@@ -540,9 +540,14 @@ NOBOOK: SEP     R4
         DW      TPIN
         DB      ' yet - CONTACTS alone adds a contact.',0DH,0AH,0
         LBR     FAILST
+PROTBK: SEP     R4
+        DW      TPIN
+        DB      'CONTACTS: protected (PROTECT -U to change it): ',0
+        LBR     BADB2
 BADBK:  SEP     R4
         DW      TPIN
         DB      'CONTACTS: not a book: ',0
+BADB2:
         SEP     R4
         DW      TBOOK
         SEP     R4
@@ -1702,6 +1707,9 @@ WSETUP: SEP     R4
         LDN     RD
         ANI     10H
         LBNZ    BADBK
+        LDN     RD              ; read-only (PROTECT): not written
+        SHR
+        LBDF    PROTBK
         LOAD    RD, ESEC        ; the entry to rewrite: its sector, where in DIRBUF; its clusters
         LOAD    RC, KS_DSEC
         LDA     RC

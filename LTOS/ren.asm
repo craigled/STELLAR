@@ -64,6 +64,9 @@ RN1:    LOAD    RD, KS_FNAME
         SEP     R4
         DW      KS_FINDN
         LBDF    KS_NOFILE
+        SEP     R4                 ; read-only (PROTECT): said, nothing done
+        DW      PROTQ
+        LBDF    K_MAIN
         LOAD    RD, KS_ENTP        ; its long name goes; the new short name in its place
         GHI     RF
         STR     RD
@@ -100,6 +103,7 @@ RN2:    LDA     RD
         DB      'Renamed.',0DH,0AH,0
         LBR     K_MAIN
 
+        INCL    "protq.inc"
 OLD:    SEP     R4
         DW      K_PIN
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0

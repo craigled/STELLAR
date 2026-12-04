@@ -158,6 +158,10 @@ def main():
     mem, syms, boot = build.build(kimg)
     cf, e2k, st = P1.installed_full(mem, SECTORS)
     img, _ = P2.mac(V.image(cf, SECTORS), add_files)
+    import tempfile, card_layout                                      # the manuals and help read-only (PROTECT)
+    with tempfile.NamedTemporaryFile(suffix='.img', delete=False) as f: f.write(img)
+    card_layout.protect_image(f.name, say=lambda *a: None, check=False)
+    img = open(f.name, 'rb').read(); os.unlink(f.name)
     rc, _ = P2.fsck_free(img)
     assert rc == 0, 'fsck_msdos: %d' % rc
     used = [(l, img[l * 512:(l + 1) * 512]) for l in range(SECTORS) if any(img[l * 512:(l + 1) * 512])]

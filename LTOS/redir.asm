@@ -32,7 +32,7 @@ RE1:    LDA     RF
         LBZ     RENO            ; no '>': nothing to do
         PHI     RB
         GLO     RB
-        LBZ     RE2
+        BZ      RE2
         STR     R2              ; in quotes: the closing one?
         GHI     RB
         XOR
@@ -41,12 +41,12 @@ RE1:    LDA     RF
         LBR     RE1
 RE2:    GHI     RB
         XRI     27H
-        LBZ     REQ
+        BZ      REQ
         XRI     27H XOR 22H
-        LBZ     REQ
+        BZ      REQ
         XRI     22H XOR '>'
         LBNZ    RE1
-        LBR     RE3
+        BR      RE3
 REQ:    GHI     RB              ; a quote opens
         PLO     RB
         LBR     RE1
@@ -60,14 +60,14 @@ RE3:    GHI     RF              ; RC = the '>' (RF is past it) ...
         DEC     RC
 RE3A:   GLO     RC              ; ... and back over the spaces before it: the line is cut there
         XRI     LOW(LINE)
-        LBNZ    RE3B
+        BNZ     RE3B
         GHI     RC
         XRI     HIGH(LINE)
-        LBZ     RE3C
+        BZ      RE3C
 RE3B:   DEC     RC
         LDN     RC
         XRI     ' '
-        LBZ     RE3A
+        BZ      RE3A
         INC     RC
 RE3C:   SEP     R4
         DW      RVAR
@@ -84,17 +84,17 @@ RE3C:   SEP     R4
         STR     RD
         LDN     RF
         XRI     '>'
-        LBNZ    RE4
+        BNZ     RE4
         INC     RF
         LDI     1
         STR     RD
 RE4:    LDN     RF
         XRI     ' '
-        LBNZ    RE5
+        BNZ     RE5
         INC     RF
-        LBR     RE4
+        BR      RE4
 RE5:    LDN     RF
-        LBNZ    RE6
+        BNZ     RE6
         SEP     R4
         DW      PIN
         DB      'A file name must follow the >.',0DH,0AH,0
@@ -180,7 +180,7 @@ REN2:   LDI     2
         SHR
         SEP     R5
 REPB:   XRI     2               ; PARSE's D: 2 no such folder, 3 a folder; else not a name
-        LBZ     REPF
+        BZ      REPF
         XRI     2 XOR 3
         LBZ     ROFD
 REPN:   SEP     R4
@@ -222,7 +222,7 @@ ROPEN:  LOAD    RD, WDIR        ; the file's folder, for RCLOSE
         LBDF    RO2             ; not there: a new file
         LOAD    RD, DATTR
         LDN     RD
-        ANI     10H
+        ANI     11H             ; a folder, or a read-only file (PROTECT)
         LBNZ    ROFD
         SEP     R4              ; its entry: its sector, where in DIRBUF
         DW      RVAR
@@ -281,7 +281,7 @@ RO2C:   LDI     0
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    RO2C
+        BNZ     RO2C
         SEP     R4
         DW      RVAR
         DB      RNEWF - RVARS
@@ -297,7 +297,7 @@ RO2D:   LDI     0
         INC     RF
         DEC     RB
         GLO     RB
-        LBNZ    RO2D
+        BNZ     RO2D
         SEP     R4
         DW      RVAR
         DB      REPTR - RVARS
@@ -519,7 +519,7 @@ RO6:    SEP     R4              ; RLBA = its sector, RSLEFT = the sectors from t
         BR      RWCWD
 ROFD:   SEP     R4
         DW      PIN
-        DB      'That is a folder.',0DH,0AH,0
+        DB      'A folder, or protected.',0DH,0AH,0
         BR      ROERR
 ROCF:   SEP     R4
         DW      PIN

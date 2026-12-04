@@ -497,8 +497,8 @@ UP1:    LOAD    RF, PKN
         GHI     RD
         SMBI    0
         PHI     RD
-        SEP     R4
-        DW      K_SAVER
+        SEP     R4              ; (a protected file replaced stays protected)
+        DW      PSAVE
         LBDF    UP3
         LOAD    RD, SAVED + 1
         LDN     RD
@@ -514,6 +514,7 @@ UP3:    LOAD    RD, FAILS
         STR     RD
         LBR     UP1
 UP9:    SEP     R5
+        INCL    "psave.inc"
 ; UPDIR: a .MUS goes in /MUSIC if the card has one, a .SC in /SRC, a .BAS or .BTX in /BASIC; with /BIN, the file at PKP goes in /BIN if it is a .PRG, .STL,
 ;        .OVL or .LIB (or in the folder in /BIN that has it already); the rest in the root
 UPDIR:  LOAD    RF, PKP         ; RF -> its extension
@@ -666,7 +667,7 @@ PKP:    DS      2
 SAVED:  DS      2
 FAILS:  DS      1
 VEND:
-PLAN:   DS      32
+PLAN:   DS      48              ; (one byte a part: build.py SYSMAX at most)
 NBUF:   DS      11
 BUF:    DS      1               ; a part, up to PTOP
         END

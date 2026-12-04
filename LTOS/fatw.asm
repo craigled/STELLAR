@@ -23,7 +23,7 @@
 ;            Hidden and system files count here (a new file must not take their name).
 ;   KILLLFN  the long-name pieces of the entry DNEXT just gave (ENTP) marked deleted - the earlier sectors
 ;            written, DSEC's left in DIRBUF for the caller to write
-;   DELENT   delete the entry DNEXT just gave (RF -> it): long name, entry, clusters
+;   DELENT   delete the entry DNEXT just gave (RF -> it): long name, entry, clusters. Read-only: DF = 1, kept
 ;   WFILE    a new file FNAME: PFXN bytes at PFXB (a program's header), then WLEN bytes from WSRC.
 ;            DF = 1 + D: 1 the directory is full, 2 the card is full, 3 the card failed
 ;   STAMP    STT / STD = now, in FAT's form: from the DS12887, or DATEV (when LTOS was built) with no clock
@@ -666,8 +666,12 @@ ME1:    LDI     0E5H
         LBR     MARKE5
 ME9:    SEP     R5
 
-; ---- DELENT
-DELENT: LOAD    RD, ENTP
+; ---- DELENT (a read-only file - PROTECT - is refused: DF = 1, nothing changed. DATTR: DNEXT's, as every caller has)
+DELENT: LOAD    RD, DATTR
+        LDN     RD
+        SHR                     ; (bit 0, read-only, to DF)
+        BDF     DE9
+        LOAD    RD, ENTP
         GHI     RF
         STR     RD
         INC     RD

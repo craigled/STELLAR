@@ -48,6 +48,9 @@ START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's r
         DW      K_SKIPSP
         LDN     RF
         LBZ     USE
+        SEP     R4              ; the name it goes to read-only (PROTECT)? Said, nothing done
+        DW      PROTF
+        LBDF    K_MAIN
         LOAD    RA, BUF
         SEP     R4
         DW      K_SAVEF         ; (never returns)
@@ -183,6 +186,7 @@ OLD:    SEP     R4
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
         SEP     R5
         INCL    "wild.inc"
+        INCL    "protq.inc"
 LINE0:  DS      2
 CSIZE:  DS      2
 BUF:

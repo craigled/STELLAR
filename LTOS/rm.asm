@@ -57,9 +57,15 @@ RM2:
         SEP     R4
         DW      K_YESNO
         LBNF    K_MAIN
-RM3:    LDI     1               ; delete them
+RM3:    LOAD    RD, RMANY
+        LDI     0
+        STR     RD
+        LDI     1               ; delete them
         SEP     R4
         DW      RMWALK
+        LOAD    RD, RMANY       ; (all of them protected: not "Deleted.")
+        LDN     RD
+        LBZ     K_MAIN
         SEP     R4
         DW      K_PIN
         DB      'Deleted.',0DH,0AH,0
@@ -98,12 +104,19 @@ RW1:    SEP     R4
         GHI     RC
         STR     RD
         LBR     RW1
-RW2:    SEP     R4
+RW2:    SEP     R4              ; read-only (PROTECT): said, left
+        DW      PROTQ
+        LBDF    RW1
+        SEP     R4
         DW      KS_DELENT
         LBDF    KS_CARDF
+        LOAD    RD, RMANY
+        LDI     1
+        STR     RD
         LBR     RW1
 RW9:    SEP     R5
 
+        INCL    "protq.inc"
 OLD:    SEP     R4
         DW      K_PIN
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
@@ -111,4 +124,5 @@ OLD:    SEP     R4
 PEND:
 RMMODE: DS      1               ; RMMODE, RMCNT: in this order
 RMCNT:  DS      2
+RMANY:  DS      1               ; 1: one was deleted
         END

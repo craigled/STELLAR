@@ -112,6 +112,9 @@ OT1:    LDA     RF
         LDN     RD
         ANI     10H
         LBNZ    ISDIR
+        LDN     RD              ; read-only (PROTECT): not opened to be written - nothing changed
+        SHR
+        LBDF    ISPROT
         LOAD    RD, KS_DSIZE    ; DSIZE <= MAXF
         LDA     RD
         LBNZ    TOOBIG
@@ -861,6 +864,10 @@ MANYN:  SEP     R4
 ISDIR:  SEP     R4
         DW      K_PIN
         DB      'That is a folder, not a document.',0DH,0AH,0
+        LBR     FAIL
+ISPROT: SEP     R4
+        DW      K_PIN
+        DB      'That file is protected: TYPE shows it (PROTECT -U to edit it).',0DH,0AH,0
         LBR     FAIL
 TOOBIG: SEP     R4
         DW      K_PIN

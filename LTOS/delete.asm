@@ -70,7 +70,9 @@ D1:     SEP     R4              ; (moved ones are gone from SDIR: the walk start
 D2:     SEP     R4
         DW      MOVE1
         LBNF    D3
-        XRI     1
+        XRI     6
+        LBZ     DPRT
+        XRI     6 XOR 1
         LBNZ    KS_CARDF
         LOAD    RD, DDIR        ; the trash has that name: the older one goes
         LOAD    RC, KS_WDIR
@@ -84,6 +86,23 @@ D2:     SEP     R4
         DW      KS_DELENT
         LBDF    KS_CARDF
         LBR     D2
+DPRT:   LOAD    RD, CUR         ; read-only (PROTECT): said, left where it is, passed over from now on
+        LOAD    RC, KS_FNAME
+        SEP     R4
+        DW      CP11
+        SEP     R4
+        DW      KS_PFNAME
+        SEP     R4
+        DW      K_PIN
+        DB      ' is protected (PROTECT -U to change it).',0DH,0AH,0
+        LOAD    RD, NSKIP
+        LDN     RD
+        ADI     1
+        STR     RD
+        LOAD    RD, FOUND       ; (it matched: no "No file matches.")
+        LDI     1
+        STR     RD
+        LBR     D1
 D3:     LOAD    RD, FOUND
         LDI     1
         STR     RD

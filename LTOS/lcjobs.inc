@@ -98,7 +98,7 @@ JGONE:  SEP     R4
 JFAILX: XRI     1               ; (Delete's: MOVE1's code again, as JFAIL has it)
         SMI     3
         LBNF    JGONE
-JFAIL:  ADI     3               ; MOVE1's 3 not found, 4 the folder full, 5 the card failed
+JFAIL:  ADI     3               ; MOVE1's 3 not found, 4 the folder full, 5 the card failed, 6 read-only
         XRI     4
         LBNZ    JGONE2
         SEP     R4
@@ -111,8 +111,18 @@ JFAIL:  ADI     3               ; MOVE1's 3 not found, 4 the folder full, 5 the 
         DB      'Stopped: that folder is full.',0
         SEP     R5
 JGONE2: XRI     4 XOR 5
+        LBZ     KS_CARDF
+        XRI     5 XOR 6
         LBNZ    JGONE
-        LBR     KS_CARDF
+JPROT:  SEP     R4              ; read-only (PROTECT): stopped there, nothing done to it
+        DW      TRAPOFF
+        LOAD    RD, OTHRL
+        LDI     1
+        STR     RD
+        SEP     R4
+        DW      JDONE
+        DB      'Stopped: that file is protected (PROTECT -U to change it).',0
+        SEP     R5
 JNO:    SEP     R4              ; (No: as it was)
         DW      UNSEL
         LBR     INFO

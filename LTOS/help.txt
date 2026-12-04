@@ -373,6 +373,14 @@ Usage:  HIDE name         hide it
 
 A hidden file still works: TYPE, NANO and SH find it by name, and DIR -h
 lists it. Good for files you want kept out of the way.
+@PROTECT Keep files from being deleted or changed
+Usage:  PROTECT names       protect them (wildcards: PROTECT /MAN/*.MAN)
+        PROTECT -U names    as before
+
+A protected file can be read, typed, copied and run, but RM, DELETE, REN,
+MV, NANO, Lite-Writer, the apps' saves and > all refuse it and say so.
+The card tool's update still replaces a protected HELP or manual, and it
+stays protected. LC's Info shows it as read-only.
 @MEMVERSE A verse from /BIBLE/MEMVERSE.TXT
 Usage:  MEMVERSE
 

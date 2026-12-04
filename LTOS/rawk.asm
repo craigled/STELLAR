@@ -3920,7 +3920,7 @@ OOPEN:  SEP     R4
         LBDF    OO2
         LOAD    RD, KS_DATTR
         LDN     RD
-        ANI     10H
+        ANI     11H             ; a folder, or read-only (PROTECT): not written
         LBNZ    KS_ISDIR
         LOAD    RD, ESEC        ; its entry: its sector, where in DIRBUF; its clusters
         LOAD    RC, KS_DSEC

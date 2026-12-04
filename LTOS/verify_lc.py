@@ -519,8 +519,8 @@ def main():
                         check=lambda t: None if '/DOCS/NOTE.TXT' in t else 'DOCS touched')
         yield from goto('README.TXT'); yield from nav('tag'); yield from goto('RO.TXT'); yield from nav('tag')
         yield from ask(b'8', 'delete 2', ' Delete 2? Files go to /TRASH, an empty folder for good. (Y/N) ')
-        yield from done(b'y', 'deleted 2', ' 2 moved to /TRASH. ', other=True,
-                        check=lambda t: None if '/TRASH/README.TXT' in t and '/TRASH/RO.TXT' in t and '/RO.TXT' not in t else 'not in /TRASH')
+        yield from done(b'y', 'deleted 2', ' Stopped: that file is protected (PROTECT -U to change it).', other=True,
+                        check=lambda t: None if '/RO.TXT' in t and '/TRASH/RO.TXT' not in t else 'RO.TXT (read-only: PROTECT) moved')
         yield from goto('GAMES'); yield from nav('enter'); yield from goto('ZED')
         yield from ask(b'8', 'delete ZED again', ' Delete ZED? Files go to /TRASH, an empty folder for good. (Y/N) ')
         yield from done(b'y', 'the older one goes', ' 1 moved to /TRASH. ', other=True,

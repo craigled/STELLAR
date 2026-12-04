@@ -140,7 +140,7 @@ def main():
     for f in ('X.TXT', 'Y.TXT'):
         if fl.get(f) != b'': e.append('%s: %r, want empty' % (f, fl.get(f)))
     for c, w in (('ECHO > ', 'A file name must follow the >.'), ('ECHO hi > /NOPE/A.TXT', 'There is no such folder.'),
-                 ('ECHO hi > *.TXT', 'That is not a file name.'), ('ECHO hi > DOCS', 'That is a folder.'),
+                 ('ECHO hi > *.TXT', 'That is not a file name.'), ('ECHO hi > DOCS', 'A folder, or protected.'),
                  ('ECHO hi > A:B', 'That is not a file name.')):
         if out(t, c) != w + '\r\n': e.append('%s: %r' % (c, out(t, c)))
     if 'A.ZZZ' in fl or 'B.ZZZ' in fl: e.append('RM did not delete them')

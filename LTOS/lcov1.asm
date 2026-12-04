@@ -76,6 +76,8 @@ RN2:    SEP     R4
         LOAD    RD, JATTR
         GLO     R7
         STR     RD
+        SHR                     ; read-only (PROTECT): not renamed
+        LBDF    JPROT
         LOAD    RD, KS_ENTP     ; (as REN: its long name goes, the new short name in its place)
         GHI     RF
         STR     RD

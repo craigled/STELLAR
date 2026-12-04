@@ -3651,7 +3651,7 @@ WSETUP: LOAD    RF, OUTT
         LBDF    WS2
         LOAD    RD, KS_DATTR
         LDN     RD
-        ANI     10H
+        ANI     11H             ; a folder, or read-only (PROTECT): not written
         LBNZ    BADOUT
         LOAD    RD, ESEC        ; the entry to rewrite: its sector, where in DIRBUF; its clusters
         LOAD    RC, KS_DSEC

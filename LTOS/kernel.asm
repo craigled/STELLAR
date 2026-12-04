@@ -61,7 +61,7 @@ KSTAMP: DW      0               ; $032D this kernel's build stamp (build.py): th
         LBR     KSAVER          ; $032F K_SAVER   RD -> an 11-byte name, RA = the data, RC = its bytes: saved,
                                 ;                 replacing one of that name without asking. Returns: DF = 1 +
                                 ;                 D: 1 the directory is full, 2 the card is full, 3 card failed,
-                                ;                 4 a folder has that name
+                                ;                 4 a folder has that name, or the file is read-only (PROTECT)
         LBR     KOUT            ; $0332 K_OUT     D to the output: the screen (LTOS-SH phase 1: or a file)
         LBR     KTTY            ; $0335 K_TTY     D to the screen, always (prompts that must be seen)
         LBR     KIN             ; $0338 K_IN      a key: the keyboard (LTOS-SH phase 1: or a file) -> D
@@ -1525,7 +1525,7 @@ KR1:    LDA     RD
         LBDF    KR2
         LOAD    RD, DATTR
         LDN     RD
-        ANI     10H
+        ANI     11H             ; a folder, or a read-only file (PROTECT): 4
         LBNZ    KR4
         SEP     R4
         DW      DELENT
@@ -1893,16 +1893,16 @@ BW2:    LDI     '?'
         STR     RD
 BW3:    SEP     R4
         DW      DNEXT
-        LBDF    BW5
+        BDF     BW5
         LOAD    RD, DATTR       ; ... the folders' first clusters, into BINL
         LDN     RD
         ANI     10H
-        LBZ     BW3
+        BZ      BW3
         LOAD    RD, BINP
         LDN     RD
         PLO     RF
         XRI     LOW(BINLE)      ; (full: the rest left out)
-        LBZ     BW3
+        BZ      BW3
         LDI     HIGH(BINL)
         PHI     RF
         LOAD    RD, DCLUS
@@ -1915,7 +1915,7 @@ BW3:    SEP     R4
         LOAD    RD, BINP
         GLO     RF
         STR     RD
-        LBR     BW3
+        BR      BW3
 BW5:    LOAD    RD, BINP        ; 0, 0 after the last
         LDN     RD
         PLO     RF

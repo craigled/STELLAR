@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; move1.inc - shared by MV.PRG and DELETE.PRG: MOVE1, one directory entry to another folder.
 ; MOVE1: the entry SNM1 (one name) in SDIR -> DNM in DDIR. DF = 0 moved; DF = 1: D = 1 DDIR has DNM already,
-;        2 a folder into itself, 3 no such file, 4 the folder is full, 5 the card failed.
+;        2 a folder into itself, 3 no such file, 4 the folder is full, 5 the card failed, 6 it is read-only (PROTECT).
 MOVE1:  LOAD    RD, SDIR
         LOAD    RC, KS_WDIR
         SEP     R4
@@ -21,6 +21,11 @@ M2:     LDA     RF
         DEC     RB
         GLO     RB
         LBNZ    M2
+        LOAD    RD, ENT+11      ; read-only (PROTECT): not moved
+        LDN     RD
+        SHR
+        LDI     6
+        LBDF    MFAIL
         LOAD    RD, KS_DCLUS
         LOAD    RC, MCL
         SEP     R4
