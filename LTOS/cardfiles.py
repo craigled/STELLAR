@@ -27,6 +27,15 @@ sys.path.insert(0, HERE)
 import elfser as E
 
 PROMPT = b'LTOS> '
+IN_FOLDER = re.compile(rb'LTOS /[^\r\n>]*> $')      # the prompt after a CD: "LTOS /DOCS> "
+
+
+def to_root(got):
+    """LTOS left in a folder (its prompt names it): CD / first, so every path and DIR here is as at the root ->
+    the bytes to the root's prompt (got as it was if it was not in a folder)."""
+    if not IN_FOLDER.search(got): return got
+    yield from typed('CD /')
+    return (yield from until([PROMPT], 10.0))
 SKIP_DIRS = ('.', '..')
 
 
@@ -110,7 +119,8 @@ def start(cr=True, say=print):
     """To LTOS's prompt -> True; False if LTOS is not there. On the Elf2K an Enter first (in the simulator it is
     coming up by itself). At the ROM monitor (>>>, after a reset or a card swap): BOOT typed, LTOS waited for."""
     if cr: yield ('send', b'\r')
-    got = yield from until([PROMPT, b'>>>', b'>>> '], 6.0 if cr else 90.0)
+    got = yield from until([PROMPT, b'> ', b'>>>'], 6.0 if cr else 90.0)
+    got = yield from to_root(got)
     if got.endswith(PROMPT): return True
     if got.rstrip().endswith(b'>>>'):
         say('The Elf2K is at its monitor (>>>): BOOT, to start LTOS ...')

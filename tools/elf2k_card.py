@@ -159,7 +159,8 @@ def where(cr=None):
     """-> 'ltos' (LTOS's prompt), 'monitor' (the ROM's >>>) or None (no answer)."""
     cr = CR if cr is None else cr
     if cr: yield ('send', b'\r')
-    got = yield from until([PROMPT, MON, MON + b' '], 6.0 if cr else 90.0)
+    got = yield from until([PROMPT, b'> ', MON], 6.0 if cr else 90.0)
+    got = yield from CF.to_root(got)                   # (LTOS left in a folder: CD / first)
     if got.endswith(PROMPT): return 'ltos'
     if got.rstrip().endswith(MON): return 'monitor'
     return None

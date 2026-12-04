@@ -7,6 +7,8 @@
   3 both changed: an edit on each side copied across, a new file in a new folder (Mac) sent, a file deleted on the
     Mac deleted on the Elf2K (to /TRASH), one deleted on the Elf2K put back (answered no); a conflict skipped stays
   4 again: only the skipped conflict; both cards' documents the same, fsck clean on both, LTOS FSCK clean
+  5 fresh: the Mac's documents made the Elf2K's
+  6 LTOS left in a folder by a CD: CD / first, then the sync
 
     python3 tools/verify_macsync.py [-v]
 """
@@ -148,6 +150,18 @@ def main():
     if rc: e.append('fsck_msdos: %d' % rc)
     report('5 fresh: the Mac\'s documents made the Elf2K\'s (one asked), the Mac-only file and the replaced ones set '
            'aside, nothing to do after; fsck clean', e)
+    # 6
+    e = []
+    img_put({'/DOCS/LEFT.TXT': b'sent while LTOS sat in /DOCS\r\n'})
+    def in_folder():                                   # LTOS left in a folder (its prompt "LTOS /DOCS> ") by a CD
+        yield from CS.CF.start(False)
+        yield from CS.CF.typed('CD /DOCS'); yield from CS.CF.until([b'/DOCS> '], 10.0)
+        return (yield from MS.session(CS.Serial(cr=True), CS.Image(ide, check=False), state, say, 'sync', lambda q, c, d: d))
+    u, st, t = VC.session(cf, in_folder())
+    if v: print(t[-300:])
+    if u.result is None or u.result['to_elf'] != ['/DOCS/LEFT.TXT']: e.append('result %r: %r' % (u.result, t[-200:]))
+    elif docs(V.image(cf, NB)).get('/DOCS/LEFT.TXT') != b'sent while LTOS sat in /DOCS\r\n': e.append('not on the Elf2K')
+    report('6 LTOS left in /DOCS (prompt "LTOS /DOCS> "): CD / typed first, the sync done', e)
     shutil.rmtree(work, ignore_errors=True)
     print('\nMACSYNC: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok
