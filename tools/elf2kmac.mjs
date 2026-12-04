@@ -85,15 +85,23 @@ function flush() {
   }
   // the command's own output: all of it, until LTOS's prompt comes back (that is held back, then we leave).
   // The end of a piece that could be the prompt's start waits for the next piece.
+  // The prompt names the folder when it is not the root: "LTOS> ", "LTOS /MAN> " (after CD).
   const t = held + b.toString('latin1'); held = '';
   text = text.slice(-200);
-  if (text.endsWith('LTOS> ')) { process.stdout.write(Buffer.from(t.slice(0, Math.max(0, t.length - 6)), 'latin1')); leave(0); }
-  let k = 5;
-  while (k > 0 && !t.endsWith('LTOS> '.slice(0, k))) k--;
-  held = t.slice(t.length - k);
-  process.stdout.write(Buffer.from(t.slice(0, t.length - k), 'latin1'));
+  const p = text.match(PROMPT);
+  if (p) {
+    process.stdout.write(Buffer.from(t.slice(0, Math.max(0, t.length - p[1].length)), 'latin1'));
+    if (/^cd\b/i.test(command)) process.stderr.write('(Each lt starts LTOS afresh at the root, so a CD lasts only that one\n' +
+      ' command. Use full paths (lt dir /MAN), or lt alone for an LTOS session where CD stays.)\n');
+    leave(0);
+  }
+  const nl = t.lastIndexOf('\n'), tail = t.slice(nl + 1);
+  if (PROMPT_START.test(tail)) held = tail;
+  process.stdout.write(Buffer.from(held ? t.slice(0, nl + 1) : t, 'latin1'));
 }
 let held = '';
+const PROMPT = /(?:^|\n)(LTOS(?: [^\r\n>]*)?> )$/;
+const PROMPT_START = /^(L|LT|LTO|LTOS|LTOS [^\r\n>]*|LTOS(?: [^\r\n>]*)?>)$/;   // what could still become the prompt
 
 function leave(code) {
   shown = 'done';
