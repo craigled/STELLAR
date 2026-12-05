@@ -39,7 +39,7 @@ echo "  $S scripts, $T text files, $P programs, $O others"
 
 line
 echo "$WHO ran the demo" >> /DEMO.LOG
-RUNS=$(RAWK 'END {print NR}' /DEMO.LOG)
+RUNS=$(AWK 'END {print NR}' /DEMO.LOG)
 echo "DEMO.LOG says this demo has run $RUNS time(s)"
 
 line

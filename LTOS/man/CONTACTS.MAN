@@ -131,14 +131,14 @@ after each contact.
   BDAY: 10 December
   NOTE: the first programmer
 
-So TYPE shows it, NANO edits it, and GREP, SED and RAWK work on it.
+So TYPE shows it, NANO edits it, and GREP, SED and AWK work on it.
 
 You may add fields of your own with NANO, such as "WEB: example.com".
 CONTACTS keeps them, searches them and shows them.
 
-In RAWK, set RS = "" and each contact is one record:
+In AWK, set RS = "" and each contact is one record:
 
-  RAWK 'BEGIN { RS = "" } /London/ { n++ } END { print n }' CONTACTS.TXT
+  AWK 'BEGIN { RS = "" } /London/ { n++ } END { print n }' CONTACTS.TXT
 
 
 7. LIMITS AND MESSAGES

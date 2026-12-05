@@ -8,7 +8,7 @@ below runs twice - once on the real ROM, once on the web BIOS - from the same ca
 same text on the terminal, the same card afterwards, and the same ending:
 
   * commands and their output: VER, DIR, HELP (its '-- more' answered), TYPE, ECHO > a file, scripts with
-    functions / case / $( ) / RAWK, line editing at the prompt (Backspace, Ctrl-C), TIME, DATE
+    functions / case / $( ) / AWK, line editing at the prompt (Backspace, Ctrl-C), TIME, DATE
   * a STELLAR app (STELLAR.PRG loads the firmware, the app prints and halts; STELLAR's way back is F_BOOT, which
     loads the kernel again) and the prompt after it
   * MON: the ROM's monitor at $8003 (the web BIOS has none - both stop there)
@@ -165,7 +165,7 @@ def main():
     for w in ('Testing the batch feature', 'hello world args 1', 'Hello from a STELLAR app.', 'gamma', 'xyz'):
         if w not in rom[1]: e.append('the session never showed %r' % w)
     if '-v' in sys.argv: print(web[1])
-    report('%d commands (HELP paged, a script, functions, RAWK, Backspace, Ctrl-C, a STELLAR app and back, '
+    report('%d commands (HELP paged, a script, functions, AWK, Backspace, Ctrl-C, a STELLAR app and back, '
            'MON): the web BIOS gives the real ROM\'s screen (%d characters) and card' % (len(cmds) + 2, len(rom[1])), e)
 
     # the web BIOS's own monitor stand-in at $8003: says so, a key boots LTOS again

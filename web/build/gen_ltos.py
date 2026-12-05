@@ -63,7 +63,7 @@ Some things to try:
   GALAXIA           a game (Esc quits)     ORBIT          Apollo 7, three VMs
   EROFF EROFF.RF    a small nroff: plain text made into pages
   SORT -n -r DOCS/SALES.TXT    SORT, UNIQ, WC, GREP ... - HELP has them all
-  RAWK '{ s += $2 } END { print s }' DOCS/SALES.TXT
+  AWK '{ s += $2 } END { print s }' DOCS/SALES.TXT
   PLAY -s 3 /MUSIC/ODE      music on Q: press Sound, clock Elf2K (3 MHz)
   CONTACTS  an address book   LTPLAN  a planner   SC PRIMES  Tiny Stellar C
   CC /SRC/MEMV, then ASM /SRC/MEMV   C compiled on the 1802

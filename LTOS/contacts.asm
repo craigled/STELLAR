@@ -12,7 +12,7 @@
 ;   "two words"                 one word with a space in it
 ;
 ; The book (/CONTACTS.TXT): one "FIELD: value" a line, a blank line after each contact - TYPE shows it, NANO
-; edits it, GREP / SED / RAWK work on it (RAWK: RS = "" takes a contact as a record):
+; edits it, GREP / SED / AWK work on it (AWK: RS = "" takes a contact as a record):
 ;
 ;   NAME: Ada Lovelace
 ;   ADDRESS: 12 St James's Square

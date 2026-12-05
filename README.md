@@ -70,7 +70,7 @@ What it can do:
 - **Text tools:** GREP, SORT, UNIQ, WC, HEAD, TAIL, CAT, NL, EROFF (a small nroff) and DEROFF, which takes the formatting back out.
 - **Knowing your files:** FILE tells what a file is from what is in it, and APPS lists the STELLAR apps (or, with -P, the programs) with their sizes and versions.
 - **Time:** CAL shows a calendar as Unix cal does, today marked; SLEEP waits a number of seconds, timed by the clock card.
-- **awk:** RAWK is an awk written in 1802 code.
+- **awk:** AWK is awk written in 1802 code.
 - **Editors:** NANO, a small editor in the style of GNU nano, written from scratch in 1802 code and not part of the GNU project; Lite-Writer 2 (LW2) and Lite-Writer 3 (LTWRITER) on STELLAR, for files up to 60 KB.
 - **Spreadsheet:** LTCALC, in 1802 code: 256 cells (8 columns by 32 rows, the screen scrolling), two decimals, formulas with SUM, AVG, MIN, MAX and COUNT, saved as plain text; it reads CSV files and writes its values as CSV.
 - **Music:** PLAY plays tunes on the Q output, from text files of notes (C D E, sharps, lengths, rests, octaves, tempo); `-s 1.79` sets it for a slower Elf2K's clock. Songs are in /MUSIC, and `LTOS/tomus.py` makes more from ABC, MIDI, RTTTL or BASIC music found on the internet.
@@ -171,7 +171,7 @@ STELLAR is a project started back in 2020 (Covid days) to make the 1802 micropro
 - **September:** The firmware was put in strict order and every command was swept for faults. V0061.27 to V0061.33 were verified on the real Elf2K. Freefall ran, and on 29 September Stellar C compiled its first programs.
 - **Early October:** V0061.35 added the real-time clock command. Cron, a job scheduler, and the Lunar Mission (later STELLAR Orbit) arrived.
 - **12 October:** LTOS began as a CompactFlash driver, boot sector and serial installer.
-- **Later in October:** LTOS gained folders, the line editor, its tools, FSCK and XFER, then RAWK, the shell with scripts, EROFF, Lite-Writer 3 and NANO. V0061.36 added one-shot absolute addressing and register-based array access, and LTOS 0.5 became the main line. Stellar C gained multitasking, and LTOS joined the website.
+- **Later in October:** LTOS gained folders, the line editor, its tools, FSCK and XFER, then AWK, the shell with scripts, EROFF, Lite-Writer 3 and NANO. V0061.36 added one-shot absolute addressing and register-based array access, and LTOS 0.5 became the main line. Stellar C gained multitasking, and LTOS joined the website.
 - **November:** Every command got worked examples on the Opcodes page. A review of the test programs led to V0061.37, which uses all 32 bits of the Math Accumulator everywhere, converts 8 digits both ways, and fixes indirect jumps. LTOS gained DELETE, EMPTY, RUNNING and progress dots, and now runs on Emma 02.
 - **Later in November:** LTOS gained a spreadsheet, PLAY, MORSE, MAKE, an assembler (ASM), CRON, the LC file manager and three games in 1802 code; the Elf2K card tool came for Mac, Windows and Linux. On 28 November RCBASIC arrived, and CC, a C compiler that runs on the Elf2K itself.
 
@@ -199,7 +199,7 @@ The website keeps the full list, by date, on its [What's new](https://stellar-18
 - Long file names, read at least, for files from other computers.
 - A full-screen file browser, and an UNDELETE that restores from /TRASH.
 - Pipes between commands, such as `SORT FILE | UNIQ`.
-- More awk: decimals in RAWK, as SAWK has on STELLAR.
+- More awk: decimals in AWK, as SAWK has on STELLAR.
 - Networking or remote access to the Elf2K over its serial port, perhaps through a Wi-Fi bridge.
 - Run LTOS programs and STELLAR apps side by side.
 

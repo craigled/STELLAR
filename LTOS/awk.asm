@@ -1,6 +1,6 @@
 ; Copyright (C) 2026 Craig Ledbetter
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; rawk.asm - RAWK.PRG: RAWK [-F c] [-v x=val] [-o file] 'program' names (or -f PROG.AWK names) - awk for LTOS,
+; awk.asm - AWK.PRG: AWK [-F c] [-v x=val] [-o file] 'program' names (or -f PROG.AWK names) - awk for LTOS,
 ;   phases 1 and 2 (PLANS/LTOS-AWK.md), whole numbers. The program (in single quotes, as on Linux, or a file) is
 ;   turned once into steps for a small value-stack machine - BEGIN's, the main rules', END's, all in one buffer
 ;   (STEPB), each a chain of pieces - then the main ones run for each line of the files: NR, FNR, NF, $0, $1 ..
@@ -14,7 +14,7 @@
 ;   (VARS, LBUF, FLDS, VSTK, FLBUF, VHEAP) go on top of it; while it compiles, $7700-$7BFF holds the program's
 ;   text, the names, the holes and the loops (OBUF and TMPH's once it runs). RE.1 is the BIOS's: never touched.
 ;
-;       RAWK '{s += $3} END {print s}' SALES.TXT          RAWK -F, '$2 > 100 {print $1}' DATA.CSV
+;       AWK '{s += $3} END {print s}' SALES.TXT          AWK -F, '$2 > 100 {print $1}' DATA.CSV
         CPU     1802
         INCL    "ltos.inc"
         INCL    "kapi.inc"
@@ -874,13 +874,13 @@ SPACE1: DB      ' '
 
 USE:    SEP     R4
         DW      K_PIN
-        DB      'RAWK [-F c] [-v x=val] [-o file] ',27H,'program',27H,' (or -f file) names - HELP RAWK',0DH,0AH,0
+        DB      'AWK [-F c] [-v x=val] [-o file] ',27H,'program',27H,' (or -f file) names - HELP AWK',0DH,0AH,0
         SEP     R5
 OLD:    SEP     R4
         DW      K_PIN
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
         SEP     R5
-; EMSG: "RAWK: " and the text after the call.  EMSGN: and then NEAR.  EMSGR: and then RERR.
+; EMSG: "AWK: " and the text after the call.  EMSGN: and then NEAR.  EMSGR: and then RERR.
 ;       RERR: a new line, back to the prompt.
 EMSGR:  LDI     2
         LSKP
@@ -893,7 +893,7 @@ EMSG:   LDI     0
         STR     RD
         SEP     R4
         DW      K_PIN
-        DB      0DH,0AH,'RAWK: ',0
+        DB      0DH,0AH,'AWK: ',0
 EM1:    LDA     R6
         LBZ     EM2
         SEP     R4
@@ -2821,7 +2821,7 @@ SP9:    LOAD    RF, NFV
         SEP     R5
 SPBAD:  SEP     R4
         DW      EMSGR
-        DB      'FS must be one character in RAWK',0
+        DB      'FS must be one character in AWK',0
 
 ; ---- 32-bit numbers (big-endian, RD and RF -> their first byte; both pointers move)
 ; ADD4: M(RD) += M(RF).  SUB4: M(RD) -= M(RF) (DF = 0: it borrowed).  NEG4: M(RD) = -M(RD).
@@ -3374,7 +3374,7 @@ XPF8:   LOAD    RD, FCH         ; the conversion
         LBZ     XPFX
         XRI     'X' XOR '%'
         LBZ     XPFPC
-        LDI     '%'             ; not one RAWK knows: as it is
+        LDI     '%'             ; not one AWK knows: as it is
         SEP     R4
         DW      OUTC
         LOAD    RD, FCH
@@ -4469,7 +4469,7 @@ SUB512: INC     RD
         INCL    "tools.inc"
         INCL    "flist.inc"
 
-; SPECIAL: the text at RA (RB.0 long) has a pattern character RAWK cannot do yet: ( ) |? DF = 1: yes.
+; SPECIAL: the text at RA (RB.0 long) has a pattern character AWK cannot do yet: ( ) |? DF = 1: yes.
 ;          RA, RB, RF kept.
 SPECIAL: GHI    RA
         PHI     RC
@@ -4640,7 +4640,7 @@ LX0:    LDN     RF              ; spaces, tabs, CRs; # to the line's end; a \ ju
         LBZ     LXCOM
         XRI     '#' XOR 5CH
         LBNZ    LX1
-        GHI     RF              ; \: the line goes on (else it is a character RAWK cannot use)
+        GHI     RF              ; \: the line goes on (else it is a character AWK cannot use)
         PHI     RA
         GLO     RF
         PLO     RA
@@ -4754,7 +4754,7 @@ LXSET:  PLO     RB              ; TOKT = D; SRCP = RF
         SEP     R5
 LXBAD:  SEP     R4
         DW      EMSGN
-        DB      'RAWK cannot use this character',0
+        DB      'AWK cannot use this character',0
 ; a number: its digits -> TOKV
 LXNUM:  GHI     RF
         PHI     RA
@@ -5814,7 +5814,7 @@ YEXIT:  SEP     R4
         LBZ     YEX2
         XRI     TNL XOR TRB
         LBZ     YEX2
-        SEP     R4              ; its value (RAWK does not use it)
+        SEP     R4              ; its value (AWK does not use it)
         DW      PSIMPL
 YEX2:   LDI     OEXIT
         LBR     EMIT1
@@ -6671,7 +6671,7 @@ CEND:
         ORG     6C00H - STEPN
 STEPB:  DS      STEPN           ; the steps: BEGIN's, the main rules', END's - each a chain of pieces
 STEPE:
-RAWKEND:
+AWKEND:
 ; ---- what only running the program needs: on top of the compiler (CBEG .. PEND), which it no longer needs
         ORG     CBEG
 VARS:   DS      VMAX * 8

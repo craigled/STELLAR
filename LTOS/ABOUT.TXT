@@ -55,7 +55,7 @@ THE EVERYDAY COMMANDS
   DIR CD PWD MKDIR RMDIR TREE FIND   folders and finding things
   TYPE CAT HEAD TAIL HEX NL          looking at files
   COPY MV REN DELETE EMPTY RM HIDE   copying, moving, deleting
-  WC GREP SORT UNIQ SED RAWK FILE    text tools, as Unix has them
+  WC GREP SORT UNIQ SED AWK FILE     text tools, as Unix has them
   FREE DISKINFO FSCK SQUEEZE         the card: room, details, checks
   DATE TIME CAL                      the clock, and a calendar
   ECHO SLEEP GETSTR FETCH POS CLS    for scripts and the screen
@@ -107,7 +107,7 @@ WRITING PROGRAMS ON THE 1802 ITSELF
   ASM        an 1802 assembler (a18's language): NAME.ASM -> NAME.PRG
   MAKE       remakes what is out of date, by a MAKEFILE
   SH         scripts: if, while, for, functions, case, $( ) and more
-  RAWK SAWK  awk: whole numbers in 1802 code, decimals on STELLAR
+  AWK SAWK   awk: whole numbers in 1802 code, decimals on STELLAR
   RCBASIC    BASIC: Mike Riley's Rc/Basic L2 - SAVE and LOAD on the card;
              games in /BASIC: LOAD "/BASIC/TRAP.BAS", then RUN
   1802       runs a raw program on the bare machine (examples /BIN/RAW)

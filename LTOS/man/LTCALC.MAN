@@ -181,7 +181,7 @@ A sheet is plain text, one line for each cell that holds something:
   A3 Total
   B3 =B1+B2
 
-So TYPE shows it, NANO edits it, and GREP and RAWK work on it:
+So TYPE shows it, NANO edits it, and GREP and AWK work on it:
 
   GREP = BUDGET.CLC          every formula in the sheet
 

@@ -5,7 +5,7 @@
   * while / until / for (words, $1 .. $#), break, continue, nested; && || !; $((...)) (16-bit: + - * / % ( ),
     comparisons, NAME and $NAME); ${NAME:-x} ${NAME:=x}; shift [n]; fi sets $? as sh does - the same output as
     the Mac's own /bin/sh
-  * loops round outside commands (ECHO > file, CAT, RAWK - over SH: loaded again each round, the loop goes on);
+  * loops round outside commands (ECHO > file, CAT, AWK - over SH: loaded again each round, the loop goes on);
     for over wildcards (*.ZZZ, DOCS/*.TXT, R?.TXT; none matching: the word itself)
   * sleep (a clock that ticks as the Elf2K's would), pause (with and without text), set -e (not after || or in an
     if's condition), Ctrl-C in an endless loop; errors: done without while, break outside a loop, / 0, a bad $((...))
@@ -61,7 +61,7 @@ MIXED = b'''i=0
 while [ $i -lt 3 ]; do
   i=$((i+1))
   ECHO round $i > R$i.TXT
-  RAWK 'BEGIN {print "rawk", 40+2}'
+  AWK 'BEGIN {print "awk", 40+2}'
   echo loop $i status $?
 done
 for f in *.ZZZ; do echo found $f; done
@@ -109,11 +109,11 @@ def main():
     report("loops (while until for, break continue, nested), && || !, $((...)), ${X:-y} ${X:=y}, shift: the same as "
            "the Mac's /bin/sh", e)
     e = []
-    want = ('rawk 42\r\nloop 1 status 0\r\nrawk 42\r\nloop 2 status 0\r\nrawk 42\r\nloop 3 status 0\r\n'
+    want = ('awk 42\r\nloop 1 status 0\r\nawk 42\r\nloop 2 status 0\r\nawk 42\r\nloop 3 status 0\r\n'
             'found A.ZZZ\r\nfound B.ZZZ\r\nitem DOCS/IN.TXT\r\nitem NOMATCH*.Q\r\nround 1\r\nround 2\r\nround 3\r\n'
             'before sleep\r\nafter sleep\r\nor kept going\r\nstill going\r\n')
     if T.out(t, 'M') != want: e.append('M: %r' % T.out(t, 'M'))
-    report('a loop round ECHO > file and RAWK (SH loaded again each round); for over wildcards; sleep 2; set -e', e)
+    report('a loop round ECHO > file and AWK (SH loaded again each round); for over wildcards; sleep 2; set -e', e)
     e = []
     for c, w in (('E', 'a\r\nE line 2: do or done without while, until or for\r\n'),
                  ('E2', 'E2 line 1: break or continue outside a loop\r\n'), ('E3', 'E3 line 1: divided by 0\r\n'),

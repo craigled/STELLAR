@@ -4,7 +4,7 @@
 ; command line, outside quotes. REDIR (MAIN, once the line is typed) takes it out of the line and opens the file;
 ; then every character a program prints - F_TYPE, F_MSG, PIN ... all come to KOUT (the kernel's SCRT) - goes into
 ; OBUF ($7400-$75FF), a full one written as the file's next sector. The CR of each CR LF is dropped (LF line
-; ends, as Linux's and RAWK -o's). RCLOSE (MAIN, before the prompt) writes the rest and the entry: the file's
+; ends, as Linux's and AWK -o's). RCLOSE (MAIN, before the prompt) writes the rest and the entry: the file's
 ; first cluster, size and time. ">" keeps the old file until then (its clusters are given back after the
 ; switch); ">>" goes on from the old file's end. The card full (or failing) partway: nothing more is written,
 ; the clusters taken are given back, the file is as it was, and RCLOSE says so. A new file's entry is made at

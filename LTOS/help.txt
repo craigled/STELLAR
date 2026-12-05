@@ -259,11 +259,11 @@ A file that is there gets the time now; a name not there becomes a new,
 empty file.
 
   TOUCH NOTES.TXT
-@RAWK Pick out and add up fields (awk, whole numbers)
-Usage:  RAWK [-F c] [-v x=val] [-o file] 'program' names
-        RAWK [-F c] [-v x=val] [-o file] -f PROG.AWK names
+@AWK Pick out and add up fields (awk, whole numbers)
+Usage:  AWK [-F c] [-v x=val] [-o file] 'program' names
+        AWK [-F c] [-v x=val] [-o file] -f PROG.AWK names
 
-RAWK reads the files a line at a time and splits each line into fields:
+AWK reads the files a line at a time and splits each line into fields:
 $1 is the first word, $2 the second ... $NF the last; $0 is the whole line.
 The program, in single quotes, is a list of rules:  pattern { action }
   a pattern alone       prints the lines it matches
@@ -283,12 +283,12 @@ Built in:  NR the line number (all files), FNR (this file), NF the fields,
 Operators: + - * / %   ++ --   = += -= *= /= %=   < <= > >= == !=
            && || !   ~ !~ (matches)   ( )   "text" ("\t" a tab, "\n")
            side by side: joined ($1 " is " $2)
-HELP RAWK2: if, while, for, printf, substr and the rest, with examples.
+HELP AWK2: if, while, for, printf, substr and the rest, with examples.
 
 Numbers are whole, up to about 2 billion: 7/2 is 3, and 3.5 in a file
 counts as 3. SAWK, the STELLAR one, has decimals.
 On the screen: a page at a time - a key goes on, Q stops.
-@RAWK2 RAWK: statements, printf, functions, patterns
+@AWK2 AWK: statements, printf, functions, patterns
   if (x > 1) ...; else ...       { several; statements }
   while (c) ...    do ... while (c)    for (i = 1; i <= NF; i++) ...
   break  continue  (in a loop)    next (the next line)    exit (to END)
@@ -301,10 +301,10 @@ Patterns in /.../ and after ~:  ^ the start   $ the end   . any character
   (not yet: ( ) | - and arrays, split, sub, gsub, getline, print > file)
 A -f file has a rule or statement a line, # to the line's end ignored.
 
-  RAWK '{for (i = NF; i > 0; i--) printf "%s ", $i; print ""}' A.TXT
-  RAWK '$1 ~ /^[A-Z]/ {n++} END {print n " start with a capital"}' A.TXT
-  RAWK -v x=5 'NR > x' BOOK.TXT            from line 6 on
-  RAWK -f TOTALS.AWK *.TXT                 the program in TOTALS.AWK
+  AWK '{for (i = NF; i > 0; i--) printf "%s ", $i; print ""}' A.TXT
+  AWK '$1 ~ /^[A-Z]/ {n++} END {print n " start with a capital"}' A.TXT
+  AWK -v x=5 'NR > x' BOOK.TXT            from line 6 on
+  AWK -f TOTALS.AWK *.TXT                 the program in TOTALS.AWK
 @SEND Send a file to the PC/Mac/Linux
 Usage:  SEND [-T] name
 
@@ -417,7 +417,7 @@ inserts a column left of the cursor's, D deletes its column. Formulas follow
 row 32 or column H would be pushed off (it says so).
 
 The file is plain text, one line for each cell, such as A3 =A1+A2, so TYPE,
-GREP, RAWK and NANO can all read it.
+GREP, AWK and NANO can all read it.
 
 CSV (from a spreadsheet on a PC or Mac): open NAME.CSV (LTCALC DATA.CSV, or
 ^O): CSV2CLC reads it in, row by row, its fields in A-H, 1,234.50 a number;
@@ -444,7 +444,7 @@ Usage:  CONTACTS [-b file] [-d | -e | -l] [-f FIELD] [word ...]
   -b file                  another book; "two words" is one word
 
 The book is /CONTACTS.TXT: a "FIELD: value" line each, a blank line after
-each contact, so TYPE, NANO, GREP, SED and RAWK work on it. Any case
+each contact, so TYPE, NANO, GREP, SED and AWK work on it. Any case
 matches. What a search shows is in the same form: CONTACTS LONDON > L.TXT
 makes a smaller book. Any size: it is read and written a sector at a time.
 A contact over 3,840 bytes is kept as it is but not searched.

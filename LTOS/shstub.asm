@@ -3,7 +3,7 @@
 ; shstub.asm - SH's way back, at $2E00 (sh.asm copies it there; build.py puts its bytes in out/shstub.inc). The
 ; kernel's MAIN comes here after each outside command a script ran (K_SHHOOK: LBR $2E00), R2 a fresh stack.
 ; The command's status is kept ($?). SH's code still there (the sum of $4000 .. SEND as SH left it)? On with the
-; script ($4003). Not (RAWK, COPY ... used that RAM): the kernel runs "SH" - SH.PRG found as any program is (here,
+; script ($4003). Not (AWK, COPY ... used that RAM): the kernel runs "SH" - SH.PRG found as any program is (here,
 ; the root, /BIN) - and SH, seeing SRELD, goes on with the script. Back here again with SRELD still 1: SH.PRG was
 ; not found (the kernel said so) - the script stops.
         CPU     1802

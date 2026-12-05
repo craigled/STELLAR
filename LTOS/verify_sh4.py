@@ -5,9 +5,9 @@
   * functions (NAME() { ... }, one line or many; $1 .. $#, return [n], calling themselves), case (| * ? quotes,
     branches of many lines, one line, none matching) - the same output as the Mac's own /bin/sh
   * $(command): into a variable (not split), joined lines, in a for list, a condition, a case word, inside $((
-    )); its file /_SHOUT.TMP deleted after; RAWK > file (RAWK's output through the kernel now)
+    )); its file /_SHOUT.TMP deleted after; AWK > file (AWK's output through the kernel now)
   * a script running another (NAME and SH NAME): its own $0 $1 ..., exit n back to the first one, which has its own
-    again; . LIB (functions and variables from a file); a function that runs RAWK (SH loaded again inside it)
+    again; . LIB (functions and variables from a file); a function that runs AWK (SH loaded again inside it)
   * errors: } or return outside a function, a function's } missing, two $( ) in one command, . of a missing file
 
     python3 LTOS/verify_sh4.py [-v]
@@ -65,7 +65,7 @@ echo list [$L]
 for w in $(CAT LIST.TXT) end; do echo item $w; done
 if [ "$(ECHO yes)" = yes ]; then echo cond ok; fi
 case $(ECHO beta) in b*) echo case on output;; esac
-echo count $(RAWK 'END {print NR}' LIST.TXT) lines
+echo count $(AWK 'END {print NR}' LIST.TXT) lines
 if [ -f /_SHOUT.TMP ]; then echo temp left; else echo temp gone; fi
 SUB a "b c"
 echo back status $? args $1 $#
@@ -74,7 +74,7 @@ echo back again $? args $1 $#
 . LIB
 libf hi
 echo libvar $LIBV
-rk() { RAWK 'BEGIN {print "rawk in a function"}'; echo after rawk $1; }
+rk() { AWK 'BEGIN {print "awk in a function"}'; echo after awk $1; }
 rk arg1
 echo done
 '''
@@ -94,7 +94,7 @@ def main():
         print('%s: %s' % (label, 'OK' if not e else 'FAIL')); [print('    ' + x) for x in e]; ok &= not e
     R.TEXTS.update(FILES)
     cf = R.card(mem)
-    cmds = ['F4 one two', 'C one two', 'B1', 'B2', 'B3', 'B4', 'B5', "RAWK 'END {print NR}' LIST.TXT > X.TXT", 'DIR *.TMP']
+    cmds = ['F4 one two', 'C one two', 'B1', 'B2', 'B3', 'B4', 'B5', "AWK 'END {print NR}' LIST.TXT > X.TXT", 'DIR *.TMP']
     b, st, t = P3.session(cf, b'', rtc=P3.clock(), later=[('LTOS> ', (c + '\r').encode()) for c in cmds] + [('LTOS> ', b'MON\r')])
     if '-v' in sys.argv: print(t)
     fl = R.files(cf)
@@ -108,12 +108,12 @@ def main():
     want = ('got [hello world]\r\nlist [alpha beta gamma]\r\nitem alpha\r\nitem beta\r\nitem gamma\r\nitem end\r\n'
             'cond ok\r\ncase on output\r\ncount 3 lines\r\ntemp gone\r\nin sub SUB [a] [b c] 2\r\n'
             'back status 4 args one 2\r\nin sub SUB [x] [] 1\r\nback again 4 args one 2\r\nlibf says hi\r\n'
-            'libvar set\r\nrawk in a function\r\nafter rawk arg1\r\ndone\r\n')
+            'libvar set\r\nawk in a function\r\nafter awk arg1\r\ndone\r\n')
     if T.out(t, 'C one two') != want: e.append('C: %r' % T.out(t, 'C one two'))
-    if fl.get('X.TXT') != b'3\n': e.append('RAWK > X.TXT: %r' % fl.get('X.TXT'))
+    if fl.get('X.TXT') != b'3\n': e.append('AWK > X.TXT: %r' % fl.get('X.TXT'))
     if '_SHOUT.TMP' in fl or T.out(t, 'DIR *.TMP') != '   0 files, 0 bytes\r\n': e.append('/_SHOUT.TMP left: %r' % T.out(t, 'DIR *.TMP'))
     report('$(command) (a variable, joined lines, a for list, a condition, a case word), its file '
-           'deleted; RAWK > file; a script running another (NAME, SH NAME; exit 4 back); . LIB; RAWK in a function', e)
+           'deleted; AWK > file; a script running another (NAME, SH NAME; exit 4 back); . LIB; AWK in a function', e)
     e = []
     for c, w in (('B1', 'a\r\nB1 line 2: return or } outside a function\r\n'),
                  ('B2', 'B2 line 1: return or } outside a function\r\n'),

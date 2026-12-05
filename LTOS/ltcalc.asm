@@ -8,7 +8,7 @@
 ;
 ; The sheet in memory IS the file: a pool of lines, "A1 =B1*2" LF, in cell order (a line someone else put out of
 ; order still works; a line that names no cell stays in the file, unused). Saving writes the pool as it is, opening
-; reads it as it is, and TYPE, GREP, RAWK and NANO can all use the file. A name with no extension gets .CLC.
+; reads it as it is, and TYPE, GREP, AWK and NANO can all use the file. A name with no extension gets .CLC.
 ; CSV (2026-11-24): opening NAME.CSV runs CSV2CLC -L NAME.CSV (csv2clc.asm: row n of the file is row n, its fields
 ;   A-H; quotes as Excel writes them), which makes /_CSV.CLC and runs LTCALC -C: the sheet, with no name yet; ^A with a name ending .CSV writes the values (numbers with two decimals,
 ;   formulas as what they give, ERR as ERR) - the sheet keeps its own name and its formulas.

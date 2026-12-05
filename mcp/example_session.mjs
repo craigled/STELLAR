@@ -17,7 +17,7 @@ const STEPS = [
   ['Ctrl-O writes the file, Ctrl-X leaves.', 'press', { keys: ['Ctrl-O', 'Ctrl-X'] }],
   ['The 1802 sorts it.', 'command', { line: 'SORT VMS.TXT' }],
   ['Which VM has the block at $6000?', 'command', { line: 'GREP -n 6000 VMS.TXT' }],
-  ['awk, in 1802 code: the first and last word of each line.', 'command', { line: "RAWK '{ print $1, $5 }' VMS.TXT" }],
+  ['awk, in 1802 code: the first and last word of each line.', 'command', { line: "AWK '{ print $1, $5 }' VMS.TXT" }],
   ['Sorted the other way, into a new file.', 'command', { line: 'SORT -r VMS.TXT > DOWN.TXT' }],
   ['That file, read from the card image itself and not through LTOS. No Elf2K time passes.', 'read_file', { path: '/DOWN.TXT' }],
   ['A game. LTOS loads the STELLAR firmware and the app.', 'launch_app', { name: 'GALAXIA' }],

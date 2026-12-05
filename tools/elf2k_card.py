@@ -433,7 +433,7 @@ def job_update(b, say):
         say('LTOS and STELLAR on this card are up to date.')
         say('(Sizes are compared: a change that kept a file\'s size would not show - the system can be sent anyway.)')
         if not (yield from yes('Send the whole system anyway?')):
-            yield from offer_layout(say, have); return
+            have = yield from retire_old(b, say, have); yield from offer_layout(say, have); return
         anyway = True
     elif not (yield from yes('Update this card now?', True)):
         say('Nothing done.'); return
@@ -456,7 +456,24 @@ def job_update(b, say):
     kern, diff, stl, have = yield from compare(b, say)
     say(('Updated: LTOS and STELLAR are as this build (%d s).' if not (kern or diff or stl) else
          '** Still different after the update - see above (%d s).') % (time.time() - t0))
+    have = yield from retire_old(b, say, have)
     yield from offer_layout(say, have)
+
+
+RENAMED = {'RAWK.PRG': 'AWK.PRG'}     # an LTOS program now under a new name (2026-12-05): the old one goes once the new is on
+
+
+def retire_old(b, say, have):
+    """Old copies of programs LTOS renamed: moved to /TRASH (EMPTY deletes them for good), but only once the new
+    name is on the card. -> the card's files as they are now."""
+    names = {p.rsplit('/', 1)[1] for p in have}
+    old = sorted(p for p in have if RENAMED.get(p.rsplit('/', 1)[1]) in names and RENAMED[p.rsplit('/', 1)[1]] in b.files)
+    for p in old:
+        n = p.rsplit('/', 1)[1]
+        yield from CF.cmd('DELETE ' + p, 20.0)
+        say('  %s is now %s: the old %s moved to /TRASH' % (n.split('.')[0], RENAMED[n].split('.')[0], p))
+        have = {q: v for q, v in have.items() if q != p}
+    return have
 
 
 def offer_layout(say, have):

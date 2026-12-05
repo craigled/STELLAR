@@ -150,7 +150,7 @@ LTOS> GREP -n 6000 VMS.TXT
 LTOS>
 ```
 
-## 8. command {"line":"RAWK '{ print $1, $5 }' VMS.TXT"}
+## 8. command {"line":"AWK '{ print $1, $5 }' VMS.TXT"}
 
 awk, in 1802 code: the first and last word of each line.
 
@@ -164,7 +164,7 @@ VM3 core 3800 program 6000
 VM4 core 3C00 program 7000
 LTOS> GREP -n 6000 VMS.TXT
 1:VM3 core 3800 program 6000
-LTOS> RAWK '{ print $1, $5 }' VMS.TXT
+LTOS> AWK '{ print $1, $5 }' VMS.TXT
 VM3 6000
 VM1 4000
 VM4 7000
@@ -186,7 +186,7 @@ VM3 core 3800 program 6000
 VM4 core 3C00 program 7000
 LTOS> GREP -n 6000 VMS.TXT
 1:VM3 core 3800 program 6000
-LTOS> RAWK '{ print $1, $5 }' VMS.TXT
+LTOS> AWK '{ print $1, $5 }' VMS.TXT
 VM3 6000
 VM1 4000
 VM4 7000

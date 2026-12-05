@@ -998,7 +998,7 @@ MANY:   SEP     R4
         DW      K_PIN
         DB      'Too many apps or blocks at once.',0DH,0AH,0
         SEP     R5
-; BADN: an argument STELLAR cannot take. Run by the kernel for a word it does not know ("RAWK2 -f ..."): the
+; BADN: an argument STELLAR cannot take. Run by the kernel for a word it does not know ("AWK2 -f ..."): the
 ;       rest is left and the first app looked for - not on the card, NOAPP says "Unknown command"; there, this.
 BADN:   LOAD    RD, BADF
         LDN     RD

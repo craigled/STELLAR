@@ -212,11 +212,11 @@ def prg(name):
         assert syms['RAWL'] >= 0x7700 and syms['VEND2'] <= 0x7C00, 'SH.PRG: its buffers not in $7700-$7BFF'
 
     lo = min(a for a in mem if a >= 0x2FFA) + 6
-    if 'RAWKEND' in syms:                                       # RAWK: its buffers end below LTOS's ($6C00)
-        assert syms['RAWKEND'] <= 0x6C00, 'RAWK.PRG: its buffers run to $%04X' % syms['RAWKEND']
-        assert syms['RUNEND'] <= syms['PEND'], 'RAWK.PRG: the buffers for running ($%04X) pass the compiler ($%04X)' % (syms['RUNEND'], syms['PEND'])
-        assert syms['LOOPSE'] <= 0x7C00 and syms['TMPE'] <= 0x7C00, 'RAWK.PRG: past $7BFF'
-        assert syms['CEND'] <= syms['STEPB'], 'RAWK.PRG: its variables ($%04X) run into the steps ($%04X)' % (syms['CEND'], syms['STEPB'])
+    if 'AWKEND' in syms:                                       # AWK: its buffers end below LTOS's ($6C00)
+        assert syms['AWKEND'] <= 0x6C00, 'AWK.PRG: its buffers run to $%04X' % syms['AWKEND']
+        assert syms['RUNEND'] <= syms['PEND'], 'AWK.PRG: the buffers for running ($%04X) pass the compiler ($%04X)' % (syms['RUNEND'], syms['PEND'])
+        assert syms['LOOPSE'] <= 0x7C00 and syms['TMPE'] <= 0x7C00, 'AWK.PRG: past $7BFF'
+        assert syms['CEND'] <= syms['STEPB'], 'AWK.PRG: its variables ($%04X) run into the steps ($%04X)' % (syms['CEND'], syms['STEPB'])
     if 'HXPEND' in syms:                                        # RECV's HEX loop / STLRX's D-line loop: one page
         assert syms['HXPEND'] - 1 < (lo & 0xFF00) + 0x100, '%s: its receive loop crosses a page' % name
     if 'RXPEND' in syms:                                        # XFER's frame loop: one page
@@ -297,7 +297,7 @@ def samples():
             (b'DATE    PRG', prg('date')), (b'TIME    PRG', prg('time')), (b'MKDIR   PRG', prg('mkdir')),
             (b'RMDIR   PRG', prg('rmdir')), (b'MV      PRG', prg('mv')),
             (b'RM      PRG', prg('rm')), (b'DEL     PRG', prg('rm')), (b'REN     PRG', prg('ren')), (b'CLS     PRG', prg('cls')), (b'CD      PRG', prg('cd')),
-            (b'WC      PRG', prg('wc')), (b'GREP    PRG', prg('grep')), (b'FIND    PRG', prg('find')), (b'TREE    PRG', prg('tree')), (b'SEND    PRG', prg('send')), (b'FSCK    PRG', prg('fsck')), (b'XFER    PRG', prg('xfer')), (b'RAWK    PRG', prg('rawk')),
+            (b'WC      PRG', prg('wc')), (b'GREP    PRG', prg('grep')), (b'FIND    PRG', prg('find')), (b'TREE    PRG', prg('tree')), (b'SEND    PRG', prg('send')), (b'FSCK    PRG', prg('fsck')), (b'XFER    PRG', prg('xfer')), (b'AWK     PRG', prg('awk')),
             (b'ECHO    PRG', prg('echo')), (b'CAT     PRG', prg('cat')), (b'HEAD    PRG', prg('head')), (b'TAIL    PRG', prg('tail')), (b'TOUCH   PRG', prg('touch')), (b'SH      PRG', prg('sh')), (b'EROFF   PRG', prg('eroff')), (b'PWD     PRG', prg('pwd')), (b'SORT    PRG', prg('sort')), (b'UNIQ    PRG', prg('uniq')),
             (b'ATTACH  PRG', prg('attach')), (b'HELP    PRG', prg('help')), (b'NANO    PRG', prg('enano')), (b'NANO    OVL', enano_ovl()),
             (b'GETSTR  PRG', prg('getstr')), (b'FETCH   PRG', prg('fetch')), (b'POS     PRG', prg('pos')),

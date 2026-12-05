@@ -5,7 +5,7 @@
   * Craig's TEST.SH, by its name alone (TEST) and as SH TEST
   * scripts of built-ins only (echo, variables, quotes, ;, #, $0-$9 $# $?, if / elif / else / fi nested, test and
     [ ] of every kind, true / false / :, exit) - the same output as the Mac's own /bin/sh gives
-  * outside commands in between: VER > file, CAT, RAWK (it loads over SH: SH.PRG comes back from the card and the
+  * outside commands in between: VER > file, CAT, AWK (it loads over SH: SH.PRG comes back from the card and the
     script goes on), an unknown command ($? = 127); -x shows each command
   * a long script (lines across sectors and clusters); read (-p, Backspace, a key typed early); the file tests
   * errors with the script's name and line; SH NOPE; Ctrl-C between lines stops it
@@ -80,8 +80,8 @@ MIXED = b'''X=1
 VER > V.TXT
 echo VER status $?
 CAT V.TXT > NUL
-RAWK 'BEGIN {print 6*7}'
-echo after RAWK X=$X status $?
+AWK 'BEGIN {print 6*7}'
+echo after AWK X=$X status $?
 NOSUCH arg
 echo unknown status $?
 if [ -f V.TXT ]; then echo V.TXT here; fi
@@ -149,7 +149,7 @@ def main():
     if out(t, 'LONG') != w: e.append('LONG: %d characters, want %d' % (len(out(t, 'LONG')), len(w)))
     report('a %d-byte script: lines across sectors and clusters' % len(LONG), e)
 
-    # ---- 2. outside commands, RAWK over SH, -x, read, the file tests
+    # ---- 2. outside commands, AWK over SH, -x, read, the file tests
     cf = R.card(mem)
     later = [('Your name? ', b'Craig\x08g\r'), ('Hello, Craig!\r\n', b'12\r'), ('LTOS> ', b'SH -x TEST\r'),
              ('LTOS> ', b'MON\r')]
@@ -157,14 +157,14 @@ def main():
     if '-v' in sys.argv: print(t)
     fl = R.files(cf); e = []
     ver = out(b.text(), 'MIXED')
-    for w in ['VER status 0', 'after RAWK X=1 status 0\r\n', '42\r\n', 'Unknown command: NOSUCH', 'unknown status 127',
+    for w in ['VER status 0', 'after AWK X=1 status 0\r\n', '42\r\n', 'Unknown command: NOSUCH', 'unknown status 127',
               'V.TXT here', 'NOPE.TXT not here', 'DOCS a folder', 'IN.TXT in DOCS', 'TOUCHED.TXT empty',
               'TOUCHED.TXT made', 'X=1\r\n', 'X is now []', 'no newline - then this\r\n']:
         if w not in ver: e.append('MIXED: no %r' % w)
     if not fl.get('V.TXT', b'').startswith(b'LTOS 0.5'): e.append('V.TXT: %r' % fl.get('V.TXT', b'')[:40])
     if fl.get('E.TXT') != b'the end\n': e.append('E.TXT: %r' % fl.get('E.TXT'))
     if fl.get('TOUCHED.TXT') != b'': e.append('TOUCHED.TXT: %r' % fl.get('TOUCHED.TXT'))
-    report('outside commands: VER > V.TXT, CAT, RAWK (over SH: SH.PRG loaded again, the script goes on), an unknown '
+    report('outside commands: VER > V.TXT, CAT, AWK (over SH: SH.PRG loaded again, the script goes on), an unknown '
            'one ($? 127), echo > E.TXT (ECHO.PRG), echo -n; the file tests -f -d -e -s; set, unset', e)
     e = []
     if out(t, 'ASK') != 'Your name? Craig\x08 \x08g\r\nHello, Craig!\r\n12\r\nbig\r\n': e.append('ASK: %r' % out(t, 'ASK'))
