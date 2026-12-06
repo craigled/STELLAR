@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
 """SYSRX and elfser.py system on the simulated Elf2K: a card fresh from the installer (F and INSTALL2), MKDIR /BIN,
-MKDIR /MUSIC /SRC /BASIC, then LTOS-ALL.PAK: every program (and CC.LIB) in /BIN, PLAY's songs in /MUSIC, the Stellar C examples in /SRC (in the
+MKDIR /MUSIC /SRC /BASIC /LIB, then LTOS-ALL.PAK: every program in /BIN, the .OVL parts and CC.LIB in /LIB (in /BIN with no /LIB), PLAY's songs in /MUSIC, the Stellar C examples in /SRC (in the
 root on a card without them),
 the rest in the root, byte for byte; fsck clean; programs run. Over a card
 that has them already. Damaged frames, a lost ACK, and a sender that stops.
@@ -34,7 +34,7 @@ def main():
     want = {}
     for name, d in build.samples() + build.songs() + build.srcfiles() + build.basfiles():
         f = name[:8].decode().strip() + '.' + name[8:].decode().strip()
-        want[('BIN/' if name[8:] in (b'PRG', b'STL', b'OVL', b'LIB') else 'MUSIC/' if name[8:] == b'MUS' else
+        want[('LIB/' if name[8:] in (b'OVL', b'LIB') else 'BIN/' if name[8:] in (b'PRG', b'STL') else 'MUSIC/' if name[8:] == b'MUS' else
               'SRC/' if name[8:] == b'SC ' else 'BASIC/' if name[8:] in (b'BAS', b'BTX') else '') + f] = d
     assert any(k.startswith('MUSIC/') for k in want), 'no songs in LTOS-ALL.PAK'
     assert any(k.startswith('SRC/') for k in want), 'no Stellar C examples in LTOS-ALL.PAK'
@@ -45,7 +45,7 @@ def main():
 
     def go(img, later_after=(), first=b'MKDIR /BIN\r', music=True, **kw):
         P1.load_image(cf, img)
-        later = [('LTOS> ', b'MKDIR /MUSIC\r'), ('LTOS> ', b'MKDIR /SRC\r'), ('LTOS> ', b'MKDIR /BASIC\r')] * music + [('LTOS> ', b'SYSRX\r')] + list(later_after) + [('LTOS> ', b'MON\r')]
+        later = [('LTOS> ', b'MKDIR /MUSIC\r'), ('LTOS> ', b'MKDIR /SRC\r'), ('LTOS> ', b'MKDIR /BASIC\r'), ('LTOS> ', b'MKDIR /LIB\r')] * music + [('LTOS> ', b'SYSRX\r')] + list(later_after) + [('LTOS> ', b'MON\r')]
         u, st, t = X.run(cf, first, E.xsys(data, quiet), later=later, cap=3_000_000_000, **kw)
         return u, st, t, V.image(cf, n)
 
@@ -53,6 +53,7 @@ def main():
         got = X.files(img)
         for k, d in want.items():
             if not music and k.startswith(('MUSIC/', 'SRC/', 'BASIC/')): k = k.split('/', 1)[1]
+            if not music and k.startswith('LIB/'): k = 'BIN/' + k[4:]                 # (no /LIB: in /BIN, as before)
             if got.get(k) != d: e.append('%s: %s' % (k, 'not there' if k not in got else 'differs'))
         code = P2.fsck_free(img)
         if code[0]: e.append('fsck %r' % (code,))
@@ -67,11 +68,11 @@ def main():
     report('A fresh card: %d files from one LTOS-ALL.PAK' % len(want), e)
 
     e = []
-    old, _ = P2.mac(img, lambda m: open(os.path.join(m, 'BIN', 'CC.LIB'), 'wb').write(b';@OLD\r\n' * 300))   # an older CC.LIB
+    old, _ = P2.mac(img, lambda m: open(os.path.join(m, 'LIB', 'CC.LIB'), 'wb').write(b';@OLD\r\n' * 300))   # an older CC.LIB
     u, st, t, img2 = go(old, first=b'\r')
     if u.result is not True or 'NOT saved' in t: e.append('%r %r' % (u.result, t[-200:]))
     check(img2, e)
-    report('Again over the same card: every file replaced (an older /BIN/CC.LIB too)', e)
+    report('Again over the same card: every file replaced (an older /LIB/CC.LIB too)', e)
 
     e = []
     def sendf(k, d): return bytes([d[0] ^ 0x40]) + d[1:] if k in (5, 40) and len(d) > 100 else (d[:300] if k == 70 and len(d) > 100 else d)

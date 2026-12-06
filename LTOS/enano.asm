@@ -603,7 +603,7 @@ BADNM:  SEP     R4
         LBR     K_MAIN
 NOATT:  SEP     R4
         DW      K_PIN
-        DB      'ATTACH.PRG is not on the card.',0DH,0AH,0
+        DB      'No ATTACH.PRG on the card.',0DH,0AH,0
         LBR     K_MAIN
 NORD:   SEP     R4
         DW      K_PIN
@@ -615,13 +615,13 @@ CFAIL:  SEP     R4
         LBR     K_MAIN
 ATTN:   DB      'ATTACH  PRG'
 OVLN:   DB      'NANO    OVL'
-; FINDP: the file named at RD (11 bytes) in /BIN or a folder in it, else here, else in the root - KS_FINDN'd (DF = 1: nowhere)
+; FINDP: the file named at RD (11 bytes) in /LIB, /BIN or a folder in it, else here, else in the root - KS_FINDN'd (DF = 1: nowhere)
 FINDP:  SEP     R4
         DW      PWD_
         SEP     R4
         DW      GWD_
-        SEP     R4              ; (BINFN: /BIN, then its folders)
-        DW      BINFN
+        SEP     R4              ; (LIBFN: /LIB, else /BIN, then its folders)
+        DW      LIBFN
         LBNF    FDP9
 FDP1:    LOAD    RD, KS_CWD
         LOAD    RC, KS_WDIR
@@ -710,7 +710,7 @@ CPN1:   LDA     RF
 CPN9:   SEP     R5
 NOOVL:  SEP     R4
         DW      K_PIN
-        DB      'NANO.OVL is missing (or from another NANO): RECV SYSTEM again.',0DH,0AH,0
+        DB      'NANO.OVL missing or old: RECV SYSTEM.',0DH,0AH,0
         LBR     K_MAIN
 ; ==== the terminal: TXB sends D; while it waits it reads the UART, so a key that comes is kept (RD RF used)
 TXB:    PLO     RF
@@ -1790,7 +1790,7 @@ PA1:    GHI     R7
         DB      V_CLN
         LOAD    R9, CLIP
 PA2:    GLO     RC
-        BNZ     PA3
+        LBNZ    PA3
         GHI     RC
         LBZ     PA4
 PA3:    DEC     RC
@@ -3016,7 +3016,7 @@ WBF:    SEP     R4
         DW      GW
         DB      V_NREM
         GLO     R7
-        BNZ     WBR
+        LBNZ    WBR
         GHI     R7
         LBZ     WBE
 WBR:    SEP     R4
@@ -3308,7 +3308,7 @@ PTNS:   LDI     0
         SEP     R4              ; 5: the last - from FLEN - RLIM (or 0), the cursor at its end
         DW      GW
         DB      V_FLEN
-        BR      PSB
+        LBR     PSB
 PS0:    SEP     R4              ; 0: the one before, ending at WOFF
         DW      MOVV
         DB      V_WOFF, V_CEND
@@ -3738,6 +3738,7 @@ CVO:    LDI     0
         DW      CVMAP
         LBR     CV1
         INCL    "binfn.inc"
+        INCL    "libfn.inc"
 ; CNTLF: LOFF = the line ends (LF) in the file before WOFF. DF = 1: failed.
 CNTLF:  LOAD    R7, 0
         SEP     R4

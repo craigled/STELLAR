@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=221">
+<link rel="stylesheet" href="css/site.css?v=222">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,12 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">6 Dec</span><div><span class="k">LTOS</span><strong>/LIB: the programs' parts in a folder
+      of their own</strong>. The parts NANO, LC and LTPLAN load as they need them (NANO.OVL, LC0-LC4.OVL,
+      LTPLAN0-LTPLAN3.OVL) and CC's runtime, CC.LIB, now live in <code>/LIB</code> instead of among the programs in
+      /BIN. The programs look in /LIB first and still find their parts in the old places, so a card that has not
+      moved them keeps working. The card tool's update makes /LIB and moves them; the demo card and the downloads
+      have them there already.</div></li>
     <li><span class="d">5 Dec</span><div><span class="k">LTOS</span><strong>RAWK is now AWK</strong>. The awk
       written in 1802 code is now called by its usual name: <code>AWK '{ s += $2 } END { print s }' SALES.TXT</code>,
       with <code>HELP AWK</code> and <code>HELP AWK2</code>. It works just as before. On an older card, the card
@@ -301,6 +307,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=221"></script>
+<script src="js/nav.js?v=222"></script>
 </body>
 </html>

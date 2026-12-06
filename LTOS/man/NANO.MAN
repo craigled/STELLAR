@@ -138,14 +138,15 @@ The line numbers and ^_ count from the top of the whole file.
 
   60,000 bytes in a file
   768 bytes cut or copied at once
-  NANO needs NANO.OVL and ATTACH.PRG on the card (they come with LTOS).
+  NANO needs NANO.OVL (in /LIB) and ATTACH.PRG on the card (both come with
+  LTOS).
 
   "Full: 60,000 bytes at most"     the file can grow no further
   "Too much to cut or copy (768 bytes at most)"
                                    cut it in smaller pieces
   "Not found"                      the text is not in the file
   "The card failed"                the card could not be read or written
-  "NANO.OVL is missing (or from another NANO): RECV SYSTEM again."
+  "NANO.OVL missing or old: RECV SYSTEM."
                                    put LTOS's programs back on the card
 
 

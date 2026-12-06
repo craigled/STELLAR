@@ -44,7 +44,7 @@ def is_system(path):
     p = path.upper()
     d, n = p.rsplit('/', 1)
     ext = n.rsplit('.', 1)[1] if '.' in n else ''
-    return (p == '/STELLAR.BIN' or p == '/NANO.OVL' or (d == '' and ext == 'HLP') or (d == '/BIN' and ext in ('PRG', 'OVL')))
+    return (p == '/STELLAR.BIN' or p == '/NANO.OVL' or (d == '' and ext == 'HLP') or (d == '/BIN' and ext in ('PRG', 'OVL')) or (d == '/LIB' and ext in ('OVL', 'LIB')))
 
 
 # ---------------------------------------------------------------------------------------------------- the session

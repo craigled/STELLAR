@@ -971,7 +971,7 @@ more below) into 1802 code - an LTOS program, not a STELLAR app: 5 to
 20 times as fast as SC's, up to 15 KB with its strings and variables.
 CC writes NAME.ASM; ASM NAME makes NAME.PRG; type NAME to run it. A
 mistake: shown with its line, nothing saved ($? 1). CC copies its
-runtime from /BIN/CC.LIB. SC/tsn.py on a PC makes the same .ASM. A
+runtime from /LIB/CC.LIB. SC/tsn.py on a PC makes the same .ASM. A
 .SC file compiles too: CC NAME.SC.
 
   CC MEMV                 MEMV.C -> MEMV.ASM    (about 1 min)

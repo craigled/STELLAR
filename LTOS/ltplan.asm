@@ -488,9 +488,9 @@ OVC1:   LDA     RA
         GLO     RC
         LBNZ    OVC1
         LBR     OV1
-OV0:    LOAD    RD, OVFN
+OV0:    LOAD    RD, OVFN        ; /LIB, else /BIN and its folders
         SEP     R4
-        DW      BINFN
+        DW      LIBFN
         LBNF    OV05
         LOAD    RD, KS_WDIR     ; the root
         LDI     0
@@ -603,6 +603,7 @@ PR0:    LDI     0
         STR     RD
         SEP     R5
         INCL    "binfn.inc"
+        INCL    "libfn.inc"
 ; ==== -d NAME n (MODE 2)
 DONEP:  LOAD    RD, ARGN
         LDA     RD

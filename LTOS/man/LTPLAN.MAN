@@ -365,8 +365,8 @@ Messages you may see:
   "There is one of that name in /PLANS/DONE already: rename one first."
         Archiving would overwrite an older project: REN one of them.
 
-LTPLAN lives in /BIN/OFFICE: LTPLAN.PRG with its four parts, LTPLAN0.OVL
-to LTPLAN3.OVL, and LTPSYNC.PRG. All six must be there.
+LTPLAN lives in /BIN/OFFICE: LTPLAN.PRG and LTPSYNC.PRG. Its four parts,
+LTPLAN0.OVL to LTPLAN3.OVL, are in /LIB. All six must be there.
 
 
 11. A WORKED EXAMPLE

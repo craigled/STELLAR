@@ -690,9 +690,9 @@ OVLD:   PLO     R7
         GLO     R9
         AND
         LBNZ    OL2
-        LOAD    RD, OVLN        ; /BIN and its folders
+        LOAD    RD, OVLN        ; /LIB, else /BIN and its folders
         SEP     R4
-        DW      BINFN
+        DW      LIBFN
         LBNF    OL1
         LOAD    RD, KS_CWD      ; here
         LOAD    RC, KS_WDIR
@@ -838,6 +838,7 @@ OLBAD:  SEP     R4              ; (looked for again next time)
         LBR     GRYES
 OVLN:   DB      'LC0     OVL'
         INCL    "binfn.inc"
+        INCL    "libfn.inc"
 
 ; NEWPANE: the pane drawn (top, lines, bottom), then the file's line
 NEWPANE: SEP    R4

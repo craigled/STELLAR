@@ -39,6 +39,7 @@ WHERE THINGS ARE ON THE CARD
   /BIN/OFFICE   the spreadsheet, word processors, editor, address book
   /BIN/SYSTEM   the file manager and the card's tools
   /BIN/RAW      raw 1802 programs for the bare machine (1802 NAME)
+  /LIB          the parts some programs load (NANO, LC, LTPLAN, CC)
   /SRC          Tiny Stellar C examples, to compile on the 1802 itself
   /BASIC        games for RCBASIC (Werewolves' text in the .BTX files)
   /MUSIC        tunes for PLAY

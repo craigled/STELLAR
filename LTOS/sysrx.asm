@@ -3,7 +3,7 @@
 ; sysrx.asm - SYSRX.PRG: every LTOS program from the PC/Mac/Linux in one go (there: elfser.py system).
 ;   The one file out/LTOS-ALL.PAK comes in XFER's frames: block 0 says how many parts and how many blocks in each;
 ;   each part (an LPAK bundle, as RECV SYSTEM's) is gathered in memory, and its files saved before the ACK of its
-;   last block, so the sender waits for the card. Each .PRG, .STL, .OVL and .LIB goes in /BIN if there is one, each .MUS in
+;   last block, so the sender waits for the card. Each .OVL and .LIB goes in /LIB if there is one; each .PRG, .STL, .OVL and .LIB in /BIN if there is one, each .MUS in
 ;   /MUSIC if there is one (.SC in /SRC, .BAS and .BTX in /BASIC), the rest in the root. RECV SYSTEM stays for a plain terminal program, which has no way to wait.
 ;   Fixed K_ calls only, except BINWALK behind a stamp check (UPDIR): it still works right after U puts a new kernel on.
 ; The receive code is XFER's. Nothing is printed until the end: the sender is listening for ACKs.
@@ -515,8 +515,9 @@ UP3:    LOAD    RD, FAILS
         LBR     UP1
 UP9:    SEP     R5
         INCL    "psave.inc"
-; UPDIR: a .MUS goes in /MUSIC if the card has one, a .SC in /SRC, a .BAS or .BTX in /BASIC; with /BIN, the file at PKP goes in /BIN if it is a .PRG, .STL,
-;        .OVL or .LIB (or in the folder in /BIN that has it already); the rest in the root
+; UPDIR: a .MUS goes in /MUSIC if the card has one, a .SC in /SRC, a .BAS or .BTX in /BASIC; with /BIN, a .OVL or .LIB in
+;        /LIB if the card has one; the file at PKP goes in /BIN if it is a .PRG, .STL, .OVL or .LIB (or in the folder in
+;        /BIN that has it already); the rest in the root
 UPDIR:  LOAD    RF, PKP         ; RF -> its extension
         LDA     RF
         PHI     RD
@@ -597,23 +598,30 @@ UPX1:   XRI     'P' XOR 'S'
         LDN     RF
         XRI     'L'
         LBR     UPX2
-UPX3:   XRI     'S' XOR 'O'     ; .OVL (NANO.OVL): beside its program, as a .PRG
+UPX3:   XRI     'S' XOR 'O'     ; .OVL (NANO.OVL, LC0.OVL ...): in /LIB if the card has one, else beside its program
         LBNZ    UPX4
         LDA     RF
         XRI     'V'
         LBNZ    UPRT
         LDN     RF
         XRI     'L'
-        LBR     UPX2
-UPX4:   XRI     'O' XOR 'L'     ; .LIB (CC.LIB): in /BIN too, where CC looks first - a copy there replaced
+        LBR     UPLB
+UPX4:   XRI     'O' XOR 'L'     ; .LIB (CC.LIB): the same
         LBNZ    UPRT
         LDA     RF
         XRI     'I'
         LBNZ    UPRT
         LDN     RF
         XRI     'B'
+UPLB:   LBNZ    UPRT
+        LOAD    RF, PLIB
+        SEP     R4
+        DW      UPAT
+        XRI     3
+        LBNZ    UPX5
+        SEP     R5              ; (WDIR = /LIB)
 UPX2:   LBNZ    UPRT
-        LOAD    RD, 032DH       ; a program: if it is in a folder in /BIN already, replaced there (this kernel's
+UPX5:   LOAD    RD, 032DH       ; a program: if it is in a folder in /BIN already, replaced there (this kernel's
         LDA     RD              ;  BINWALK - an older kernel: /BIN, as before)
         XRI     HIGH(KS_STAMPV)
         LBNZ    UPB
@@ -652,6 +660,7 @@ PBIN:   DB      '/BIN/',0
 PMUS:   DB      '/MUSIC/',0
 PSRC:   DB      '/SRC/',0
 PBAS:   DB      '/BASIC/',0
+PLIB:   DB      '/LIB/',0
 PROOT:  DB      '/',0
 PEND:
 VBEG:

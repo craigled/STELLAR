@@ -299,7 +299,8 @@ def compare(b, say):
         if n.endswith('.MUS'): return p == '/MUSIC/' + n
         if n.endswith('.SC'): return p == '/SRC/' + n
         if n.endswith(('.BAS', '.BTX')): return p == '/BASIC/' + n
-        if n.endswith(('.PRG', '.OVL', '.LIB')): return p.startswith('/BIN/')
+        if n.endswith(('.OVL', '.LIB')): return p.startswith(('/LIB/', '/BIN/'))
+        if n.endswith('.PRG'): return p.startswith('/BIN/')
         return p == '/' + n
     diff = []
     for n, data in sorted(b.files.items()):

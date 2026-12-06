@@ -327,10 +327,11 @@ BADOUT: SEP     R4
         LBR     FAILST
 NOLIB:  SEP     R4
         DW      K_PIN
-        DB      'CC: there is no CC.LIB in /BIN or the root (its runtime) - nothing saved.',0DH,0AH,0
+        DB      'CC: no CC.LIB in /LIB, /BIN or / - nothing saved.',0DH,0AH,0
         LBR     FAILST
 SSC:    DB      '.C',0
 SASM:   DB      '.ASM',0
+LLIB:   DB      '/LIB/CC.LIB',0
 SLIB:   DB      '/BIN/CC.LIB',0
 ; OPENSRC: the source (SRCT) open at its start (none, or a folder: NOSRC)
 OPENSRC: LOAD   RF, SRCT
@@ -354,15 +355,19 @@ OPEN2:  SEP     R4
         INC     RD
         STR     RD
         SEP     R5
-; OPENLIB: CC.LIB open at its start: /BIN/CC.LIB, else /CC.LIB (SYSRX puts it in the root)
-OPENLIB: LOAD   RF, SLIB
+; OPENLIB: CC.LIB open at its start: /LIB/CC.LIB, else /BIN/CC.LIB, else /CC.LIB (an older SYSRX put it in the root)
+OPENLIB: LOAD   RF, LLIB
         SEP     R4
         DW      OPENL
-        LBNF    OPEN2
+        BNF     OPEN2
+        LOAD    RF, SLIB
+        SEP     R4
+        DW      OPENL
+        BNF     OPEN2
         LOAD    RF, SLIB + 4
         SEP     R4
         DW      OPENL
-        LBNF    OPEN2
+        BNF     OPEN2
         LBR     NOLIB
 OPENL:  LOAD    RD, FN11        ; RF -> a name: DF = 0 if it is a file there (found)
         SEP     R4
