@@ -27,6 +27,28 @@ def rec(vals, extra=b''):
     return b''.join((f + ':' + (' ' + v if v else '')).encode() + b'\r\n' for f, v in zip(FIELDS, vals)) + extra + b'\r\n'
 
 
+ROWCMDS = ['CONTACTS -r', 'CONTACTS -c', 'CONTACTS -c london', 'CONTACTS -r -f NAME bob', 'CONTACTS -r -f CITY zzz',
+           'CONTACTS -r -l', 'CONTACTS -c -d ada', 'CONTACTS -r -f CITY']
+RCOLS = [(20, 0, 'NAME'), (25, 1, 'ADDRESS'), (15, 3, 'CITY'), (16, 7, 'TEL')]
+CHEAD = ['NAME', 'ADDRESS', 'ADDR2', 'CITY', 'ST/CO', 'POSTCODE', 'COUNTRY', 'TEL', 'EMAIL', 'BDAY', 'NOTE']
+
+
+def rows(recs, mode):
+    """What CONTACTS -r / -c shows: the headings, dashes, a row each (a column and a space; the last not filled)."""
+    if mode == 'r': cols = RCOLS
+    else: cols = [(min(255, max([len(h)] + [len(r[i]) for r in recs])), i, h) for i, h in enumerate(CHEAD)]
+    def line(cells, fill=' '):
+        out = ''
+        for k, (w, x) in enumerate(cells):
+            last = k == len(cells) - 1
+            x = x[:w]
+            out += (x.ljust(w, fill) + ' ') if not last else (x if fill == ' ' else x.ljust(w, fill))
+        return out + '\n'
+    t = line([(w, h) for w, i, h in cols]) + line([(w, '') for w, i, h in cols], '-')
+    for r in recs: t += line([(w, r[i]) for w, i, h in cols])
+    return t
+
+
 def bigbook():
     out = []
     for i in range(300):
@@ -72,15 +94,17 @@ def main():
     later += [(P, b'CONTACTS\r'), ('NAME: ', b'Carl\r'), ('ADDRESS: ', b'1 Road\r'), ('ADDRESS2: ', b'\x1b')]
     later += [(P, b'CONTACTS -b X.TXT -a\r'), ('NAME: ', b'\r')]
     cmds = ['CONTACTS london', 'CONTACTS -f CITY lONdon', 'CONTACTS -f NAME london', 'CONTACTS -l',
-            'CONTACTS "ada love" first', 'CONTACTS -f POSTCODE sw1y', 'CONTACTS -e smith']
+            'CONTACTS "ada love" first', 'CONTACTS -f POSTCODE sw1y'] + ROWCMDS + ['CONTACTS -e smith']
     for c in cmds[:-1]: later.append((P, c.encode() + b'\r'))
+    later += [(P, b'CONTACTS -r ada > R.TXT\r')]
     later += [(P, b'CONTACTS -e smith\r'), ('(Y/N, Q: no more) ', b'y')]
     later += [('NAME: Bob Smith', b'\r'), ('ADDRESS: ', b'\r'), ('ADDRESS2: ', b'\r'), ('CITY: ', b'Paris\r')]
     later += [(f + ': ', b'\r') for f in FIELDS[4:]]
     later += [(P, b'CONTACTS -d ada\r'), ('(Y/N, Q: no more) ', b'Y')]
     later += [(P, b'CONTACTS -b BIG.TXT 299\r'), (P, b'CONTACTS -b BIG.TXT -d "person 150"\r'),
               ('(Y/N, Q: no more) ', b'y'), (P, b'CONTACTS -b BIG.TXT -d town3\r'), ('(Y/N, Q: no more) ', b'q'),
-              (P, b'CONTACTS -b BIG.TXT zebra\r'), (P, b'CONTACTS -b NOPE.TXT x\r'), (P, b'CONTACTS -z\r'),
+              (P, b'CONTACTS -b BIG.TXT zebra\r'), (P, b'CONTACTS -c -b BIG.TXT "person 299"\r'),
+              (P, b'CONTACTS -r -b BIG.TXT "person 29"\r'), (P, b'CONTACTS -b NOPE.TXT x\r'), (P, b'CONTACTS -z\r'),
               (P, b'MON\r')]
     b = V.Elf2K(cf, keys=b'', later=later)
     stat = []
@@ -129,6 +153,23 @@ def main():
     report('search: all fields (any case), "two words", -f CITY, -f POSTCODE, -f NAME (none, $? 1), -l', e)
 
     e = []
+    two = [ADA, BOB]
+    for cmd, recs, mode in (('CONTACTS -r', two, 'r'), ('CONTACTS -c', two, 'c'), ('CONTACTS -c london', [ADA], 'c'),
+                            ('CONTACTS -r -f NAME bob', [BOB], 'r')):
+        c, body, rc = seg(cmd)
+        want = rows(recs, mode) + '%d contact%s found.\n' % (len(recs), '' if len(recs) == 1 else 's')
+        if body != want or rc != 0: e.append('%s: %r %r\n    want %r' % (cmd, body, rc, want))
+    c, body, rc = seg('CONTACTS -r -f CITY zzz')
+    if body != 'No contact found.\n' or rc != 1: e.append('-r none: %r %r' % (body, rc))
+    for cmd in ('CONTACTS -r -l', 'CONTACTS -c -d ada', 'CONTACTS -r -f CITY'):
+        c, body, rc = seg(cmd)
+        if 'Usage:' not in body or rc != 1: e.append('%s: %r %r' % (cmd, body, rc))
+    c, body, rc = seg('CONTACTS -r ada > R.TXT')
+    if body != '1 contact found.\n': e.append('-r > R.TXT: %r' % body)
+    report('rows: -r (NAME ADDRESS CITY TEL), -c (every field, as wide as needed), -f, none ($? 1), '
+           '-r with -l / -d / -f alone (usage)', e)
+
+    e = []
     c, body, rc = seg('CONTACTS -e smith')
     if 'Changed 1 contact.' not in body or rc != 0: e.append('-e: %r %r' % (body[-400:], rc))
     c, body, rc = seg('CONTACTS -d ada')
@@ -150,13 +191,22 @@ def main():
 
     got = {}
     def rd(m):
-        for x in ('CONTACTS.TXT', 'BIG.TXT', 'X.TXT'):
+        for x in ('CONTACTS.TXT', 'BIG.TXT', 'X.TXT', 'R.TXT'):
             p = os.path.join(m, x)
             got[x] = open(p, 'rb').read() if os.path.exists(p) else None
     P2.mac(V.image(cf, n), rd)
     bob = BOB[:]; bob[3] = 'Paris'
     if got['CONTACTS.TXT'] != rec(bob): e.append('/CONTACTS.TXT: %r' % got['CONTACTS.TXT'])
     if got['X.TXT'] is not None: e.append('X.TXT made')
+    if got['R.TXT'] != rows([ADA], 'r').encode(): e.append('R.TXT: %r' % got['R.TXT'])
+    bigrec = [[ln.split(b':', 1)[1].strip().decode() for ln in x.split(b'\r\n')[:11]] for x in big
+              if x.startswith(b'NAME: Person 299\r')]
+    c, body, rc = seg('CONTACTS -c -b BIG.TXT "person 299"')
+    if body != rows(bigrec, 'c') + '1 contact found.\n': e.append('BIG -c: %r' % body)
+    r29 = [[ln.split(b':', 1)[1].strip().decode() for ln in x.split(b'\r\n')[:11]] for x in big
+           if x.startswith(b'NAME: Person 29')]
+    c, body, rc = seg('CONTACTS -r -b BIG.TXT "person 29"')
+    if body != rows(r29, 'r') + '%d contacts found.\n' % len(r29): e.append('BIG -r: %r' % body)
     wantbig = b''.join(x for x in big if not x.startswith(b'NAME: Person 150\r'))
     if got['BIG.TXT'] != wantbig:
         g = got['BIG.TXT'] or b''

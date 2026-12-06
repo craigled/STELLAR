@@ -98,7 +98,23 @@ def main():
     for c in ('GREP', 'GREP -q x A.TXT'):
         if 'GREP [-i] [-n] text names' not in out(t, c): e.append('%s: %r' % (c, out(t, c)))
     if st != 'stop': e.append('MON: %s' % st)
-    report('GREP: one file, -i, -n with two files (names), "quoted words", a folder, no line, no file, bad flags', e)
+    # long lines (2026-12-06: GREP kept 250 characters, so a verse past that was cut, and a match past it missed):
+    # up to 1,023 now, as SED; more is cut. Into files, read back whole.
+    LONG = (b'Genesis 8:13 ' + b'w' * 240 + b' was dry.\n' + b'short dry line\n' + b'x' * 1000 + b' dry end\n' +
+            b'y' * 1100 + b' dry far\n' + b'z' * 300 + b'\n' + b'last dry with no LF ' + b'q' * 400)
+    def lput(m): open(os.path.join(m, 'LONG.TXT'), 'wb').write(LONG)
+    cf2 = card(mem, lput)
+    lcmds = ['GREP dry LONG.TXT > G1.OUT', 'GREP -n -i DRY LONG.TXT > G2.OUT', 'GREP z LONG.TXT > G3.OUT', 'GREP far LONG.TXT > G4.OUT']
+    b, st, t = P3.session(cf2, ''.join(c + '\r' for c in lcmds).encode() + b'MON\r', rtc=P3.clock(), cap=4_000_000_000)
+    _, lgot = P2.mac(V.image(cf2, 16384), lambda m: {f[:-4]: open(os.path.join(m, f), 'rb').read()
+                                                     for f in os.listdir(m) if f.endswith('.OUT')})
+    ls = [l[:1023] for l in LONG.split(b'\n')]
+    lw = {'G1': [l for l in ls if b'dry' in l], 'G2': [b'%d:' % k + l for k, l in enumerate(ls, 1) if b'dry' in l.lower()],
+          'G3': [l for l in ls if b'z' in l], 'G4': []}
+    for k, w in lw.items():
+        g = lgot.get(k, b'').replace(b'\r', b'').split(b'\n')[:-1]
+        if g != w: e.append('%s: %r (want %r)' % (k, [x[:40] + b'...%d' % len(x) for x in g], [x[:40] + b'...%d' % len(x) for x in w]))
+    report('GREP: one file, -i, -n with two files (names), "quoted words", a folder, no line, no file, bad flags; lines to 1,023 characters', e)
 
     # ---- FIND, TREE (the card: HELP.TXT, A.TXT, B.TXT in the root; DOCS/NOTE.TXT, DOCS/OLD/DEEP.TXT, GAMES/X.STL;
     #      the programs, as installed_full puts them, in the root)
@@ -175,7 +191,7 @@ def main():
                 a = s.root + 32 * i
                 if s.img[a:a + 11] == name: return a
         def free(s):
-            return next(c for c in range(100, 1000) if s.get(c) == 0)
+            return next(c for c in range(100, 16000) if s.get(c) == 0)     # (past the system's files: the manuals too)
     cmds = ['FSCK', 'FSCK -X']
     cf3 = card(mem)
     b, st, t = P3.session(cf3, ''.join(c + '\r' for c in cmds).encode() + b'MON\r', rtc=P3.clock(), cap=3_000_000_000)

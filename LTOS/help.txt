@@ -108,17 +108,18 @@ Usage:  GREP [-i] [-n] text names
 Shows every line of the files that has the text in it.
   -i   any case (hello finds Hello)
   -n   line numbers
-With several files, each line starts with its file's name.
+With several files, each line starts with its file's name. A line can be
+1,023 characters long (as in SED); past that it is cut.
 
   GREP Lot DOCS/LOTSLOSS.TXT
   GREP -i -n "the end" *.TXT     (quotes: text with spaces)
 @SYSRX Every LTOS program from the PC/Mac/Linux, in one go
 Usage:  (on the PC/Mac/Linux, with LTOS at its prompt)  elfser.py system
 
-Makes /BIN and /MUSIC if they are not there, sends the new SYSRX first,
-runs it and sends LTOS-ALL.PAK: every program added or replaced, and
-PLAY's songs in /MUSIC, checked block by block. It does RECV SYSTEM's
-job in one step, in about half the bytes.
+Makes /BIN, /MUSIC and /MAN if they are not there, sends the new SYSRX
+first, runs it and sends LTOS-ALL.PAK: every program added or replaced,
+PLAY's songs in /MUSIC and the manuals in /MAN, checked block by block.
+It does RECV SYSTEM's job in one step, in about half the bytes.
 @SQUEEZE Take the deleted entries out of the root folder
 Usage:  SQUEEZE
 
@@ -241,6 +242,22 @@ row. -d: only the lines that came more than once.
 
   UNIQ LOG.TXT
   SORT WORDS.TXT > S.TXT ; UNIQ -c S.TXT
+@DIFF Show how two files differ
+Usage:  DIFF [-b] name1 name2
+
+The lines that differ, as Unix diff shows them:
+  3c3      line 3 of name1 changed to line 3 of name2
+  5a6,7    lines 6-7 of name2 added after line 5 of name1
+  8d7      line 8 of name1 deleted (name2 goes on from its line 7)
+then < each line of name1, --- and > each line of name2. Nothing is shown
+if they are the same. Files of any size: DIFF looks up to 100 lines ahead
+of a change to find where the two files match again.
+  -b   byte by byte, in hex: each 16-byte row that differs, from both
+       files (.. where the second is the same), then how many differ
+$? is 0 if the same, 1 if they differ. A screen at a time (Q stops).
+
+  DIFF OLD.TXT NEW.TXT
+  DIFF -b GAME.PRG /BIN/GAME.PRG
 @FILE What kind of file it is, from what is in it
 Usage:  FILE names                (paths and patterns: FILE *.*, FILE /BIN/)
 
@@ -431,7 +448,7 @@ the CSV is row n of the sheet, its fields A-H. Quotes, "" and CR LF as Excel
 and Numbers write them; 1,234.50 comes in as a number; past H, row 32 or 60
 characters is left out. 6,000 bytes at most. LTCALC NAME.CSV uses it too.
 @CONTACTS An address book
-Usage:  CONTACTS [-b file] [-d | -e | -l] [-f FIELD] [word ...]
+Usage:  CONTACTS [-b file] [-d | -e | -l | -r | -c] [-f FIELD] [word ...]
 
   CONTACTS                 add one: it asks NAME ADDRESS ADDRESS2 CITY
                            STATE/CO POSTCODE COUNTRY TEL EMAIL BDAY NOTE
@@ -439,6 +456,7 @@ Usage:  CONTACTS [-b file] [-d | -e | -l] [-f FIELD] [word ...]
   CONTACTS word ...        the contacts with every word, in any field
   CONTACTS -f CITY word    ... in that field only (-f ADDRESS: ADDRESS2 too)
   CONTACTS -l [word]       the names only
+  CONTACTS -r [word]       in rows: NAME ADDRESS CITY TEL (-c: every field)
   CONTACTS -d word         delete: each one found shown, Y N or Q asked
   CONTACTS -e word         edit: Y asks each field again (Enter keeps it)
   -b file                  another book; "two words" is one word

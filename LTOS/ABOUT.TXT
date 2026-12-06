@@ -43,6 +43,7 @@ WHERE THINGS ARE ON THE CARD
   /SRC          Tiny Stellar C examples, to compile on the 1802 itself
   /BASIC        games for RCBASIC (Werewolves' text in the .BTX files)
   /MUSIC        tunes for PLAY
+  /MAN          user manuals: TYPE /MAN/LTPLAN.MAN (NANO, TODO, CONTACTS ...)
   /BIBLE        the verses MEMVERSE picks from
   /DOCS         CHRISTMS.TXT: Dickens' A Christmas Carol, Stave 1 - try LTWRITER or NANO
   /TRASH        what DELETE moved there (EMPTY empties it)

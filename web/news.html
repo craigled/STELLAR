@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=222">
+<link rel="stylesheet" href="css/site.css?v=223">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,15 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">6 Dec</span><div><span class="k">LTOS</span><strong>The manuals come with LTOS, and
+      three new things</strong>. The user manuals are now part of the system itself: installing or updating LTOS
+      (the card tool, <code>elfser.py system</code>) makes <code>/MAN</code> and puts every manual there, as it does
+      for /MUSIC and /BASIC. LTPLAN's manual is now in two parts, <code>/MAN/LTPLAN.MAN</code> and
+      <code>LTPLAN2.MAN</code>. <strong>CONTACTS</strong> shows a search in rows with short headings:
+      <code>CONTACTS -r SMITH</code> gives NAME, ADDRESS, CITY and TEL, one line each, and <code>-c</code> gives
+      every field; the full form, a field a line, stays the default. <strong>DIFF</strong> shows how two files
+      differ, as Unix diff does (<code>DIFF OLD.TXT NEW.TXT</code>), or byte by byte in hex with <code>-b</code>.
+      <strong>GREP</strong> now reads lines up to 1,023 characters, as SED does.</div></li>
     <li><span class="d">6 Dec</span><div><span class="k">LTOS</span><strong>/LIB: the programs' parts in a folder
       of their own</strong>. The parts NANO, LC and LTPLAN load as they need them (NANO.OVL, LC0-LC4.OVL,
       LTPLAN0-LTPLAN3.OVL) and CC's runtime, CC.LIB, now live in <code>/LIB</code> instead of among the programs in
@@ -307,6 +316,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=222"></script>
+<script src="js/nav.js?v=223"></script>
 </body>
 </html>

@@ -80,6 +80,24 @@ fields left out. So a search can make a smaller book of its own:
 
   CONTACTS london > LONDON.TXT
 
+In rows
+
+  CONTACTS -r [word ...]       a row each: NAME ADDRESS CITY TEL
+  CONTACTS -c [word ...]       a row each with every field
+
+With no word, -r and -c show everyone. Short headings are at the top
+(the TEL column is shown shorter here than on the screen):
+
+  NAME                 ADDRESS                   CITY            TEL
+  -------------------- ------------------------- --------------- ----
+  Ada Lovelace         12 St James's Square      London          555
+
+-r fits the screen: a value too long for its column is cut. -c keeps
+every field whole, each column as wide as its widest value, so a row is
+often wider than the screen and runs on to the next line. -c reads the
+book twice (once to measure), so it takes a little longer. -f works with
+both. CONTACTS -c > ALL.TXT makes a table to read with NANO or print.
+
 
 4. EDITING AND DELETING
 -----------------------

@@ -217,6 +217,8 @@ def prg(name):
         assert syms['RUNEND'] <= syms['PEND'], 'AWK.PRG: the buffers for running ($%04X) pass the compiler ($%04X)' % (syms['RUNEND'], syms['PEND'])
         assert syms['LOOPSE'] <= 0x7C00 and syms['TMPE'] <= 0x7C00, 'AWK.PRG: past $7BFF'
         assert syms['CEND'] <= syms['STEPB'], 'AWK.PRG: its variables ($%04X) run into the steps ($%04X)' % (syms['CEND'], syms['STEPB'])
+    if 'DIFFEND' in syms:                                      # DIFF: its two heaps end below LTOS's buffers
+        assert syms['DIFFEND'] <= 0x6C00 and syms['HSZ'] >= 2048, 'DIFF.PRG: heaps $%04X, %d bytes each' % (syms['DIFFEND'], syms['HSZ'])
     if 'HXPEND' in syms:                                        # RECV's HEX loop / STLRX's D-line loop: one page
         assert syms['HXPEND'] - 1 < (lo & 0xFF00) + 0x100, '%s: its receive loop crosses a page' % name
     if 'RXPEND' in syms:                                        # XFER's frame loop: one page
@@ -282,9 +284,19 @@ def basfiles():
             for f in sorted(os.listdir(d)) if f.upper().endswith(('.BAS', '.BTX'))]
 
 
+def manfiles():
+    """The user manuals (man/*.MAN, CR LF) for /MAN: in the system bundle only (SYSRX puts a .MAN in /MAN). Each must
+    fit in one part of the bundle (LTPLAN's is in two: LTPLAN.MAN, LTPLAN2.MAN)."""
+    d = os.path.join(HERE, 'man')
+    if not os.path.isdir(d): return []
+    return [((f.upper().split('.')[0].ljust(8) + 'MAN').encode(), open(os.path.join(d, f), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
+            for f in sorted(os.listdir(d)) if f.upper().endswith('.MAN')]
+
+
 def system_files():
-    """Everything the system bundle carries: samples(), PLAY's songs, the Stellar C examples and RCBASIC's games."""
-    return samples() + songs() + srcfiles() + basfiles()
+    """Everything the system bundle carries: samples(), PLAY's songs, the Stellar C examples, RCBASIC's games and the
+    user manuals."""
+    return samples() + songs() + srcfiles() + basfiles() + manfiles()
 
 
 def samples():
@@ -298,7 +310,7 @@ def samples():
             (b'RMDIR   PRG', prg('rmdir')), (b'MV      PRG', prg('mv')),
             (b'RM      PRG', prg('rm')), (b'DEL     PRG', prg('rm')), (b'REN     PRG', prg('ren')), (b'CLS     PRG', prg('cls')), (b'CD      PRG', prg('cd')),
             (b'WC      PRG', prg('wc')), (b'GREP    PRG', prg('grep')), (b'FIND    PRG', prg('find')), (b'TREE    PRG', prg('tree')), (b'SEND    PRG', prg('send')), (b'FSCK    PRG', prg('fsck')), (b'XFER    PRG', prg('xfer')), (b'AWK     PRG', prg('awk')),
-            (b'ECHO    PRG', prg('echo')), (b'CAT     PRG', prg('cat')), (b'HEAD    PRG', prg('head')), (b'TAIL    PRG', prg('tail')), (b'TOUCH   PRG', prg('touch')), (b'SH      PRG', prg('sh')), (b'EROFF   PRG', prg('eroff')), (b'PWD     PRG', prg('pwd')), (b'SORT    PRG', prg('sort')), (b'UNIQ    PRG', prg('uniq')),
+            (b'ECHO    PRG', prg('echo')), (b'CAT     PRG', prg('cat')), (b'HEAD    PRG', prg('head')), (b'TAIL    PRG', prg('tail')), (b'TOUCH   PRG', prg('touch')), (b'SH      PRG', prg('sh')), (b'EROFF   PRG', prg('eroff')), (b'PWD     PRG', prg('pwd')), (b'SORT    PRG', prg('sort')), (b'UNIQ    PRG', prg('uniq')), (b'DIFF    PRG', prg('diff')),
             (b'ATTACH  PRG', prg('attach')), (b'HELP    PRG', prg('help')), (b'NANO    PRG', prg('enano')), (b'NANO    OVL', enano_ovl()),
             (b'GETSTR  PRG', prg('getstr')), (b'FETCH   PRG', prg('fetch')), (b'POS     PRG', prg('pos')),
             (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PROTECT PRG', prg('protect')), (b'PLAY    PRG', prg('play')), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + help_dats()

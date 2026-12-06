@@ -240,6 +240,7 @@ def send_system(b, say, rx_sent=False):
     yield from CF.cmd('MKDIR /MUSIC')
     yield from CF.cmd('MKDIR /SRC')
     yield from CF.cmd('MKDIR /BASIC')
+    yield from CF.cmd('MKDIR /MAN')
     if not rx_sent:
         if not (yield from put_file('/SYSRX.PRG', b.files['SYSRX.PRG'], lambda *a: None)):
             say('  (this card\'s XFER could not take the new SYSRX first: the card\'s own SYSRX does it)')

@@ -342,7 +342,7 @@ today). There are two ways to send them:
 
 Each `.PRG` and `.STL` goes to `/BIN`, or replaces the copy already in a folder in /BIN, so a sorted /BIN stays
 sorted. The programs' parts (`.OVL`, and `CC.LIB`) go to `/LIB` if the card has it, else as a `.PRG`. Music goes to
-`/MUSIC`, and everything else to the root. NANO, LC and LTPLAN find their parts with `LIBFN` (libfn.inc): `/LIB`
+`/MUSIC`, the user manuals (`.MAN`) to `/MAN`, and everything else to the root. NANO, LC and LTPLAN find their parts with `LIBFN` (libfn.inc): `/LIB`
 first, then `/BIN` and its folders; CC looks for `/LIB/CC.LIB`, then `/BIN/CC.LIB`, then `/CC.LIB`.
 
 ## 15. Building and testing

@@ -136,9 +136,11 @@ def add_files(m):
     open(os.path.join(m, 'DOCS', 'SALES.TXT'), 'wb').write(SALES)
     open(os.path.join(m, 'DOCS', 'BOOK.TXT'), 'wb').write(BOOK)
     shutil.copyfile(os.path.join(LTOS, 'docs', 'CHRISTMS.TXT'), os.path.join(m, 'DOCS', 'CHRISTMS.TXT'))   # A Christmas Carol
-    os.makedirs(os.path.join(m, 'MAN'), exist_ok=True)                # the user manuals
-    for f in sorted(os.listdir(os.path.join(LTOS, 'man'))):
-        if f.upper().endswith('.MAN'): shutil.copyfile(os.path.join(LTOS, 'man', f), os.path.join(m, 'MAN', f.upper()))
+    os.makedirs(os.path.join(m, 'MAN'), exist_ok=True)                # the user manuals, in /MAN as SYSRX puts them (the
+    for name, d in build.manfiles():                                  #  installer's bundle leaves them in the root)
+        f = name[:8].decode().strip() + '.MAN'
+        if os.path.exists(os.path.join(m, f)): os.remove(os.path.join(m, f))
+        open(os.path.join(m, 'MAN', f), 'wb').write(d)
     os.makedirs(os.path.join(m, 'PLANS'), exist_ok=True)              # LTPLAN's example projects
     for f in sorted(os.listdir(os.path.join(LTOS, 'plans'))):
         if f.upper().endswith('.PLN'): shutil.copyfile(os.path.join(LTOS, 'plans', f), os.path.join(m, 'PLANS', f.upper()))

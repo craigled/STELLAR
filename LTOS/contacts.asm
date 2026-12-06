@@ -6,6 +6,9 @@
 ;   CONTACTS word ...           show the contacts that have every word (in any field's value; any case)
 ;   CONTACTS -f FIELD word ...  ... in that field only (CITY, TEL ... ; -f ADDRESS also looks in ADDRESS2)
 ;   CONTACTS -l [word ...]      the names only (all of them with no word)
+;   CONTACTS -r [word ...]      in rows, headings at the top: NAME ADDRESS CITY TEL, a longer value cut
+;   CONTACTS -c [word ...]      in rows with every field, each column as wide as its widest value (a row may
+;                               be wider than the screen); -r / -c with no word: all of them
 ;   CONTACTS -d word ...        delete: each contact found is shown and asked about (Y, N, Q: no more questions)
 ;   CONTACTS -e word ...        edit: the same; Y asks each field again with its value to change (Enter keeps it)
 ;   -b file                     another book (/CONTACTS.TXT when not said); -a: add (as with no words)
@@ -29,7 +32,7 @@
 ; A contact typed in has all eleven fields (an empty one: "ADDRESS2:"); shown, the empty ones are left out. Lines
 ; of other fields (WEB: ..., added with NANO) are kept and searched; a line with no ':' is all value. Lines end
 ; CR LF; when CONTACTS writes the book it writes it that way (LF alone, or blank lines more than one, tidied).
-; Search results are in the book's own form, so CONTACTS LONDON > LONDON.TXT makes a smaller book.
+; Search results are in the book's own form, so CONTACTS LONDON > LONDON.TXT makes a smaller book (-r, -c: rows).
 ;
 ; Any size: the book is read a sector at a time (KS_FREAD), and a change (add, delete, edit) writes a new copy
 ; a sector at a time (XFER's writer, as ASM's), the old one's clusters freed only once the new entry is in -
@@ -125,7 +128,21 @@ AR2:    GLO     RB
         GLO     RB
         XRI     'A'
         LBZ     AMODE
+        GLO     RB
+        XRI     'R'
+        LBZ     AROW1
+        GLO     RB
+        XRI     'C'
+        LBZ     AROW2
         LBR     USAGE
+AROW1:  LDI     1               ; -r: short rows; -c: complete rows
+        LSKP
+AROW2:  LDI     2
+        PLO     RC
+        LOAD    RD, ROWS
+        GLO     RC
+        STR     RD
+        LBR     AR1
 AMODE:  LOAD    RD, MODE
         GLO     RC
         STR     RD
@@ -232,7 +249,20 @@ AW8:    GLO     R8              ; ("" is no word)
         STR     RD
         LBR     AR1
 ; ---- what to do
-AR9:    LOAD    RD, MODE
+AR9:    LOAD    RD, ROWS        ; -r / -c: a search (all of them with no word); not with -d -e -l -a
+        LDN     RD
+        LBZ     AR9N
+        LOAD    RD, MODE
+        LDN     RD
+        LBNZ    USAGE
+        LOAD    RD, NWORDS
+        LDN     RD
+        LBNZ    AR90
+        LOAD    RD, FIELD
+        LDN     RD
+        LBNZ    USAGE
+        LBR     AR90
+AR9N:   LOAD    RD, MODE
         LDN     RD
         LBNZ    AR91
         LOAD    RD, NWORDS      ; no -d -e -l -a: words - a search; none - add
@@ -287,7 +317,53 @@ AR96:   SEP     R4              ; the book's name
         SMI     1
         LBZ     REWR
 ; ==== a search (MODE 1) or names (4)
-SEARCH: SEP     R4
+SEARCH: LOAD    RD, ROWS        ; rows: the columns' widths
+        LDN     RD
+        LBZ     SE0
+        SEP     R4
+        DW      INITW
+        LOAD    RD, ROWS
+        LDN     RD
+        XRI     2
+        LBNZ    SE08
+        SEP     R4              ; -c: the book read once to find each column's widest value
+        DW      KS_FOPEN
+        LOAD    RD, HAVE
+        LDI     1
+        STR     RD
+SE01:   SEP     R4
+        DW      RDREC
+        LBDF    SE05
+        LOAD    RD, BIG
+        LDN     RD
+        LBZ     SE02
+        SEP     R4
+        DW      RESTREC
+        LBR     SE01
+SE02:   SEP     R4
+        DW      MATCH
+        LBNF    SE01
+        SEP     R4
+        DW      MEASURE
+        LBR     SE01
+SE05:   LOAD    RD, FN11        ; ... and then again from its start
+        SEP     R4
+        DW      KS_FINDN
+        LOAD    RD, SPTR
+        LDI     0
+        STR     RD
+        INC     RD
+        STR     RD
+        INC     RD
+        STR     RD
+        INC     RD
+        STR     RD
+        LOAD    RD, BIG
+        LDI     0
+        STR     RD
+SE08:   SEP     R4
+        DW      SETW
+SE0:    SEP     R4
         DW      KS_FOPEN
         LOAD    RD, HAVE
         LDI     1
@@ -314,7 +390,26 @@ SE2:    SEP     R4
         LDN     RD
         XRI     4
         LBZ     SE3
+        LOAD    RD, ROWS
+        LDN     RD
+        LBZ     SE25
+        LOAD    RD, NFOUND      ; a row; the headings before the first
+        LDA     RD
+        LBNZ    SE24
+        LDN     RD
+        XRI     1
+        LBNZ    SE24
+        LDI     1
         SEP     R4
+        DW      SHOWROW
+        LDI     2
+        SEP     R4
+        DW      SHOWROW
+SE24:   LDI     0
+        SEP     R4
+        DW      SHOWROW
+        LBR     SE1
+SE25:   SEP     R4
         DW      SHOWREC
         LBR     SE1
 SE3:    SEP     R4
@@ -524,6 +619,7 @@ USAGE:  SEP     R4
         DB      '        CONTACTS word ...        the contacts with all the words',0DH,0AH
         DB      '        CONTACTS -f FIELD word   ... in that field (NAME CITY TEL ...)',0DH,0AH
         DB      '        CONTACTS -l [word]       the names only',0DH,0AH
+        DB      '        CONTACTS -r [word]       in rows: NAME ADDRESS CITY TEL (-c: every field)',0DH,0AH
         DB      '        CONTACTS -d word         delete (each one asked about)',0DH,0AH
         DB      '        CONTACTS -e word         edit (each one asked about)',0DH,0AH
         DB      '        -b file                  another book (not /CONTACTS.TXT)',0DH,0AH,0
@@ -1064,8 +1160,9 @@ ENL:    LDI     0DH
         LDN     R7
         ADI     1
         STR     R7
-        XRI     22
-        LBNZ    EN9
+        SMI     22
+        LBNF    EN9
+        LDI     0
         STR     R7
         SEP     R4
         DW      TPIN
@@ -2029,9 +2126,294 @@ WF7:    SEP     R4
         DW      KS_FATFLUSH
 WF8:    SEP     R5
 
+; ==== rows (-r, -c)
+; INITW: WID = each column's width in the table (-r: ROWTAB, -c: COLTAB; -c: the headings' lengths), NCOL
+INITW:  LOAD    RD, ROWS
+        LDN     RD
+        XRI     1
+        LBZ     IW1
+        LOAD    RA, COLTAB
+        LBR     IW0
+IW1:    LOAD    RA, ROWTAB
+IW0:    LOAD    RD, TABP
+        GHI     RA
+        STR     RD
+        INC     RD
+        GLO     RA
+        STR     RD
+        LOAD    R8, WID
+        LDI     0
+        PLO     R9
+IW2:    LDA     RA
+        LBZ     IW9
+        STR     R8
+        INC     R8
+        INC     R9
+IW3:    LDA     RA              ; (past the field's name and the heading)
+        LBNZ    IW3
+IW4:    LDA     RA
+        LBNZ    IW4
+        LBR     IW2
+IW9:    LOAD    RD, NCOL
+        GLO     R9
+        STR     RD
+        SEP     R5
+; MEASURE: the contact in RECB: WID made as wide as each of its values (-c; 255 at most)
+MEASURE: LOAD   RD, TABP
+        LDA     RD
+        PHI     R9
+        LDN     RD
+        PLO     R9
+        LOAD    R8, WID
+ME1:    LDA     R9
+        LBZ     ME9
+        GHI     R9              ; RC -> the field's name
+        PHI     RC
+        GLO     R9
+        PLO     RC
+ME2:    LDA     R9
+        LBNZ    ME2
+ME3:    LDA     R9
+        LBNZ    ME3
+        SEP     R4
+        DW      ROWV
+        LDI     0
+        PLO     RB
+ME4:    LDA     RF
+        LBZ     ME5
+        XRI     0AH
+        LBZ     ME5
+        INC     RB
+        GLO     RB
+        LBNZ    ME4
+        DEC     RB
+ME5:    GLO     RB              ; wider than WID?
+        STR     R2
+        LDN     R8
+        SD
+        LBNF    ME6
+        GLO     RB
+        STR     R8
+ME6:    INC     R8
+        LBR     ME1
+ME9:    SEP     R5
+; SETW: EXTRA = the screen lines a row takes past its first (80 a line): the widths + a space between each
+SETW:   LOAD    R8, WID
+        LOAD    RD, NCOL
+        LDN     RD
+        PLO     R9
+        LOAD    RC, 0FFFFH      ; (no space after the last)
+SW1:    GLO     R9
+        LBZ     SW2
+        LDA     R8
+        STR     R2
+        GLO     RC
+        ADD
+        PLO     RC
+        GHI     RC
+        ADCI    0
+        PHI     RC
+        INC     RC
+        DEC     R9
+        LBR     SW1
+SW2:    LDI     0               ; (width - 1) / 80
+        PLO     R9
+SW3:    GLO     RC
+        SMI     80
+        PLO     RA
+        GHI     RC
+        SMBI    0
+        LBNF    SW9
+        PHI     RC
+        GLO     RA
+        PLO     RC
+        INC     R9
+        LBR     SW3
+SW9:    LOAD    RD, EXTRA
+        GLO     R9
+        STR     RD
+        SEP     R5
+; ROWV: RC -> a field's name: RF -> its value in RECB (LF or 0 after it; "" if the contact has none). Keeps RC.
+ROWV:  LOAD    RF, RECB
+RV1:    LDN     RF
+        LBZ     RV8
+        GHI     RF
+        PHI     RD
+        GLO     RF
+        PLO     RD
+        GHI     RC
+        PHI     RA
+        GLO     RC
+        PLO     RA
+        SEP     R4
+        DW      LBLEQ
+        LBDF    RV9
+RV2:    LDA     RF
+        XRI     0AH
+        LBNZ    RV2
+        LBR     RV1
+RV8:    LOAD    RD, NOVAL
+RV9:    GHI     RD
+        PHI     RF
+        GLO     RD
+        PLO     RF
+        SEP     R5
+; SHOWROW: D = 0: the contact in RECB as a row; 1: the headings; 2: a line of dashes under them. Each column
+;          WID wide (a longer value cut) and a space after it; the last one not filled out. EMIT, ENL. K_OUT
+;          keeps only RD and RF: the rest kept in memory.
+SHOWROW: PLO    R9
+        LOAD    RD, KIND
+        GLO     R9
+        STR     RD
+        LOAD    RD, TABP
+        LDA     RD
+        PHI     RA
+        LDN     RD
+        PLO     RA
+        LOAD    RD, CPTR
+        GHI     RA
+        STR     RD
+        INC     RD
+        GLO     RA
+        STR     RD
+        LOAD    RD, CIDX
+        LDI     0
+        STR     RD
+SR1:    LOAD    RD, CPTR        ; RA -> the column's entry
+        LDA     RD
+        PHI     RA
+        LDN     RD
+        PLO     RA
+        LDA     RA
+        LBZ     SR9
+        GHI     RA              ; RC -> the field's name, RB -> the heading, RA -> the next entry
+        PHI     RC
+        GLO     RA
+        PLO     RC
+SR2:    LDA     RA
+        LBNZ    SR2
+        GHI     RA
+        PHI     RB
+        GLO     RA
+        PLO     RB
+SR3:    LDA     RA
+        LBNZ    SR3
+        LOAD    RD, CPTR
+        GHI     RA
+        STR     RD
+        INC     RD
+        GLO     RA
+        STR     RD
+        LDN     RA              ; the last column? (the next entry's width 0)
+        LBZ     SR4
+        LDI     1
+SR4:    PLO     R9              ; R9.0: 1 - not the last: filled out, a space after
+        LOAD    RD, CIDX        ; VLEFT = WID[CIDX]
+        LDN     RD
+        ADI     1
+        STR     RD
+        SMI     1
+        ADI     LOW(WID)
+        PLO     R8
+        LDI     HIGH(WID)
+        ADCI    0
+        PHI     R8
+        LOAD    RD, VLEFT
+        LDN     R8
+        STR     RD
+        LOAD    RD, PADC
+        LDI     ' '
+        STR     RD
+        LOAD    RD, LASTF
+        GLO     R9
+        STR     RD
+        LOAD    RD, PADF
+        GLO     R9
+        STR     RD
+        LOAD    RD, KIND
+        LDN     RD
+        LBZ     SR6
+        XRI     1
+        LBZ     SR5
+        LOAD    RF, NOVAL       ; dashes: the whole width, the last too
+        LOAD    RD, PADC
+        LDI     '-'
+        STR     RD
+        LOAD    RD, PADF
+        LDI     1
+        STR     RD
+        LBR     SR7
+SR5:    GHI     RB              ; the heading
+        PHI     RF
+        GLO     RB
+        PLO     RF
+        LBR     SR7
+SR6:    SEP     R4              ; the value
+        DW      ROWV
+SR7:    SEP     R4
+        DW      PUTV
+        LOAD    RD, LASTF
+        LDN     RD
+        LBZ     SR1
+        LDI     ' '
+        SEP     R4
+        DW      EMIT
+        LBR     SR1
+SR9:    LOAD    RD, EXTRA       ; a row past 80: the screen lines it takes, for the paging
+        LDN     RD
+        STR     R2
+        LOAD    RD, LINES
+        LDN     RD
+        ADD
+        STR     RD
+        LBR     ENL
+; PUTV: RF -> a value (to a LF or 0): VLEFT characters of it at most (a Tab as a space); then, with PADF,
+;       PADC to fill VLEFT
+PUTV:   LOAD    RD, VLEFT
+        LDN     RD
+        LBZ     PV9
+        LDN     RF
+        LBZ     PV5
+        XRI     0AH
+        LBZ     PV5
+        LDN     RD
+        SMI     1
+        STR     RD
+        LDA     RF
+        XRI     09H
+        LBZ     PV2
+        XRI     09H
+        LSKP
+PV2:    LDI     ' '
+        SEP     R4
+        DW      EMIT
+        LBR     PUTV
+PV5:    LOAD    RD, PADF
+        LDN     RD
+        LBZ     PV9
+PV6:    LOAD    RD, VLEFT
+        LDN     RD
+        LBZ     PV9
+        SMI     1
+        STR     RD
+        LOAD    RD, PADC
+        LDN     RD
+        SEP     R4
+        DW      EMIT
+        LBR     PV6
+PV9:    SEP     R5
+
 DEFBK:  DB      '/CONTACTS.TXT',0
 FLDS:   DB      'NAME',0,'ADDRESS',0,'ADDRESS2',0,'CITY',0,'STATE/CO',0,'POSTCODE',0
         DB      'COUNTRY',0,'TEL',0,'EMAIL',0,'BDAY',0,'NOTE',0,0
+; the columns: the width, the field's name, the heading (-c: the width is the heading's, made wider by MEASURE)
+ROWTAB: DB      20,'NAME',0,'NAME',0,25,'ADDRESS',0,'ADDRESS',0     ; (79 wide: TEL 16 - Craig 2026-12-06)
+        DB      15,'CITY',0,'CITY',0,16,'TEL',0,'TEL',0,0
+COLTAB: DB      4,'NAME',0,'NAME',0,7,'ADDRESS',0,'ADDRESS',0,5,'ADDRESS2',0,'ADDR2',0
+        DB      4,'CITY',0,'CITY',0,5,'STATE/CO',0,'ST/CO',0,8,'POSTCODE',0,'POSTCODE',0
+        DB      7,'COUNTRY',0,'COUNTRY',0,3,'TEL',0,'TEL',0,5,'EMAIL',0,'EMAIL',0
+        DB      4,'BDAY',0,'BDAY',0,4,'NOTE',0,'NOTE',0,0
+NOVAL:  DB      0
 PEND:
 ; ---- the variables (0 at the start)
 VARS:
@@ -2069,5 +2451,17 @@ FIELD:  DS      16
 FN11:   DS      11
 BOOK:   DS      64
 WORDS:  DS      128
+ROWS:   DS      1               ; 1: -r, 2: -c
+TABP:   DS      2               ; ROWTAB or COLTAB
+NCOL:   DS      1
+WID:    DS      11              ; each column's width
+EXTRA:  DS      1               ; the screen lines a row takes past its first
+KIND:   DS      1
+CPTR:   DS      2
+CIDX:   DS      1
+VLEFT:  DS      1
+PADC:   DS      1
+PADF:   DS      1
+LASTF:  DS      1
 VEND:
         END
