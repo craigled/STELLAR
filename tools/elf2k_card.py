@@ -300,6 +300,7 @@ def compare(b, say):
         if n.endswith('.MUS'): return p == '/MUSIC/' + n
         if n.endswith('.SC'): return p == '/SRC/' + n
         if n.endswith(('.BAS', '.BTX')): return p == '/BASIC/' + n
+        if n.endswith('.MAN'): return p == '/MAN/' + n
         if n.endswith(('.OVL', '.LIB')): return p.startswith(('/LIB/', '/BIN/'))
         if n.endswith('.PRG'): return p.startswith('/BIN/')
         return p == '/' + n
