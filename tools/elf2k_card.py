@@ -5,6 +5,8 @@
 
     python3 tools/elf2k_card.py              (or double-click "Elf2K Card.command")
 
+  I  Information about the card: its name, model, serial and size; the space used and free (a bar); the files and
+     folders; LTOS's version and build; STELLAR.BIN; its last backup here. Reads only - nothing is changed
   1  Format the card and install LTOS + STELLAR - asks first, louder if the card already holds LTOS (and offers a
      backup); then the installer's F, INSTALL2, the whole system (SYSRX), the starter files (the STELLAR apps, README,
      licence, ... as on the Emma 02 kit's card) and a FSCK
@@ -918,7 +920,71 @@ def job_look(b, say):
         'the same as this build' if st == b.stamp else 'NOT this build\'s (menu 2 updates it)'))
 
 
-MENU = [('1', 'Format the card and install LTOS + STELLAR', job_format),
+def last_backup(serial):
+    """The newest backup in ~/Elf2K-backups of the card with this serial -> (its folder, when it was made) or None."""
+    best = None
+    try: ds = os.listdir(HOME)
+    except OSError: return None
+    for d in ds:
+        try: m = json.load(open(os.path.join(HOME, d, 'MANIFEST.json')))
+        except (OSError, ValueError): continue
+        if m.get('card', {}).get('serial') == serial and (best is None or m.get('made', '') > best[1]): best = (d, m.get('made', ''))
+    return best
+
+
+def job_info(b, say):
+    """I: the card in the Elf2K at a glance - its name, model and size, the space used and free, the files and folders,
+    LTOS's version and build, STELLAR.BIN, and its last backup on this computer. Nothing on the card is changed."""
+    if not (yield from start(say)): return
+    card = yield from card_id(say)
+    say('Counting the files and the space (DISKINFO) ...')
+    d = term((yield from CF.cmd('DISKINFO', 600.0)))
+    v = yield from CF.cmd('VER', 10.0)
+    st = yield from kernel_stamp()
+    def f(t, lbl):
+        x = re.search(r'(?:^|\n)\s*' + lbl + r':\s+(.*)', t); return x.group(1).strip() if x else ''
+    num = lambda x: '{:,}'.format(x)
+    def mb(x): return ('%.1f MB' % (x / 1048576)) if x >= 1048576 else ('%d KB' % round(x / 1024))
+    sz = re.match(r'(\d+) MB = (\d+) sectors', f(d, 'Size'))
+    sp = re.match(r'(\d+) in all, (\d+) free, (\d+) used', f(d, 'Bytes'))
+    fl = re.match(r'(\d+), holding (\d+) bytes', f(d, 'Files'))
+    fo = re.match(r'(\d+)', f(d, 'Folders'))
+    ver = re.search(r'LTOS (\S+) - LiteOS', v)
+    name = names().get(card['serial'])
+    W = 58
+    say('')
+    say('  ' + '=' * W)
+    say('  %s' % ('"%s"' % name if name else 'This card (no name yet - menu 5 names it)'))
+    say('  ' + '=' * W)
+    say('  Card          %s' % card['model'])
+    say('  Serial        %s' % card['serial'])
+    if sz: say('  Size          %s  (%s sectors of 512 bytes)' % (mb(int(sz.group(2)) * 512), num(int(sz.group(2)))))
+    else: say('  Size          %s' % card['size'])
+    say('  ' + '-' * W)
+    if sp:
+        tot, free, used = (int(sp.group(k)) for k in (1, 2, 3))
+        pc = 100.0 * used / tot if tot else 0
+        bar = 40; n = int(round(bar * used / tot)) if tot else 0
+        say('  Space         %s in all' % mb(tot))
+        say('    Used        %12s bytes  %8s  %5.1f%%' % (num(used), mb(used), pc))
+        say('    Free        %12s bytes  %8s  %5.1f%%' % (num(free), mb(free), 100 - pc))
+        say('                [%s%s]' % ('#' * n, '.' * (bar - n)))
+    else: say('  Space         ? (DISKINFO did not finish)')
+    if fl: say('  Files         %s, holding %s bytes (%s)' % (num(int(fl.group(1))), num(int(fl.group(2))), mb(int(fl.group(2)))))
+    if fo: say('  Folders       %s' % ('%s, and the root' % fo.group(1) if int(fo.group(1)) else 'only the root'))
+    say('  ' + '-' * W)
+    say('  LTOS          %s, kernel built %s' % (ver.group(1) if ver else '?', f(v, 'Built') or '?'))
+    say('                %s' % ('the same as this computer\'s build' if st == b.stamp else
+                                'NOT this computer\'s build (menu 2 updates it)'))
+    stl = f(v, 'STELLAR')
+    if stl: say('  STELLAR       %s' % stl.split(' - ')[0])
+    lb = last_backup(card['serial'])
+    say('  Last backup   %s' % (('%s  (%s)' % (lb[1].replace('T', ' ')[:16], lb[0])) if lb else 'none on this computer (menu 3)'))
+    say('  ' + '=' * W)
+
+
+MENU = [('I', 'Information about the card (size, space, files, LTOS version)', job_info),
+        ('1', 'Format the card and install LTOS + STELLAR', job_format),
         ('2', 'Update LTOS + STELLAR on the card (if needed)', job_update),
         ('3', 'Back up the card to this computer', job_backup),
         ('4', 'Check the card (FSCK, space, bad sectors)', job_check),
