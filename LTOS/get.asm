@@ -13,6 +13,7 @@
 START:  LOAD    RD, CMDN
         LBR     HOST
 CMDN:   DB      'GET',0
+HEMU    EQU     0
         INCL    "hostq.inc"
 PEND:
         END

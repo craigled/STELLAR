@@ -128,6 +128,10 @@ def job(name, words, say, ask, show, key):
     """One request (a generator: the Elf2K's steps). say: a line for the screen; show: LTOS's own text, as it came;
     ask(question, choices, default); key(): a key from the keyboard. -> a short result (for the tests)."""
     w = words.split()
+    if name == 'CPU':                                  # (an emulator's command: web/js/ltos-host.js answers it)
+        say('CPU: this is the real Elf2K - its 1802 runs at the crystal\'s 3 MHz, so there is no speed to set.')
+        say('     CPU slows the web Elf2K (the LTOS page) or elf2k on the Mac.')
+        yield from refuse(show); return 'cpu'
     usage = {'PRINT': 'PRINT name', 'PUT': 'PUT name [macname]', 'GET': 'GET macfile [name]'}
     if name in usage and not w:
         say('Usage: ' + usage[name]); yield from refuse(show); return 'usage'

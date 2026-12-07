@@ -433,6 +433,16 @@ Usage:  SYNC          do it (the list shown, and asked, first)
 
 Needs elf2k-term on the Mac: the same as elf2k-sync there. Documents in
 /DOCS /PLANS /SRC /BASIC and the root's .TXT .PLN ... go both ways.
+@CPU Slow the emulator down (or back to full speed)
+Usage:  CPU n%     run at n% of the clock setting (1% to 100%)
+        CPU 100%   back to the full setting
+        CPU        say what it is now
+
+For the web Elf2K (the LTOS page) and elf2k on the Mac: handy for
+watching a game or a program go step by step. The page's clock
+buttons set the full speed; choosing one puts CPU back at 100%.
+A real Elf2K runs at its own 3 MHz: there CPU says so and changes
+nothing.
 @MEMVERSE A verse from /BIBLE/MEMVERSE.TXT
 Usage:  MEMVERSE
 

@@ -1,6 +1,7 @@
 ; Copyright (C) 2026 Craig Ledbetter
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; hostq.inc - the asking half of PRINT, PUT, GET, BACKUP and SYNC: jobs done by the Mac's terminal (elf2k-term).
+; hostq.inc - the asking half of PRINT, PUT, GET, BACKUP and SYNC: jobs done by the Mac's terminal (elf2k-term) -
+; and of CPU, answered by an emulator (the web Elf2K, elf2k on the Mac). HEMU: 1 for CPU (its own 'no answer').
 ; HOST (RD -> the command's name, RF -> its words) sends the Mac a request the screen never shows - an APC,
 ; ESC _ LTOS;NAME;words ESC \ (a VT100 passes it by) - and waits ~2 s for the answer:
 ;   ACK ($06) then a command line, a character at a time (each echoed, so the Mac goes at the 1802's pace), to CR:
@@ -92,7 +93,12 @@ HL9:    LDI     0
         SEP     R5              ; nothing: done (the Mac goes on at the prompt)
 HNONE:  SEP     R4
         DW      K_PIN
+        IF      HEMU            ; (CPU: an emulator's job, not the Mac's)
+        DB      'No emulator answered: CPU sets the speed of the web Elf2K and of elf2k on the Mac.',0DH,0AH
+        DB      'A real Elf2K runs at its own 3 MHz.',0DH,0AH,0
+        ELSE
         DB      'No Mac terminal is listening: this needs elf2k-term on the Mac.',0DH,0AH,0
+        ENDI
         LBR     HFAIL
 HLOST:  SEP     R4
         DW      K_PIN

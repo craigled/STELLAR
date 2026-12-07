@@ -9,6 +9,7 @@
 //   node tools/elf2kmac.mjs LTPLAN XMAS         that one command, then back to the Mac when it ends
 //   options: --card FILE   the card image (default ~/Elf2K-Mac/card.img: a raw LTOS card, as Emma 02's)
 //            --speed N     N times the Elf2K (3 MHz) - default 20; 0: as fast as this Mac goes
+//   At the LTOS prompt, CPU 25% runs at a quarter of that speed and CPU 100% at all of it (web/js/ltos-host.js).
 //
 // Everything the program writes goes straight into the card image (a sector at a time, as it is written), so
 // nothing is lost if Terminal is closed. The Mac's clock is the Elf2K's clock.
@@ -22,6 +23,7 @@ const require = createRequire(import.meta.url);
 const HERE = dirname(fileURLToPath(import.meta.url));
 const JS = join(HERE, '..', 'web', 'js');
 const E = require(join(JS, 'elf2k.js'));
+const LtosHost = require(join(JS, 'ltos-host.js'));
 const firmware = require(join(JS, 'firmware-0061-37.js'));
 const bios = Uint8Array.from(Buffer.from(/LTOS_WEBBIOS = "([^"]+)"/.exec(readFileSync(join(JS, 'webbios.js'), 'utf8'))[1], 'base64'));
 
@@ -64,11 +66,20 @@ process.stdout.on('error', () => process.exit(0));      // (piped into head and 
 const write = process.stdout.write.bind(process.stdout);
 process.stdout.write = d => write(TTY ? d : Buffer.from(Buffer.from(d).toString('latin1').replace(/\r/g, ''), 'latin1'));
 const m = new E.Machine({ bios, firmware, sectors, card: map, onOutput: b => out.push(b) });
+// CPU n% at the LTOS prompt (LTOS/cpu.asm): the pace below times host.percent / 100 (web/js/ltos-host.js)
+const host = LtosHost({
+  keys: k => m.keys(k),
+  say: t => process.stdout.write('\r\n' + t + '\r\n'),
+  clock: () => speed > 0 ? (speed === 1 ? 'Elf2K' : speed + 'x') : null,
+  unpaced: 'CPU: elf2k is running unpaced (--speed 0) - start it with --speed N to set a speed.',
+});
 let shown = command ? 'boot' : 'all';      // boot: nothing shown until the command runs; then all; done: leaving
 let text = '';                             // (one command: the recent output, to see the prompt)
 function flush() {
   if (!out.length) return;
-  const b = Buffer.from(out); out.length = 0;
+  const seen = host.filter(out); out.length = 0;
+  if (!seen.length) return;
+  const b = Buffer.from(seen);
   if (shown === 'all' && !command) { process.stdout.write(b); return; }
   text += b.toString('latin1');
   if (shown === 'boot') {
@@ -128,7 +139,9 @@ const CPS = 375000;                       // the Elf2K's machine cycles a second
 let last = Date.now();
 function tick() {
   const now = Date.now(), dt = Math.min(now - last, 50); last = now;
-  const ok = speed > 0 ? m.runCycles(Math.max(1, Math.round(CPS * speed * dt / 1000))) : m.run(400000);
+  let ok = true;
+  if (speed > 0) ok = m.runCycles(Math.max(1, Math.round(CPS * speed * host.percent / 100 * dt / 1000)));
+  else for (let i = 0; i < 20 && ok; i++) { ok = m.run(20000); flush(); }   // (unpaced: CPU's request answered in time)
   flush();
   if (!ok) { process.stdout.write('\r\n(the 1802 stopped)\r\n'); leave(1); }
   setTimeout(tick, 4);

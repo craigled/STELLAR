@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var V = '231';                                    // the ?v= the card is fetched with
+  var V = '232';                                    // the ?v= the card is fetched with
   var KEY = null;                                   // what saved changes are kept under: this card's fingerprint
   var ELF2K = 170000;                               // 1802 instructions a second on Craig's 3 MHz Elf2K
   var CPS = 375000;                                 // its machine cycles a second (3 MHz / 8)
@@ -65,6 +65,13 @@
   var vt = window.VT100(termEl);
   var bios = Uint8Array.from(atob(window.LTOS_WEBBIOS), function (c) { return c.charCodeAt(0); });
   var base = null, m = null, speed = SPEEDS[0], halted = false, lastSave = 0, out = [];
+  // CPU n% at the LTOS prompt (LTOS/cpu.asm): this clock's pace times host.percent / 100 (js/ltos-host.js)
+  var host = window.LtosHost({
+    keys: function (k) { if (m) m.keys(k); },
+    say: function (t) { vt.write(Array.from('\r\n' + t + '\r\n', function (c) { return c.charCodeAt(0); })); },
+    clock: function () { return speed.ips ? speed.label.replace('\u00d7', 'x') : null; },
+    changed: function () { showSpeed(); }
+  });
 
   function status(t) { statusEl.textContent = t; }
 
@@ -117,6 +124,9 @@
     termEl.focus({ preventScroll: true });
   }
 
+  // the 1802's output to the screen, past host.filter (CPU's request answered there): after every slice it runs -
+  // unpaced, a whole frame is more than CPU's ~2 s (Elf2K time) wait for the answer
+  function pump() { if (out.length) { var seen = host.filter(out); out = []; if (seen.length) vt.write(seen); } }
   var last = performance.now(), shown = 0;
   function frame(now) {
     requestAnimationFrame(frame);                   // first: an error below must not stop the machine for good
@@ -125,16 +135,17 @@
     var dt = Math.min(now - last, speed.ips === ELF2K ? 250 : 100); last = now;
     if (m && !halted) try {
       var t0 = performance.now();
+      var pc = host.percent / 100;
       if (speed.ips === ELF2K) {                    // real time: by the Elf2K's machine cycles, so Q's sound is right
-        if (!m.runCycles(Math.round(CPS * dt / 1000))) halted = true;
+        if (!m.runCycles(Math.max(1, Math.round(CPS * pc * dt / 1000)))) halted = true;
       } else if (speed.ips) {
-        if (!m.run(Math.round(speed.ips * dt / 1000))) halted = true;
+        if (!m.run(Math.max(1, Math.round(speed.ips * pc * dt / 1000)))) halted = true;
       } else {
-        while (performance.now() - t0 < 14) if (!m.run(20000)) { halted = true; break; }
+        while (performance.now() - t0 < 14) { if (!m.run(20000)) { halted = true; break; } pump(); }   // (CPU's request answered in time)
       }
-      if (qAudio) qAudio.tick(m.cpu, speed.ips === ELF2K);
+      if (qAudio) qAudio.tick(m.cpu, speed.ips === ELF2K && host.percent === 100);   // (slowed: the pitch would drop)
       if (halted) status('The 1802 stopped (IDL). Press Boot to start again.');
-      if (out.length) { vt.write(out); out = []; }
+      pump();
       vt.render();
       if (now - lastSave > 2000) { lastSave = now; save(); }
       if (now - shown > 1000) {
@@ -157,10 +168,17 @@
   function pick(s, chosen) {
     speed = s;
     SPEEDS.forEach(function (x) { x.btn.classList.toggle('active', x === s); x.btn.setAttribute('aria-checked', x === s); });
-    document.getElementById('speedLabel').textContent = s.ips ? '≈ ' + Math.round(s.ips / 1000) + 'k 1802 instructions a second' : 'no pacing';
+    if (chosen) host.reset();                       // a clock chosen: CPU back to 100%
+    showSpeed();
     if (chosen) try { localStorage.setItem('ltos-clock', s.label); } catch (e) {}   // only a clock the visitor picked
     if (qAudio && qAudio.enabled && s.ips !== ELF2K) status('Sound is muted at ' + s.label + ': it plays at the Elf2K clock only.');
     else if (/^Running LTOS|^Sound is/.test(statusEl.textContent)) status('Running LTOS 0.5 at ' + s.label + '.');
+  }
+  function showSpeed() {
+    var pc = host.percent;
+    document.getElementById('speedLabel').textContent = speed.ips
+      ? '≈ ' + Math.round(speed.ips * pc / 100 / 1000) + 'k 1802 instructions a second' + (pc < 100 ? ' (CPU ' + pc + '%)' : '')
+      : 'no pacing';
   }
   // Real time to start with, so the games play as on the Elf2K (2026-11-27; was 10×, kept as 'ltos-speed' for
   // everyone - a new key, so earlier visitors start at Elf2K too)

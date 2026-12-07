@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=231">
+<link rel="stylesheet" href="css/site.css?v=232">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,12 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">7 Dec</span><div><span class="k">LTOS</span><strong>CPU: slow the emulator
+      down</strong>. At the LTOS prompt, <code>CPU 25%</code> runs the Elf2K here at a quarter of the clock chosen above
+      the terminal, handy for watching a game or a program step by step, and <code>CPU 100%</code> brings it back to
+      full speed (<code>CPU</code> alone says what it is). The label beside the clock shows it, and choosing a clock
+      puts it back at 100%. It works in <code>elf2k</code> on the Mac too. A real Elf2K's 1802 runs at its crystal's
+      3 MHz, so there CPU says so and changes nothing.</div></li>
     <li><span class="d">7 Dec</span><div><span class="k">LTOS</span><strong>A long typo says "Unknown
       command"</strong>. A mistyped line of five words or more, such as <code>se do you want to play a game?</code>,
       said "Too many apps or blocks at once." - LTOS hands an unknown command to STELLAR, which took each word for
@@ -346,6 +352,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=231"></script>
+<script src="js/nav.js?v=232"></script>
 </body>
 </html>
