@@ -5,8 +5,6 @@
 
     python3 tools/elf2k_card.py              (or double-click "Elf2K Card.command")
 
-  I  Information about the card: its name, model, serial and size; the space used and free (a bar); the files and
-     folders; LTOS's version and build; STELLAR.BIN; its last backup here. Reads only - nothing is changed
   1  Format the card and install LTOS + STELLAR - asks first, louder if the card already holds LTOS (and offers a
      backup); then the installer's F, INSTALL2, the whole system (SYSRX), the starter files (the STELLAR apps, README,
      licence, ... as on the Emma 02 kit's card) and a FSCK
@@ -26,11 +24,15 @@
      left as the card has them unless you say; sizes and FSCK checked after
   11 Delete a file (to /TRASH by default, or for good) or a folder and all in it (for good, after asking)
   12 Run a raw 1802 program: one in /BIN/RAW, or a .BIN from Downloads put there first - 1802 /BIN/RAW/NAME
+  I  Information about the card: its name, model, serial and size; the space used and free (a bar); the files and
+     folders; LTOS's version and build; STELLAR.BIN; its last backup here. Reads only - nothing is changed
   P  Print a text file from the card on this computer's printer (lpr on a Mac or Linux, Notepad on Windows) - a
      copy is kept in Downloads; asks first, with the size and about how many pages
   R  Read the card again (after changing cards)
   S  Sync this Mac's LTOS card with the Elf2K's (elf2k-sync: tools/macsync.py sync - shows the list, asks first);
      shown only where tools/macsync.py and ~/Elf2K-Mac/card.img both exist
+  C  Connect to the Elf2K via the serial connection, using elf2k-term (tools/elf2kterm.py: Ctrl-] comes back to
+     the menu); shown only where tools/elf2kterm.py exists
 
 Every yes/no question takes y, n or q (q quits the tool there and then, as Q at the menu does).
 The serial port must be free (no terminal program on it). Built on LTOS/elfser.py (XFER, SYSRX, the port),
@@ -983,8 +985,7 @@ def job_info(b, say):
     say('  ' + '=' * W)
 
 
-MENU = [('I', 'Information about the card (size, space, files, LTOS version)', job_info),
-        ('1', 'Format the card and install LTOS + STELLAR', job_format),
+MENU = [('1', 'Format the card and install LTOS + STELLAR', job_format),
         ('2', 'Update LTOS + STELLAR on the card (if needed)', job_update),
         ('3', 'Back up the card to this computer', job_backup),
         ('4', 'Check the card (FSCK, space, bad sectors)', job_check),
@@ -996,11 +997,23 @@ MENU = [('I', 'Information about the card (size, space, files, LTOS version)', j
         ('10', 'Restore a backup onto the card', job_restore),
         ('11', 'Delete a file or folder on the card', job_delete),
         ('12', 'Run a raw 1802 program (.BIN)', job_runbin),
+        ('I', 'Information about the card (size, space, files, LTOS version)', job_info),
         ('P', 'Print a text file from the card on this computer\'s printer', job_print),
         ('R', 'Read the card again (after changing cards)', job_look)]
 
 MACSYNC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'macsync.py')
 MACCARD = os.path.expanduser('~/Elf2K-Mac/card.img')
+ELF2KTERM = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'elf2kterm.py')
+
+
+def connect(port_name, say):
+    """C: elf2k-term - the Elf2K's own terminal in this window (LTOS's PRINT PUT GET BACKUP SYNC done here); Ctrl-]
+    leaves it, back to this menu. It opens the serial port itself (the card tool has it closed by then)."""
+    say('elf2k-term: the Elf2K\'s terminal. Ctrl-] comes back to this menu.')
+    cmd = [sys.executable, ELF2KTERM] + (['--port', port_name] if port_name else [])
+    try: subprocess.run(cmd)
+    except KeyboardInterrupt: pass
+    say('')
 
 
 def macsync(port_name, say):
@@ -1061,12 +1074,16 @@ def main():
         for k, t, f in MENU: say('  %-2s %s' % (k, t))
         sync = os.path.isfile(MACSYNC) and os.path.isfile(MACCARD)     # only where this Mac has its own LTOS card
         if sync: say('  S  Sync this Mac\'s LTOS card with the Elf2K\'s (elf2k-sync)')
+        term_ok = os.path.isfile(ELF2KTERM)                              # (as S: where this computer has elf2k-term)
+        if term_ok: say('  C  Connect to Elf2K via serial connection using elf2k-term')
         say('  Q  Quit')
         try: c = input('Which? ').strip().upper()
         except EOFError: c = 'Q'
         if c == 'Q': break
         if c == 'S' and sync:
             say(''); macsync(port_name, say); continue
+        if c == 'C' and term_ok:
+            say(''); connect(port_name, say); continue
         job = {k: f for k, t, f in MENU}.get(c)
         if job:
             say('')
