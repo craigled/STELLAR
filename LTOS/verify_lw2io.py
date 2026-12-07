@@ -74,6 +74,10 @@ def main():
             open(os.path.join(m, 'BIN', 'LW2.STL'), 'wb').write(lw2)
             for d in folders: os.makedirs(os.path.join(m, d), exist_ok=True)
             if folders: open(os.path.join(m, 'DOCS', 'OTHER.TXT'), 'wb').write(b'other\n')
+            else:                                             # the root, under ATTACH's 150 names (this card has the
+                os.makedirs(os.path.join(m, 'X'), exist_ok=True)   # whole system flat in it; a real card has /BIN)
+                for nm in os.listdir(m):
+                    if nm.endswith(('.MUS', '.SC', '.BAS', '.BTX')): os.rename(os.path.join(m, nm), os.path.join(m, 'X', nm))
         img, _ = P2.mac(V.image(cf, 16384), put); P1.load_image(cf, img)
         b = V.Elf2K(cf, keys=cmd, later=later); b.rtc = P3.clock(); c = b.c
         c.R[2] = 0x7EF0; c.X = 2; c.R[0xE] = 0x0100; c.R[3] = 0xFF00; c.P = 3
@@ -274,12 +278,18 @@ def main():
     cf, e2k, st = P1.installed_full(mem, 16384)
     img, _ = P2.mac(V.image(cf, 16384), lambda m: open(os.path.join(m, 'LW2.STL'), 'wb').write(lw2))
     P1.load_image(cf, img)
-    b, st, t = P3.session(cf, b'DIRR\rLW2 NOPE\rMON\r', rtc=P3.clock())
+    b, st, t = P3.session(cf, b'DIRR\rLW2 NOPE\rSE DO YOU WANT TO PLAY A GAME?\rLW2 A B C D E\rSTELLAR LW2 A B C D\rMON\r', rtc=P3.clock())
     e = []
     if 'Unknown command: DIRR  (see HELP)' not in P2.session_out(t, 'DIRR\r'): e.append('DIRR: %r' % P2.session_out(t, 'DIRR\r'))
     if 'NOPE.STL is not on the card.' not in P2.session_out(t, 'LW2 NOPE\r'): e.append('LW2 NOPE: %r' % P2.session_out(t, 'LW2 NOPE\r'))
+    for line, want in (('SE DO YOU WANT TO PLAY A GAME?', 'Unknown command: SE  (see HELP)'),   # 5+ words, no such app
+                       ('LW2 A B C D E', 'Too many apps or blocks at once.'),          # (Craig 2026-12-07)
+                       ('STELLAR LW2 A B C D', 'Too many apps or blocks at once.')):
+        o = P2.session_out(t, line + '\r')
+        if want not in o or (want.startswith('Unknown') and 'Too many' in o): e.append('%s: %r' % (line, o))
     if st != 'stop': e.append('MON: %s' % st)
-    report('DIRR (no DIRR.PRG, no DIRR.STL): "Unknown command: DIRR"; LW2 NOPE: "NOPE.STL is not on the card."', e)
+    report('DIRR (no DIRR.PRG, no DIRR.STL): "Unknown command: DIRR"; LW2 NOPE: "NOPE.STL is not on the card."; '
+           'a 5-word typo: "Unknown command"; 5 apps for LW2 or STELLAR: "Too many apps"', e)
     print('LTOS + Lite-Writer 2: %s' % ('ALL PASS' if ok else 'FAILURES'))
     return ok
 

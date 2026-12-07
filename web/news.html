@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=230">
+<link rel="stylesheet" href="css/site.css?v=231">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,18 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">7 Dec</span><div><span class="k">LTOS</span><strong>A long typo says "Unknown
+      command"</strong>. A mistyped line of five words or more, such as <code>se do you want to play a game?</code>,
+      said "Too many apps or blocks at once." - LTOS hands an unknown command to STELLAR, which took each word for
+      an app. Now it looks for the first one, and when that is not on the card, says "Unknown command: SE".
+      <code>LW2 A B C D E</code> still says "Too many apps".</div></li>
+    <li><span class="d">7 Dec</span><div><span class="k">tools</span><strong>elf2k-term:the Elf2K's terminal,
+      and five commands that reach the computer it is plugged into</strong>. elf2k-term is a terminal for the Elf2K
+      on a Mac or Linux, used instead of a terminal program (the card tool's menu C starts it; Ctrl-] comes back).
+      At its LTOS prompt, <code>PRINT name</code> prints a card file on the computer's printer, <code>PUT</code>
+      and <code>GET</code> copy a file to and from the computer, <code>BACKUP</code> backs up the whole card there,
+      and <code>SYNC</code> keeps the documents in step with a Mac's own LTOS card. The five are part of LTOS now;
+      without elf2k-term (in another terminal program, or here on the web) they say so and do nothing.</div></li>
     <li><span class="d">7 Dec</span><div><span class="k">tools</span><strong>The card tool's I: the card at a
       glance</strong>. A new first choice in the Elf2K card tool's menu shows the card in the Elf2K: its name, model,
       serial number and size; the space used and free, with a bar; how many files and folders; LTOS's version and
@@ -334,6 +346,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=230"></script>
+<script src="js/nav.js?v=231"></script>
 </body>
 </html>

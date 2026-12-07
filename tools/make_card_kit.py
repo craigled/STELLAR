@@ -20,6 +20,7 @@ import elf2k_card as T
 DIR = 'Elf2K-Card-Tool'
 FILES = [  # (path in the project, executable)
     ('tools/elf2k_card.py', False), ('tools/cardsync.py', False), ('tools/card_layout.py', False),
+    ('tools/elf2kterm.py', False), ('tools/ltprint.py', False), ('tools/ltcp.py', False), ('tools/macsync.py', False),
     ('LTOS/elfser.py', False), ('LTOS/cardfiles.py', False), ('LTOS/layout.txt', False),
     ('LTOS/out/LTOS-ALL.PAK', False), ('LTOS/out/INSTALL.HEX', False), ('LTOS/out/INSTALL2.HEX', False),
     ('LTOS/out/CARDCHK.HEX', False), ('LTOS/out/ksyms.inc', False),
@@ -39,7 +40,9 @@ Looks after the CompactFlash card in an Elf 2000 (Elf2K) with the Disk/UART/RTC 
    4  Check the card (FSCK, space, bad clusters)        10  Restore a backup onto a card
    5  Name this card                                    11  Delete a file or folder
    6  Arrange the programs into /BIN, /BIN/GAMES ...    12  Run a raw 1802 program
-                                                         P  Print a text file from the card
+   I  Information about the card                         P  Print a text file from the card
+   C  Connect to the Elf2K: elf2k-term, its terminal (a Mac or Linux) - Ctrl-] comes back to the menu.
+      At its LTOS prompt PRINT, PUT, GET, BACKUP and SYNC are done on this computer (HELP PRINT ...).
 
 This copy holds LTOS {ltos} (kernel built {built}) and STELLAR V00{fw}.
 Backups go to the folder Elf2K-backups in your home folder; files got from the card go to Downloads.

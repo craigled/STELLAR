@@ -400,6 +400,39 @@ A protected file can be read, typed, copied and run, but RM, DELETE, REN,
 MV, NANO, Lite-Writer, the apps' saves and > all refuse it and say so.
 The card tool's update still replaces a protected HELP or manual, and it
 stays protected. LC's Info shows it as read-only.
+@PRINT Print a file on the Mac's printer
+Usage:  PRINT name
+
+Needs elf2k-term, the Mac's terminal for the Elf2K (not Serial or
+CoolTerm): it fetches the file (as XFER) and prints it on the Mac's own
+printer, with ltprint's margin and paper. EROFF's output keeps its bold,
+italic and pages. Without elf2k-term it says so and does nothing.
+See also PUT, GET, BACKUP, SYNC.
+@PUT Copy a file to the Mac
+Usage:  PUT name [macname]
+
+Needs elf2k-term on the Mac. The file goes into ~/Documents/Elf2K on
+the Mac (as macname, if given; a full Mac path works too). Any size.
+@GET Copy a file from the Mac onto the card
+Usage:  GET macfile [name]
+
+Needs elf2k-term on the Mac. macfile is looked for where elf2k-term was
+started, then in ~/Documents/Elf2K. It goes into the current folder as
+name (left out: macfile's name, if it is an 8.3 name). Asks before
+replacing a file; a protected one is refused.
+@BACKUP Back up the whole card to the Mac
+Usage:  BACKUP [macfolder]
+
+Needs elf2k-term on the Mac. Every file and folder is copied to
+~/Elf2K-backups/card-DATE (or macfolder), as the card tool's backup.
+Takes minutes; elf2k-term shows how it is going, then LTOS comes back
+in the folder you were in.
+@SYNC Keep the documents in step with the Mac's LTOS card
+Usage:  SYNC          do it (the list shown, and asked, first)
+        SYNC STATUS   only show what it would do
+
+Needs elf2k-term on the Mac: the same as elf2k-sync there. Documents in
+/DOCS /PLANS /SRC /BASIC and the root's .TXT .PLN ... go both ways.
 @MEMVERSE A verse from /BIBLE/MEMVERSE.TXT
 Usage:  MEMVERSE
 

@@ -32,7 +32,7 @@
   S  Sync this Mac's LTOS card with the Elf2K's (elf2k-sync: tools/macsync.py sync - shows the list, asks first);
      shown only where tools/macsync.py and ~/Elf2K-Mac/card.img both exist
   C  Connect to the Elf2K via the serial connection, using elf2k-term (tools/elf2kterm.py: Ctrl-] comes back to
-     the menu); shown only where tools/elf2kterm.py exists
+     the menu); shown where tools/elf2kterm.py is, on a Mac or Linux (not Windows: it needs termios)
 
 Every yes/no question takes y, n or q (q quits the tool there and then, as Q at the menu does).
 The serial port must be free (no terminal program on it). Built on LTOS/elfser.py (XFER, SYSRX, the port),
@@ -1074,7 +1074,7 @@ def main():
         for k, t, f in MENU: say('  %-2s %s' % (k, t))
         sync = os.path.isfile(MACSYNC) and os.path.isfile(MACCARD)     # only where this Mac has its own LTOS card
         if sync: say('  S  Sync this Mac\'s LTOS card with the Elf2K\'s (elf2k-sync)')
-        term_ok = os.path.isfile(ELF2KTERM)                              # (as S: where this computer has elf2k-term)
+        term_ok = os.path.isfile(ELF2KTERM) and not sys.platform.startswith('win')   # (elf2k-term: a Mac or Linux)
         if term_ok: say('  C  Connect to Elf2K via serial connection using elf2k-term')
         say('  Q  Quit')
         try: c = input('Which? ').strip().upper()

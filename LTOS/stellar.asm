@@ -146,7 +146,7 @@ AR4:    LOAD    RD, TMPN+8      ; .STL: an app (anything else: a document for Li
         LOAD    RD, NAPPS       ; APPN + 11 x NAPPS
         LDN     RD
         XRI     4
-        LBZ     MANY
+        LBZ     MANYA           ; (a 5th app)
         LDN     RD
         ADI     1
         STR     RD
@@ -400,7 +400,7 @@ AP1B:   LOAD    RF, RECP
         LBDF    NOAPP
 AP1F:   LOAD    RD, BADF        ; (an argument it could not take, the app there: say so)
         LDN     RD
-        LBNZ    BADN2
+        LBNZ    AP1X
         SEP     R4
         DW      KS_FOPEN
         SEP     R4
@@ -992,6 +992,18 @@ FAR:    SEP     R4
         DW      K_PIN
         DB      'That is past sector 65535 - STELLAR cannot load it.',0DH,0AH,0
         SEP     R5
+; MANYA: a 5th app. Typed as an unknown command ("SE DO YOU WANT TO PLAY A GAME?" - Craig 2026-12-07): the rest is
+;        left and the first app looked for (BADF = 2) - not on the card, NOAPP says "Unknown command"; there, MANY.
+MANYA:  SEP     R4
+        DW      AUTOQ
+        LBNF    MANY
+        LOAD    RD, BADF
+        LDI     2
+        STR     RD
+        LBR     ARGEND
+AP1X:   XRI     2               ; (BADF: 2 - too many apps; 1 - an argument it could not take)
+        LBZ     MANY
+        LBR     BADN2
 MANY:   SEP     R4
         DW      AUTOSH
         SEP     R4
@@ -1202,7 +1214,7 @@ FWNAME: DS      11
 TMPN:   DS      11
 NAPPS:  DS      1
 ARG0:   DS      2               ; RF at the start: the arguments
-BADF:   DS      1               ; 1: an argument it could not take (BADN)
+BADF:   DS      1               ; 1: an argument it could not take (BADN); 2: a 5th app, typed as an unknown command
 RETMON: DS      1               ; RETMON, USEBACK: in this order
 USEBACK: DS     1
 ROMRA:  DS      2
