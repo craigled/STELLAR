@@ -97,6 +97,22 @@ north 60
 east 40
 '''
 
+CONTACTS = (                                     # CONTACTS's book on the web card: made-up people, for the gallery
+    b'NAME: Ada Byrne\r\nADDRESS: 4 Harbour Row\r\nCITY: Cobh\r\nSTATE/CO: Cork\r\nPOSTCODE: P24 X123\r\n'
+    b'COUNTRY: Ireland\r\nTEL: 021 555 0101\r\nEMAIL: ada@example.com\r\nBDAY: 03-14\r\nNOTE: Elf club secretary\r\n\r\n'
+    b'NAME: Ben Carter\r\nADDRESS: 12 Mill Lane\r\nCITY: York\r\nPOSTCODE: YO1 7AB\r\nCOUNTRY: England\r\n'
+    b'TEL: 01904 555 0172\r\nEMAIL: ben@example.com\r\nNOTE: Lends the logic analyser\r\n\r\n'
+    b'NAME: Clara Duffy\r\nADDRESS: 7 Station Road\r\nCITY: Galway\r\nSTATE/CO: Galway\r\nPOSTCODE: H91 Y456\r\n'
+    b'COUNTRY: Ireland\r\nTEL: 091 555 0133\r\nBDAY: 11-02\r\n\r\n'
+    b'NAME: Dan Evans\r\nADDRESS: 220 Elm Street\r\nCITY: Dayton\r\nSTATE/CO: OH\r\nPOSTCODE: 45402\r\n'
+    b'COUNTRY: USA\r\nTEL: 937 555 0148\r\nEMAIL: dan@example.com\r\nNOTE: Has a spare 1802\r\n\r\n'
+    b'NAME: Eve Flynn\r\nADDRESS: 3 Quay Street\r\nCITY: Kinsale\r\nSTATE/CO: Cork\r\nPOSTCODE: P17 Z789\r\n'
+    b'COUNTRY: Ireland\r\nTEL: 021 555 0190\r\nEMAIL: eve@example.com\r\nBDAY: 07-21\r\n\r\n')
+
+TODO = (b'[ ] 2027-01-08 ! Order more CF cards\r\n[ ] 2027-01-15   Club meeting: demo LTOS\r\n'
+        b'[ ] 2027-02-01   Back up the 32 MB card\r\n[x] 2026-12-01   Solder the RTC battery holder\r\n'
+        b'[ ]              Write a song for PLAY\r\n[ ]              Try CPU 25% on GALAXIA\r\n')
+
 
 def add_files(m):
     os.makedirs(os.path.join(m, 'BIN'), exist_ok=True)
@@ -145,6 +161,8 @@ def add_files(m):
     for f in sorted(os.listdir(os.path.join(LTOS, 'plans'))):
         if f.upper().endswith('.PLN'): shutil.copyfile(os.path.join(LTOS, 'plans', f), os.path.join(m, 'PLANS', f.upper()))
     open(os.path.join(m, 'DOCS', 'BUDGET.CLC'), 'wb').write(BUDGET)
+    open(os.path.join(m, 'CONTACTS.TXT'), 'wb').write(CONTACTS)      # CONTACTS's and TODO's own files, with made-up entries
+    open(os.path.join(m, 'TODO.TXT'), 'wb').write(TODO)
     sys.path.insert(0, os.path.join(WORK, 'tools'))                   # the card layout template (LTOS/layout.txt):
     import card_layout                                                #  /BIN/GAMES, /BIN/OFFICE, /BIN/SYSTEM ...
     card_layout.arrange_dir(m, say=lambda *a: None)

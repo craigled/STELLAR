@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var V = '232';                                    // the ?v= the card is fetched with
+  var V = '233';                                    // the ?v= the card is fetched with
   var KEY = null;                                   // what saved changes are kept under: this card's fingerprint
   var ELF2K = 170000;                               // 1802 instructions a second on Craig's 3 MHz Elf2K
   var CPS = 375000;                                 // its machine cycles a second (3 MHz / 8)
@@ -126,7 +126,23 @@
 
   // the 1802's output to the screen, past host.filter (CPU's request answered there): after every slice it runs -
   // unpaced, a whole frame is more than CPU's ~2 s (Elf2K time) wait for the answer
-  function pump() { if (out.length) { var seen = host.filter(out); out = []; if (seen.length) vt.write(seen); } }
+  function pump() { if (out.length) { var seen = host.filter(out); out = []; if (seen.length) vt.write(seen); quietAt = performance.now(); } }
+
+  // ---- lines typed for the gallery (js/ltos-gallery.js): each one when the screen has gone quiet at a prompt
+  // (LTOS> or a program's own >), so CD /SRC, SC OXO, OXO wait for each other ----
+  var queue = [], queueAt = 0, quietAt = 0, waitSaid = false;
+  function feed(now) {
+    if (!queue.length || !m || halted) return;
+    var row = vt.grid[vt.cy].slice(0, vt.cx).map(function (c) { return c.ch; }).join('');
+    if (now - quietAt < 300 || !/>\s?$/.test(row)) {
+      if (!waitSaid && now - queueAt > 2500) { waitSaid = true; status('Waiting for the LTOS> prompt: leave what is running (Esc, or Q in some games), and the program starts.'); }
+      return;
+    }
+    var line = queue.shift(), k = [];
+    for (var i = 0; i < line.length; i++) k.push(line.charCodeAt(i));
+    k.push(13); m.keys(k); quietAt = now;
+    if (waitSaid) { waitSaid = false; status('Running LTOS 0.5 at ' + speed.label + '.'); }
+  }
   var last = performance.now(), shown = 0;
   function frame(now) {
     requestAnimationFrame(frame);                   // first: an error below must not stop the machine for good
@@ -146,6 +162,7 @@
       if (qAudio) qAudio.tick(m.cpu, speed.ips === ELF2K && host.percent === 100);   // (slowed: the pitch would drop)
       if (halted) status('The 1802 stopped (IDL). Press Boot to start again.');
       pump();
+      feed(now);
       vt.render();
       if (now - lastSave > 2000) { lastSave = now; save(); }
       if (now - shown > 1000) {
@@ -237,7 +254,11 @@
   window.attachTerminalInput(termEl, function () { return m && m.cpu; });
   window.LTOSPage = {                               // for checking the page by hand (the console)
     machine: function () { return m; },
-    type: function (s) { if (m) m.keys(Array.from(s, function (ch) { return ch.charCodeAt(0); })); }
+    type: function (s) { if (m) m.keys(Array.from(s, function (ch) { return ch.charCodeAt(0); })); },
+    run: function (lines) {                       // the gallery: these lines, each at a prompt
+      queue = lines.slice(); queueAt = performance.now(); waitSaid = false;
+      termEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); termEl.focus({ preventScroll: true });
+    }
   };
   window.addEventListener('pagehide', save);
 
