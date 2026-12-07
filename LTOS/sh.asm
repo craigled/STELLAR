@@ -8,6 +8,14 @@
 ; :, set (the variables; -x / +x), unset, read [-p prompt] NAME.
 ; Phase 3: while / until / for NAME [in words - wildcards too]; do ... done (6 deep), break, continue, && ||,
 ; ! cmd, $((arithmetic)) (16-bit), ${NAME:-default} ${NAME:=default}, shift [n], sleep n, pause, set -e / +e.
+; Phase 4: case WORD in pat|pat) ... ;; esac; functions NAME() { ... } (6 of them) and return; . FILE (its lines
+; run here, with these variables); $(command) (its output put in the line); a script run from a script; SH -a
+; (/AUTOEXEC.SH at boot, said nothing if missing). Calls (functions, . files, scripts) nest on CSB ($7650).
+;
+; How a line goes: RDLINE reads it from the card (SFST/SSOFF: where it starts) -> SEGEND cuts it at ';' -> DOCMD
+; looks at its first word: a keyword (if/while/case ...: the stacks SIFS and LFR say what runs and what is skipped),
+; a built-in (EXPAND puts the $ in, SPLIT makes the words, then the built-in), NAME=value, a function, or an
+; outside command (EXPAND, then K_EXEC: SH is gone from RAM until the kernel's hook brings it back at SHRET).
 ; Anything else is an outside command: the line, its $ replaced, goes to
 ; the kernel (K_EXEC) exactly as if typed - "> file" and all - and when it ends the kernel comes back here
 ; (K_SHHOOK -> the stub at $2E00, shstub.asm: SH.PRG loaded again if the command used its RAM).
@@ -2662,6 +2670,7 @@ TOPX:   SEP     R4
         DW      K_PIN
         DB      'then, elif, else or fi without if',0DH,0AH,0
         LBR     FATAL
+; TOPP: RD -> the top if/case frame's state byte (SIFS + SIFSP - 1)
 TOPP:   LOAD    RD, SIFSP
         LDN     RD
         ADI     LOW(SIFS - 1)
@@ -3249,6 +3258,7 @@ AXBAD:  SEP     R4
         DW      K_PIN
         DB      '$((...)) not understood',0DH,0AH,0
         LBR     FATAL
+; ASKIP: RF past any spaces
 ASKIP:  LDN     RF
         XRI     ' '
         LBNZ    AS9
@@ -4858,6 +4868,7 @@ ARGR9:  LDA     R9
         PLO     RA
         DEC     R9
         SEP     R5
+; LDTAB: test's two operands: RA = TA, RB = TB
 LDTAB:  LOAD    RD, TA
         LDA     RD
         PHI     RA
@@ -5010,6 +5021,7 @@ PN1:    LDA     RF
         DW      K_OUT
         LBR     PN1
 PN9:    SEP     R5
+; PLNO: the current line's number (SLNO), in decimal - for messages ("NAME line 12", "stopped at line 12")
 PLNO:   LOAD    RF, SLNO
         LDA     RF
         PHI     RD

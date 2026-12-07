@@ -9,6 +9,24 @@ This guide explains how the pieces fit together and why they are built the way t
 the details. Each one starts with a header that says what it does, and each routine has a comment above it giving
 its inputs, its outputs and the registers it uses.
 
+## LTOS at a glance: what it can do
+
+LTOS turns an 1802 with 32 KB of RAM and a CompactFlash card into a small, complete disk computer. It is a
+single-user, one-program-at-a-time system in the spirit of CP/M and early Unix. It has about 90 programs, 44 STELLAR
+apps and 15 C examples on a standard card, and does all of this:
+
+| | |
+|---|---|
+| **Files** | A FAT16 card that a Mac, PC or Linux machine reads and writes too (cards from 8 MB to 512 MB are in use; FAT16 itself goes to 2 GB). Folders and paths (`/BIN/GAMES/X.PRG`, `..`), wildcards, the time each file was written from the card's clock. DIR, TREE, COPY, MV, REN, RM, DELETE (to /TRASH), MKDIR, RMDIR, TOUCH, PROTECT (read-only), HIDE, FIND, FILE |
+| **A Unix-style shell** | A prompt with a line editor and history; `>`, `>>` and `> NUL` for every program; `$?`. SH scripts with variables, `if`, `while`, `for`, `case`, functions, `$(...)`, `$((...))`, `read` and `test`. Typing `NAME` runs `NAME.SH` or `NAME.PRG`, found here, in the root, in /BIN or in any folder in /BIN |
+| **Text tools** | TYPE, CAT, HEAD, TAIL, GREP, SED, AWK, SORT, UNIQ, WC, NL, DIFF, HEX, DUMP, EROFF and DEROFF (formatting), ECHO |
+| **Editors and office** | NANO; Lite-Writer 2 and 3 (word processors); LTCALC (a spreadsheet, CSV in and out); LTPLAN (a project planner); CONTACTS; TODO; CAL; calculators |
+| **Languages** | CC (a small C compiler that makes .PRG files on the 1802 itself); ASM (an 1802 assembler); RCBASIC (Rc/Basic); SC (Tiny Stellar C); AWK; MAKE (makefiles that run any of them) |
+| **Sound and fun** | PLAY (music from a text file, on Q), SAY (speech on Q), MORSE (send and receive), and games, from Cosmo Kid to Descend |
+| **Housekeeping** | FSCK (checks and mends the card), DISKINFO, SQUEEZE (packs a folder), CRON (jobs by the clock), TIME, DATE, SLEEP, TIMER, LC (a two-pane file manager) |
+| **Other computers** | XFER and RECV/SEND move files over the serial line; SYSRX takes the whole system at once. With elf2k-term on the Mac, PRINT, PUT, GET, BACKUP and SYNC reach the Mac's printer and disk from the LTOS prompt |
+| **STELLAR** | The Elf2K's virtual machine runs from LTOS and comes back to it. Typing an app's name (`LW2 DOC.TXT`) starts it with its file. MON goes to the monitor and keeps the card |
+
 Contents:
 1. [The aims](#1-the-aims)
 2. [The files](#2-the-files)
@@ -25,7 +43,10 @@ Contents:
 13. [The installer](#13-the-installer)
 14. [Putting the system on a card](#14-putting-the-system-on-a-card)
 15. [Building and testing](#15-building-and-testing)
-16. [A short history](#16-a-short-history)
+16. [Keeping the card safe and quick](#16-keeping-the-card-safe-and-quick)
+17. [Talking to the computer at the other end](#17-talking-to-the-computer-at-the-other-end)
+18. [Bringing LTOS to another 1802](#18-bringing-ltos-to-another-1802)
+19. [A short history](#19-a-short-history)
 
 ---
 
@@ -54,14 +75,16 @@ The core, in the order a card meets it:
 | `kapi.inc` | 27 | The kernel's calls for programs (the jump table at `$0309`) |
 | `boot.asm` | 129 | The boot sector (LBA 0): loads the kernel and checks it |
 | `bread.asm` | 75 | A small sector read for the boot sector and MON's stub |
-| `kernel.asm` | 2,064 | The kernel: its SCRT, the prompt, the line editor, finding and running programs, STELLAR's sectors |
-| `ide.asm` | 378 | The CompactFlash driver |
-| `fat.asm` | 1,068 | FAT16, reading: mount, clusters, folders, paths, reading a file |
-| `fatw.asm` | 1,175 | FAT16, writing: the FAT, free clusters, new entries, deleting, writing a file, the clock |
-| `redir.asm` | 1,132 | `>`, `>>` and `> NUL` for every command |
+| `kernel.asm` | 2,072 | The kernel: its SCRT, the prompt, the line editor, finding and running programs, STELLAR's sectors |
+| `ide.asm` | 384 | The CompactFlash driver |
+| `fat.asm` | 1,070 | FAT16, reading: mount, clusters, folders, paths, reading a file |
+| `fatw.asm` | 1,182 | FAT16, writing: the FAT, free clusters, new entries, deleting, writing a file, the clock |
+| `redir.asm` | 1,133 | `>`, `>>` and `> NUL` for every command |
 | `cons.asm`, `nums.asm` | 246 | Text and numbers on the console |
 | `monstub.asm` | 87 | MON's last step at `$3000`: reads sectors over the kernel, then the monitor or STELLAR |
-| `install.asm` | 1,859 | The installer: F formats a card and installs LTOS; U updates the kernel and keeps the files |
+| `install.asm` | 1,862 | The installer: F formats a card and installs LTOS; U updates the kernel and keeps the files |
+| `sh.asm` | 5,040 | SH.PRG, the script interpreter ([section 11](#11-programs)) |
+| `stellar.asm` | 1,238 | STELLAR.PRG: starts a STELLAR app with its file, and answers unknown commands |
 | `build.py` | | Assembles everything and makes INSTALL.HEX, the system bundle and the help |
 
 The kernel includes `fat.asm`, `fatw.asm`, `ide.asm`, `cons.asm`, `nums.asm` and `redir.asm`. The installer
@@ -111,7 +134,7 @@ then           FAT 1, FAT 2, the root folder (512 entries, 32 sectors), then the
 ```
 $0000-$00FF   STELLAR's (the kernel never writes it)
 $0100-$02FF   the boot sector while booting; then STELLAR's again
-$0300-$2CFF   the kernel (21 sectors at most; today $0300-$2CF9)
+$0300-$2CFF   the kernel (21 sectors at most; today $0300-$2CF7, 8 bytes to spare)
 $2D00-$2DFF   the kernel's variables, part 1 (the FAT layer, the commands, the writer)
 $2E00-$2EFF   at boot: left alone, so STLCHK can compare it with STELLAR.BIN
               later: SH's way back ($2E00-$2E97, shstub.asm) and its saved state ($2E98-$2EFF)
@@ -181,8 +204,11 @@ pasted line keeps up at 19,200 baud.
    in `/BIN` in the order `DIR /BIN` lists them (`BINWALK`). It makes one pass per folder, and `.SH` wins over
    `.PRG`. BINWALK remembers /BIN's folders from one pass (24 at most), instead of walking each one separately.
 3. A `.PRG` is loaded and run with RF pointing at the rest of the line. A `.SH` runs SH.PRG with the whole line.
-4. If neither is found, the name may be a STELLAR app (`LW2 DOC.TXT`), so STELLAR.PRG gets the whole line.
-5. If none of these applies, the kernel prints `Unknown command` and sets `$?` to 127, as sh does.
+4. If neither is found, the name may be a STELLAR app (`LW2 DOC.TXT`), so STELLAR.PRG gets the whole line. It
+   looks for `NAME.STL` the same way. If there is none, STELLAR.PRG prints `Unknown command: NAME  (see HELP)` and
+   sets `$?` to 127, as sh does. (Each word could be another app, up to 4 of them. A mistyped sentence used to
+   reach that limit first and say "Too many apps". Since 7 Dec it looks for the first word before it counts.)
+5. Without STELLAR.PRG on the card, the kernel says `Unknown command` itself.
 
 A program found in the root or in /BIN still starts in the **current** folder, so it finds the files it's given
 where the user is.
@@ -288,6 +314,35 @@ check the stamp before using BINWALK.
 `$2E00` and its state to `$2E98-$2EFF`, and sets `K_SHHOOK`. After each outside command, MAIN goes to the stub. The
 stub reloads SH.PRG if the command used its RAM (it checks a checksum) and carries on with the script.
 
+**How SH reads a script.** SH keeps no copy of the script in RAM, because an outside command may overwrite
+anything. It keeps only *where the next line starts on the card*: the file position before that sector, and the
+offset in it (`SFST` / `SSOFF` in `shstate.inc`). Each line is read again from the card (`RDLINE`), cut at `;`
+(`SEGEND`), and handed to `DOCMD`, which looks at its first word:
+
+* **a keyword** (`if`, `while`, `for`, `case` ...). The state lives on two small stacks that survive outside
+  commands. `SIFS` has one byte per open `if` or `case` (8 deep): its condition is running, its branch is running,
+  it's being skipped, or it's done. `LFR` (at `$7E00`) holds each loop's place on the card (6 deep), so `done`
+  jumps back by setting the file position, not by keeping text. `ACTIVE` asks the stacks whether the commands
+  here should run or be skipped;
+* **a built-in** (`echo`, `test`, `read`, `set` ...). `EXPAND` puts in the `$` values, `SPLIT` makes the words,
+  and the built-in runs inside SH;
+* **`NAME=value`**. The variables are `"NAME=value",0` strings one after another from the end of the kernel's
+  variables up to `$3000`, a space no program touches;
+* **a function, a `.` file or another script**. Each is a *call* on the call stack at `$7650` (`CSB`): its kind,
+  where to go on afterwards, and the `$1`..`$9` and `$#` to put back. `}` or `return` takes the call off again;
+* **anything else**: an outside command. After `EXPAND` it goes to `K_EXEC` exactly as if it had been typed,
+  `>` and all. SH is then gone from RAM until the kernel's hook brings it back at `SHRET`, with the command's exit
+  status in `$?`.
+
+`$(command)` runs the command with its output sent to `/_SHOUT.TMP`, then does the line again with the file's text
+in its place. `$((...))` is 16-bit arithmetic done in SH.
+
+**CRON** builds on the same machinery. The LTOS prompt is the kernel's own loop, and the kernel has no room for a
+background job, so `CRON RUN` is a *mode*: it writes a small script (`/_CRONRUN.SH`) whose loop runs `CRON -w`. That
+waits for the next minute with a job, writes the job's commands to `/_CRONJOB.SH`, and the loop runs it with `.`.
+Esc or Ctrl-C ends the mode. **MAKE** works the same way: it decides everything first, writes `/_MAKE.SH`, and
+hands it to SH.
+
 ## 12. Living with STELLAR
 
 STELLAR, the Elf2K's virtual machine, is firmware that runs **from RAM** at `$0000-$2EFF`. Booting LTOS writes the
@@ -368,7 +423,65 @@ on them as the SDCFB-32s did, and the current one must not.
 
 After the simulator, everything is checked on Craig's Elf2K and its four cards before it's called done.
 
-## 16. A short history
+## 16. Keeping the card safe and quick
+
+* **PROTECT** marks a file read-only, using FAT's own read-only bit, so the Mac sees it too. The kernel enforces
+  it in the places every writer passes through: deleting an entry (`DELENT`), saving a whole file (`K_SAVER`,
+  error 4) and `>` / `>>` ("A folder, or protected."). The programs that write in their own way (RM, REN, COPY,
+  MV, DELETE, XFER, NANO, Lite-Writer through ATTACH) check it too. The help files and `/MAN` are protected on
+  every card the tools make. SYSRX keeps a file's protection when it replaces it.
+* **HIDE** sets FAT's hidden bit. DIR and the kernel's search skip hidden files, but a program asked for one by
+  name still finds it. That is how `/AUTOEXEC.SH` and MAKE's `/_MAKE.SH` stay out of sight.
+* **DELETE** moves a file to `/TRASH` instead of removing it, and EMPTY empties /TRASH. RM is the final kind.
+* **SQUEEZE** packs a folder. FAT never reuses a deleted entry's slot until the folder fills, and LTOS reads a
+  folder to its last entry, deleted ones too. A /BIN that has had every program replaced a few times grows from 6
+  sectors to 21, and every command then takes seconds longer. SQUEEZE copies the live entries down in order,
+  never writing ahead of what it has read, and clears the tail. On Craig's 32 MB card it cut HELLO from 3.6 s to
+  0.9 s. The card tool squeezes / and /BIN after each update.
+* **FSCK** walks every folder and chain and checks them against the FAT. FSCK -F gives back lost clusters (the
+  worst a power cut can leave; see [section 9](#9-fat16)). DISKINFO shows the card's model, serial, size, space
+  and when it was formatted.
+
+## 17. Talking to the computer at the other end
+
+The Elf2K's only link to the world is its serial line, so LTOS makes the most of it:
+
+* **RECV and SEND** use Intel HEX, which any terminal program can paste. They are slow, but they need nothing
+  else.
+* **XFER** sends files in checked frames with an ACK for each, both ways and of any size. `elfser.py` on the Mac
+  or PC is its other end. **SYSRX** uses the same frames to take the whole system (every program, help page and
+  song) in one go.
+* **The host commands.** PRINT, PUT, GET, BACKUP and SYNC ask the computer the Elf2K is plugged into to do a job
+  (`hostq.inc`). The request is an *APC*, `ESC _ LTOS;NAME;words ESC \`, a VT100 escape that any terminal
+  silently drops. `elf2k-term` (the Mac's terminal for the Elf2K) sees it and answers:
+  * ACK, followed by a command line for LTOS to run as if typed, usually an `XFER` that moves the file;
+  * an empty line, after which the Mac drives the prompt itself, as BACKUP and SYNC do;
+  * NAK, if it can't do the job.
+
+  If nothing answers within about 2 seconds, the command says that no elf2k-term is listening. So the same command
+  is harmless in any other terminal, or on the website.
+* **The card tool** (`tools/elf2k_card.py`, on a Mac, PC or Linux) does the rest over the same line: formatting,
+  updates, backups, restores, the card's information, and checks.
+
+## 18. Bringing LTOS to another 1802
+
+LTOS is written for the Elf2K, but most of it is plain 1802 code and FAT16, and only a few places know the board.
+To move it to another 1802 with a CF card (or an IDE drive in 8-bit mode), these are the parts to look at:
+
+| What | Where | What depends on the board |
+|---|---|---|
+| The card's ports | `ltos.inc`: `SELPORT`, `DATPORT`; `ide.asm` | The Elf2K reaches the ATA registers by selecting one with `OUT 2` and reading or writing it with port 3. A board with the registers on separate ports changes each `LDI IDE_x` / `OUT SELPORT` pair in `ide.asm` (and the CF diagnostic programs), and nothing above the driver |
+| The console | `GETLN` / `GETK` in `kernel.asm`; `KOUT` | Output goes through the BIOS's `F_TYPE`. The line editor reads the UART itself, for speed. The Pico/Elf work adds `K_KEY` / `K_KRDY`, so programs stop reading the Elf2K's UART directly |
+| The BIOS | `ltos.inc`: `F_TYPE` ... `F_INITCALL`, `MONWARM` | LTOS uses the BIOS only for its SCRT, console output and the boot read. Any ROM with an SCRT and a character out will do. LTOS installs its own SCRT (`KINIT`) once the kernel runs, so only the boot sector needs the ROM's |
+| The boot | `boot.asm` | The Elf2K BIOS loads LBA 0 to `$0100` and checks a sum. Another ROM needs its own way in: a monitor command that reads the boot sector and jumps to it is enough |
+| The clock | `fatw.asm`, `rtc.inc` | The DS12887 at the Elf2K's ports. With no clock, file times come from the build date and TIME says so |
+| Memory | [section 5](#5-memory) | 32 KB from `$0000` is assumed, and `$7F00-$7FFF` is left for the monitor. A board with more RAM could give programs more room by moving `$6C00` and up |
+| STELLAR | `stellar.asm`, `monstub.asm`, `STLCHK` | Only for the Elf2K's STELLAR firmware. On another board these can simply be left out, along with MON's way back |
+
+Work under way (not yet published) builds LTOS for Craig's Pico/Elf from the same source with `build.py --target`,
+with a check in the boot sector so that a card made for one board says so on the other.
+
+## 19. A short history
 
 | Date (2026) | |
 |---|---|
@@ -381,5 +494,10 @@ After the simulator, everything is checked on Craig's Elf2K and its four cards b
 | 8 Nov | Straight to the prompt (no start-up script); the installer checks all 512 bytes |
 | 16 Nov | Programs in folders under /BIN (BINWALK); MAKE; kernel errors set `$?` |
 | 23 Nov | LC's way back from a STELLAR app (LCCHK) |
+| 29 Nov | This guide, and the source as a zip on the website |
+| 4 Dec | PROTECT (read-only files, enforced in the kernel); the host commands with elf2k-term |
+| 5 Dec | SQUEEZE for any folder; the card tool squeezes after updates |
+| 6 Dec | `/LIB` for programs' parts, `/MAN` for manuals |
+| 7 Dec | A mistyped sentence says "Unknown command" instead of "Too many apps" |
 
 The full list, with every program, is on the website's [What's new](https://stellar-1802.dev/news.html) page.
