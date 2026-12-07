@@ -27,6 +27,8 @@
   P  Print a text file from the card on this computer's printer (lpr on a Mac or Linux, Notepad on Windows) - a
      copy is kept in Downloads; asks first, with the size and about how many pages
   R  Read the card again (after changing cards)
+  S  Sync this Mac's LTOS card with the Elf2K's (elf2k-sync: tools/macsync.py sync - shows the list, asks first);
+     shown only where tools/macsync.py and ~/Elf2K-Mac/card.img both exist
 
 Every yes/no question takes y, n or q (q quits the tool there and then, as Q at the menu does).
 The serial port must be free (no terminal program on it). Built on LTOS/elfser.py (XFER, SYSRX, the port),
@@ -36,7 +38,7 @@ tools/verify_elf2k_card.py runs the very same steps against the simulated Elf2K.
 
 More functions are meant to come: each is a line in MENU and a session function.
 """
-import datetime, json, os, re, sys, time
+import datetime, json, os, re, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = os.path.abspath(os.path.join(HERE, '..'))
 LT = os.path.join(TOP, 'LTOS')
@@ -906,6 +908,17 @@ MENU = [('1', 'Format the card and install LTOS + STELLAR', job_format),
         ('P', 'Print a text file from the card on this computer\'s printer', job_print),
         ('R', 'Read the card again (after changing cards)', job_look)]
 
+MACSYNC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'macsync.py')
+MACCARD = os.path.expanduser('~/Elf2K-Mac/card.img')
+
+
+def macsync(port_name, say):
+    """S: elf2k-sync - the Mac's LTOS card (~/Elf2K-Mac/card.img) and the Elf2K's documents kept in step (macsync.py,
+    run as it is from Terminal: it opens the serial port itself, shows the list and asks before copying anything)."""
+    cmd = [sys.executable, MACSYNC, 'sync'] + (['--port', port_name] if port_name else [])
+    try: subprocess.run(cmd)
+    except KeyboardInterrupt: say('\n(stopped)')
+
 
 # ---------------------------------------------------------------------------------------------------- running
 def answering(gen, answer):
@@ -939,10 +952,14 @@ def main():
     while True:
         say('')
         for k, t, f in MENU: say('  %-2s %s' % (k, t))
+        sync = os.path.isfile(MACSYNC) and os.path.isfile(MACCARD)     # only where this Mac has its own LTOS card
+        if sync: say('  S  Sync this Mac\'s LTOS card with the Elf2K\'s (elf2k-sync)')
         say('  Q  Quit')
         try: c = input('Which? ').strip().upper()
         except EOFError: c = 'Q'
         if c == 'Q': break
+        if c == 'S' and sync:
+            say(''); macsync(port_name, say); continue
         job = {k: f for k, t, f in MENU}.get(c)
         if job:
             say('')
