@@ -658,6 +658,19 @@ Usage:  PLAY name         a tune file (no extension: .MUS)
   ; text         printed as it is reached: a title, the words
 Spaces, new lines, | and , are only for reading. Any key stops it.
 Songs to try: CD /MUSIC, then PLAY TWINKLE (ODE GRACE BIRTHDAY ...).
+@SAY Say words on the speaker (Q)
+Usage:  SAY word ...      say them:  SAY HELLO   SAY RED ALERT WARNING
+        SAY -l            the words it knows
+        SAY -s MHz ...    for an Elf2K clocked at MHz (1.00-9.99; 1.79 if
+                          not given):  SAY -s 3.58 HELLO
+
+The words: HELLO YES NO OKAY WORKING AFFIRMATIVE THANK YOU WARNING
+RED ALERT FINISHED, and WOULD YOU LIKE TO PLAY A GAME. Any case; ? ! .
+and , are ignored. Several in a line are said in turn. A word it does
+not know is named and passed over ($? 1). A key stops it between words.
+Each was recorded on a Mac and is played 1 bit at a time on Q (7,457
+bits a second at 1.79 MHz), so it sounds rough, as an old talking toy.
+In a script:  SAY WORKING  before a long job,  SAY FINISHED  after it.
 @MORSE Send and receive Morse code
 Usage:  MORSE -s name     send the file as Morse: a tone on Q
         MORSE -t          type lines; each is sent as written, shown as
