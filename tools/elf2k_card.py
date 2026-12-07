@@ -438,7 +438,7 @@ def job_update(b, say):
         say('LTOS and STELLAR on this card are up to date.')
         say('(Sizes are compared: a change that kept a file\'s size would not show - the system can be sent anyway.)')
         if not (yield from yes('Send the whole system anyway?')):
-            have = yield from retire_old(b, say, have); yield from offer_layout(say, have); return
+            have = yield from retire_old(b, say, have); yield from offer_layout(say, have); yield from squeeze_folders(say); return
         anyway = True
     elif not (yield from yes('Update this card now?', True)):
         say('Nothing done.'); return
@@ -463,6 +463,7 @@ def job_update(b, say):
          '** Still different after the update - see above (%d s).') % (time.time() - t0))
     have = yield from retire_old(b, say, have)
     yield from offer_layout(say, have)
+    yield from squeeze_folders(say)
 
 
 RENAMED = {'RAWK.PRG': 'AWK.PRG'}     # an LTOS program now under a new name (2026-12-05): the old one goes once the new is on
@@ -491,6 +492,29 @@ def offer_layout(say, have):
     if not (yield from yes('Move them there now?', True)): return
     probs = yield from CL.arrange_session(say, files=have)
     say('Moved.' if not probs else '** Not all moved:\n  ' + '\n  '.join(probs))
+
+
+def squeeze_folders(say):
+    """The root and the program folders (/BIN, /BIN/GAMES ...) packed with LTOS's SQUEEZE. Every file an update or a
+    move replaces leaves a deleted entry, and every command reads past them: a card updated many times took 3.6 s
+    for HELLO (0.9 s packed), 2026-12-05."""
+    _, folders = CL.load()
+    todo = ['/'] + [f for f in folders if f.upper() == '/BIN' or f.upper().startswith('/BIN/')]
+    say('Packing the folders LTOS looks in for commands (SQUEEZE) ...')
+    for f in todo:
+        yield from CF.typed('SQUEEZE' if f == '/' else 'SQUEEZE ' + f)
+        got = yield from until([b'(Y/N) ', PROMPT], 60.0)
+        if got.endswith(b'(Y/N) '):
+            yield ('send', b'Y')
+            got += yield from until([PROMPT], 180.0)
+        t = got.decode('latin1').replace('\r', '')
+        m = re.search(r'(\d+) entries and (\d+) deleted ones, in (\d+) sectors', t)
+        n = re.search(r'now in (\d+) sectors', t)
+        if 'HELP SQUEEZE' in t: say('  %-12s left: this card\'s SQUEEZE packs only the root' % f)
+        elif 'There is no folder' in t: continue
+        elif m and n: say('  %-12s %s deleted entries taken out: %s -> %s sectors' % (f, m.group(2), m.group(3), n.group(1)))
+        elif m: say('  %-12s nothing to take out (%s sectors)' % (f, m.group(3)))
+        else: say('  %-12s ** %s' % (f, t.strip().split('\n')[-2:] if t.strip() else 'no answer'))
 
 
 def job_backup(b, say, card=None):
@@ -568,6 +592,7 @@ def job_arrange(b, say):
     say('Reading every folder of %s ...' % label(card))
     files = yield from walk(say)
     yield from offer_layout(say, files)
+    yield from squeeze_folders(say)
 
 
 DOWNLOADS = os.path.expanduser('~/Downloads')

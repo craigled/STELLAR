@@ -120,16 +120,18 @@ Makes /BIN, /MUSIC and /MAN if they are not there, sends the new SYSRX
 first, runs it and sends LTOS-ALL.PAK: every program added or replaced,
 PLAY's songs in /MUSIC and the manuals in /MAN, checked block by block.
 It does RECV SYSTEM's job in one step, in about half the bytes.
-@SQUEEZE Take the deleted entries out of the root folder
-Usage:  SQUEEZE
+@SQUEEZE Take the deleted entries out of a folder
+Usage:  SQUEEZE           the root folder
+        SQUEEZE /BIN      any folder (/BIN/GAMES, . for this one ...)
 
-LTOS looks in the root folder for every command before /BIN, and reads it
-up to its last entry - deleted ones too. A root that once held many files
-is read much further than it needs to be, which slows every command.
+LTOS looks for every command in the root and /BIN, and reads each folder
+up to its last entry - deleted ones too. Updating the card leaves one for
+every program replaced, and in time each command takes seconds.
 
 SQUEEZE counts the entries, asks, then packs the ones in use together, in
 the same order, and clears the rest. Your files and their data are not
-moved. Run FSCK afterwards if the power went off while it worked.
+moved. The card tool's update squeezes the root and /BIN folders itself.
+Run FSCK afterwards if the power went off while it worked.
 @SED Edit a file's lines by script: the stream editor
 Usage:  SED [-n] [-E] [-e script] [-f file] [script] names
 

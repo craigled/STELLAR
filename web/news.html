@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=226">
+<link rel="stylesheet" href="css/site.css?v=227">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,12 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">7 Dec</span><div><span class="k">LTOS</span><strong>SQUEEZE packs any folder</strong>.
+      <code>SQUEEZE /BIN</code> (or <code>/BIN/GAMES</code>, or <code>.</code> for the folder you are in) takes out
+      the deleted entries a folder collects, as plain <code>SQUEEZE</code> does for the root. Every update leaves one
+      in /BIN for each program it replaces, and LTOS reads past them all to find a command: on a card updated many
+      times, HELLO took 3.6 seconds, and 0.9 after SQUEEZE. The card tool's update now squeezes the root and the
+      /BIN folders itself when it finishes.</div></li>
     <li><span class="d">7 Dec</span><div><span class="k">app</span><strong>SAY: the Elf2K talks</strong>. SAY
       speaks on the Q speaker: <code>SAY HELLO</code>, <code>SAY RED ALERT WARNING</code>, or
       <code>SAY WOULD YOU LIKE TO PLAY A GAME</code>. It knows eleven words and phrases (<code>SAY -l</code> lists
@@ -323,6 +329,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=226"></script>
+<script src="js/nav.js?v=227"></script>
 </body>
 </html>

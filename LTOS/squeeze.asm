@@ -1,6 +1,10 @@
 ; Copyright (C) 2026 Craig Ledbetter
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; squeeze.asm - SQUEEZE.PRG: SQUEEZE - the root folder's deleted entries taken out, the rest packed together.
+;   (2026-12-05) SQUEEZE /BIN, or any folder: the same, along the folder's cluster chain (the kernel's DIRLBA gives
+;   sector n of the folder WDIR - the root's sectors, or a folder's). Card updates replace /BIN's programs, each
+;   leaving a deleted entry; /BIN read past ~300 of them made every command ~3.5 s.
+; squeeze.asm - SQUEEZE.PRG: SQUEEZE [folder] - a folder's deleted entries taken out (the root's, if none named),
+;   the rest packed together.
 ;   Every name LTOS looks for (each program, a .SH before it) is looked for in the root before /BIN, and a lookup
 ;   reads the root up to its last entry - deleted ones too. A root that once held many files is read far
 ;   further than its files need. This packs its entries to the front, in the same order (a long name stays just
@@ -28,9 +32,44 @@ START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's r
         DW      KS_MNTCHK
         SEP     R4
         DW      K_SKIPSP
-        LDN     RF
-        LBNZ    USE
-        LOAD    RD, LIVE        ; LIVE (2), DEAD (2), LASTS: 0
+        LOAD    RD, PATHT       ; the folder's name as typed (for what it says)
+        LDI     38
+        PLO     RC
+PT1:    LDN     RF
+        LBZ     PT2
+        XRI     ' '
+        LBZ     PT2
+        LDA     RF
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        LBNZ    PT1
+PT2:    LDI     0
+        STR     RD
+        LOAD    RD, PATHT       ; (back to its start, for PARSE)
+        LDN     RD
+        LBNZ    FOLD
+        LOAD    RD, KS_WDIR     ; none: the root (WDIR 0)
+        LDI     0
+        STR     RD
+        INC     RD
+        STR     RD
+        LBR     GO
+FOLD:   LOAD    RF, PATHT       ; a folder: found as CD finds it - WDIR is it
+        LOAD    RD, KS_NNAME
+        SEP     R4
+        DW      KS_PARSE
+        LBNF    FD2
+        XRI     3
+        LBZ     GO              ; it ends in '/' (or is /): WDIR is the folder
+        XRI     3
+        LBR     KS_PPERR
+FD2:    LOAD    RD, KS_NNAME
+        SEP     R4
+        DW      KS_FOLDIN
+        LBDF    KS_NOFOLD
+GO:     LOAD    RD, LIVE        ; LIVE (2), DEAD (2), LASTS: 0
         LDI     0
         STR     RD
         INC     RD
@@ -73,14 +112,15 @@ P13:    LDN     RD
         PHI     R9
         LBNZ    P11
         INC     R9
+        GLO     R9
+        LBZ     BIG             ; (256 sectors: 8192 entries - more than SQUEEZE counts)
         LBR     P1
 P1X:    INC     R9              ; (the sector with the end counts: it is cleared too)
 P1E:    LOAD    RD, LASTS
         GLO     R9
         STR     RD
         SEP     R4
-        DW      K_PIN
-        DB      'The root folder: ',0
+        DW      NAMEIT
         LOAD    RF, LIVE
         SEP     R4
         DW      PNUM
@@ -221,16 +261,31 @@ P29:    LOAD    RD, KS_DSEC     ; LTOS's own copy of a directory sector: read ag
         DW      K_PIN
         DB      ' sectors.',0DH,0AH,0
         LBR     K_MAIN
-; ATEND: DF = 1: R9.0 is past the root folder's sectors
-ATEND:  LOAD    RD, KS_ROOTSECS
-        LDA     RD
-        LBNZ    AE1             ; (more than 255: never, for FAT16's 512 entries)
-        LDN     RD
-        STR     R2
-        GLO     R9
-        SM
+; ATEND: DF = 1: R9.0 is past the folder's sectors (else R8:R7 = that sector's LBA)
+ATEND:  GLO     R9
+LBAOF:  PLO     RC              ; LBAOF: D = the folder's sector -> R8:R7 (DF = 1: there is none)
+        LDI     0
+        PHI     RC
+        SEP     R4
+        DW      KS_DIRLBA       ; (RA, RB, R9 kept)
         SEP     R5
-AE1:    ADI     0
+; NAMEIT: "The root folder: " or "The folder /BIN: "
+NAMEIT: LOAD    RD, PATHT
+        LDN     RD
+        LBNZ    NM1
+        SEP     R4
+        DW      K_PIN
+        DB      'The root folder: ',0
+        SEP     R5
+NM1:    SEP     R4
+        DW      K_PIN
+        DB      'The folder ',0
+        LOAD    RF, PATHT
+        SEP     R4
+        DW      KS_PSTR
+        SEP     R4
+        DW      K_PIN
+        DB      ': ',0
         SEP     R5
 ; NEXTE: RF past the entry (+32)
 NEXTE:  GLO     RF
@@ -240,10 +295,11 @@ NEXTE:  GLO     RF
         ADCI    0
         PHI     RF
         SEP     R5
-; RDSEC: root sector R9.0 -> IB. WROB: OB -> root sector RA.0, then RA + 1, RB = OB (RF kept). A card failure: said, stopped.
+; RDSEC: the folder's sector R9.0 -> IB. WROB: OB -> its sector RA.0, then RA + 1, RB = OB (RF kept). A card failure: said, stopped.
 RDSEC:  GLO     R9
         SEP     R4
         DW      LBAOF
+        LBDF    BAD
         LOAD    RF, IB
         SEP     R4
         DW      KS_IDERD
@@ -256,6 +312,7 @@ WROB:   GHI     RF              ; (RF: where the caller is in IB - kept)
         GLO     RA
         SEP     R4
         DW      LBAOF
+        LBDF    BAD
         LOAD    RF, OB
         SEP     R4
         DW      KS_IDEWR
@@ -268,17 +325,9 @@ WROB:   GHI     RF              ; (RF: where the caller is in IB - kept)
         LDX
         PHI     RF
         SEP     R5
-; LBAOF: R8:R7 = the root's first sector + D
-LBAOF:  PLO     RC
-        LDI     0
-        PHI     RC
-        LOAD    RD, KS_ROOTLBA
-        SEP     R4
-        DW      KS_LD32
-        LBR     KS_ADD16
 BAD:    SEP     R4
         DW      K_PIN
-        DB      'The card failed. Run FSCK: the root folder may need it.',0DH,0AH,0
+        DB      'The card failed. Run FSCK: the folder may need it.',0DH,0AH,0
         LOAD    RD, K_STAT
         LDI     1
         STR     RD
@@ -289,9 +338,9 @@ PNUM:   LDA     RF
         LDN     RF
         PLO     RD
         LBR     K_PDEC
-USE:    SEP     R4
+BIG:    SEP     R4
         DW      K_PIN
-        DB      'SQUEEZE - takes the deleted entries out of the root folder (HELP SQUEEZE)',0DH,0AH,0
+        DB      'That folder is too big for SQUEEZE (over 8000 entries).',0DH,0AH,0
         LBR     K_MAIN
 OLD:    SEP     R4
         DW      K_PIN
@@ -302,6 +351,7 @@ LIVE:   DS      2               ; LIVE, DEAD, LASTS: in this order
 DEAD:   DS      2
 LASTS:  DS      1
 NEW:    DS      1
+PATHT:  DS      40              ; the folder as typed ("": the root)
 DATA    EQU     ((NEW + 1 + 511) / 512) * 512
 OB      EQU     DATA            ; (512-aligned: OB + 512's low byte is 0)
 IB      EQU     DATA + 200H
