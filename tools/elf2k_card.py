@@ -1022,6 +1022,22 @@ def answering(gen, answer):
         except StopIteration as e: return e.value
 
 
+def any_key(prompt='Press any key to go back to the menu ... '):
+    """Wait for one key (Mac and Linux: the terminal in raw mode for one read; Windows: msvcrt); not a terminal: a line."""
+    print(prompt, end='', flush=True)
+    try:
+        if sys.platform.startswith('win'):
+            import msvcrt; msvcrt.getwch()
+        elif sys.stdin.isatty():
+            import termios, tty
+            fd = sys.stdin.fileno(); old = termios.tcgetattr(fd)
+            try: tty.setraw(fd); os.read(fd, 1)
+            finally: termios.tcsetattr(fd, termios.TCSADRAIN, old)
+        else: sys.stdin.readline()
+    except (EOFError, KeyboardInterrupt, OSError): pass
+    print()
+
+
 def main():
     say = lambda s='': print(s, flush=True)
     b = Build()
@@ -1055,6 +1071,7 @@ def main():
         if job:
             say('')
             if run(job) == 'quit': break
+            if job is job_info: any_key()                # (the report stays in view until a key)
 
 
 if __name__ == '__main__':
