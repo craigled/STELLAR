@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=234">
+<link rel="stylesheet" href="css/site.css?v=235">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,12 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">8 Dec</span><div><span class="k">language</span><strong>A manual for Rc/Basic</strong>. The card's
+      /MAN folder now holds <code>RCBASIC.MAN</code>, in three parts: how to write BASIC on the Elf2K, from the first
+      <code>PRINT</code> to arrays, files, <code>TYPE</code>, the screen, memory and machine code. It follows Mike Riley's
+      own manual, written again for LTOS, and every example in it was run on the Elf2K. It also warns about two things
+      that catch people out: <code>A$=A$+"X"</code> gives rubbish (use a second string), and <code>AND</code> comes
+      before <code>&lt;</code>, so put comparisons in brackets. <code>TYPE /MAN/RCBASIC.MAN</code> to read it.</div></li>
     <li><span class="d">8 Dec</span><div><span class="k">firmware</span><strong>Opcode check-up</strong>. Every
       opcode that was once broken or left unused was checked again on V0061.37: all of them now work except
       <code>$C5</code> EINT. EINT sets the Interrupt flag, but STELLAR has no interrupt routine, because R1 (where
@@ -364,6 +370,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=234"></script>
+<script src="js/nav.js?v=235"></script>
 </body>
 </html>
