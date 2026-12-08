@@ -1,0 +1,194 @@
+RCBASIC - THE USER MANUAL, PART 2
+=================================
+
+Sections 8 to 14. Sections 1 to 7, and the contents, are in
+/MAN/RCBASIC.MAN; 15 to 19 in /MAN/RCBASIC3.MAN.
+
+  8. GOSUB and ON GOTO
+  9. DATA and READ
+ 10. Arrays
+ 11. Saving and loading
+ 12. Text from the card: TYPE
+ 13. The screen: PLOT
+ 14. Random numbers
+
+
+8. GOSUB AND ON GOTO
+--------------------
+
+GOSUB n runs the lines from n until a RETURN, then carries on after the
+GOSUB. Put the subroutines after an END so they are not run by falling
+into them:
+
+  10 PRINT "A"
+  20 GOSUB 100
+  30 PRINT "C"
+  40 END
+  100 PRINT "B"
+  110 RETURN
+  RUN
+  A
+  B
+  C
+
+A subroutine can GOSUB another. GOSUB A*100 works out the line.
+
+ON n GOTO a,b,c jumps to the first line when n is 1, the second when n
+is 2, and so on. When n is less than 1 or more than the lines given, it
+carries on with the next statement:
+
+  10 A=2
+  20 ON A GOTO 100,200,300
+  30 PRINT "NONE": END
+  100 PRINT "100": END
+  200 PRINT "200": END
+  300 PRINT "300": END
+  RUN
+  200
+
+There is no ON GOSUB.
+
+
+9. DATA AND READ
+----------------
+
+DATA lines hold whole numbers for READ to take, one after another, as if
+all the DATA lines were one list. RESTORE goes back to the first one,
+RESTORE n to the first DATA on or after line n:
+
+  10 DATA 5,10,15,20,25,30
+  20 READ A,B,C: PRINT A,B,C
+  30 READ A,B: PRINT A,B
+  40 READ A: PRINT A
+  50 RESTORE: READ A: PRINT "AGAIN ";A
+  RUN
+  5       10      15
+  20      25
+  30
+  AGAIN 5
+
+READ past the last value is ERROR:9. DATA holds numbers only, not
+strings. DATA lines can be anywhere in the program; they do nothing when
+run. Give DATA a line of its own: anything after it on the same line,
+even after a colon, is skipped.
+
+
+10. ARRAYS
+----------
+
+DIM makes an array of numbers. The number in brackets is the largest
+index, and the first is 0, so DIM A(5) gives A(0) to A(5):
+
+  10 DIM A(5)
+  20 FOR I=0 TO 5: A(I)=I*2: NEXT I
+  30 FOR I=0 TO 5: PRINT A(I);" ";: NEXT I
+  RUN
+  0 2 4 6 8 10
+
+Arrays can have more than one index:
+
+  10 DIM T(9,9)
+  20 FOR Y=1 TO 9: FOR X=1 TO 9: T(X,Y)=X*Y: NEXT X: NEXT Y
+  30 PRINT T(7,8)
+  RUN
+  56
+
+An index past the end is ERROR:11. Arrays hold numbers only; there are
+no string arrays. A() and the plain variable A are different things.
+Each element takes 2 bytes, so DIM T(9,9), 100 elements, takes 200.
+RUN and CLEAR remove arrays: DIM them again after a CLEAR.
+
+
+11. SAVING AND LOADING
+----------------------
+
+  SAVE "NAME.BAS"     write the program in memory to the card
+  LOAD "NAME.BAS"     read it back, in place of the program in memory
+
+The name is any LTOS name, in quotes, with a folder if you like:
+SAVE "/BAS/GAME.BAS". SAVE replaces a file of the same name without
+asking. LOAD of a file that is not there, or SAVE to a full card, is
+ERROR:6, and BASIC carries on.
+
+SAVE writes the program in BASIC's own short form, not as text, so TYPE
+and NANO cannot show it: LIST it in BASIC. LOAD only reads files that
+RCBASIC saved.
+
+The card comes with games in /BASIC: TRAP, 23MATCHE, LETTERS, BLACKJAC,
+SLOTS, and Werewolves and Wanderer in two parts, WOLF1 and WOLF2:
+
+  >LOAD "/BASIC/WOLF1.BAS"
+  >RUN
+
+They are good programs to LIST and learn from.
+
+
+12. TEXT FROM THE CARD: TYPE
+----------------------------
+
+TYPE prints a text file from the card. Long text, such as the rooms of
+an adventure, can live in a file and not in BASIC's memory:
+
+  TYPE "ROOMS.TXT"        the whole file
+  TYPE "ROOMS.TXT",2      only part 2 of it
+  TYPE 3                  part 3 of the file named last
+  TYPE "ROOMS.TXT",0      just name the file, print nothing
+
+A part is the lines after a line "#n", up to the next line that starts
+with #. So with ROOMS.TXT:
+
+  #1
+  You are in a dark hall.
+  A door leads north.
+  #2
+  You are in the kitchen.
+
+TYPE "ROOMS.TXT",2 prints "You are in the kitchen.". WOLF1 and WOLF2 keep
+their text in /BASIC/WOLF1.BTX and WOLF2.BTX this way.
+
+TYPE sends each line as it is in the file. Its lines need CR LF ends, as
+the .BTX files have, or each line starts where the last one ended. NANO
+saves LF only, so a file written in NANO comes out as a staircase. Make
+the file on a PC or Mac and send it with RECV or the card tool, or use
+PRINT for short text.
+
+
+13. THE SCREEN: PLOT
+--------------------
+
+The terminal is a VT100, 80 columns by 24 rows. PLOT moves the cursor
+and can print a character there:
+
+  PLOT x,y        move to column x, row y (1,1 is the top left)
+  PLOT x,y,c      move there and print the character with code c
+  PLOT c          print the character with code c where the cursor is
+
+  10 PRINT CHR$(27);"[2J";
+  20 PLOT 20,10,42
+  30 PLOT 1,22
+
+clears the screen (ESC [2J, a VT100 code), puts a * (code 42) at column
+20 of row 10, and moves down to row 22. PRINT CHR$(27);"[H"; moves to the
+top left. After PLOT, PRINT carries on from where the cursor is.
+
+
+14. RANDOM NUMBERS
+------------------
+
+RND(n) gives a whole number from 0 to n-1:
+
+  >PRINT RND(6)+1
+
+throws a dice. Under LTOS the numbers are mixed from the clock each time
+RCBASIC starts, so a game is different every time.
+
+RANDOM asks for a number and starts the numbers again from it:
+
+  >RANDOM
+  ? 42
+
+The same number always gives the same run of numbers after it, which is
+useful for testing a game.
+
+
+Sections 15 to 19 go on in the third part:  TYPE /MAN/RCBASIC3.MAN

@@ -305,7 +305,7 @@ Operators: + - * / %   ++ --   = += -= *= /= %=   < <= > >= == !=
 HELP AWK2: if, while, for, printf, substr and the rest, with examples.
 
 Numbers are whole, up to about 2 billion: 7/2 is 3, and 3.5 in a file
-counts as 3. SAWK, the STELLAR one, has decimals.
+counts as 3. SAWK, the STELLAR one, has decimals (no > to a file, though).
 On the screen: a page at a time - a key goes on, Q stops.
 @AWK2 AWK: statements, printf, functions, patterns
   if (x > 1) ...; else ...       { several; statements }
@@ -991,7 +991,7 @@ Esc stops a running program (ERROR:0). An error shows ERROR:n:
 SAVE writes the program in Rc/Basic's own form (not text: TYPE won't
 show it). Rc/Basic is (c) 2006 Michael H. Riley: free to use, change,
 copy and share, not in anything sold without his leave: TYPE
-/RCBASIC.TXT for his notice.
+/RCBASIC.TXT for his notice. The manual: TYPE /MAN/RCBASIC.MAN
 @BASICLANG What Rc/Basic L2 holds
   PRINT (or ?) a;b, "text"   LET  INPUT A,B$   IF c THEN s   GOTO n
   GOSUB n / RETURN   FOR I=a TO b STEP c / NEXT I   ON e GOTO a,b,c

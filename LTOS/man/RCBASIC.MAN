@@ -1,0 +1,297 @@
+RCBASIC - THE USER MANUAL
+=========================
+
+RCBASIC is Mike Riley's Rc/Basic Level II (2006), a BASIC interpreter in
+1802 code, made to run under LTOS. You type a program a line at a time,
+RUN it, change it, SAVE it to the card and LOAD it again. Numbers are
+whole numbers; there are strings (A$), arrays (DIM), DATA, GOSUB, and a
+way into machine code. Every example here was run on the Elf2K.
+
+This manual is in three parts:
+  /MAN/RCBASIC.MAN    sections 1-7: learning the language
+  /MAN/RCBASIC2.MAN   sections 8-14: more of it, files, the screen
+  /MAN/RCBASIC3.MAN   sections 15-19: every word, memory, machine code,
+                      the errors
+
+Contents
+  1. A first look
+  2. Typing, editing and running
+  3. Numbers and sums
+  4. Variables
+  5. Strings
+  6. PRINT and INPUT
+  7. Decisions and loops
+
+
+1. A FIRST LOOK
+---------------
+
+At the LTOS> prompt:
+
+  LTOS> RCBASIC
+  RC/Basic L2
+  (c) Copyright 2006 by Michael H. Riley
+
+  >
+
+The > is BASIC's prompt. Type a line without a number and it runs at
+once:
+
+  >PRINT "HELLO WORLD"
+  HELLO WORLD
+  >PRINT 5*4
+  20
+
+Give it a number in front and BASIC keeps it as part of a program:
+
+  >10 FOR I=1 TO 5: PRINT I*I;" ";: NEXT I
+  >20 PRINT "DONE"
+  >RUN
+  1 4 9 16 25 DONE
+
+SAVE "SQUARES.BAS" puts it on the card, BYE goes back to LTOS>, and Esc
+stops a program that is running.
+
+Type BASIC's words in CAPITALS. "print" is not PRINT: it gives ERROR:2.
+Text inside quotes keeps the case you type ("Hello").
+
+
+2. TYPING, EDITING AND RUNNING
+------------------------------
+
+A line that starts with a number, 1 to 32767, goes into the program in
+number order, wherever you type it. Number in tens (10, 20, 30) to leave
+room to put lines in between later.
+
+  To change a line   type it again with the same number
+  To delete a line   type just its number
+  To start again     NEW (the whole program goes)
+
+  >10 PRINT "HELLO"
+  >20 PRINT "BYE"
+  >10
+  >LIST
+  20 PRINT "BYE"
+
+LIST shows the program:
+
+  LIST          all of it
+  LIST 20       line 20
+  LIST 20-50    lines 20 to 50
+  LIST 100-     from line 100 to the end
+  LIST -100     from the start up to line 100
+
+The lines you give need not be there: LIST 35- starts at the first line
+after 35.
+
+RUN starts the program from its first line, with every variable back to
+0 and every string empty. GOTO 100, typed at the > prompt, starts at line
+100 and keeps the variables as they are, which is handy for trying a part
+again.
+
+A line may hold several statements, with a colon between them:
+
+  10 FOR I=1 TO 3: PRINT I: NEXT I
+
+A line can be up to 252 characters. Backspace rubs out while you type.
+BASIC keeps your lines in its own short form; LIST shows them with its
+own spacing, so NEXT:PRINT comes back as NEXT :PRINT.
+
+Esc stops a running program (ERROR:0 in line n tells you where). BYE
+leaves BASIC. The program in memory is lost then, so SAVE it first.
+
+
+3. NUMBERS AND SUMS
+-------------------
+
+Numbers are whole numbers from -32768 to 32767. There are no fractions:
+7/2 is 3 and -7/2 is -3. Going past the top wraps round, with no error:
+32767+1 is -32768.
+
+The sums:
+
+  *   times          +   plus
+  /   divided by     -   minus
+
+* and / are done before + and -, and brackets go first of all:
+
+  >PRINT 2*5+3;" ";2*(5+3);" ";10-2-3
+  13 16 5
+
+There is no MOD. The remainder of A divided by B is A-A/B*B:
+
+  >PRINT 100-100/7*7
+  2
+
+There is no ^ (power) either: multiply (X*X*X).
+
+Comparisons give -1 for true and 0 for false:
+
+  =  equal        <>  not equal
+  <  less         <=  less or equal
+  >  more         >=  more or equal
+
+  >PRINT 5*(3<4);" ";5*(3=4)
+  -5 0
+
+AND and OR (or & and |) work on the bits of a number:
+
+  >PRINT 5 OR 2;" ";5 AND 3
+  7 1
+
+IMPORTANT: in Rc/Basic, AND and OR are worked out BEFORE the comparisons.
+So 3<4 AND 9<2 is read as 3<(4 AND 9)<2, which is not what you meant.
+Always put each comparison in brackets:
+
+  >PRINT 3<4 AND 9<2;" ";(3<4) AND (9<2)
+  -1 0
+
+The first answer is wrong, the second right.
+
+
+4. VARIABLES
+------------
+
+A variable holds a number. Its name starts with a letter and goes on with
+letters and digits: A, X1, SCORE, LIVES2. Long names work but are slower,
+so keep them short.
+
+  >A=10
+  >B=20
+  >PRINT A*B
+  200
+
+LET A=10 means the same as A=10. A variable you have not set is 0.
+RUN, and CLEAR, set every variable back to 0 and every string to empty.
+
+A$, NAME$ and so on hold text: see section 5. A and A$ are different
+variables, and so is the array A() (section 10).
+
+
+5. STRINGS
+----------
+
+A string variable ends in $ and holds text of any length that fits in
+memory:
+
+  >10 A$="ABC"
+  >20 B$="DEF"
+  >30 C$=A$+B$
+  >40 PRINT C$
+  >RUN
+  ABCDEF
+
++ joins two strings. These work on strings:
+
+  LEN(A$)          its length            LEN("ABCD") is 4
+  LEFT$(A$,n)      the first n letters   LEFT$("ABCDEFG",3) is ABC
+  RIGHT$(A$,n)     the last n letters    RIGHT$("ABCDEFG",3) is EFG
+  MID$(A$,s,n)     n letters from s      MID$("ABCDEFG",2,3) is BCD
+  ASC(A$)          the first letter's code    ASC("A") is 65
+  CHR$(n)          the letter with code n     CHR$(65) is A
+  STR$(n)          a number as text          STR$(5*100) is 500
+  VAL(A$)          text as a number          VAL("123") is 123
+
+IMPORTANT: do not put a string's own name on both sides, as in
+A$=A$+"X". Rc/Basic throws away the old A$ before it works out the right
+hand side, so the answer is rubbish (often strange characters). Go
+through a second string instead:
+
+  10 A$="AB"
+  20 T$=A$+"C": A$=T$
+  30 PRINT A$
+  RUN
+  ABC
+
+The same goes for B$=B$+B$, B$=LEFT$(B$,3) and the like.
+
+
+6. PRINT AND INPUT
+------------------
+
+PRINT shows numbers, strings and sums. Between them:
+
+  ;   nothing: the next one follows on at once
+  ,   a Tab: the next one starts at the next column of 8
+
+  >PRINT "ANSWER=";5+7
+  ANSWER=12
+  >PRINT "A","B";"C"
+  A       BC
+
+Numbers are printed with no space before or after them, so PRINT I;J
+with I=1 and J=2 shows 12. Put a space in: PRINT I;" ";J.
+
+A ; or , at the very end stops the new line, so the next PRINT goes on
+the same line. PRINT on its own gives an empty line. ? is short for
+PRINT.
+
+INPUT waits for the user to type, then stores what was typed:
+
+  10 INPUT "NAME";N$
+  20 PRINT "HELLO, ";N$;"!"
+  30 INPUT "TWO NUMBERS";A,B
+  40 PRINT A+B
+  RUN
+  NAME? Craig
+  HELLO, Craig!
+  TWO NUMBERS? 4
+  ? 5*2
+  14
+
+The prompt in quotes is optional and must be followed by a ;. BASIC adds
+the ? itself. If too few values are typed it asks again with ?. A number
+typed at INPUT may be a sum, or use variables: 5*2, or B*5.
+
+
+7. DECISIONS AND LOOPS
+----------------------
+
+IF runs the rest of the line only when the test is true (not 0):
+
+  10 A=5
+  20 IF A<10 THEN PRINT "SMALL": PRINT "STILL ON LINE 20"
+  30 PRINT "NEXT LINE"
+
+THEN may be left out: IF A<10 PRINT "SMALL". To jump, write THEN GOTO:
+IF A=0 THEN GOTO 100. (IF A=0 THEN 100, with no GOTO, is ERROR:2.)
+There is no ELSE: put the other case on the next line, and jump past it.
+Two IFs on one line both have to be true:
+
+  IF A>2 IF A<10 PRINT "BETWEEN"
+
+GOTO n jumps to line n. The line may be worked out: GOTO A*100.
+
+FOR ... NEXT counts:
+
+  10 FOR I=10 TO 1 STEP -3
+  20 PRINT I;" ";
+  30 NEXT I
+  RUN
+  10 7 4 1
+
+Without STEP it counts up by 1. The loop ends when the variable goes past
+the end. NEXT on its own means the newest FOR. Loops can be nested:
+
+  10 FOR Y=1 TO 3: FOR X=1 TO 3
+  20 PRINT X*Y;" ";
+  30 NEXT X: PRINT: NEXT Y
+
+Note: the loop always runs at least once. FOR I=5 TO 1 runs its body one
+time, then stops with I at 6. Test first with IF if the loop may need to
+run no times at all.
+
+NEXT with the name of an outer loop ends the inner ones at once and goes
+round the outer one again:
+
+  10 FOR I=1 TO 3: FOR J=1 TO 9
+  20 PRINT I;J;" ";: IF J=2 NEXT I: GOTO 40
+  30 NEXT J
+  40 PRINT
+  RUN
+  11 12 21 22 31 32
+
+END stops the program. Running off the last line does too.
+
+
+Sections 8 to 14 go on in the second part:  TYPE /MAN/RCBASIC2.MAN

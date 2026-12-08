@@ -1,0 +1,189 @@
+RCBASIC - THE USER MANUAL, PART 3
+=================================
+
+Sections 15 to 19. Sections 1 to 7, and the contents, are in
+/MAN/RCBASIC.MAN; 8 to 14 in /MAN/RCBASIC2.MAN.
+
+ 15. Every word
+ 16. Memory: FRE, PEEK, POKE, VARPTR
+ 17. Machine code: USR
+ 18. The hardware: OUT, INP, FLG
+ 19. Errors, and where Rc/Basic came from
+
+
+15. EVERY WORD
+--------------
+
+Statements (a line can hold several, with : between):
+
+  PRINT a;b,"text"     show things (? for short)       section 6
+  INPUT "prompt";A,B$  ask the user                    section 6
+  LET A=1              set a variable (LET optional)   section 4
+  IF test THEN ...     the rest of the line if true    section 7
+  GOTO n               jump to line n                  section 7
+  GOSUB n / RETURN     a subroutine                    section 8
+  ON n GOTO a,b,c      jump to the n-th line           section 8
+  FOR I=a TO b STEP c  count                           section 7
+  NEXT I               end of a FOR loop               section 7
+  END                  stop the program                section 7
+  REM text             a note; the rest of the line is skipped
+  DATA 1,2,3           numbers for READ                section 9
+  READ A,B             take the next DATA              section 9
+  RESTORE [n]          back to the first DATA          section 9
+  DIM A(9),B(3,3)      make arrays                     section 10
+  CLEAR                every variable, string, array gone
+  RANDOM               start the random numbers again  section 14
+  PLOT x,y[,c]         move the cursor, print a code   section 13
+  TYPE "FILE"[,n]      print a text file, or part n    section 12
+  POKE a,b             put byte b at address a         section 16
+  OUT p,b              send byte b to port p           section 18
+
+Commands (mostly typed at the > prompt):
+
+  RUN                  start the program, variables cleared
+  LIST [range]         show the program                section 2
+  NEW                  throw the program away
+  SAVE "NAME"          write it to the card            section 11
+  LOAD "NAME"          read it from the card           section 11
+  BYE                  back to LTOS>
+
+Functions:
+
+  LEN(A$)  LEFT$(A$,n)  RIGHT$(A$,n)  MID$(A$,s,n)     section 5
+  ASC(A$)  CHR$(n)  STR$(n)  VAL(A$)                   section 5
+  RND(n)       0 to n-1                                section 14
+  FRE()        bytes of memory free                    section 16
+  PEEK(a)      the byte at address a                   section 16
+  VARPTR(A)    where a variable is kept                section 16
+  USR(a[,n])   run machine code at a                   section 17
+  INP(p)       read port p                             section 18
+  FLG()        the EF lines                            section 18
+
+Operators: * / + -, = <> < > <= >=, AND OR & |. No ^, no MOD, no NOT
+(NOT is taken as a variable's name; section 3). Not in Rc/Basic: ELSE,
+ON GOSUB, string arrays, DATA with strings, numbers with a decimal point.
+
+
+16. MEMORY: FRE, PEEK, POKE, VARPTR
+-----------------------------------
+
+RCBASIC loads at $3000. Its memory for your program, variables, arrays
+and strings runs from the end of its own code up to $6BFF, where LTOS's
+buffers start: about 6,800 bytes. FRE() says how much is left:
+
+  >NEW
+  >PRINT FRE()
+  6798
+
+Each program line takes its length in BASIC's short form plus a few
+bytes, each variable a few bytes, each array element 2, each string its
+length plus a few. ERROR:10 means memory is full.
+
+PEEK(a) reads the byte at address a; POKE a,b writes byte b there.
+An address above 32767 can be typed as it is (PEEK(65280)) or as the
+negative number it wraps to (PEEK(-256)): both read $FF00. POKE only
+into memory that is yours (a string, as below): a POKE into LTOS,
+STELLAR or BASIC itself can stop the machine until the next reset.
+
+VARPTR(A) gives the address where variable A is kept, as 2 bytes, high
+byte first:
+
+  10 I=5
+  20 PRINT PEEK(VARPTR(I));" ";PEEK(VARPTR(I)+1)
+  30 POKE VARPTR(I)+1,10: PRINT I
+  RUN
+  0 5
+  10
+
+For a string, VARPTR(A$) gives the address of a 2-byte pointer to the
+text, which ends with a 0 byte (there is no length byte, so a string can
+be longer than 255):
+
+  10 A$="ABC"+""
+  20 M=VARPTR(A$): M=PEEK(M)*256+PEEK(M+1)
+  30 POKE M,49: PRINT A$
+  RUN
+  1BC
+
+The +"" matters. A$="ABC" on its own points straight into the program's
+own line 10, so the POKE would change the program: LIST 10 would then
+show A$="1BC". With +"" the text is a copy in memory of its own.
+
+VARPTR(A(0)) gives the address of an array element.
+
+
+17. MACHINE CODE: USR
+---------------------
+
+USR(a) calls 1802 machine code at address a; USR(a,n) puts n in RF
+first. The answer is what RF holds when the code returns.
+
+The code runs with R3 as its program counter and R2 as the stack; R4,
+R5 and R6 are set for the BIOS's SCRT calls (SEP R4 / SEP R5). It must
+put back any other register it changes, and it returns with SEP RD
+($DD).
+
+A string is a safe home for a short piece of code. This one doubles the
+number given to it:
+
+  GLO RF  SHL  PLO RF  GHI RF  SHLC  PHI RF  SEP RD
+  8F      FE   AF      9F      7E    BF      DD
+
+  10 C$="       "+""
+  20 M=VARPTR(C$): M=PEEK(M)*256+PEEK(M+1)
+  30 FOR I=0 TO 6: READ N: POKE M+I,N: NEXT I
+  40 PRINT USR(M,21)
+  50 DATA 143,254,175,159,126,191,221
+  RUN
+  42
+
+Line 10 makes a string of 7 spaces, line 30 puts the 7 bytes of code in
+it, line 40 runs it. Run this program first each time: the code is in
+memory only, not in the program.
+
+
+18. THE HARDWARE: OUT, INP, FLG
+-------------------------------
+
+OUT p,b sends byte b to 1802 output port p (1 to 7); INP(p) reads input
+port p. On the Elf2K, port 4 is the front panel: OUT 4,b shows b on its
+hex display. Other ports run the card, the clock and the serial line:
+leave them to LTOS, or a file on the card can be damaged.
+
+FLG() reads the four EF lines at once: 1 for EF1, 2 for EF2, 4 for EF3,
+8 for EF4, added. EF4 is the IN button; EF3 is the sound detector, if
+one is fitted (HELP MORSE).
+
+
+19. ERRORS, AND WHERE RC/BASIC CAME FROM
+----------------------------------------
+
+An error stops the program and shows ERROR:n in line m (or ERROR:n for
+a line typed at the > prompt):
+
+   0  Esc pressed, program stopped
+   1  not allowed at the > prompt
+   2  syntax: a word BASIC does not know, a word in small letters,
+      a missing bracket or quote
+   3  no such line (GOTO, GOSUB, RESTORE, LIST)
+   4  RETURN with no GOSUB
+   5  a bad value
+   6  a file: not there, not RCBASIC's, or the card full
+   7  a bad loop
+   8  NEXT with no FOR
+   9  no DATA left to READ
+  10  out of memory
+  11  a bad DIM, or an index past the end of an array
+  12  not supported
+
+Rc/Basic Level II was written by Michael H. Riley in 2006 for 1802
+computers running Elf/OS. This is his program, changed for LTOS: the
+console is the Elf2K BIOS's, SAVE and LOAD use the
+LTOS card, TYPE and the clock-mixed RND were added, Esc stops a program
+and BYE goes back to LTOS. This manual follows Mike Riley's own, written
+again for LTOS, with every example run on the Elf2K.
+
+RCBASIC is not under LTOS's licence: it keeps Mike Riley's terms. You may
+use it, change it, copy it and pass it on with his notice kept; it may
+not go into anything sold without his written leave. TYPE /RCBASIC.TXT
+for his notice in full. Thank you, Mike.
