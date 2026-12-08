@@ -3036,7 +3036,7 @@ F0 00 00
 
 ## C5 C6 | Turn external interrupts on and off
 src: new
-note: The document's tables were empty.
+note: EINT sets the Interrupt flag and DINT clears it. Interrupts are not supported: STELLAR has no interrupt routine, because R1 (where the 1802 goes on an interrupt) is the way back to the monitor. So use EINT only where nothing can raise /INT.
 expect: E=00 OUT=11
 CD
 C5

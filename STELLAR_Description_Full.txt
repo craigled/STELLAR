@@ -485,7 +485,7 @@ C0 NN     DLYI     Delay NN units (multi-VM aware: yields timeslice per unit)
 C2 NN…   RUNMC    Execute raw 1802 machine code inline; return with SEP R5
 C3        RAND     Generate pseudo-random 2-byte number → Accumulator
 C4        NOP      No operation
-C5        EINT     Enable external interrupt
+C5        EINT     Enable external interrupt (sets the flag and IE; interrupts not supported)
 C6        DINT     Disable external interrupt (default state: disabled)
 C7 0Z     SETSTATE Set interrupt state Z (0=none, 1=HW, 2=counter, 3=dual)
 C8 NN     SETCIN   Set counter interrupt threshold NN

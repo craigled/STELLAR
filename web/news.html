@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=233">
+<link rel="stylesheet" href="css/site.css?v=234">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,11 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">8 Dec</span><div><span class="k">firmware</span><strong>Opcode check-up</strong>. Every
+      opcode that was once broken or left unused was checked again on V0061.37: all of them now work except
+      <code>$C5</code> EINT. EINT sets the Interrupt flag, but STELLAR has no interrupt routine, because R1 (where
+      the 1802 goes on an interrupt) is its way back to the monitor. The <a href="opcodes.html#op-C5">Opcodes page</a>
+      now says interrupts are not supported, and that <code>$BF</code> RETURNL nests with CALLL.</div></li>
     <li><span class="d">7 Dec</span><div><span class="k">tools</span><strong>A gallery of LTOS programs</strong>. The
       <a href="ltos.html#programs">LTOS page</a> now shows 25 of the best programs on the card, each with a real screen
       from the web Elf2K and a line or two on what it does: the games COSMO KID, AT-MAN, DESCEND, MOONLAND and OXO, the
@@ -359,6 +364,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=233"></script>
+<script src="js/nav.js?v=234"></script>
 </body>
 </html>

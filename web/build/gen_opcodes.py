@@ -194,7 +194,7 @@ DESC = {
 0xBC: ('branch', '00', 'Marks the end of a subroutine for the first pass (must include the $00 parameter). It does not return: end with RETURN.'),
 0xBD: ('branch', 'MM MM', 'Standard call to an address (return with RETURN).'),
 0xBE: ('branch', '0Z', 'Return (Z=0: from standard call; else from last location).'),
-0xBF: ('branch', '', 'Return from a label (one level deep).'),
+0xBF: ('branch', '', 'Return from a CALLL subroutine. CALLL nests: each RETURNL pops one level off the call stack.'),
 
 0xC0: ('misc', 'NN', 'Delay NN before the next operation.'),
 0xC1: ('misc', '0X', 'PRINTSTR — output the whole null-terminated string at M(RX) in one op (custom).'),
@@ -213,7 +213,7 @@ DESC = {
         'character per execution and yields between them, so other VMs keep running (custom).'),
 0xC3: ('misc', '', 'Generate a pseudo-random two-byte number into Acc. Each VM gets its own sequence.'),
 0xC4: ('misc', '', 'No operation.'),
-0xC5: ('misc', '', 'Enable external interrupt.'),
+0xC5: ('misc', '', 'Enable external interrupt: sets the Interrupt flag and the 1802 IE bit. Interrupts are not supported: STELLAR has no interrupt routine, because R1 (the 1802's interrupt vector) is the way back to the monitor. Do not use EINT on hardware that can raise /INT.'),
 0xC6: ('misc', '', 'Disable external interrupt (default: disabled).'),
 0xC7: ('misc', '0Z', 'Set the Multitasking-Allowed byte (C7 00 = off, C7 01 = on).'),
 0xC8: ('misc', 'NN', 'Set the counter-interrupt count (default $03).'),
