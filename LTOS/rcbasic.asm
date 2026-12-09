@@ -3215,14 +3215,17 @@ ex_let:    ldn     ra                  ; get next char
            stxd
            glo     re                  ; save variable type
            stxd
-           sep     scall               ; dealloate possible string variable
-           dw      de_str
+; LTOS: the old string is freed AFTER the expression, not before (Riley freed it first, so A$=A$+"X" read
+; a freed string and gave rubbish). The type comes from get_var, not the byte before the value: in front of
+; an array element is the last element's low byte, and a 3 there made de_str free an "old string".
            sep     scall               ; evaluate expression
            dw      new_mexpr
            lbdf    err_ret             ; jump if error occurred
            irx                         ; need to check types
            xor
            plo     re
+           ldx                         ; the variable's type -> RB.0 (scratch: get_var uses RB; RE.1 is the BIOS's UART)
+           plo     rb
            irx                         ; get variable address
            ldxa
            phi     rd
@@ -3232,7 +3235,38 @@ ex_let:    ldn     ra                  ; get next char
            lbnz    syn_err             ; syntax error if types do not match
            sep     r7                  ; recover result
            db      LOW(ex_pop)
-           ghi     rf                  ; write value to variable
+           glo     rb                  ; a string?
+           smi     3
+           lbnz    let_wr              ; no: just write it
+           lda     rd                  ; the old binding = the new value?
+           str     r2
+           ghi     rf
+           xor
+           dec     rd
+           lbnz    let_free
+           inc     rd
+           ldn     rd
+           str     r2
+           glo     rf
+           xor
+           dec     rd
+           lbz     let_wr              ; the same string: nothing to free
+let_free:  glo     rf                  ; keep the new value
+           stxd
+           ghi     rf
+           stxd
+           glo     rd                  ; RF = the variable's value field
+           plo     rf
+           ghi     rd
+           phi     rf
+           sep     scall               ; free the old string (not if another variable uses it)
+           dw      de_str
+           irx                         ; the new value back
+           ldxa
+           phi     rf
+           ldx
+           plo     rf
+let_wr:    ghi     rf                  ; write value to variable
            str     rd
            inc     rd
            glo     rf

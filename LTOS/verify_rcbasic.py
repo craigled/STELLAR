@@ -35,6 +35,13 @@ PROG = ['10 REM SQUARES',
 WANT_RUN = ['1 4 9 16 25', 'SUB 3 -32766', 'HELLO WORLD 11 HELL', '70', '42', 'BIGGER']
 
 
+SPROG = ['NEW', '10 A$="AB"', '20 A$=A$+"C": PRINT A$', '30 B$=A$: A$=A$+"D": PRINT A$;" ";B$',
+         '40 A$=LEFT$(A$,2): PRINT A$', '50 DIM C(3): C(0)=3: C(1)=1000: C(1)=7: PRINT C(0);" ";C(1)',
+         '60 I=0: F=FRE(): FOR I=1 TO 200: A$=A$+"X": A$=LEFT$(A$,2): NEXT I: PRINT A$;" ";FRE()-F',
+         '70 B$=B$: PRINT B$', 'RUN']
+WANT_STR = ['ABC', 'ABCD ABC', 'AB', '3 7', 'AB 0', 'ABC']
+
+
 TTXT = b'#1\r\nAA\r\n#2\r\nBB\r\nCC\r\n#3\r\nDD\r\n'
 TPROG = ['NEW', '10 TYPE "/D/T.TXT",2', '20 PRINT "X":TYPE 3:TYPE 1', '30 TYPE "/D/T.TXT",0:PRINT "Y"', '40 TYPE "/D/T.TXT"']
 WANT_TYPE = ['BB', 'CC', 'X', 'DD', 'AA', 'Y', '#1', 'AA', '#2', 'BB', 'CC', '#3', 'DD']
@@ -69,7 +76,7 @@ def main():
     later += [b_(l) for l in PROG] + [b_('RUN'), b_('SAVE "SQ.BAS"'), b_('NEW'), b_('LIST'), b_('LOAD "SQ.BAS"'),
                                        b_('LIST 20'), b_('RUN'), b_('LOAD "NOPE.BAS"'), b_('PRINT 99'),
                                        b_('10 PRINT "LOOP"'), b_('20 GOTO 10'), b_('RUN'), ('LOOP', b'\x1b'),
-                                       b_('PRINT 123')] + [b_(l) for l in TPROG] + [b_('RUN')] + \
+                                       b_('PRINT 123')] + [b_(l) for l in SPROG] + [b_(l) for l in TPROG] + [b_('RUN')] + \
              [b_('NEW')] + [b_('%d PRINT "%s"' % (10 * k + 10, 'M' * 240)) for k in range(32)] + [b_('PRINT 7'), b_('LIST 10'),
               b_('BYE'), ('LTOS> ', b'DIR SQ.BAS\r'), ('LTOS> ', b'MON\r')]
     b = V.Elf2K(cf, keys=b'', later=later)
@@ -117,6 +124,13 @@ def main():
     out = [l for l in lines[i + 1:i + 1 + len(WANT_TYPE)]]
     if out != WANT_TYPE: e.append('TYPE: %r, wanted %r' % (out, WANT_TYPE))
     report('TYPE "/D/T.TXT",n prints part n; TYPE n the file named last; ,0 names it; no part: all of it', e)
+
+    e = []
+    i = next((j for j, l in enumerate(lines) if l.endswith(SPROG[-2])), None)
+    i = next((j for j in range(i, len(lines)) if lines[j].endswith('RUN')), None) if i is not None else None
+    out = [re.sub(r'\s+', ' ', l).strip() for l in lines[i + 1:i + 1 + len(WANT_STR)]] if i is not None else ['(not seen)']
+    if out != WANT_STR: e.append('strings: %r, wanted %r' % (out, WANT_STR))
+    report('A$=A$+"C" (the old string freed after, not before); B$ sharing A$ kept; A(0)=3 no "string"; no leak', e)
 
     e = []
     full = t.count('ERROR:10')

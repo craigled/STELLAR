@@ -192,18 +192,16 @@ memory:
   STR$(n)          a number as text          STR$(5*100) is 500
   VAL(A$)          text as a number          VAL("123") is 123
 
-IMPORTANT: do not put a string's own name on both sides, as in
-A$=A$+"X". Rc/Basic throws away the old A$ before it works out the right
-hand side, so the answer is rubbish (often strange characters). Go
-through a second string instead:
+A string can use its own old value, to build it up a bit at a time:
 
   10 A$="AB"
-  20 T$=A$+"C": A$=T$
+  20 A$=A$+"C"
   30 PRINT A$
   RUN
   ABC
 
-The same goes for B$=B$+B$, B$=LEFT$(B$,3) and the like.
+B$=LEFT$(B$,3) and B$=B$+B$ work too. (Riley's own Rc/Basic gave rubbish
+here; the LTOS one was put right in December 2026.)
 
 
 6. PRINT AND INPUT

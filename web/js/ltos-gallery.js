@@ -53,7 +53,7 @@
     });
   }
 
-  fetch('ltos/apps.json?v=235')
+  fetch('ltos/apps.json?v=236')
     .then(function (r) { return r.json(); })
     .then(function (apps) {
       apps.forEach(function (a) { grid.appendChild(card(a)); });

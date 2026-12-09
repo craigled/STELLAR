@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=235">
+<link rel="stylesheet" href="css/site.css?v=236">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,12 +47,16 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">9 Dec</span><div><span class="k">language</span><strong>Rc/Basic: a string can use itself</strong>.
+      <code>A$=A$+"X"</code> now works. Rc/Basic used to throw the old <code>A$</code> away before it worked out the
+      right-hand side, so the answer came out as rubbish; this was in Mike Riley's original too. LTOS's copy now
+      works out the new value first, then frees the old one. That also fixed a rarer slip, where an array element
+      that followed a 3 was taken for a string. The manual no longer needs its warning.</div></li>
     <li><span class="d">8 Dec</span><div><span class="k">language</span><strong>A manual for Rc/Basic</strong>. The card's
       /MAN folder now holds <code>RCBASIC.MAN</code>, in three parts: how to write BASIC on the Elf2K, from the first
       <code>PRINT</code> to arrays, files, <code>TYPE</code>, the screen, memory and machine code. It follows Mike Riley's
-      own manual, written again for LTOS, and every example in it was run on the Elf2K. It also warns about two things
-      that catch people out: <code>A$=A$+"X"</code> gives rubbish (use a second string), and <code>AND</code> comes
-      before <code>&lt;</code>, so put comparisons in brackets. <code>TYPE /MAN/RCBASIC.MAN</code> to read it.</div></li>
+      own manual, written again for LTOS, and every example in it was run on the Elf2K. It also warns that
+      <code>AND</code> comes before <code>&lt;</code>, so put comparisons in brackets. <code>TYPE /MAN/RCBASIC.MAN</code> to read it.</div></li>
     <li><span class="d">8 Dec</span><div><span class="k">firmware</span><strong>Opcode check-up</strong>. Every
       opcode that was once broken or left unused was checked again on V0061.37: all of them now work except
       <code>$C5</code> EINT. EINT sets the Interrupt flag, but STELLAR has no interrupt routine, because R1 (where
@@ -370,6 +374,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=235"></script>
+<script src="js/nav.js?v=236"></script>
 </body>
 </html>

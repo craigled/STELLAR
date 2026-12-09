@@ -1460,6 +1460,7 @@ FC2:    SEX     R2
 FPEND:
 
         INCL    "cfcom.asm"
+        ORG     ($ + 0FFH) AND 0FF00H   ; ide.asm's IDEWR uses short branches (to fit the kernel): keep it on one page
         INCL    "ide.asm"
         INCL    "cons.asm"
         INCL    "nums.asm"
