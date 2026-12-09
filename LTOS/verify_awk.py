@@ -196,6 +196,7 @@ def main():
     kimg, ksyms = build.kernel()
     mem, syms, boot = build.build(kimg)
     awk = dict(build.samples())[b'AWK     PRG']
+    awksyms = build.assemble('awk')[1]
     cf, e2k, st = P1.installed(mem, 16384)
     def put(m):
         for n, dt in FILES.items():
@@ -255,6 +256,20 @@ def main():
         if a.count('line ') != 30 or 'end' not in a or a.count('-- more') != 1: e.append('a key goes on: %r' % a[:2000])
         if q.count('line ') != 22 or 'end\r' in q: e.append('Q stops: %r' % q[:2000])
     report('a screen at a time: a key after 22 lines goes on; Q stops (no END)', e)
+
+    # leftover RAM: NR..OFS's name places (0-5, never written by AWK) hold names an earlier program left there - the
+    # program's own w, x, NF... are still its own (on the Elf2K, a 'w' left at $797C made w = NF: "cannot be changed")
+    LC = ["AWK '{ w = w + NF; x++ } END { print w, x }' A.TXT", "AWK -v w=5 'BEGIN { print w + 1 }'"]
+    def junk(M):
+        for i, n in enumerate([b'w', b'w', b'x', b'NF', b'w', b'x']):
+            M[awksyms['VNAMES'] + 12 * i:awksyms['VNAMES'] + 12 * i + 12] = (n + b'\0' * 12)[:12]
+    b4, st4, t4 = P3.session(cf, b'', later=[('LTOS> ', (c + '\r').encode()) for c in LC] + [('LTOS> ', b'MON\r')],
+                             ram=junk, cap=400_000_000)
+    e = []
+    for c in LC:
+        w = mac_awk(c, d); g = P2.session_out(t4, c + '\r').replace('\r\n', '\n').lstrip('\n')
+        if g != w: e.append('%s\n        AWK: %r\n        awk:  %r' % (c, g, w))
+    report('names an earlier program left in RAM are not taken for NR..OFS', e)
 
     # ---- -o NAME: the output into a file (Y / N to replace; sectors and clusters; a folder; nothing on a failure)
     import verify_phase5 as P5

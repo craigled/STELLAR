@@ -4883,8 +4883,8 @@ LXMANY: SEP     R4
 VFIND:  LOAD    RD, NVARS
         LDN     RD
         PLO     RC              ; RC.0 = the count
-        LDI     0
-        PLO     RB              ; RB.0 = this one
+        LDI     6               ; (from 6: NR..OFS's places, 0-5, hold no names - and are not cleared, so whatever
+        PLO     RB              ;  an earlier program left there could pass for one) RB.0 = this one
 VF1:    GLO     RB
         STR     R2
         GLO     RC

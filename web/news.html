@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=238">
+<link rel="stylesheet" href="css/site.css?v=239">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,11 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">9 Dec</span><div><span class="k">fix</span><strong>AWK: a variable called w could pass for NF</strong>.
+      AWK keeps its variables' names in memory that LTOS does not clear, and it also looked at the places that belong to
+      NR, NF, FNR, FILENAME, FS and OFS, whose names are kept somewhere else. A name left there by an earlier program
+      could then catch one of the program's own: on a real Elf2K, <code>w = w + NF</code> said NF cannot be changed.
+      AWK now looks only at the program's own places.</div></li>
     <li><span class="d">9 Dec</span><div><span class="k">download</span><strong>The Bible for LTOS: VERSE and SEARCH</strong>.
       <code>VERSE JOHN 3:16</code> shows a verse, a range or a chapter of the King James Bible at the LTOS prompt, and
       <code>SEARCH FAITH HOPE CHARITY</code> lists every verse with all those words. The Bible is 5.5 MB, hours over the
@@ -383,6 +388,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=238"></script>
+<script src="js/nav.js?v=239"></script>
 </body>
 </html>
