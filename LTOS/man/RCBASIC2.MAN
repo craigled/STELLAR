@@ -146,11 +146,8 @@ with #. So with ROOMS.TXT:
 TYPE "ROOMS.TXT",2 prints "You are in the kitchen.". WOLF1 and WOLF2 keep
 their text in /BASIC/WOLF1.BTX and WOLF2.BTX this way.
 
-TYPE sends each line as it is in the file. Its lines need CR LF ends, as
-the .BTX files have, or each line starts where the last one ended. NANO
-saves LF only, so a file written in NANO comes out as a staircase. Make
-the file on a PC or Mac and send it with RECV or the card tool, or use
-PRINT for short text.
+The file can be written in NANO, or on a PC or Mac and sent with RECV or
+the card tool: LF and CR LF line ends both work.
 
 
 13. THE SCREEN: PLOT

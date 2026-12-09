@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=236">
+<link rel="stylesheet" href="css/site.css?v=237">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,10 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">9 Dec</span><div><span class="k">language</span><strong>Rc/Basic's TYPE takes NANO's files</strong>.
+      <code>TYPE "file"</code> in Rc/Basic used to send a file just as it was. NANO ends its lines with a line feed only,
+      so each line started where the last one ended, stepping across the screen like a staircase. TYPE now sends a
+      carriage return with each line feed, so files from NANO, a PC or a Mac all print properly.</div></li>
     <li><span class="d">9 Dec</span><div><span class="k">language</span><strong>Rc/Basic: a string can use itself</strong>.
       <code>A$=A$+"X"</code> now works. Rc/Basic used to throw the old <code>A$</code> away before it worked out the
       right-hand side, so the answer came out as rubbish; this was in Mike Riley's original too. LTOS's copy now
@@ -374,6 +378,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=236"></script>
+<script src="js/nav.js?v=237"></script>
 </body>
 </html>

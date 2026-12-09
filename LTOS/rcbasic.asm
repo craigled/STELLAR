@@ -4097,8 +4097,16 @@ ty_b0:     ldi     0
            dec     rd
            ldn     rd
            lbz     ty_ok               ; still looking: not printed
-ty_out:    glo     re
+ty_out:    glo     re                  ; LTOS: a LF goes out as CR LF - NANO saves LF only, which made a
+           xri     10                  ;  staircase; a CR LF file sends CR CR LF, which looks the same
+           lbnz    ty_o1
+           ldi     13
            sep     scall
+           dw      o_type
+           ldi     10
+           lbr     ty_o2
+ty_o1:     glo     re
+ty_o2:     sep     scall
            dw      o_type
 ty_ok:     adi     0
            sep     sret

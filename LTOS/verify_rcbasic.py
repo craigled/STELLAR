@@ -43,8 +43,10 @@ WANT_STR = ['ABC', 'ABCD ABC', 'AB', '3 7', 'AB 0', 'ABC']
 
 
 TTXT = b'#1\r\nAA\r\n#2\r\nBB\r\nCC\r\n#3\r\nDD\r\n'
-TPROG = ['NEW', '10 TYPE "/D/T.TXT",2', '20 PRINT "X":TYPE 3:TYPE 1', '30 TYPE "/D/T.TXT",0:PRINT "Y"', '40 TYPE "/D/T.TXT"']
-WANT_TYPE = ['BB', 'CC', 'X', 'DD', 'AA', 'Y', '#1', 'AA', '#2', 'BB', 'CC', '#3', 'DD']
+LTXT = b'PP\nQQ\nRR\n'                                   # NANO's way: LF only
+TPROG = ['NEW', '10 TYPE "/D/T.TXT",2', '20 PRINT "X":TYPE 3:TYPE 1', '30 TYPE "/D/T.TXT",0:PRINT "Y"', '40 TYPE "/D/T.TXT"',
+         '50 TYPE "/D/L.TXT"']
+WANT_TYPE = ['BB', 'CC', 'X', 'DD', 'AA', 'Y', '#1', 'AA', '#2', 'BB', 'CC', '#3', 'DD', 'PP', 'QQ', 'RR']
 
 
 def prg():
@@ -69,6 +71,7 @@ def main():
         open(os.path.join(m, 'RCBASIC.PRG'), 'wb').write(code)
         os.makedirs(os.path.join(m, 'D'), exist_ok=True)
         open(os.path.join(m, 'D', 'T.TXT'), 'wb').write(TTXT)
+        open(os.path.join(m, 'D', 'L.TXT'), 'wb').write(LTXT)
     img, _ = P2.mac(V.image(cf, n), put)
     P1.load_image(cf, img)
     b_ = lambda x: ('>', x.encode() + b'\r')
@@ -123,7 +126,8 @@ def main():
     i = max(j for j, l in enumerate(lines) if l.endswith('RUN'))
     out = [l for l in lines[i + 1:i + 1 + len(WANT_TYPE)]]
     if out != WANT_TYPE: e.append('TYPE: %r, wanted %r' % (out, WANT_TYPE))
-    report('TYPE "/D/T.TXT",n prints part n; TYPE n the file named last; ,0 names it; no part: all of it', e)
+    if '\nPP\r\nQQ\r\nRR\r\n' not in b.text(): e.append('LF-only file: no CR before each LF')
+    report('TYPE "/D/T.TXT",n prints part n; TYPE n the file named last; ,0 names it; no part: all of it; a LF-only file (as NANO saves) gets CR LF', e)
 
     e = []
     i = next((j for j, l in enumerate(lines) if l.endswith(SPROG[-2])), None)
