@@ -1964,9 +1964,16 @@
    "sha": "9c537dcd79663fba64ca75efa79a0b1d22e39b580de4a6ba8c4cd1b339c65de3",
    "kind": "bible",
    "group": "Bible",
-   "what": "The King James Bible: VERSE, SEARCH",
+   "what": "The King James Bible (1769) - VERSE, SEARCH",
    "minmb": 25,
    "protect": false,
+   "set": "KJV",
+   "needs": [
+    "/BIBLE/KJV.TXT",
+    "/BIBLE/KJV.WRD",
+    "/BIN/VERSE.PRG",
+    "/BIN/SEARCH.PRG"
+   ],
    "obj": "o/9c537dcd79663fba64ca75ef.gz",
    "since": "1980-01-01 00:00"
   },
@@ -1976,9 +1983,16 @@
    "sha": "2f216e68041dc133e4f2477a756532b9ef3c34eb9cb46a88d30b9866220a5fd6",
    "kind": "bible",
    "group": "Bible",
-   "what": "The King James Bible: VERSE, SEARCH",
+   "what": "The King James Bible (1769) - VERSE, SEARCH",
    "minmb": 25,
    "protect": false,
+   "set": "KJV",
+   "needs": [
+    "/BIBLE/KJV.TXT",
+    "/BIBLE/KJV.IDX",
+    "/BIN/VERSE.PRG",
+    "/BIN/SEARCH.PRG"
+   ],
    "obj": "o/2f216e68041dc133e4f2477a.gz",
    "since": "1980-01-01 00:00"
   },
@@ -1988,9 +2002,16 @@
    "sha": "4b51ca750ca07913b4eb9f318dc2c08f102c14f81a1315f3ce70709c0c3ff299",
    "kind": "bible",
    "group": "Bible",
-   "what": "The King James Bible: VERSE, SEARCH",
+   "what": "The King James Bible (1769) - VERSE, SEARCH",
    "minmb": 25,
    "protect": false,
+   "set": "KJV",
+   "needs": [
+    "/BIBLE/KJV.IDX",
+    "/BIBLE/KJV.WRD",
+    "/BIN/VERSE.PRG",
+    "/BIN/SEARCH.PRG"
+   ],
    "obj": "o/4b51ca750ca07913b4eb9f31.gz",
    "since": "1980-01-01 00:00"
   },
@@ -2000,15 +2021,18 @@
    "sha": "40fe8d3446959fd3088df1407af9f04d545227af1331bbad10d92961ee608df7",
    "kind": "bible",
    "group": "Bible",
-   "what": "The Irish Bible (1602 and 1685): VERSE -b IRISH, SEARCH -b IRISH",
+   "what": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",
    "minmb": 25,
    "protect": false,
-   "obj": "o/40fe8d3446959fd3088df140.gz",
-   "since": "1980-01-01 00:00",
+   "set": "IRISH",
    "needs": [
+    "/BIBLE/IRISH.TXT",
+    "/BIBLE/IRISH.WRD",
     "/BIN/VERSE.PRG",
     "/BIN/SEARCH.PRG"
-   ]
+   ],
+   "obj": "o/40fe8d3446959fd3088df140.gz",
+   "since": "1980-01-01 00:00"
   },
   {
    "path": "/BIBLE/IRISH.WRD",
@@ -2016,15 +2040,18 @@
    "sha": "8cb81f71fbfd46f1b7734b15463b2d8155b9e966af5a2617e63282676d86f13f",
    "kind": "bible",
    "group": "Bible",
-   "what": "The Irish Bible (1602 and 1685): VERSE -b IRISH, SEARCH -b IRISH",
+   "what": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",
    "minmb": 25,
    "protect": false,
-   "obj": "o/8cb81f71fbfd46f1b7734b15.gz",
-   "since": "1980-01-01 00:00",
+   "set": "IRISH",
    "needs": [
+    "/BIBLE/IRISH.TXT",
+    "/BIBLE/IRISH.IDX",
     "/BIN/VERSE.PRG",
     "/BIN/SEARCH.PRG"
-   ]
+   ],
+   "obj": "o/8cb81f71fbfd46f1b7734b15.gz",
+   "since": "1980-01-01 00:00"
   },
   {
    "path": "/BIBLE/IRISH.TXT",
@@ -2032,15 +2059,18 @@
    "sha": "32c3da43056022b58c6a412236e0398ebc020fa6252be7cabf8f566b054904ff",
    "kind": "bible",
    "group": "Bible",
-   "what": "The Irish Bible (1602 and 1685): VERSE -b IRISH, SEARCH -b IRISH",
+   "what": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",
    "minmb": 25,
    "protect": false,
-   "obj": "o/32c3da43056022b58c6a4122.gz",
-   "since": "1980-01-01 00:00",
+   "set": "IRISH",
    "needs": [
+    "/BIBLE/IRISH.IDX",
+    "/BIBLE/IRISH.WRD",
     "/BIN/VERSE.PRG",
     "/BIN/SEARCH.PRG"
-   ]
+   ],
+   "obj": "o/32c3da43056022b58c6a4122.gz",
+   "since": "1980-01-01 00:00"
   },
   {
    "path": "/BIN/GAMES/BALL.STL",
@@ -2754,5 +2784,9 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-10 09:59"
+ "made": "2026-12-10 17:06",
+ "sets": {
+  "KJV": "The King James Bible (1769) - VERSE, SEARCH",
+  "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH"
+ }
 }
