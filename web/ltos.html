@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LTOS on the Elf2K</title>
 <meta name="description" content="LTOS 0.5, the disk operating system for the Elf2K, running in your browser: the real kernel, shell and programs on an emulated RCA 1802 with a CF card.">
-<link rel="stylesheet" href="css/site.css?v=244">
+<link rel="stylesheet" href="css/site.css?v=245">
 <style>
   .ltos-body{display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:18px; align-items:start}
   @media (max-width:900px){ .ltos-body{grid-template-columns:minmax(0,1fr)} }
@@ -70,7 +70,7 @@
     <h2>Run LTOS in Emma 02</h2>
     <p>LTOS also runs in <a href="https://www.emma02.hobby-site.com">Emma 02</a>, Marcel van Tongeren's 1802 emulator, on its
       COSMAC Elf 2000. This kit has a card image, with STELLAR and its apps on it, and the set-up files.</p>
-    <p><a href="downloads/LTOS-for-Emma02.zip?v=244" download style="display:inline-block; padding:7px 14px; border:1px solid var(--line); border-radius:8px; text-decoration:none">⤓ LTOS-for-Emma02.zip</a></p>
+    <p><a href="downloads/LTOS-for-Emma02.zip?v=245" download style="display:inline-block; padding:7px 14px; border:1px solid var(--line); border-radius:8px; text-decoration:none">⤓ LTOS-for-Emma02.zip</a></p>
     <ol>
       <li>Copy <span class="mono">ltos-card.ide</span> and <span class="mono">rtcdump.bin</span> into your Emma 02 data folder's <span class="mono">Elf2K</span> folder, and <span class="mono">ltos.xml</span> into <span class="mono">Xml/Elf2K</span>. If your Elf 2000 already starts and shows its banner, keep your own <span class="mono">rtcdump.bin</span>.</li>
       <li>In Emma 02 choose COSMAC Elf 2000, set XML to <span class="mono">ltos.xml</span>, and press Start.</li>
@@ -87,7 +87,7 @@
     <p>The Elf2K card tool looks after the CompactFlash card in a real Elf 2000 over its serial port, from a Mac, a Windows PC
       or Linux: it formats a card and installs LTOS and STELLAR, updates them (only what differs), backs the card up and
       restores it, checks it, lists it, and gets and puts files.</p>
-    <p><a href="downloads/Elf2K-Card-Tool.zip?v=244" download style="display:inline-block; padding:7px 14px; border:1px solid var(--line); border-radius:8px; text-decoration:none">⤓ Elf2K-Card-Tool.zip</a></p>
+    <p><a href="downloads/Elf2K-Card-Tool.zip?v=245" download style="display:inline-block; padding:7px 14px; border:1px solid var(--line); border-radius:8px; text-decoration:none">⤓ Elf2K-Card-Tool.zip</a></p>
     <ol>
       <li>Install Python 3 (python.org; on Windows tick <i>Add python.exe to PATH</i>).</li>
       <li>Unzip, plug in the Elf2K's USB serial cable (19200 baud) and close any terminal program using it.</li>
@@ -104,7 +104,7 @@
       updates (the kernel, STELLAR.BIN and every program with a newer version), LTOS programs and manuals it does not
       have yet, STELLAR apps and games, documents, and on cards of 32 MB and more the King James and the Irish Bible.
       Nothing goes on unless you choose it, and your own files are never changed.</p>
-    <p><a href="downloads/LT-INSTALL.zip?v=244" download style="display:inline-block; padding:7px 14px; border:1px solid var(--line); border-radius:8px; text-decoration:none">⤓ LT-INSTALL.zip</a></p>
+    <p><a href="downloads/LT-INSTALL.zip?v=245" download style="display:inline-block; padding:7px 14px; border:1px solid var(--line); border-radius:8px; text-decoration:none">⤓ LT-INSTALL.zip</a></p>
     <ol>
       <li>Install Python 3 (python.org; on Windows tick <i>Add python.exe to PATH</i>), and unzip.</li>
       <li>Double-click <span class="mono">LT-INSTALL.command</span> on a Mac or <span class="mono">LT-INSTALL.bat</span> on Windows;
@@ -122,7 +122,7 @@
       <span class="mono">SEARCH</span> finds every verse with the words you give it. They read a 5.5 MB copy of the Bible
       (the 1769 text, public domain) kept in the card's <span class="mono">/BIBLE</span> folder, so they come separately
       from the LTOS system: over the Elf2K's serial port the Bible would take hours, and through a card reader it takes seconds.</p>
-    <p><a href="downloads/LTOS-Bible.zip?v=244" download style="display:inline-block; padding:7px 14px; border:1px solid var(--line); border-radius:8px; text-decoration:none">⤓ LTOS-Bible.zip</a></p>
+    <p><a href="downloads/LTOS-Bible.zip?v=245" download style="display:inline-block; padding:7px 14px; border:1px solid var(--line); border-radius:8px; text-decoration:none">⤓ LTOS-Bible.zip</a></p>
     <ol>
       <li>Install Python 3 (python.org), and unzip.</li>
       <li>Take the card out of the Elf2K and put it in a USB card reader on your Mac, PC or Linux computer.</li>
@@ -141,7 +141,7 @@
       installer and every program on the card, in 1802 assembly, with <span class="mono">build.py</span>, which builds them.
       <span class="mono">DESIGN.md</span> explains how LTOS is designed and why, and each file starts with a header
       saying what it does.</p>
-    <p><a href="downloads/LTOS-source.zip?v=244" download style="display:inline-block; padding:7px 14px; border:1px solid var(--line); border-radius:8px; text-decoration:none">⤓ LTOS-source.zip</a></p>
+    <p><a href="downloads/LTOS-source.zip?v=245" download style="display:inline-block; padding:7px 14px; border:1px solid var(--line); border-radius:8px; text-decoration:none">⤓ LTOS-source.zip</a></p>
     <ul>
       <li>Read it online: <a href="https://github.com/craigled/STELLAR/blob/main/LTOS/DESIGN.md">the design guide</a> and
         <a href="https://github.com/craigled/STELLAR/tree/main/LTOS">the LTOS folder</a> on GitHub.</li>
@@ -170,16 +170,16 @@
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
 
-<script src="js/firmware-0061-37.js?v=244"></script>
-<script src="js/stellar-vm.js?v=244"></script>
-<script src="js/webbios.js?v=244"></script>
-<script src="js/elf2k.js?v=244"></script>
-<script src="js/vt100.js?v=244"></script>
-<script src="js/term-input.js?v=244"></script>
-<script src="js/q-audio.js?v=244"></script>
-<script src="js/ltos-host.js?v=244"></script>
-<script src="js/ltos-page.js?v=244"></script>
-<script src="js/ltos-gallery.js?v=244"></script>
-<script src="js/nav.js?v=244"></script>
+<script src="js/firmware-0061-37.js?v=245"></script>
+<script src="js/stellar-vm.js?v=245"></script>
+<script src="js/webbios.js?v=245"></script>
+<script src="js/elf2k.js?v=245"></script>
+<script src="js/vt100.js?v=245"></script>
+<script src="js/term-input.js?v=245"></script>
+<script src="js/q-audio.js?v=245"></script>
+<script src="js/ltos-host.js?v=245"></script>
+<script src="js/ltos-page.js?v=245"></script>
+<script src="js/ltos-gallery.js?v=245"></script>
+<script src="js/nav.js?v=245"></script>
 </body>
 </html>

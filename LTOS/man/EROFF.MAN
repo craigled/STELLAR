@@ -213,5 +213,5 @@ Then either:
 
   - Keep the source (.RF) and make the .TXT afresh each time you change
     it: the .TXT is only for reading and printing.
-  - NANO or LTWRITER edit the source; HELP EROFF is a one-screen summary.
+  - NANO or STWRITER edit the source; HELP EROFF is a one-screen summary.
   - A comment line (.\" ...) is a good place for notes to yourself.

@@ -26,7 +26,7 @@ SAMPLES = os.path.join(WEB, 'samples')
 APPS = [                                         # (NAME on the card, the .lst)
     ('GALAXIA', os.path.join(WORK, 'APPLICATIONS', 'Galaxia', 'Galaxia.lst')),
     ('LW2', os.path.join(WORK, 'APPLICATIONS', 'Lite-Writer-2', 'Lite-Writer-2.lst')),
-    ('LTWRITER', os.path.join(WORK, 'APPLICATIONS', 'Lite-Writer-3', 'Lite-Writer-3.lst')),
+    ('STWRITER', os.path.join(WORK, 'APPLICATIONS', 'Lite-Writer-3', 'Lite-Writer-3.lst')),
     ('FREEFALL', 'Freefall.lst'), ('BREAKOUT', 'Breakout.lst'), ('SNAKE', 'Snake.lst'),
     ('LANDER', 'Lunar-Lander.lst'), ('RACER', 'Racer.lst'), ('BOUNCE', 'Bounce.lst'), ('INVADERS', 'Invaders.lst'),
     ('TICTAC', 'Tic-Tac-Toe.lst'), ('MOONBASE', 'Moonbase.lst'), ('WARMER', 'Getting-Warmer.lst'),
@@ -57,7 +57,7 @@ Some things to try:
   DIR /BIN          the programs           TYPE DEMO.SH   a shell script
   DEMO you          run DEMO.SH            SH -x TEST     each line as it runs
   LW2 DOCS/LETTER.TXT       Lite-Writer 2 (^X: the menu)
-  LTWRITER DOCS/BOOK.TXT    Lite-Writer 3: a 20 KB file, a part at a time
+  STWRITER DOCS/BOOK.TXT    Lite-Writer 3: a 20 KB file, a part at a time
   LTCALC DOCS/BUDGET        a small spreadsheet (= starts a formula)
   NANO DOCS/BOOK.TXT        a small editor; Shift+arrow selects (^G: keys)
   GALAXIA           a game (Esc quits)     ORBIT          Apollo 7, three VMs
@@ -87,7 +87,7 @@ The 1802
 
 BUDGET = (b'A1 Item\nB1 Cost\nC1 Qty\nD1 Total\nA2 Paper\nB2 4.25\nC2 3\nD2 =B2*C2\nA3 Ink\nB3 18.50\nC3 2\nD3 =B3*C3\n'
           b'A4 Stamps\nB4 0.73\nC4 20\nD4 =B4*C4\nA6 Sum\nD6 =SUM(D2:D4)\nA7 Average\nD7 =AVG(D2:D4)\nA8 Largest\nD8 =MAX(D2:D4)\n')
-BOOK = b''.join(b'Line %04d of a long document: LTWRITER holds one part at a time.\n' % i for i in range(1, 341))
+BOOK = b''.join(b'Line %04d of a long document: STWRITER holds one part at a time.\n' % i for i in range(1, 341))
 
 SALES = b'''north 120
 south 75

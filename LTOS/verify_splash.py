@@ -1,0 +1,217 @@
+# Copyright (C) 2026 Craig Ledbetter
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""SPLASH.PRG in the simulator, counting machine cycles (2 an instruction, 3 for $Cx) at 1.79 MHz (223,722 a second),
+with a DS12887 whose periodic flag comes every 1/64 s of those cycles once register A says 64 Hz. Every byte sent
+to the screen is stamped with its time; a small VT100 (24 x 80) draws the screens as they were.
+Checked: the welcome on line 3; each group's heading on line 5 and its names on lines 6 on, 0.3 s apart; 2 s after
+the last one the list is rubbed out; MORE ON THE WAY!, 3 s, a clear screen, the prompt; register A put back; the
+same timing with no clock (the counted loop); Esc skips the rest.
+
+    python3 LTOS/verify_splash.py [-v] [-s]      (-s: print every screen)
+"""
+import os, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import verify_phase0 as V
+import verify_phase1 as P1
+import verify_phase2 as P2
+import build
+
+CPS = 1_789_773 // 8                 # machine cycles a second at 1.79 MHz
+TICK = CPS / 64
+GROUPS = [
+    ('PROGRAMMING:', ['Tiny C', 'Stellar C', 'Stellar Programming Layer', 'Awk', 'Raw 1802 Programming',
+                      'Shell Programming', 'RCBASIC']),
+    ('OFFICE:', ['Calendar', 'Calculators', 'Contact Management', 'Eroff/Deroff', 'LTWriter Word Processor',
+                 'LtCalc Spreadsheet', 'LTPlan Project Planner', 'Nano Quick Editor', 'TODO List Management']),
+    ('GAMES:', ['At-Man', 'Breakout', 'CanonBall', 'Cosmo', 'Descend', 'Eliza', 'Freefall', 'Invaders', 'Mazerace',
+                'Moonbase', 'Orbit', 'Racer', 'SeaBattle', 'Snake', 'and more...']),
+    ('MUSIC:', ['(Using the ABC notes)', 'Birthday', 'Chimes', 'Amazing Grace', 'Ode to Joy', 'Twinkle', 'and more...']),
+    ('SYSTEM:', ['Cron', 'LTOS File Commander', 'Login', 'Password', 'Fsck', 'Diskinfo', 'Linux-like Apps']),
+    ('HOBBY:', ['Morse Code Send/Recv', 'Bible Search']),
+]
+WELCOME = 'Welcome to the 1802 Stellar LTOS System!'
+
+
+class Clock:
+    def __init__(s, m, present=True):
+        s.m, s.present, s.A, s.writes, s.next = m, present, 0x20, [], None
+    def rd(s, r):
+        if not s.present: return 0xFF
+        if r == 0x0A: return s.A
+        if r == 0x0B: return 0x02
+        if r == 0x0C:
+            if s.A & 0x0F == 0x0A and s.m.cyc >= s.next:
+                s.next += TICK
+                return 0xC0
+            return 0
+        return 0
+    def wr(s, r, v):
+        if r == 0x0A:
+            s.writes.append(v)
+            if s.A & 0x0F != 0x0A and v & 0x0F == 0x0A: s.next = s.m.cyc + TICK
+            s.A = v
+
+
+class Out(bytearray):
+    """The UART's output, each byte stamped with the machine cycle it went at."""
+    def __init__(s, m): super().__init__(); s.m = m; s.t = []
+    def append(s, b): super().append(b); s.t.append(s.m.cyc)
+
+
+class Screen:
+    """Enough VT100 for SPLASH: CUP, ED (0 / 2), SGR (ignored), text."""
+    def __init__(s): s.g = [[' '] * 80 for _ in range(24)]; s.r = s.c = 0
+    def feed(s, data):
+        for m in re.finditer(r'\x1b\[([0-9;?]*)([A-Za-z])|([^\x1b])', data, re.S):
+            if m.group(3) is not None:
+                ch = m.group(3)
+                if ch == '\r': s.c = 0
+                elif ch == '\n': s.r = min(23, s.r + 1)
+                else:
+                    if s.c < 80: s.g[s.r][s.c] = ch
+                    s.c += 1
+                continue
+            a, f = m.group(1), m.group(2)
+            p = [int(x) if x else 0 for x in a.split(';')] if a and '?' not in a else []
+            if f == 'H':
+                s.r = (p[0] if p and p[0] else 1) - 1; s.c = (p[1] if len(p) > 1 and p[1] else 1) - 1
+            elif f == 'J':
+                n = p[0] if p else 0
+                if n == 2: s.g = [[' '] * 80 for _ in range(24)]
+                elif n == 0:
+                    s.g[s.r][s.c:] = [' '] * (80 - s.c)
+                    for r in range(s.r + 1, 24): s.g[r] = [' '] * 80
+    def lines(s): return [''.join(r).rstrip() for r in s.g]
+    def show(s): return '\n'.join('%2d|%s' % (i + 1, l) for i, l in enumerate(s.lines()))
+
+
+def card():
+    kimg, _ = build.kernel()
+    mem, _, _ = build.build(kimg)
+    n = 16384
+    cf, e2k, st = P1.installed(mem, n)
+    img, _ = P2.mac(V.image(cf, n), lambda m: open(os.path.join(m, 'SPLASH.PRG'), 'wb').write(build.prg('splash')))
+    P1.load_image(cf, img)
+    return cf, V.image(cf, n)
+
+
+def run(cf, base, present=True, esc_at=None, cmd='SPLASH', key=0x1B):
+    """SPLASH on a fresh boot -> (machine, clock, the output after the command, its stamps)."""
+    P1.load_image(cf, base)
+    b = V.Elf2K(cf, keys=b'', later=[('LTOS> ', cmd.encode() + b'\r'), ('LTOS> ', b'MON\r')])
+    b.cyc = 0
+    b.u.out = Out(b)
+    c = b.c; step0 = c.step
+    def step():
+        op = c.M[c.R[c.P]]
+        r = step0(); b.cyc += 3 if op >> 4 == 0xC else 2
+        if esc_at is not None and b.cyc >= esc_at[0] and not esc_at[1]: b.u.q.append(key); esc_at[1] = True
+        return r
+    c.step = step
+    ck = Clock(b, present)
+    b.rtc = ck.rd; b.rtcw = ck.wr
+    if esc_at is not None: esc_at = [esc_at, False]
+    s = b.boot_rom(2_000_000_000)
+    out = bytes(b.u.out).decode('latin1'); k0 = out.index(cmd + '\r') + len(cmd) + 1; i = out.find('\x1b[2J', k0)
+    if i < 0: i = k0      # (after the echo)
+    j = out.index('LTOS> ', i)
+    return s, ck, out[i:j], b.u.out.t[i:j], b
+
+
+def frames(data, ts):
+    """Split the output into bursts (bytes less than 1/100 s apart): [(time s, screen lines after it)]."""
+    scr = Screen(); res = []; k = 0
+    while k < len(data):
+        e = k
+        while e + 1 < len(data) and ts[e + 1] - ts[e] < CPS / 100: e += 1
+        scr.feed(data[k:e + 1]); res.append((ts[k] / CPS, scr.lines()[:], data[k:e + 1]))
+        k = e + 1
+    return res, scr
+
+
+def check(fr, final, slack=0.0):
+    """Bursts: the welcome; for each group its heading (2 s after the welcome or the last name - the old list rubbed
+    out in the same burst), then its names 0.3 s apart; 2 s after the last group MORE ON THE WAY!, 3 s, clear."""
+    e = []
+    def has(lines, row, col, text): return lines[row - 1][col - 1:col - 1 + len(text)] == text
+    if len(fr) < 2: return ['too few screens: %d' % len(fr)]
+    L = fr[0][1]
+    if not has(L, 3, 21, WELCOME) or any(l for i, l in enumerate(L) if i != 2): e.append('first screen: %r' % L[:6])
+    k = 1; t = fr[0][0]
+    for h, names in GROUPS + [('MORE ON THE WAY!', [])]:
+        if k + len(names) >= len(fr): e.append('ran out at %s' % h); return e
+        tm, L, _ = fr[k]
+        if abs(tm - t - 2.0) > 0.02 + slack: e.append('%s after %.3f s (want 2)' % (h, tm - t))
+        if not has(L, 5, 21, h) or L[5:] != [''] * 19 or not has(L, 3, 21, WELCOME) or L[:2] + L[3:4] != [''] * 3:
+            e.append('%s heading screen: %r' % (h, L[:8]))
+        t = tm; k += 1
+        for i, n in enumerate(names):
+            tm, L, _ = fr[k]
+            if abs(tm - t - 0.3) > 0.01 + slack: e.append('%s %s after %.3f s (want 0.3)' % (h, n, tm - t))
+            if not has(L, 6 + i, 23, n): e.append('%s: line %d %r (want %r)' % (h, 6 + i, L[5 + i], n))
+            t = tm; k += 1
+        if names and (L[6 + len(names):] != [''] * (18 - len(names)) or not has(L, 5, 21, h)):
+            e.append('%s full list: %r' % (h, L))
+    tm, L, _ = fr[k]
+    if abs(tm - t - 3.0) > 0.02 + slack: e.append('cleared after %.3f s (want 3)' % (tm - t))
+    if any(final.lines()): e.append('not clear at the end: %r' % [l for l in final.lines() if l])
+    if k != len(fr) - 1: e.append('%d bursts after the clear' % (len(fr) - 1 - k))
+    return e
+
+
+def main():
+    v = '-v' in sys.argv; show = '-s' in sys.argv
+    ok = True
+    def report(label, e):
+        nonlocal ok
+        print('%s: %s' % (label, 'OK' if not e else 'FAIL')); [print('    ' + x) for x in e[:16]]; ok &= not e
+    cf, base = card()
+
+    for present, label in ((True, 'with the clock (64 Hz flag)'), (False, 'with no clock (the counted loop)')):
+        s, ck, data, ts, b = run(cf, base, present)
+        fr, final = frames(data, ts)
+        if show:
+            for tm, L, _ in fr: print('--- %.3f s' % tm); print('\n'.join('%2d|%s' % (i + 1, l) for i, l in enumerate(L)))
+        if v: print(label, s, len(fr), 'bursts, %.3f s in all' % (fr[-1][0] - fr[0][0]), 'A writes', ck.writes)
+        e = check(fr, final, 0 if present else 0.05)      # (the loop: the text's own time on top)
+        if present and (ck.writes[:1] != [0x2A] or ck.writes[-1:] != [0x20]): e.append('register A: %s' % ck.writes)
+        if not present and ck.writes: e.append('register A written with no clock: %s' % ck.writes)
+        if s != 'stop': e.append('ended %s' % s)
+        report('SPLASH %s: the screens in order, 2 s / 0.3 s / 2 s / 3 s (%.2f s in all)' % (label, fr[-1][0] - fr[0][0]), e)
+        if present:
+            g = None
+            for tm, L, _ in fr:
+                if L[4].strip() == 'GAMES:' and L[19].strip() == 'and more...': g = L
+            if g:
+                print('    The GAMES screen, at its fullest:')
+                print('\n'.join('    %2d|%s' % (i + 1, l) for i, l in enumerate(g)))
+
+    e = []
+    s, ck, data, ts, b = run(cf, base, True, esc_at=int(5 * CPS))
+    fr, final = frames(data, ts)
+    if any(final.lines()) or ck.writes[-1:] != [0x20] or s != 'stop': e.append('Esc: %r %s %s' % (final.lines()[:6], ck.writes, s))
+    if fr[-1][0] - fr[0][0] > 5.1: e.append('Esc at 5 s: ended at %.2f s' % (fr[-1][0] - fr[0][0]))
+    report('Esc skips the rest: a clear screen at once, register A put back, the prompt', e)
+    e = []
+    s, ck, data, ts, b = run(cf, base, True, esc_at=int(5 * CPS), key=0x18)
+    fr, final = frames(data, ts)
+    if any(final.lines()) or ck.writes[-1:] != [0x20] or s != 'stop' or fr[-1][0] - fr[0][0] > 5.1:
+        e.append('Ctrl-X: %r %s %s %.2f s' % (final.lines()[:6], ck.writes, s, fr[-1][0] - fr[0][0]))
+    s, ck, data, ts, b = run(cf, base, True, esc_at=int(80 * CPS), cmd='SPLASH -l', key=0x18)
+    fr, final = frames(data, ts)
+    welc = [tm for tm, L, d in fr if WELCOME in d]
+    gaps = [round(b2 - a2, 2) for a2, b2 in zip(welc, welc[1:])]
+    if len(welc) != 3 or any(abs(g - 30.95) > 0.05 for g in gaps): e.append('-l: welcomes at %s (gaps %s)' % (welc, gaps))
+    if any(final.lines()) or ck.writes[-1:] != [0x20] or s != 'stop': e.append('-l end: %r %s %s' % (final.lines()[:6], ck.writes, s))
+    if v: print('-l welcomes at', welc, 'gaps', gaps)
+    for c in ('SPLASH -x', 'SPLASH -l 2', 'SPLASH x'):
+        s, ck, data, ts, b = run(cf, base, True, cmd=c)
+        if 'Usage: SPLASH [-l]' not in data or ck.writes: e.append('%s: %r %s' % (c, data[:80], ck.writes))
+    report('Ctrl-X stops it; -l goes round again every 30.95 s until Ctrl-X; usage for anything else', e)
+    print('\nSPLASH: %s' % ('ALL PASS' if ok else 'FAIL'))
+    return ok
+
+
+if __name__ == '__main__':
+    sys.exit(0 if main() else 1)

@@ -45,7 +45,7 @@ WHERE THINGS ARE ON THE CARD
   /MUSIC        tunes for PLAY
   /MAN          user manuals: TYPE /MAN/LTPLAN.MAN (NANO, TODO, CONTACTS ...)
   /BIBLE        the verses MEMVERSE picks from
-  /DOCS         CHRISTMS.TXT: Dickens' A Christmas Carol, Stave 1 - try LTWRITER or NANO
+  /DOCS         CHRISTMS.TXT: Dickens' A Christmas Carol, Stave 1 - try STWRITER or NANO
   /TRASH        what DELETE moved there (EMPTY empties it)
 
 A name typed alone is looked for in the folder you are in, then in /BIN
@@ -75,7 +75,7 @@ OFFICE
              its files are plain text; reads and writes CSV
   CSV2CLC    makes a CSV file from a PC or Mac spreadsheet into a sheet
   LW2        Lite-Writer 2, a full-screen word processor (STELLAR)
-  LTWRITER   Lite-Writer 3, for documents longer than memory
+  STWRITER   Lite-Writer 3, for documents longer than memory
   NANO       a small full-screen editor in 1802 code
   CONTACTS   an address book
   TODO       a to-do list: due dates, urgent ones first, overdue shown

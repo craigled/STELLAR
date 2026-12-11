@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var V = '244';                                    // the ?v= the card is fetched with
+  var V = '245';                                    // the ?v= the card is fetched with
   var KEY = null;                                   // what saved changes are kept under: this card's fingerprint
   var ELF2K = 170000;                               // 1802 instructions a second on Craig's 3 MHz Elf2K
   var CPS = 375000;                                 // its machine cycles a second (3 MHz / 8)
@@ -25,8 +25,9 @@
     ['TEST', 'a script: a name alone finds TEST.SH'],
     ['DEMO you', 'DEMO.SH: functions, loops, case, $( )'],
     ['SH -x TEST', 'each line shown as it runs'],
+    ['SPLASH', 'the Stellar LTOS welcome screen: each group of programs in turn, the names dropping in (about 30 s; SPLASH -l goes round and round until Esc or Ctrl-X)'],
     ['CAL', 'a calendar, as Unix cal lays it out: this month, today reversed; CAL 2026 a year; CAL 9 1752 the month with 11 days gone'],
-    ['LTWRITER DOCS/CHRISTMS.TXT', 'Lite-Writer 3: A Christmas Carol (Stave 1, 36 KB), a part at a time (Ctrl-N, Ctrl-P)'],
+    ['STWRITER DOCS/CHRISTMS.TXT', 'Lite-Writer 3: A Christmas Carol (Stave 1, 36 KB), a part at a time (Ctrl-N, Ctrl-P)'],
     ['NANO DOCS/CHRISTMS.TXT', 'NANO: a small editor in 1802 code - Dickens\' long paragraphs wrapped, Shift+arrow selects (Ctrl-G: every key)'],
     ['LTCALC DOCS/BUDGET', 'LTCALC: a small spreadsheet in 1802 code; change a number and watch the totals'],
     ['PLAY -s 3 /MUSIC/ODE', 'music on Q: press Sound first - it sets the clock to Elf2K (-s 3: this Elf2K runs at 3 MHz). Also TWINKLE, GRACE, CHIMES; HELP PLAY'],
@@ -47,7 +48,7 @@
     ['TIMER', 'a countdown: answer 0, 0, 10 and B for a big clock (choose Sound to hear the alarm at the end; Esc stops it). Written in C: TYPE /SRC/TIMER.C'],
     ['TODO Buy stamps', 'a to-do list: add a few (TODO -u -t +2 Ring the bank: urgent, due in 2 days), TODO -l lists them, TODO -l week (or today, tomorrow, nextweek, month, overdue, +7, a date or two) what is due then; TODO alone shows the list on the screen (Space ticks one done, A adds, F shows what is due when, Esc saves)'],
     ['LTPLAN', 'a planner: the overview of five example projects with progress bars (Enter opens one; L shows its timeline, R on the overview a report); LTPLAN -c XMAS draws the timeline as text; each project\'s ready tasks go into TODO (Y on the overview syncs), and HELP LTPLAN tells the rest'],
-    ['DIR /MAN', 'the user manuals: LTPLAN, TODO, CONTACTS, NANO, LTCALC, LTWRITER, EROFF, DEROFF; TYPE /MAN/NANO.MAN reads one a screen at a time (Q stops)'],
+    ['DIR /MAN', 'the user manuals: LTPLAN, TODO, CONTACTS, NANO, LTCALC, STWRITER, EROFF, DEROFF; TYPE /MAN/NANO.MAN reads one a screen at a time (Q stops)'],
     ['CONTACTS', 'an address book: it asks NAME, ADDRESS ... NOTE; then CONTACTS london finds it (-e edits, -d deletes)'],
     ['CD /SRC', 'the Tiny Stellar C examples: DIR to see them, then SC FIRST and FIRST; try SC OXO and OXO (noughts and crosses), GLIDER, BUBBLE, PIDIGITS, MOONLAND (each .SC compiled on the 1802; HELP SCLANG: the language)'],
     ['SC PRIMES', 'Tiny Stellar C, compiled on the 1802: PRIMES.SC made into PRIMES.STL; then type PRIMES (TYPE PRIMES.SC: the program)'],

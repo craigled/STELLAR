@@ -790,9 +790,9 @@ new file. LW2 alone starts a new document here: its first ^W asks for a
 name. Inside Lite-Writer: ^G help, ^W writes the file to the card, ^X
 leaves (it offers to write first). Under LTOS there are no slots (^S, ^L):
 they are only for Lite-Writer run on its own, with no card. Longer
-documents: LTWRITER.
-@LTWRITER Lite-Writer 3, for documents longer than memory
-Usage:  LTWRITER [NAME.TXT]  (or STELLAR LTWRITER [NAME.TXT])
+documents: STWRITER.
+@STWRITER Lite-Writer 3, for documents longer than memory
+Usage:  STWRITER [NAME.TXT]  (or STELLAR STWRITER [NAME.TXT])
 
 Lite-Writer 2's editor for documents up to 60,000 bytes: a part of the
 document is in memory, the rest stays on the card. Moving past a part's
@@ -805,8 +805,8 @@ A line longer than 72 characters (a paragraph from a PC/Mac/Linux) is shown
 wrapped; the file keeps it one line. Line numbers count the rows on the
 screen.
 
-  LTWRITER BOOK.TXT
-  LTWRITER                    a new document, named at the first ^W
+  STWRITER BOOK.TXT
+  STWRITER                    a new document, named at the first ^W
 @NANO A small full-screen editor (in 1802 code)
 Usage:  NANO [name]          (no name: it asks, Enter: the last file opened)
 
@@ -1092,6 +1092,14 @@ Esc stops it early ($? is then 1).
 
   SLEEP 5
   SLEEP 0.25
+@SPLASH The Stellar LTOS welcome screen
+Usage:  SPLASH        once (about 30 seconds)
+        SPLASH -l     round and round, until Esc or Ctrl-X
+
+Shows the welcome, then each group of programs in turn (programming,
+office, games, music, system, hobby), the names dropping in one a line.
+Esc, Ctrl-X or Ctrl-C stops it. Timed by the clock card's DS12887, like
+SLEEP (without a clock, a loop timed for 1.79 MHz).
 @GETSTR Read a line typed, into a file or a variable
 Usage:  GETSTR [-p "prompt"] [file]
 

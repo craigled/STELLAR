@@ -52,27 +52,27 @@
   },
   {
    "path": "/HELP.TXT",
-   "size": 5182,
-   "sha": "a296fc42109fbce5df5420baa0ec485aa371d9522c048ea7756ae5333a7cbc84",
+   "size": 5228,
+   "sha": "0102f8cfb040bb4cceb9acc5173332863a311d627de29f0624231508dc47d78f",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/a296fc42109fbce5df5420ba.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/0102f8cfb040bb4cceb9acc5.gz",
+   "since": "2026-12-11 22:29"
   },
   {
    "path": "/ABOUT.TXT",
    "size": 8723,
-   "sha": "0bcb4480534e3ee2410bc8921d4f4bf99552d89e688e6e8071bad98dfec67f0c",
+   "sha": "823e4f1cc06e8c8a4d3acd6f97e4370b96b43f9c4441dd36dd50c01308394c4d",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/0bcb4480534e3ee2410bc892.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/823e4f1cc06e8c8a4d3acd6f.gz",
+   "since": "2026-12-11 22:29"
   },
   {
    "path": "/BIN/DIR.PRG",
@@ -208,15 +208,15 @@
   },
   {
    "path": "/BIN/STELLAR.PRG",
-   "size": 3333,
-   "sha": "b8e9ed5e877c19a1255b01c056f0c055817171bc35fc75a87c0cc5f8c63d38f6",
+   "size": 3328,
+   "sha": "b675b028ad6ae430af4f44cacb0ca3eb069728cb495a8f45752cedfdfc162fd9",
    "kind": "system",
    "group": "Programs",
    "what": "Start STELLAR, with apps from the card",
    "minmb": 0,
    "protect": false,
-   "obj": "o/b8e9ed5e877c19a1255b01c0.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/b675b028ad6ae430af4f44ca.gz",
+   "since": "2026-12-11 22:29"
   },
   {
    "path": "/BIN/APPS.PRG",
@@ -1359,6 +1359,18 @@
    "since": "1980-01-01 00:00"
   },
   {
+   "path": "/BIN/SYSTEM/SPLASH.PRG",
+   "size": 1270,
+   "sha": "61a2f80a26393ef130b72b6c7ea7828893f9b85507a17b1a8dee23b599ab8ce2",
+   "kind": "system",
+   "group": "System",
+   "what": "The Stellar LTOS welcome screen",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/61a2f80a26393ef130b72b6c.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
    "path": "/HELP.HLP",
    "size": 12649,
    "sha": "00a3e937cee6cd1fdfa43ae10c56b76611870fdc24f3e28f95b42e1bd1d23af0",
@@ -1397,26 +1409,26 @@
   {
    "path": "/HELP4.HLP",
    "size": 12692,
-   "sha": "513982d84976520c4bcff62c017a43c4923a931b82c1d747d2a1b1bf61eb33b8",
+   "sha": "88ba8589b9e8f2654c904b1105a6e511fd21c1131099bda990fabb7f2f33a1e2",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/513982d84976520c4bcff62c.gz",
-   "since": "2026-12-11 08:27"
+   "obj": "o/88ba8589b9e8f2654c904b11.gz",
+   "since": "2026-12-11 22:29"
   },
   {
    "path": "/HELP5.HLP",
-   "size": 10473,
-   "sha": "da560f36b8ad79c68c8708031bfa479980693fb9926a9ae1b78ebe78d514c3fd",
+   "size": 10885,
+   "sha": "e5e54478c1f15b060155d0c18635df9494858098a3198f70c2ad8cd510c94072",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/da560f36b8ad79c68c870803.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/e5e54478c1f15b060155d0c1.gz",
+   "since": "2026-12-11 22:29"
   },
   {
    "path": "/MUSIC/BIRTHDAY.MUS",
@@ -1817,14 +1829,14 @@
   {
    "path": "/MAN/EROFF.MAN",
    "size": 7643,
-   "sha": "a45d7e4f968c5e1e3a9ac1303cbaf5ae63a945f81a59ac1af58b61c83f38b48d",
+   "sha": "830c97f01495cdb8477e37f901358adcb3070f9ce35205afb2f9ca87f299804d",
    "kind": "system",
    "group": "Manuals",
    "what": "Format text into pages (a small nroff, with -ms's best bits)",
    "minmb": 0,
    "protect": true,
-   "obj": "o/a45d7e4f968c5e1e3a9ac130.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/830c97f01495cdb8477e37f9.gz",
+   "since": "2026-12-11 22:29"
   },
   {
    "path": "/MAN/LTCALC.MAN",
@@ -1860,18 +1872,6 @@
    "minmb": 0,
    "protect": true,
    "obj": "o/262fcc08a8f2a8543f376b73.gz",
-   "since": "1980-01-01 00:00"
-  },
-  {
-   "path": "/MAN/LTWRITER.MAN",
-   "size": 6003,
-   "sha": "48d3a48d3fb11102db9b94a9677e49c41cfa7c15a94f0694d450d7754b26aac2",
-   "kind": "system",
-   "group": "Manuals",
-   "what": "Lite-Writer 3, for documents longer than memory",
-   "minmb": 0,
-   "protect": true,
-   "obj": "o/48d3a48d3fb11102db9b94a9.gz",
    "since": "1980-01-01 00:00"
   },
   {
@@ -1920,6 +1920,18 @@
    "minmb": 0,
    "protect": true,
    "obj": "o/e96947051a1277b03c2c7ec5.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/MAN/STWRITER.MAN",
+   "size": 6003,
+   "sha": "946f460ada153a826fd343c740e02b05e3592bdbebd9763fa31111b8fe514131",
+   "kind": "system",
+   "group": "Manuals",
+   "what": "Lite-Writer 3, for documents longer than memory",
+   "minmb": 0,
+   "protect": true,
+   "obj": "o/946f460ada153a826fd343c7.gz",
    "since": "1980-01-01 00:00"
   },
   {
@@ -2349,18 +2361,6 @@
    "since": "1980-01-01 00:00"
   },
   {
-   "path": "/BIN/OFFICE/LTWRITER.STL",
-   "size": 14336,
-   "sha": "b6f0602be8c1b0a575417ca2dab5ac535f6dc5a556a52c8a65cc3717e9493592",
-   "kind": "app",
-   "group": "Office",
-   "what": "Lite-Writer 3, for documents longer than memory",
-   "minmb": 0,
-   "protect": false,
-   "obj": "o/b6f0602be8c1b0a575417ca2.gz",
-   "since": "1980-01-01 00:00"
-  },
-  {
    "path": "/BIN/OFFICE/LW2.STL",
    "size": 12800,
    "sha": "a354b3bbc4a0c3ea414431ef4f04b3e4a3e95808c1d629ab3e21c791c35301c6",
@@ -2649,6 +2649,18 @@
    "since": "1980-01-01 00:00"
   },
   {
+   "path": "/BIN/OFFICE/STWRITER.STL",
+   "size": 14336,
+   "sha": "01864595c3c9ec4965ef6fd37a3937a15636c13c5a03cf09bc7b3f25371916a1",
+   "kind": "app",
+   "group": "Office",
+   "what": "Lite-Writer 3, for documents longer than memory",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/01864595c3c9ec4965ef6fd3.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
    "path": "/BIN/GAMES/TICTAC.STL",
    "size": 5120,
    "sha": "de31da5c27b2c5bf7bd74941b0c736fac127b04ba48d7af51df7615c4608b6c7",
@@ -2784,7 +2796,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-11 08:27",
+ "made": "2026-12-11 22:29",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH"

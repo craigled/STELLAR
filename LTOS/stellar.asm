@@ -225,14 +225,12 @@ AE0:    LDA     RC
         LDI     0
         STR     RD
         LBR     AR4
-AN0:    LOAD    RD, NAPPS       ; LW2 (or LTWRITER) alone, no document: HASDOC = 2 - a new one here, named at its first ^W
+AN0:    LOAD    RD, NAPPS       ; LW2 (or STWRITER) alone, no document: HASDOC = 2 - a new one here, named at its first ^W
         LDN     RD
         XRI     1
         LBNZ    AE1
-        LOAD    RD, APPN        ; (STELLAR.PRG is full: LW2 or LTW is enough to know them by)
-        LDA     RD
-        XRI     'L'
-        LBNZ    AE1
+        LOAD    RD, APPN        ; (STELLAR.PRG is full: ?W2 or ?TW is enough to know LW2 and STWRITER by)
+        INC     RD
         LDA     RD
         XRI     'W'
         LBNZ    AN1B
