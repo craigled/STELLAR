@@ -556,15 +556,15 @@
   },
   {
    "path": "/BIN/SORT.PRG",
-   "size": 1387,
-   "sha": "365dbca95c56c6d16a8cb572f0988f90048cd0eafb142a7436dad4ac0260da70",
+   "size": 1393,
+   "sha": "f0d32c643f4b67ca5bb32681d39f0a7242f81be37272ef79b8c451b8621d71a2",
    "kind": "system",
    "group": "Programs",
    "what": "Put a file's lines in order",
    "minmb": 0,
    "protect": false,
-   "obj": "o/365dbca95c56c6d16a8cb572.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/f0d32c643f4b67ca5bb32681.gz",
+   "since": "2026-12-11 08:27"
   },
   {
    "path": "/BIN/UNIQ.PRG",
@@ -616,27 +616,27 @@
   },
   {
    "path": "/BIN/OFFICE/NANO.PRG",
-   "size": 7429,
-   "sha": "7e8ee3ab6541a153ee67b1060b3b51ba6db2528b79cda4b6388d4374b9d77878",
+   "size": 8214,
+   "sha": "e2b5e4cd72e6c06575a8e53ab9d417b82c1639e3f4f8ad918993a6bf6ba49401",
    "kind": "system",
    "group": "Office",
    "what": "A small full-screen editor (in 1802 code)",
    "minmb": 0,
    "protect": false,
-   "obj": "o/7e8ee3ab6541a153ee67b106.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/e2b5e4cd72e6c06575a8e53a.gz",
+   "since": "2026-12-11 08:27"
   },
   {
    "path": "/LIB/NANO.OVL",
-   "size": 2499,
-   "sha": "487d05ca3ba0764122ca36170e4d4213c4fa93b0f8fb6d447cfe8723ccf6ff89",
+   "size": 2545,
+   "sha": "60ae7d0e5a1c052a35d3698d5a1e8c5a10246a98468da16c25d074474c0bf7fa",
    "kind": "system",
    "group": "Libraries",
    "what": "A small full-screen editor (in 1802 code)",
    "minmb": 0,
    "protect": false,
-   "obj": "o/487d05ca3ba0764122ca3617.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/60ae7d0e5a1c052a35d3698d.gz",
+   "since": "2026-12-11 08:27"
   },
   {
    "path": "/BIN/GETSTR.PRG",
@@ -1396,15 +1396,15 @@
   },
   {
    "path": "/HELP4.HLP",
-   "size": 12594,
-   "sha": "b9d01ae402a1958a98497c64218bd152d35339343d1f29bcc1d42f0c293f4397",
+   "size": 12692,
+   "sha": "513982d84976520c4bcff62c017a43c4923a931b82c1d747d2a1b1bf61eb33b8",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/b9d01ae402a1958a98497c64.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/513982d84976520c4bcff62c.gz",
+   "since": "2026-12-11 08:27"
   },
   {
    "path": "/HELP5.HLP",
@@ -1876,15 +1876,15 @@
   },
   {
    "path": "/MAN/NANO.MAN",
-   "size": 5484,
-   "sha": "f404ed0890b97c20c0b0f7f48551bf46179efa6f14124a02cc21c7f22ef4b324",
+   "size": 6806,
+   "sha": "ff5b3652afa8fd67b46061e37808e803302af0d6bd0b6dd34a502ebca5dd8fa5",
    "kind": "system",
    "group": "Manuals",
    "what": "A small full-screen editor (in 1802 code)",
    "minmb": 0,
    "protect": true,
-   "obj": "o/f404ed0890b97c20c0b0f7f4.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/ff5b3652afa8fd67b46061e3.gz",
+   "since": "2026-12-11 08:27"
   },
   {
    "path": "/MAN/RCBASIC.MAN",
@@ -2784,7 +2784,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-10 17:06",
+ "made": "2026-12-11 08:27",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH"
