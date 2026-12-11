@@ -107,7 +107,8 @@ def main():
     if P2.session_out(t, 'PWD\r').strip() != '/': e.append('PWD at the root: %r' % P2.session_out(t, 'PWD\r'))
     i = t.index('LTOS /DOCS/OLD> PWD')
     if '/DOCS/OLD' not in t[i + 19:i + 40]: e.append('PWD in /DOCS/OLD: %r' % t[i:i + 60])
-    if 'Too big to sort' not in P2.session_out(t, 'SORT BIG.TXT\r'): e.append('SORT BIG.TXT: %r' % P2.session_out(t, 'SORT BIG.TXT\r'))
+    o = P2.session_out(t, 'SORT BIG.TXT\r')             # the message once, then the prompt: no lines sorted
+    if o.count('Too big to sort') != 1 or 'line number' in o: e.append('SORT BIG.TXT: %r' % o[:300])
     if 'SORT [-r]' not in P2.session_out(t, 'SORT\r'): e.append('SORT alone: %r' % P2.session_out(t, 'SORT\r'))
     if 'UNIQ [-c]' not in P2.session_out(t, 'UNIQ -x A.TXT\r'): e.append('UNIQ -x: %r' % P2.session_out(t, 'UNIQ -x A.TXT\r'))
     print('PWD (root, /DOCS/OLD); SORT of a %d-byte file says it is too big; the usage lines: %s'

@@ -237,7 +237,8 @@ def prg(name):
         assert syms['OVLEND'] <= 0x7C00, 'NANO.OVL\'s second half passes $7BFF ($%04X)' % syms['OVLEND']
         mem = {a: v for a, v in mem.items() if a < 0x6900}      # (NANO.OVL: enano_ovl())
         assert lo == 0x3000 and syms['ENDA'] <= 0x3300, 'NANO.PRG: its first part runs into the note ($%04X)' % syms['ENDA']
-        assert syms['CODEB'] == 0x3400 and syms['PEND'] <= syms['ATTORG'], 'NANO.PRG runs into ATTACH.PRG ($%04X)' % syms['PEND']
+        assert syms['CODEB'] == 0x3400 and syms['RESEND'] <= syms['ATTORG'], 'NANO.PRG runs into ATTACH.PRG ($%04X)' % syms['RESEND']
+        assert syms['PEND'] <= syms['CFGP'], 'NANO.PRG: its start-up code runs into its NANO.CFG bytes ($%04X)' % syms['PEND']
         assert syms['NOTE'] + syms['V_VEND'] <= syms['NAMEZ'], 'NANO.PRG: its variables run into NAMEZ'
     if name == 'cron':                                          # its code below its table (TAB, $5000)
         assert syms['PEND'] <= syms['TAB'], 'CRON.PRG runs into its table ($%04X)' % syms['PEND']

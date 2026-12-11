@@ -17,6 +17,7 @@ Contents
   8. Long files
   9. Limits and messages
  10. All the keys
+ 11. Settings: /CFG/NANO.CFG
 
 
 1. A FIRST LOOK
@@ -25,8 +26,10 @@ Contents
   NANO NOTES.TXT
 
 opens NOTES.TXT, or starts it if there is none. NANO alone asks for a
-name. Type, move with the arrows, then press ^O to write the file and ^X to
-leave. ^G shows every key at any time.
+name, and shows the last file you opened: press Enter to open it again
+(NANO keeps it in /CFG/NANO.CFG, as LAST=/DOCS/NOTES.TXT; no /CFG folder,
+nothing kept). Type, move with the arrows, then press ^O to write the file
+and ^X to leave. ^G shows every key at any time.
 
 ^ means hold Ctrl: ^O is Ctrl and O together. Alt-A means press Esc, then
 A (or hold Alt, if your terminal sends it).
@@ -163,5 +166,33 @@ The line numbers and ^_ count from the top of the whole file.
   ^D Del    delete at the cursor    Bksp      delete before it
   ^^ Alt-A  mark here               Alt-6     copy the marked text
   Tab       to the next 4th column  ^G        every key, on the screen
+            (TAB=n in NANO.CFG: nth)
 
 Arrows, Home, End, PgUp, PgDn and Delete work as their keys say.
+
+
+11. SETTINGS: /CFG/NANO.CFG
+---------------------------
+
+NANO keeps its settings in /CFG/NANO.CFG, a short text file you can TYPE
+or edit with NANO itself. One setting a line, in capitals:
+
+  LAST=/DOCS/NOTES.TXT   the file you opened last (NANO writes this one)
+  TAB=4                  Tab goes to the next column that is a multiple
+                         of 1, 2, 4 or 8 (none: 4)
+  INDENT=1               Enter starts the new line with as many spaces
+                         as the line before it has (none: no spaces)
+  LINES=CRLF             files are written with CR LF line ends, as on a
+                         PC (none, or LINES=LF: LF, as before)
+
+For example, to type Tiny C with 2-space indents:
+
+  TAB=2
+  INDENT=1
+
+NANO reads the file when it starts, so a change counts from the next NANO.
+A line it does not know is left as it is. With no /CFG folder, NANO keeps
+nothing and works as before (the LTOS install makes the folder).
+
+LINES=CRLF and long files: only the parts NANO writes get CR LF; a part
+you did not change stays as it was on the card.

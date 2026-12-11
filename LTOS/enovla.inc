@@ -803,4 +803,5 @@ CI3:    GHI     R7              ; + T1 + T2
         PLO     RB
         LBR     ADDRB
 
+        INCL    "ensetb.inc"
 OVLAE:

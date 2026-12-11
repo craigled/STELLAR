@@ -183,26 +183,17 @@ VZ:     LDI     0
         LOAD    RD, FINDB
         LDI     0
         STR     RD
+        SEP     R4              ; /CFG/NANO.CFG: the last file (encfg.inc)
+        DW      CFGRD
         SEP     R4
         DW      K_SKIPSP
         LDN     RF
         BNZ     ST1
-        SEP     R4              ; no name: asked for
-        DW      K_PIN
-        DB      'File name: ',0
-        LOAD    RF, INB
-        LOAD    RC, INMAX
-        SEP     R4
-        DW      F_INPUTL
-        LBDF    K_MAIN
-        SEP     R4
-        DW      K_PCRLF
-        LOAD    RF, INB
-        SEP     R4
-        DW      K_SKIPSP
-        LDN     RF
-        LBZ     K_MAIN
-ST1:    LOAD    RD, NOTE + V_DOCNM
+        SEP     R4              ; no name: asked for (Enter: the last file)
+        DW      ASKNM
+ST1:    SEP     R4              ; the name as given, for NANO.CFG
+        DW      KEEPNM
+        LOAD    RD, NOTE + V_DOCNM
         SEP     R4              ; a path: the name, WDIR its folder
         DW      K_PARSE
         LBDF    BADNM
@@ -215,6 +206,8 @@ ST2:    LDA     RD              ; no wildcards
         DEC     RC
         GLO     RC
         BNZ     ST2
+        SEP     R4              ; NANO.CFG: this file the last one (encfg.inc)
+        DW      CFGWR
 ST3:    LOAD    RD, KS_WDIR     ; MYDIR = WDIR
         LOAD    RC, NOTE + V_MYDIR
         LDA     RD
@@ -499,17 +492,17 @@ PW8:    GHI     R8
         PHI     R7
         GLO     R8
         PLO     R7
-        BR      PW
+        LBR     PW
 PW9:    GHI     R9
         PHI     R7
         GLO     R9
         PLO     R7
-        BR      PW
+        LBR     PW
 PWB:    GHI     RB
         PHI     R7
         GLO     RB
         PLO     R7
-        BR      PW
+        LBR     PW
 ; SETRD: RDF |= D
 SETRD:  PLO     RF
         SEP     R4
@@ -590,6 +583,7 @@ ADDRB:  GLO     RB
         ADC
         PHI     R7
         SEP     R5
+        INCL    "enset1.inc"
 ENDA:
         ORG     CODEB
 ; ---- the start's troubles
@@ -1329,14 +1323,14 @@ AX2:    LDI     1
 HCHAR:  SEP     R4
         DW      INS1
         LBR     LOOP
-HENTER: LDI     0AH
+HENTER: LDI     0AH             ; (INDENT=1: LBR AIND here - encfg.inc)
         BR      HCHAR
-HTAB:   SEP     R4              ; spaces to the next column that is a multiple of 4
+HTAB:   SEP     R4              ; spaces to the next column that is a multiple of 4 (TAB=n: of n)
         DW      GW
         DB      V_COL
         GLO     R7
-        ANI     3
-        SDI     4
+HTANI:  ANI     3               ; (TAB=n: n - 1 here, n below - encfg.inc)
+HTSDI:  SDI     4
         SEP     R4
         DW      PB
         DB      V_PGC
@@ -2938,7 +2932,7 @@ WB:     SEP     R4
         DW      PW
         DB      V_NREM          ; the rest's length
         SEP     R4
-        DW      GLEN
+WBL1:   DW      GLEN            ; (LINES=CRLF: CLEN - encfg.inc puts it here)
         GHI     R7
         PHI     RC
         GLO     R7
@@ -2996,7 +2990,7 @@ WBF:    SEP     R4
         DB      V_CNT
         LOAD    R8, TS
         SEP     R4
-        DW      FPUT
+WBP1:   DW      FPUT            ; (LINES=CRLF: FPUTC)
         LBDF    FP9
         SEP     R4              ; [GH, TEND)
         DW      GW8
@@ -3010,7 +3004,7 @@ WBF:    SEP     R4
         DW      PW
         DB      V_CNT
         SEP     R4
-        DW      FPUT
+WBP2:   DW      FPUT            ; (LINES=CRLF: FPUTC)
         LBDF    FP9
         SEP     R4
         DW      GW
@@ -3035,7 +3029,7 @@ WBE:    SEP     R4
         DW      MOVV
         DB      V_LNEW, V_FLEN
         SEP     R4
-        DW      GLEN
+WBL2:   DW      GLEN            ; (LINES=CRLF: CLEN)
         SEP     R4
         DW      PW
         DB      V_WCARD
@@ -3043,7 +3037,7 @@ WBE:    SEP     R4
 ; XSAVE: the document written: this part in its place (the rest moved on the card as it grew or shrank),
 ;   the FAT chain, the entry. DF = 1: no (XERR: 3 the card failed, 4 the file is full).
 XSAVE:  SEP     R4              ; LNEW = FLEN - WCARD + the length
-        DW      GLEN
+XSL1:   DW      GLEN            ; (LINES=CRLF: CLEN)
         GHI     R7
         PHI     RC
         GLO     R7
@@ -3789,6 +3783,7 @@ CL3:    GHI     RB
         DB      V_LOFF
         LBR     CL1
         INCL    "enmain.inc"
+        INCL    "encfg.inc"
 PEND:
         INCL    "enovla.inc"
         INCL    "enovlb.inc"

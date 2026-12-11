@@ -135,13 +135,19 @@ OLD:    SEP     R4
         DW      K_PIN
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
         SEP     R5
+KBIG:   SEX     R2              ; no room, in KEEP: KEEP's return dropped (R6 popped, as KRET does),
+        IRX                     ;   so BIG's return goes back to the prompt, not to the reading loop
+        LDXA
+        PLO     R6
+        LDX
+        PHI     R6
 BIG:    SEP     R4
         DW      K_PIN
         DB      'Too big to sort: about 13 KB of lines at most.',0DH,0AH,0
         LBR     ERR1
 
 ; KEEP: CUR (LEN characters) onto the heap, 0-ended, and its address below the others; LEN = 0. RF, RC kept.
-;       No room: BIG (and back to the prompt).
+;       No room: KBIG (KEEP's return dropped), BIG, and back to the prompt.
 KEEP:   LOAD    RD, LEN         ; KLEN = LEN; LEN = 0
         LDN     RD
         PLO     RA
@@ -178,13 +184,13 @@ KEEP:   LOAD    RD, LEN         ; KLEN = LEN; LEN = 0
         STR     R2
         GHI     RA
         SD                      ; PTRB.1 - RA.1
-        LBNF    BIG
+        LBNF    KBIG
         LBNZ    KP1
         LDN     RD
         STR     R2
         GLO     RA
         SD
-        LBNF    BIG
+        LBNF    KBIG
 KP1:    LOAD    RD, PTRB        ; PTRB - 2: RB (the line's address) there
         INC     RD
         LDN     RD

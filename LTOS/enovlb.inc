@@ -827,5 +827,6 @@ PGL:    DS      2               ; GL as the last FIXUP left it
 SELA:   DS      2               ; the mark's ends, the smaller first (SELA, SELB: in this order)
 SELB:   DS      2
 LROWS:  DS      NROWS           ; the rows each line on the screen takes (NLV of them valid, from the top)
+        INCL    "enseta.inc"
 OVLEND:
 

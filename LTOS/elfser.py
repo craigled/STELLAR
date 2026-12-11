@@ -222,6 +222,7 @@ def main():
         cmd('MKDIR /SRC')                              # the Stellar C examples (SYSRX puts each .SC there)
         cmd('MKDIR /BASIC')                            # RCBASIC's games (SYSRX puts each .BAS and .BTX there)
         cmd('MKDIR /MAN')                              # the user manuals (SYSRX puts each .MAN there)
+        cmd('MKDIR /CFG')                              # the apps' settings (NANO.CFG: the last file NANO opened)
         xsys.t0 = time.time()
         rx = pak_file(data, b'SYSRX   PRG')            # this bundle's SYSRX first, as /SYSRX.PRG: a card's older SYSRX
         if rx and xcommand(fd, 'XFER -R /SYSRX.PRG', yes=True):    #  would not know where newer kinds of file go

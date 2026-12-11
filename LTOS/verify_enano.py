@@ -40,13 +40,15 @@ def main():
     def chosen(k): return not only or k in only
     def clean(t): return re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', ' ', t)
 
-    def session(files, steps, mb=16, cap=8_000_000_000):
+    def session(files, steps, mb=16, cap=int(os.environ.get("ENCAP", 8_000_000_000))):
         """The card with these files in the root; steps: [(text to wait for, keys)], from the LTOS> prompt; then
         MON. -> the end, the screen's text, fsck's code, the files the Mac reads."""
         n = mb * 2048
         cf, e2k, st = P1.installed_full(mem, n)
-        def put(m):
-            for nm, d in files.items(): open(os.path.join(m, nm), 'wb').write(d)
+        def put(m):                                             # ('DOCS/A.TXT': in a folder; 'CFG/': a folder)
+            for nm, d in files.items():
+                os.makedirs(os.path.dirname(os.path.join(m, nm)), exist_ok=True)
+                if not nm.endswith('/'): open(os.path.join(m, nm), 'wb').write(d)
         img, _ = P2.mac(V.image(cf, n), put)
         P1.load_image(cf, img)
         b = V.Elf2K(cf, keys=b'', later=list(steps) + [('LTOS> ', b'MON\r')]); b.rtc = P3.clock()
@@ -212,6 +214,45 @@ def main():
         if fl.get('Q.TXT') != b'X' + A: e.append('X, ^O: Q.TXT %r' % fl.get('Q.TXT'))
         report('curly quotes and dashes from the Mac shown as \' " - (not ???), the e-acute as before; ^X: the file as it '
                'was; X, ^O: saved in plain ASCII (the e-acute kept), fsck clean', e)
+
+    if chosen(9):
+        # ---- /CFG/NANO.CFG: the last file offered at "File name"; Enter opens it; written only on a change
+        st, t, rc, fl = session({'CFG/': b'', 'DOCS/A.TXT': b'alpha\n'}, [
+            ('LTOS> ', b'CD /DOCS\r'), ('/DOCS> ', b'NANO A.TXT\r'), ('NANO 1.1', b'\x18'),
+            ('/DOCS> ', b'CD /\r'), ('LTOS> ', b'NANO\r'), ('File name (Enter: /DOCS/A.TXT): ', b'\r'),
+            ('alpha', b'!\x0f'), ('bytes to A.TXT', b'\x18'),
+            ('LTOS> ', b'NANO NOTE.TXT\r'), ('NANO 1.1', b'Hi\x0f'), ('bytes to NOTE.TXT', b'\x18'),
+            ('LTOS> ', b'NANO\r'), ('File name (Enter: /NOTE.TXT): ', b'\x03')])
+        e = []
+        if st != 'stop' or rc: e.append('the end %s, fsck %d: %r' % (st, rc, t[-300:]))
+        if fl.get('DOCS/A.TXT') != b'!alpha\n': e.append('DOCS/A.TXT %r' % fl.get('DOCS/A.TXT'))
+        if fl.get('CFG/NANO.CFG') != b'LAST=/NOTE.TXT\n': e.append('CFG/NANO.CFG %r' % fl.get('CFG/NANO.CFG'))
+        st, t, rc, fl = session({'DOCS/A.TXT': b'alpha\n'}, [            # no /CFG: as before, nothing written
+            ('LTOS> ', b'NANO /DOCS/A.TXT\r'), ('NANO 1.1', b'\x18'), ('LTOS> ', b'NANO\r'), ('File name: ', b'\x03')])
+        if st != 'stop' or rc: e.append('no /CFG: the end %s, fsck %d: %r' % (st, rc, t[-300:]))
+        if any(k.startswith('CFG') for k in fl): e.append('no /CFG: %r' % sorted(fl))
+        report('NANO.CFG: NANO A.TXT in /DOCS, then NANO in the root offers /DOCS/A.TXT, Enter opens it; NANO NOTE.TXT '
+               'makes it LAST=/NOTE.TXT; no /CFG folder: "File name:" as before, nothing written; fsck clean', e)
+
+    if chosen(10):
+        # ---- NANO.CFG's settings: TAB=8, INDENT=1, LINES=CRLF (other lines kept when LAST= is written)
+        cfg = b'TAB=8\nINDENT=1\nLINES=CRLF\nLAST=/OLD.TXT\n'
+        big = b''.join(b'line %05d of a file in more than one part\n' % i for i in range(300))     # 12,900 bytes
+        st, t, rc, fl = session({'CFG/NANO.CFG': cfg, 'LF.TXT': b'one\ntwo\n', 'BIG.TXT': big}, [
+            ('LTOS> ', b'NANO T.TXT\r'), ('NANO 1.1', b'  x\ry\tz\x0f'), ('bytes to T.TXT', b'\x18'),
+            ('LTOS> ', b'NANO LF.TXT\r'), ('NANO 1.1', b'\x02!\x0f'), ('bytes to LF.TXT', b'\x18'),
+            ('LTOS> ', b'NANO BIG.TXT\r'), ('NANO 1.1', b'\x02X\x0f'), ('bytes to BIG.TXT', b'\x18')])
+        e = []
+        if st != 'stop' or rc: e.append('the end %s, fsck %d: %r' % (st, rc, t[-300:]))
+        if fl.get('T.TXT') != b'  x\r\n  y     z': e.append('T.TXT %r' % fl.get('T.TXT'))
+        if fl.get('LF.TXT') != b'one\r\ntwo\r\n!': e.append('LF.TXT %r' % fl.get('LF.TXT'))
+        b2 = fl.get('BIG.TXT') or b''
+        if b2.replace(b'\r\n', b'\n') != big + b'X' or b'\r\n' not in b2: e.append('BIG.TXT %d bytes: %r' % (len(b2), b2[-80:]))
+        if fl.get('CFG/NANO.CFG') != b'LAST=/BIG.TXT\nTAB=8\nINDENT=1\nLINES=CRLF\n':
+            e.append('CFG/NANO.CFG %r' % fl.get('CFG/NANO.CFG'))
+        report('NANO.CFG TAB=8 INDENT=1 LINES=CRLF: "  x" Enter "y" Tab "z": "  x" CR LF "  y     z"; LF.TXT written CR LF; '
+               'BIG.TXT (12,900 bytes, parts) ^B X ^O: the same text with CR LF where written, fsck clean; LAST= first, '
+               'the other lines kept', e)
 
     print('\nLTOS + NANO: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok

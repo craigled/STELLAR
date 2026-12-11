@@ -808,7 +808,7 @@ screen.
   LTWRITER BOOK.TXT
   LTWRITER                    a new document, named at the first ^W
 @NANO A small full-screen editor (in 1802 code)
-Usage:  NANO [name]          (no name: it asks for one)
+Usage:  NANO [name]          (no name: it asks, Enter: the last file opened)
 
 Type to put text in at the cursor. Files up to 60,000 bytes: about 5,600
 bytes of a long file are in memory at a time. Moving past a part's top or
@@ -827,6 +827,7 @@ Arrows, Home, End, PgUp, PgDn and Delete work too. A CR LF becomes LF.
 Selecting: ^^ or Alt-A (Esc, then a) marks a spot, or hold Shift with an
 arrow; the text from there to the cursor is shown highlighted. ^K cuts it,
 Alt-6 copies it, ^U pastes it; Esc drops the mark. NANO needs NANO.OVL.
+Settings in /CFG/NANO.CFG: TAB=n (2, 4, 8), INDENT=1, LINES=CRLF - NANO.MAN.
 
   NANO NOTES.TXT
   NANO DOCS/BOOK.TXT

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=242">
+<link rel="stylesheet" href="css/site.css?v=243">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,13 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">11 Dec</span><div><span class="k">new</span><strong>NANO remembers your last file, and has settings</strong>.
+      Type <code>NANO</code> alone and it asks <code>File name (Enter: /DOCS/NOTES.TXT):</code>, so Enter opens the file
+      you were working on. Settings go in <code>/CFG/NANO.CFG</code>, one a line: <code>TAB=2</code> (or 1, 4, 8) for
+      the Tab width, <code>INDENT=1</code> to start each new line under the one before, and <code>LINES=CRLF</code> to
+      write files with PC line ends. <code>HELP NANO</code> and <code>/MAN/NANO.MAN</code> say more.
+      Also fixed: SORT on a file too big to sort printed its message for every line left and then sorted part of it;
+      now it says so once and stops.</div></li>
     <li><span class="d">10 Dec</span><div><span class="k">tools</span><strong>LT-INSTALL: what your card could have, and you choose</strong>.
       <a href="ltos.html#ltinstall">LT-INSTALL</a> compares an LTOS card with the newest LTOS here and lists the updates,
       the new programs, the apps and the documents it could have. You pick what goes on, by number. It works with a real
@@ -396,6 +403,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=242"></script>
+<script src="js/nav.js?v=243"></script>
 </body>
 </html>
