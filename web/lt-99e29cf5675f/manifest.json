@@ -1396,27 +1396,27 @@
   },
   {
    "path": "/LIB/LTWRITE1.OVL",
-   "size": 1018,
-   "sha": "5b72de301a728398b3e91d3b02d7497382eff81c88feddd70d17b70ee1f2218a",
+   "size": 1023,
+   "sha": "32a9f93cf5722061b9c74180751f1ba874979f80809fd4d913cd7ac5d889f735",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/5b72de301a728398b3e91d3b.gz",
-   "since": "2026-12-12 16:11"
+   "obj": "o/32a9f93cf5722061b9c74180.gz",
+   "since": "2026-12-12 18:49"
   },
   {
    "path": "/LIB/LTWRITE2.OVL",
-   "size": 892,
-   "sha": "dc50b96fe83b36ab5333ddf581d8b78c124c7509efd12640c053175ea3fbfd03",
+   "size": 1022,
+   "sha": "5ec17b581eee9354b21ee26f6680dac7a9613f445343f322b13d0b0a977fa9fe",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/dc50b96fe83b36ab5333ddf5.gz",
-   "since": "2026-12-12 16:11"
+   "obj": "o/5ec17b581eee9354b21ee26f.gz",
+   "since": "2026-12-12 18:49"
   },
   {
    "path": "/LIB/LTWRITE3.OVL",
@@ -2951,7 +2951,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-12 16:11",
+ "made": "2026-12-12 18:49",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",
