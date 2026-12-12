@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var V = '245';                                    // the ?v= the card is fetched with
+  var V = '246';                                    // the ?v= the card is fetched with
   var KEY = null;                                   // what saved changes are kept under: this card's fingerprint
   var ELF2K = 170000;                               // 1802 instructions a second on Craig's 3 MHz Elf2K
   var CPS = 375000;                                 // its machine cycles a second (3 MHz / 8)
@@ -28,6 +28,8 @@
     ['SPLASH', 'the Stellar LTOS welcome screen: each group of programs in turn, the names dropping in (about 30 s; SPLASH -l goes round and round until Esc or Ctrl-X)'],
     ['CAL', 'a calendar, as Unix cal lays it out: this month, today reversed; CAL 2026 a year; CAL 9 1752 the month with 11 days gone'],
     ['STWRITER DOCS/CHRISTMS.TXT', 'Lite-Writer 3: A Christmas Carol (Stave 1, 36 KB), a part at a time (Ctrl-N, Ctrl-P)'],
+    ['LTWRITER DOCS/LETTER.TXT', 'LTWRITER: a word processor in 1802 code, built on NANO - outlines, undo, find and replace, Alt-S checks the spelling of a file in this folder, so CD DOCS and LTWRITER LETTER.TXT for that (Esc then a letter does what Alt does; Ctrl-G: every key)'],
+    ['SPELL DOCS/LETTER.TXT', 'SPELL: the words in a file that are not in its 45,000-word English list (SCOWL), each with the line it is first on'],
     ['NANO DOCS/CHRISTMS.TXT', 'NANO: a small editor in 1802 code - Dickens\' long paragraphs wrapped, Shift+arrow selects (Ctrl-G: every key)'],
     ['LTCALC DOCS/BUDGET', 'LTCALC: a small spreadsheet in 1802 code; change a number and watch the totals'],
     ['PLAY -s 3 /MUSIC/ODE', 'music on Q: press Sound first - it sets the clock to Elf2K (-s 3: this Elf2K runs at 3 MHz). Also TWINKLE, GRACE, CHIMES; HELP PLAY'],

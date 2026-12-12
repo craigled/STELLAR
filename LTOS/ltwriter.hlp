@@ -1,0 +1,23 @@
+ LTWRITER - every key            ^ is the Ctrl key;  Alt-x: Esc, then x
+ MOVING                            EDITING
+  Arrows      move about           Enter       new line (a list: next item)
+  ^P  ^N      up, down             Tab         tab (an item: a level down)
+  ^A  Home    line start           Shift-Tab   an item a level up
+  ^E  End     line end             ^H  BkSp    delete left
+  ^Y ^V PgUp PgDn  page up, down   ^D  Del     delete here
+  ^T  Alt-\   top of file          ^K          cut the line (again: + next)
+  ^B  Alt-/   end of file          ^U          paste
+  ^_          go to a line         ^Z  Alt-Z   undo, redo
+  Alt-M       set a bookmark 1-4   Alt-J       join the paragraph again
+  Alt-1..4    go to a bookmark     Alt-N       number the outline again
+ FILE                              Alt-D       type today's date
+  ^O ^S  ^X   write;  leave        MARKING (select)
+  ^W  ^F      find (Enter: again)  ^^  Alt-A   mark here (again: off)
+  ^R          find and replace     Shift+arrow mark and move
+  Alt-I       put a file in here   ^K          cut marked text
+  Alt-O       write marked text    Alt-6       copy marked text
+  Alt-P       print (EROFF; PRINT) PAGES
+  Alt-S       spelling (SPELL)     Alt-L       layout: centre, new page,
+  ^C  ^L      where am I; redraw               margins, header, page no.,
+  ^G          this help                        words
+ OUTLINES  1. a. i. A. I. and - * items          Press a key.

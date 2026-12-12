@@ -24,7 +24,11 @@ IDLE:   SEP     R4
         DW      GOTOL
         SEP     R4
         DW      TPIN
+        IF      LTW
+        DB      1BH,'[7m LTWRITER ',1BH,'[0m  ',0
+        ELSE
         DB      1BH,'[7m NANO 1.1 ',1BH,'[0m  ',0
+        ENDI
         LOAD    R8, NAMEZ
         SEP     R4
         DW      TSTR

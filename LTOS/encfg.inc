@@ -12,7 +12,11 @@
 ;   no file: NANO as before. All of it before NANO.OVL comes in: the kernel's folder and FAT sectors
 ;   ($6C00-$6FFF) are where NANO.OVL and the cut buffer go, so its calls are made first.
 ;   Its bytes in the text's room, $5800 up (free at the start; NANO.OVL comes in at $5000 later).
+        IF      LTW
+CFGP    EQU     6000H           ; LTWRITER: the file as read (767 bytes at most: RECENT= lines), a 0 after it
+        ELSE
 CFGP    EQU     5800H           ; the file as read (255 bytes at most), a 0 after it
+        ENDI
 CFGLP   EQU     5900H           ; LAST='s path, 0-ended ("": none)
 SAVEN   EQU     5A00H           ; the name as given (to 255 characters), 0-ended
 CFGB    EQU     5B00H           ; the file CFGWR writes (LAST=, the folder's path, /, the name, LF, the rest)
@@ -37,10 +41,60 @@ LASTK:  DB      'LAST=',0
 TABK:   DB      'TAB=',0
 INDK:   DB      'INDENT=1',0
 CRLFK:  DB      'LINES=CRLF',0
+        IF      LTW
+CFGNM:  DB      '/CFG/LTWRITER.CFG',0
+WIDK:   DB      'WIDTH=',0
+        ELSE
 CFGNM:  DB      '/CFG/NANO.CFG',0
+        ENDI
 
 ; CFGRD: the file -> CFGP; its settings into the code; CFGLP = LAST='s path. RF and WDIR kept.
-CFGRD:  LOAD    RD, CFGP
+CFGRD:
+        IF      LTW             ; LTWRITER: WIDTH 72 unless set; typing goes through WCHAR (word wrap, ltwc.inc)
+        GLO     RF              ; where the gap overlays are (RF and WDIR kept)
+        STXD
+        GHI     RF
+        STXD
+        LOAD    RD, KS_WDIR
+        LDA     RD
+        STXD
+        LDN     RD
+        STXD
+        SEP     R4
+        DW      OVSCAN
+        LOAD    RD, KS_WDIR
+        IRX
+        LDXA
+        PHI     RA
+        LDXA
+        STR     RD
+        INC     RD
+        GHI     RA
+        STR     RD
+        LDXA
+        PHI     RF
+        LDX
+        PLO     RF
+        LOAD    RD, NOTE + V_WID
+        LDI     72
+        STR     RD
+        LOAD    RD, LP5J + 1
+        LDI     HIGH(WCHAR)
+        STR     RD
+        INC     RD
+        LDI     LOW(WCHAR)
+        STR     RD
+        LOAD    RD, LOOP        ; LOOP's first call: UPOST (the undo log: what the key did), then FIXUP
+        LDI     0C0H
+        STR     RD
+        INC     RD
+        LDI     HIGH(UPOST)
+        STR     RD
+        INC     RD
+        LDI     LOW(UPOST)
+        STR     RD
+        ENDI
+        LOAD    RD, CFGP
         LDI     0
         STR     RD
         LOAD    RD, CFGLP
@@ -68,7 +122,12 @@ CFGRD:  LOAD    RD, CFGP
         LDA     RD
         LBNZ    CR9
         LDA     RD
+        IF      LTW             ; (LTWRITER: 767 - CFGB, the file written, stays below CFG11)
+        SMI     3
+        LBDF    CR9
+        ELSE
         LBNZ    CR9
+        ENDI
         LOAD    RD, KS_LDDST
         LDI     HIGH(CFGP)
         STR     RD
@@ -81,6 +140,16 @@ CFGRD:  LOAD    RD, CFGP
         SEP     R4
         DW      KS_LOADF
         LBDF    CR8
+        IF      LTW
+        LOAD    RD, KS_DSIZE + 2 ; a 0 after it
+        LDA     RD
+        ADI     HIGH(CFGP)
+        PHI     RA
+        LDN     RD
+        PLO     RA
+        LDI     0
+        STR     RA
+        ELSE
         LOAD    RD, KS_DSIZE + 3 ; a 0 after it
         LDN     RD
         PLO     RD
@@ -88,6 +157,7 @@ CFGRD:  LOAD    RD, CFGP
         PHI     RD
         LDI     0
         STR     RD
+        ENDI
         LOAD    R8, CFGP        ; each line
 CR1:    LDN     R8
         LBZ     CR9
@@ -107,6 +177,16 @@ CR1:    LDN     R8
         SEP     R4
         DW      KEYM
         LBNF    CRC
+        IF      LTW
+        LOAD    RC, WIDK
+        SEP     R4
+        DW      KEYM
+        LBNF    CRW
+        LOAD    RC, ASK
+        SEP     R4
+        DW      KEYM
+        LBNF    CRA
+        ENDI
 CRN:    LDA     R8              ; the next line
         LBZ     CR8Z
         XRI     0AH
@@ -144,6 +224,38 @@ CRT:    LDN     R8              ; TAB=n: 1, 2, 4 or 8
         LDN     R2
         STR     RD
         LBR     CRN
+        IF      LTW
+CRW:    LDI     0               ; WIDTH=n: 20 to 79
+        PLO     RB
+CRW1:   LDN     R8
+        SMI     '0'
+        LBNF    CRW2
+        SMI     10
+        LBDF    CRW2
+        GLO     RB              ; RB.0 = RB.0 x 10 + the digit
+        SHL
+        STR     R2
+        SHL
+        SHL
+        ADD
+        STR     R2
+        LDA     R8
+        SMI     '0'
+        ADD
+        PLO     RB
+        SMI     100
+        LBDF    CRN
+        LBR     CRW1
+CRW2:   GLO     RB
+        SMI     20
+        LBNF    CRN
+        SMI     60
+        LBDF    CRN
+        LOAD    RD, NOTE + V_WID
+        GLO     RB
+        STR     RD
+        LBR     CRN
+        ENDI
 CRI:    LOAD    RD, HENTER      ; INDENT=1: LBR AIND
         LDI     0C0H
         STR     RD
@@ -200,7 +312,13 @@ KM9:    GHI     RD
         SEP     R5
 
 ; ASKNM: "File name (Enter: the last file): " - RF -> the name typed, or the last file's; nothing: back to LTOS
-ASKNM:  SEP     R4
+;   (LTWRITER: the recent ones listed first, 1-5; a number picks one)
+ASKNM:
+        IF      LTW
+        SEP     R4
+        DW      RECL
+        ENDI
+        SEP     R4
         DW      K_PIN
         DB      'File name',0
         LOAD    RD, CFGLP
@@ -233,7 +351,12 @@ AN1:    SEP     R4
         LOAD    RF, CFGLP       ; Enter: the last file, if there is one
         LDN     RF
         LBZ     K_MAIN
-AN9:    SEP     R5
+AN9:
+        IF      LTW
+        LBR     RECN            ; (1-5: a recent one)
+        ELSE
+        SEP     R5
+        ENDI
 
 ; KEEPNM: the name at RF (to a space, CR or 0) -> SAVEN, 0-ended. RF kept.
 KEEPNM: LOAD    RD, SAVEN
@@ -303,14 +426,26 @@ CW6:    LDA     RD
         STR     R2
         LDA     RC
         XOR
+        IF      LTW
+        LBNZ    CW7
+        ELSE
         BNZ     CW7
+        ENDI
         LDN     R2
+        IF      LTW
+        LBNZ    CW6
+        ELSE
         BNZ     CW6
+        ENDI
         LBR     CW9
 CW7:    DEC     RF              ; its 0 a LF
         LDI     0AH
         STR     RF
         INC     RF
+        IF      LTW             ; LTWRITER: the last file the first RECENT=, then 3 more (not this one)
+        SEP     R4
+        DW      RECW
+        ENDI
         LOAD    R8, CFGP        ; then the other lines (a LAST= line left out)
 CW8:    LDN     R8
         BZ      CWW
@@ -318,6 +453,11 @@ CW8:    LDN     R8
         SEP     R4
         DW      KEYM
         BNF     CW8S
+        IF      LTW
+        SEP     R4              ; (RECENT= lines: RECQ says which go)
+        DW      RECQ
+        BDF     CW8S
+        ENDI
 CW8C:   LDA     R8              ; copy the line, its LF too
         BZ      CW8Z
         STR     RF
@@ -357,3 +497,6 @@ CWW:    LOAD    RD, CFGR        ; the end, kept
         SEP     R4
         DW      K_SAVER
 CW9:    LBR     CFGEND
+        IF      LTW
+        INCL    "ltwscan.inc"
+        ENDI

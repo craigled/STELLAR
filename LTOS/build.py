@@ -14,10 +14,10 @@ A18 = os.path.join(HERE, '..', 'Firmware-Math', 'scratchpad', 'a18')
 OUT = os.path.join(HERE, 'out')
 
 
-def assemble(name):
-    """a18 name.asm -> {address: byte}, {symbol: value}."""
+def assemble(name, src=None):
+    """a18 name.asm (or src) -> {address: byte}, {symbol: value}."""
     os.makedirs(OUT, exist_ok=True)
-    src = os.path.join(HERE, name + '.asm')
+    src = src or os.path.join(HERE, name + '.asm')
     lst, hexf = os.path.join(OUT, name + '.lst'), os.path.join(OUT, name + '.a18.hex')
     # each run to its own files, moved into place at the end: tests run side by side (run_tests.py) and two of
     # them assembling the same program at once read each other's half-written listing (phase4's KeyError BACKN)
@@ -204,7 +204,10 @@ def prg(name):
         import cosmo_gen; cosmo_gen.write()
     if name == 'atman':                                        # AT-MAN's maze, checked, from atman_gen.py
         import atman_gen; atman_gen.write()
-    mem, syms = assemble(name)
+    src = None
+    if name == 'ltwriter':                                      # LTWRITER.PRG: enano.asm with LTW = 1 (ltwc.inc its own code)
+        src = ltwriter_src()
+    mem, syms = assemble(name, src)
     if name == 'cosmo':                                         # its map (a screen) below LTOS's buffers
         assert syms['MAP'] + 22 * 79 <= 0x6C00, 'COSMO.PRG: its map runs past $6BFF'
     if name == 'sh':                                            # SH: its code $4000-$6BFF, its buffers $7700-$79FF
@@ -232,6 +235,15 @@ def prg(name):
         assert syms['VARS'] >= 0x6B00, 'STELLAR.PRG: its variables below $6B00 (ATTACH.PRG may run to $6AFF)'
     if name == 'attach':                                        # at ATTORG, clear of STELLAR.PRG's variables
         assert lo == syms['ATTORG'] and syms['PEND'] <= 0x6B00, 'ATTACH.PRG runs into STELLAR.PRG\'s variables'
+    if name == 'ltwriter':                                      # as NANO, but the text ends at $5B00: its own code there
+        assert syms['OVLHD'] == 0x5B00 == syms['TEND'] and syms['LTWCE'] <= 0x6900, 'LTWRITER: ltwc.inc passes $68FF ($%04X)' % syms['LTWCE']
+        assert syms['OVLAE'] <= 0x6E00 and syms['OVLEND'] <= 0x7C00 and syms['OVLTMP'] + 0xA00 == syms['TEND'], 'LTWRITER.OVL: a half passes its room'
+        assert syms['LOGB'] == 0x7000 and syms['LOGE'] == syms['RING'] == 0x7100
+        mem = {a: v for a, v in mem.items() if a < syms['TEND']}
+        assert lo == 0x3000 and syms['ENDA'] <= 0x3300, 'LTWRITER.PRG: its first part runs into the note ($%04X)' % syms['ENDA']
+        assert syms['CODEB'] == 0x3400 and syms['RESEND'] <= syms['ATTORG'], 'LTWRITER.PRG runs into ATTACH.PRG ($%04X)' % syms['RESEND']
+        assert syms['PEND'] <= syms['CFGLP'] and syms['CFGB'] <= syms['CFGP'], 'LTWRITER.PRG: its start-up code runs into its .CFG bytes ($%04X)' % syms['PEND']
+        assert syms['NOTE'] + syms['V_VEND'] <= syms['NAMEZ'] and syms['V_WID'] > syms['V_DNX'] + 1, 'LTWRITER.PRG: its variables'
     if name == 'enano':                                         # its code around ATTACH's note, clear of ATTACH.PRG
         assert syms['OVLHD'] == 0x6900 == syms['TEND'] and syms['OVLAE'] <= 0x6E00, 'NANO.OVL\'s first half is not in $6900-$6DFF ($%04X)' % syms['OVLAE']
         assert syms['OVLEND'] <= 0x7C00, 'NANO.OVL\'s second half passes $7BFF ($%04X)' % syms['OVLEND']
@@ -248,6 +260,58 @@ def prg(name):
     hdr = min(a for a in mem if a >= 0x2FFA)
     end = max(a for a in mem if a >= 0x2FFA) + 1
     return bytes(mem.get(a, 0) for a in range(hdr, end))
+
+
+def ltwriter_src():
+    """out/ltwriter.asm: enano.asm with LTW = 1 (LTWRITER: NANO's code, its own in ltwc.inc)."""
+    src = os.path.join(OUT, 'ltwriter.asm')
+    t = open(os.path.join(HERE, 'enano.asm'), encoding='latin-1').read()
+    assert t.count('LTW     EQU     0') == 1
+    os.makedirs(OUT, exist_ok=True)
+    open(src, 'w', encoding='latin-1').write(t.replace('LTW     EQU     0', 'LTW     EQU     1'))
+    return src
+
+
+def ltwriter_ovl():
+    """LTWRITER.OVL: the overlay's first half ($6900-$6DFF), its second ($7700 on, padded to 1,280 bytes), then
+    ltwc.inc ($5B00 on) - loaded at $5100 it lands in its place; the two halves are copied to theirs."""
+    mem, syms = assemble('ltwriter', ltwriter_src())
+    return (bytes(mem.get(a, 0) for a in range(0x6900, 0x6E00)) + bytes(mem.get(a, 0) for a in range(0x7700, 0x7C00)) +
+            bytes(mem.get(a, 0) for a in range(syms['TEND'], syms['LTWCE'])))
+
+
+def ltwriter_hlp():
+    """LTWRITEH.OVL (ltwriter.hlp: its ^G screen): lines end CR LF, runs of 2+ spaces packed as NANO's help is
+    (80H + n: n spaces), 0s to the sector's end (^G prints a sector at a time, to a 0) -> bytes"""
+    out = bytearray()
+    for line in open(os.path.join(HERE, 'ltwriter.hlp')).read().rstrip('\n').split('\n'):
+        for m in re.finditer(r' {2,}|[^ ]+| ', line.rstrip()):
+            t = m.group(0)
+            out += bytes([0x80 + len(t)]) if t.startswith('  ') else t.encode('ascii')
+        out += b'\r\n'
+    out = bytes(out[:-2]) + b'\x00'
+    out += b'\x00' * (-len(out) % 512)
+    assert len(out) <= 6 * 512 and all(b for b in out.rstrip(b'\x00')), 'LTWRITER.HLP'
+    return out
+
+
+def ltwriter_ovs():
+    """LTWRITER's overlays: LTWRITE1.OVL (ltwov1.asm: Enter, Tab, Shift-Tab on an outline line) and OV2 (ltwov2.asm:
+    Alt-N), assembled at OVBASE (IB: ltwovl.inc) with LTWRITER's names (out/ltwsyms.inc, from its listing) -> [bytes]"""
+    mem, syms = assemble('ltwriter', ltwriter_src())
+    skip = set(re.findall(r'^([A-Z_][A-Z0-9_]*)\s+EQU\b', open(os.path.join(HERE, 'ltos.inc')).read() +
+                          open(os.path.join(HERE, 'kapi.inc')).read() + open(os.path.join(OUT, 'ksyms.inc')).read(), re.M))
+    lines = ['%-10s EQU     0%04XH' % (n, v) for n, v in sorted(syms.items()) if n not in skip and not n.startswith('KS_')]
+    open(os.path.join(OUT, 'ltwsyms.inc'), 'w').write("; out/ltwsyms.inc - LTWRITER's names for its gap overlays (build.py ltwriter_ovs)\n" + '\n'.join(lines) + '\n')
+    parts = []
+    for i in (1, 2, 3, 4, 5, 6):
+        m, sy = assemble('ltwov%d' % i)
+        size = sy['OVEND'] - syms['OVBASE']
+        assert size <= 1024, 'LTWRITE%d.OVL: %d bytes, more than IB and OB (1,024)' % (i, size)
+        if 'SEC1E' in sy:
+            assert sy['SEC1E'] <= syms['OVBASE'] + 512, 'LTWRITE%d.OVL: its first sector too big' % i
+        parts.append(bytes(m.get(a, 0) for a in range(syms['OVBASE'], sy['OVEND'])))
+    return parts
 
 
 def enano_ovl():
@@ -300,6 +364,67 @@ def system_files():
     return samples() + songs() + srcfiles() + basfiles() + manfiles()
 
 
+DICKEY = 8                       # a block's key: its first word's first 7 letters, 0s after
+
+
+def spell_dic(words, notice=b''):
+    """A word list for SPELL (spell.asm): the words (lower case, a-z and '), sorted, in 512-byte sectors.
+        sector 0       'SDIC', the blocks (2 bytes, high first), the directory's first sector (2), its sectors (1),
+                       the first block's sector (2), the words (3); then a line of text
+        then           the notice (text, if any), the directory: each block's key (DICKEY bytes: its first word's
+                       first 7 letters, 0s after), then the blocks, a sector each
+        a block        each word as: how many letters it shares with the word before (0-30; 0 for a block's first),
+                       then the rest of it, its last letter + $80; $FF after the last
+    A block starts only where the first 7 letters change, so a word is always in the block its key picks."""
+    words = sorted(set(words), key=lambda w: w.encode())
+    for w in words: assert 0 < len(w) <= 30 and all(c == "'" or 'a' <= c <= 'z' for c in w), w
+    def enc(ws, prev):
+        out = bytearray()
+        for w in ws:
+            n = 0
+            while n < min(len(w), len(prev)) and w[n] == prev[n]: n += 1
+            out += bytes([n]) + w[n:-1].encode() + bytes([ord(w[-1]) | 0x80]); prev = w
+        return bytes(out)
+    groups = []                                     # the words, in runs with the same first 7 letters
+    for w in words:
+        if groups and groups[-1][-1][:7] == w[:7]: groups[-1].append(w)
+        else: groups.append([w])
+    blocks, cur, prev = [], [], ''
+    for g in groups:
+        if cur and len(enc(cur, '')) + len(enc(g, cur[-1])) > 511:
+            blocks.append(cur); cur = []
+        cur += g
+        assert len(enc(cur, '')) <= 511, 'a run too long for a block: %s' % g[0]
+    blocks.append(cur)
+    blocks = [(b[0][:7].encode().ljust(DICKEY, b'\0'), enc(b, '')) for b in blocks]
+    sec = lambda b: b + b'\0' * (-len(b) % 512)
+    ntc = sec(notice) if notice else b''
+    dir_ = sec(b''.join(k for k, _ in blocks))
+    d0 = 1 + len(ntc) // 512; nd = len(dir_) // 512; b0 = d0 + nd
+    assert nd < 256
+    head = (b'SDIC' + len(blocks).to_bytes(2, 'big') + d0.to_bytes(2, 'big') + bytes([nd]) + b0.to_bytes(2, 'big') +
+            len(words).to_bytes(3, 'big') + b'\r\nA word list for SPELL. ' + (b'Its notice follows.\r\n' if notice else b'\r\n'))
+    return sec(head) + ntc + dir_ + b''.join(b + b'\xff' * (512 - len(b)) for _, b in blocks)
+
+
+def spell_files():
+    """[(card path, bytes)] - SPELL's English words (SCOWL, its notice inside the file): /LIB/ENGLISH.DIC"""
+    sp = os.path.join(HERE, 'spell')
+    words = open(os.path.join(sp, 'english.txt')).read().split()
+    notice = b'The words are from SCOWL (http://wordlist.aspell.net):\r\n\r\n' + \
+        open(os.path.join(sp, 'SCOWL-COPYRIGHT.txt'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
+    return [('/LIB/ENGLISH.DIC', spell_dic(words, notice))]
+
+
+def ltwriter_files():
+    """[(11-byte name, bytes)] - LTWRITER (the new one, NANO's code: enano.asm with LTW = 1) and its parts, SPELL and
+    the program (its English word list, 170 KB, is too big for a part: spell_files, put on the card by itself) - 2026-12-12."""
+    out = [(b'LTWRITERPRG', prg('ltwriter')), (b'LTWRITEROVL', ltwriter_ovl())]
+    out += [(b'LTWRITE%dOVL' % (k + 1), o) for k, o in enumerate(ltwriter_ovs())]
+    out += [(b'LTWRITEHOVL', ltwriter_hlp()), (b'SPELL   PRG', prg('spell'))]
+    return out
+
+
 def samples():
     """[(11-byte name, bytes)] - every file LTOS puts on the card besides STELLAR.BIN, most needed first: the
     installer takes as many as fit; LTOS-SYSTEM.HEX (RECV SYSTEM) carries them all."""
@@ -314,7 +439,7 @@ def samples():
             (b'ECHO    PRG', prg('echo')), (b'CAT     PRG', prg('cat')), (b'HEAD    PRG', prg('head')), (b'TAIL    PRG', prg('tail')), (b'TOUCH   PRG', prg('touch')), (b'SH      PRG', prg('sh')), (b'EROFF   PRG', prg('eroff')), (b'PWD     PRG', prg('pwd')), (b'SORT    PRG', prg('sort')), (b'UNIQ    PRG', prg('uniq')), (b'DIFF    PRG', prg('diff')),
             (b'ATTACH  PRG', prg('attach')), (b'HELP    PRG', prg('help')), (b'NANO    PRG', prg('enano')), (b'NANO    OVL', enano_ovl()),
             (b'GETSTR  PRG', prg('getstr')), (b'FETCH   PRG', prg('fetch')), (b'POS     PRG', prg('pos')),
-            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PROTECT PRG', prg('protect')), (b'PRINT   PRG', prg('print')), (b'PUT     PRG', prg('put')), (b'GET     PRG', prg('get')), (b'BACKUP  PRG', prg('backup')), (b'SYNC    PRG', prg('sync')), (b'CPU     PRG', prg('cpu')), (b'PLAY    PRG', prg('play')), (b'SAY     PRG', prg('say')), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + [(b'SPLASH  PRG', prg('splash'))] + help_dats()
+            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PROTECT PRG', prg('protect')), (b'PRINT   PRG', prg('print')), (b'PUT     PRG', prg('put')), (b'GET     PRG', prg('get')), (b'BACKUP  PRG', prg('backup')), (b'SYNC    PRG', prg('sync')), (b'CPU     PRG', prg('cpu')), (b'PLAY    PRG', prg('play')), (b'SAY     PRG', prg('say')), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + [(b'SPLASH  PRG', prg('splash'))] + ltwriter_files() + help_dats()
 
 
 def stl_of(lst):

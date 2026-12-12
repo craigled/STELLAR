@@ -5,7 +5,9 @@
 ;   the rest (enovlb.inc) to $7700. The first word: PEND (NANO.PRG checks it - the two built together).
 ;   FIXUP (the screen's layout), RKEY (the keys), Up / Down by screen rows. RE.1 is never touched; a call clobbers RE.0 and M(R2).
         ORG     6900H
+        IF      LTW = 0         ; (LTWRITER: the header starts ltwc.inc, at $6100)
 OVLHD:  DW      PEND
+        ENDI
 
 ; ---- FIXUP: the top line (the cursor kept on the screen), the table of the rows each line on it takes (LROWS,
 ;   valid for NLV lines from the top), the cursor's line (CLP its start, CLI its index on the screen), its row
@@ -622,7 +624,11 @@ RK1:    SEP     R4
         BZ      RK2
         XRI     '[' XOR 'O'
         BZ      RK2
+        IF      LTW
+        LOAD    R8, ALTTW       ; ESC x (LTWRITER: its own Alt keys first, ltwc.inc)
+        ELSE
         LOAD    R8, ALTT        ; ESC x
+        ENDI
         BR      LOOKK
 RK2:    SEP     R4
         DW      ESCW
@@ -656,7 +662,11 @@ RK6:    GLO     RC
         BNZ     RK4
         LOAD    R8, SHFT
         BR      LOOKK
+        IF      LTW
+RK4:    LOAD    R8, ESCTW       ; (LTWRITER: Esc [ Z, Shift-Tab, as well)
+        ELSE
 RK4:    LOAD    R8, ESCT
+        ENDI
         BR      LOOKK
 RK7:    GHI     RC              ; ESC [ n ~
         PLO     RC

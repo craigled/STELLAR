@@ -163,6 +163,9 @@ def add_files(m):
     open(os.path.join(m, 'DOCS', 'BUDGET.CLC'), 'wb').write(BUDGET)
     open(os.path.join(m, 'CONTACTS.TXT'), 'wb').write(CONTACTS)      # CONTACTS's and TODO's own files, with made-up entries
     open(os.path.join(m, 'TODO.TXT'), 'wb').write(TODO)
+    for p, d in build.spell_files():                                  # SPELL's (and LTWRITER's Alt-S) English words: not in
+        os.makedirs(os.path.join(m, os.path.dirname(p).lstrip('/')), exist_ok=True)     #  the bundle (170 KB), so here
+        open(os.path.join(m, p.lstrip('/')), 'wb').write(d)
     sys.path.insert(0, os.path.join(WORK, 'tools'))                   # the card layout template (LTOS/layout.txt):
     import card_layout                                                #  /BIN/GAMES, /BIN/OFFICE, /BIN/SYSTEM ...
     card_layout.arrange_dir(m, say=lambda *a: None)

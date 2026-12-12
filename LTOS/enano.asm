@@ -24,16 +24,31 @@
 ; Registers: RE.1 is never touched (the BIOS's); every SEP R4 call clobbers RE.0 and M(R2).
 ; verify_enano.py runs it on the simulated Elf2K.
         CPU     1802
+LTW     EQU     0               ; 1: LTWRITER.PRG (build.py writes out/ltwriter.asm so; ltwc.inc its own code)
         INCL    "ltos.inc"
         INCL    "kapi.inc"
         INCL    "out/ksyms.inc"
 
 TS      EQU     4D00H           ; the text
-TEND    EQU     6900H           ;  ... its end (the low byte 0: an end test is the high byte alone; NANO.OVL's
+        IF      LTW
+TEND    EQU     5B00H           ; LTWRITER: its own code (ltwc.inc) at $5B00-$68FF (a part: 3.5 KB); the undo log at
+                                ;  $7000-$70FF. (encfg.inc's buffers at $5800-$5F92 are used before it is loaded.)
+        ELSE
+TEND    EQU     6900H
+        ENDI
+TENDNANO EQU    6900H           ;  ... its end (the low byte 0: an end test is the high byte alone; NANO.OVL's
                                 ;  first half from here to $6DFF)
 CLIP    EQU     6E00H           ; the cut buffer
+        IF      LTW
+CLIPMX  EQU     512             ; LTWRITER: $7000-$70FF the undo log (ltwundo.inc)
+        ELSE
 CLIPMX  EQU     768
+        ENDI
+        IF      LTW
+RLIM    EQU     TEND - TS - 1024 ; LTWRITER: 1,024 bytes left to type
+        ELSE
 RLIM    EQU     TEND - TS - 1536 ; the most of the card read into a part: 1,536 bytes left to type
+        ENDI
 NROWS   EQU     23              ; text rows (row 24: the status line)
 WCOL    EQU     79              ; a row's characters at most
 NOTE    EQU     NOTEB           ; ATTACH's note: +0 'LW' +2 k +3 L +5 D0 +7 NSECT +8 SPC +9 C1 +11 FL1 +13 FL2
@@ -152,6 +167,20 @@ K_SRT   EQU     8DH
 K_SLT   EQU     8EH
 K_MARK  EQU     8FH             ; Alt-A
 K_COPY  EQU     90H             ; Alt-6
+K_REFL  EQU     91H             ; LTWRITER: Alt-J
+K_REDO  EQU     92H             ; LTWRITER: Alt-Z
+K_STAB  EQU     93H             ; LTWRITER: Shift-Tab (Esc [ Z), Alt-Tab
+K_RENUM EQU     94H             ; LTWRITER: Alt-N
+K_PRNT  EQU     95H             ; LTWRITER: Alt-P
+K_LAYT  EQU     96H             ; LTWRITER: Alt-L
+K_DATE  EQU     97H             ; LTWRITER: Alt-D
+K_BMS   EQU     98H             ; LTWRITER: Alt-M (a bookmark set)
+K_BM1   EQU     99H             ; LTWRITER: Alt-1 .. Alt-4 (to a bookmark): 99H-9CH
+K_INS   EQU     9DH             ; LTWRITER: Alt-I (a file put in)
+K_WOUT  EQU     9EH             ; LTWRITER: Alt-O (the marked text written out)
+K_VERS  EQU     9FH             ; LTWRITER: Alt-V (a Bible verse put in)
+K_SPEL  EQU     0A0H            ; LTWRITER: Alt-S (SPELL)
+V_WID   EQU     0F7H            ; LTWRITER: the right margin (WIDTH=; after V_DNX)
 
         ORG     PRGORG - 6
         DW      START, PEND - START, START
@@ -185,6 +214,10 @@ VZ:     LDI     0
         STR     RD
         SEP     R4              ; /CFG/NANO.CFG: the last file (encfg.inc)
         DW      CFGRD
+        IF      LTW             ; LTWRITER -p (print) / -k (back from printing): ltwscan.inc
+        SEP     R4
+        DW      LTWOPT
+        ENDI
         SEP     R4
         DW      K_SKIPSP
         LDN     RF
@@ -208,6 +241,10 @@ ST2:    LDA     RD              ; no wildcards
         BNZ     ST2
         SEP     R4              ; NANO.CFG: this file the last one (encfg.inc)
         DW      CFGWR
+        IF      LTW             ; LTWRITER -t: a new file from its template (ltwscan.inc)
+        SEP     R4
+        DW      TPLCP
+        ENDI
 ST3:    LOAD    RD, KS_WDIR     ; MYDIR = WDIR
         LOAD    RC, NOTE + V_MYDIR
         LDA     RD
@@ -306,7 +343,11 @@ LP1:    SEP     R4
         SEP     R4
         DW      PB
         DB      V_CUTSQ
+        IF      LTW
+LP2:    LBR     LTWKEY          ; (ltwrepl.inc: Y N A Esc while ^R asks; then KTABW)
+        ELSE
 LP2:    LOAD    R8, KTAB
+        ENDI
 LP3:    LDA     R8
         BZ      LP5
         STR     R2
@@ -330,96 +371,12 @@ LP5:    GLO     RC              ; a character typed
         SMI     7FH
         BDF     LOOP
         GLO     RC
-        LBR     HCHAR
-KTAB:   DB      01H
-        DW      HHOME
-        DB      02H
-        DW      HBOT
-        DB      03H
-        DW      HPOS
-        DB      04H
-        DW      HDEL
-        DB      05H
-        DW      HEND
-        DB      06H
-        DW      HFIND
-        DB      07H
-        DW      HHELP
-        DB      08H
-        DW      HBS
-        DB      09H
-        DW      HTAB
-        DB      0AH
-        DW      HENTER
-        DB      0BH
-        DW      HCUTX
-        DB      0CH
-        DW      HREFR
-        DB      0DH
-        DW      HENTER
-        DB      0EH
-        DW      HDOWN
-        DB      0FH
-        DW      HSAVE
-        DB      10H
-        DW      HUP
-        DB      13H
-        DW      HSAVE
-        DB      14H
-        DW      HTOP
-        DB      15H
-        DW      HPASTE
-        DB      16H
-        DW      HPGDN
-        DB      17H
-        DW      HFIND
-        DB      18H
-        DW      HEXIT
-        DB      19H
-        DW      HPGUP
-        DB      1BH
-        DW      HESC
-        DB      1EH
-        DW      HMARK
-        DB      1FH
-        DW      HGOTO
-        DB      7FH
-        DW      HBS
-        DB      K_UP
-        DW      HUP
-        DB      K_DN
-        DW      HDOWN
-        DB      K_RT
-        DW      HRIGHT
-        DB      K_LT
-        DW      HLEFT
-        DB      K_HOME
-        DW      HHOME
-        DB      K_END
-        DW      HEND
-        DB      K_DEL
-        DW      HDEL
-        DB      K_PGUP
-        DW      HPGUP
-        DB      K_PGDN
-        DW      HPGDN
-        DB      K_TOP
-        DW      HTOP
-        DB      K_BOT
-        DW      HBOT
-        DB      K_SUP
-        DW      HSUP
-        DB      K_SDN
-        DW      HSDN
-        DB      K_SRT
-        DW      HSRT
-        DB      K_SLT
-        DW      HSLT
-        DB      K_MARK
-        DW      HMARK
-        DB      K_COPY
-        DW      HCOPY
+LP5J:   LBR     HCHAR           ; (LTWRITER: LBR WCHAR here - encfg.inc)
+        IF      LTW = 0         ; (LTWRITER: KTABW, in ltwc.inc)
+KTAB:
+        INCL    "enkeys.inc"
         DB      0
+        ENDI
 ; ---- GW: R7 = the word at VP:xx (xx the byte after the call). PW: it := R7. GB: D = the byte. PB: it := D.
 GW:     LDA     R6
         PLO     RD
@@ -584,6 +541,9 @@ ADDRB:  GLO     RB
         PHI     R7
         SEP     R5
         INCL    "enset1.inc"
+        IF      LTW
+        INCL    "ltwp1.inc"
+        ENDI
 ENDA:
         ORG     CODEB
 ; ---- the start's troubles
@@ -608,7 +568,11 @@ CFAIL:  SEP     R4
         DB      'The card failed.',0DH,0AH,0
         LBR     K_MAIN
 ATTN:   DB      'ATTACH  PRG'
+        IF      LTW
+OVLN:   DB      'LTWRITEROVL'
+        ELSE
 OVLN:   DB      'NANO    OVL'
+        ENDI
 ; FINDP: the file named at RD (11 bytes) in /LIB, /BIN or a folder in it, else here, else in the root - KS_FINDN'd (DF = 1: nowhere)
 FINDP:  SEP     R4
         DW      PWD_
@@ -657,7 +621,15 @@ GWD_:   SEP     R4
         SEP     R5
 ; LOADOV: NANO.OVL into the text's room (OVLTMP), then its first 1,280 bytes to $6900 and the rest to $7700;
 ;   it must be this NANO's (its first word: PEND)
+        IF      LTW
+OVLTMP  EQU     TEND - 0A00H    ; LTWRITER.OVL: the first half (to $6900), the second (padded to 1,280 bytes: to
+OVLAN   EQU     1280            ;  $7700), then ltwc.inc - which so lands in its place, TEND on
+OVLDST  EQU     6900H
+        ELSE
 OVLTMP  EQU     5000H
+OVLAN   EQU     1280
+OVLDST  EQU     6900H           ; (OVLHD)
+        ENDI
 LOADOV: LOAD    RD, OVLN
         SEP     R4
         DW      FINDP
@@ -675,8 +647,8 @@ LOADOV: LOAD    RD, OVLN
         DW      KS_LOADF
         LBDF    KS_LDFAIL
         LOAD    RF, OVLTMP
-        LOAD    RD, OVLHD
-        LOAD    RC, 1280
+        LOAD    RD, OVLDST
+        LOAD    RC, OVLAN
         SEP     R4
         DW      COPYN
         LOAD    RD, 7700H
@@ -704,7 +676,11 @@ CPN1:   LDA     RF
 CPN9:   SEP     R5
 NOOVL:  SEP     R4
         DW      K_PIN
+        IF      LTW
+        DB      'LTWRITER.OVL missing: RECV SYSTEM.',0DH,0AH,0
+        ELSE
         DB      'NANO.OVL missing or old: RECV SYSTEM.',0DH,0AH,0
+        ENDI
         LBR     K_MAIN
 ; ==== the terminal: TXB sends D; while it waits it reads the UART, so a key that comes is kept (RD RF used)
 TXB:    PLO     RF
@@ -2047,7 +2023,16 @@ QUIT:   SEP     R4              ; the screen cleared; the kernel's FAT sector fo
         LOAD    RD, KS_FATDIRTY
         LDI     0
         STR     RD
+        IF      LTW
+QUITJ:                          ; (Alt-P makes it K_EXEC)
+        ENDI
         LBR     K_MAIN
+        IF      LTW             ; LTWRITER: ^G reads LTWRITER.HLP; the outline line reader in this room - the
+LTWOS:                          ;  same room (701 bytes), so the code after it is where it is in NANO
+        INCL    "ltwout.inc"
+LTWOE:
+        DS      701 - (LTWOE - LTWOS)
+        ELSE
 ; ^G: the help screen
 HHELP:  SEP     R4
         DW      TPIN
@@ -2058,7 +2043,13 @@ HHELP:  SEP     R4
         SEP     R4
         DW      RKEY
         LBR     HREFR
-HELPT:  DB      ' NANO 1.1 - every key',093H,'^ is the Ctrl key;  Alt-x: Esc, then x',0DH,0AH,' ','MOVING'
+HELPT:
+        IF      LTW
+        DB      ' LTWRITER - every key'
+        ELSE
+        DB      ' NANO 1.1 - every key'
+        ENDI
+        DB      093H,'^ is the Ctrl key;  Alt-x: Esc, then x',0DH,0AH,' ','MOVING'
         DB      0A2H,'EDITING',0DH,0AH,'  Arrows',087H,'move about',091H,'Enter',087H,'new line',0DH,0AH
         DB      '  ^P  ^N',087H,'up, down',093H,'Tab',089H,'tab',0DH,0AH,'  ^A  Home',085H,'line start'
         DB      091H,'^H  BkSp',084H,'delete left',0DH,0AH,'  ^E  End',086H,'line end',093H,'^D  Del',085H
@@ -2071,6 +2062,7 @@ HELPT:  DB      ' NANO 1.1 - every key',093H,'^ is the Ctrl key;  Alt-x: Esc, th
         DB      087H,'copy marked text',0DH,0AH,'  ^W  ^F',087H,'find (Enter: again)',088H,'^U',08AH
         DB      'paste it',0DH,0AH,'  ^C',08BH,'where am I',091H,'Esc',089H,'drop the mark',0DH,0AH,'  '
         DB      '^L',08BH,'redraw',0DH,0AH,'  ^G',08BH,'this help',0DH,0AH,0DH,0AH,' Press a key.',0
+        ENDI
 ; ^W, ^F: find (any case) from the cursor on, through the parts after this one; then from this part's top
 HFIND:  LOAD    R8, FINDT
         SEP     R4
@@ -3785,6 +3777,9 @@ CL3:    GHI     RB
         INCL    "enmain.inc"
         INCL    "encfg.inc"
 PEND:
+        IF      LTW
+        INCL    "ltwc.inc"
+        ENDI
         INCL    "enovla.inc"
         INCL    "enovlb.inc"
         END

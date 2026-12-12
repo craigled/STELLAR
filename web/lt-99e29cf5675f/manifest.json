@@ -52,15 +52,15 @@
   },
   {
    "path": "/HELP.TXT",
-   "size": 5228,
-   "sha": "0102f8cfb040bb4cceb9acc5173332863a311d627de29f0624231508dc47d78f",
+   "size": 5293,
+   "sha": "c42dfc735fae002e6e85563736f0351240957173f864c2f21a257b3c9c2d8b1e",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/0102f8cfb040bb4cceb9acc5.gz",
-   "since": "2026-12-11 22:29"
+   "obj": "o/c42dfc735fae002e6e855637.gz",
+   "since": "2026-12-12 08:32"
   },
   {
    "path": "/ABOUT.TXT",
@@ -1371,28 +1371,148 @@
    "since": "1980-01-01 00:00"
   },
   {
-   "path": "/HELP.HLP",
-   "size": 12649,
-   "sha": "00a3e937cee6cd1fdfa43ae10c56b76611870fdc24f3e28f95b42e1bd1d23af0",
+   "path": "/BIN/OFFICE/LTWRITER.PRG",
+   "size": 10449,
+   "sha": "d913d13956bba0d59fe1a79eda9f336ee6f554aba95c10b4a782e7fdfd46cdcf",
    "kind": "system",
-   "group": "Help and documents",
+   "group": "Office",
    "what": "",
    "minmb": 0,
-   "protect": true,
-   "obj": "o/00a3e937cee6cd1fdfa43ae1.gz",
+   "protect": false,
+   "obj": "o/d913d13956bba0d59fe1a79e.gz",
    "since": "1980-01-01 00:00"
   },
   {
-   "path": "/HELP2.HLP",
-   "size": 12741,
-   "sha": "03fd17dcf0b828140924e348c87cb067e5a0237cd25a9592ddb87ac070157c99",
+   "path": "/LIB/LTWRITER.OVL",
+   "size": 6022,
+   "sha": "bf4515f7d39e27072d5709ac4242765a084cdcef624ecc9ac4143094dfa95371",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/bf4515f7d39e27072d5709ac.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/LIB/LTWRITE1.OVL",
+   "size": 1018,
+   "sha": "65fd81de0b20b4c565e7dd40371291728f887d50324ad93b9ee9c1e26bb2b8af",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/65fd81de0b20b4c565e7dd40.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/LIB/LTWRITE2.OVL",
+   "size": 892,
+   "sha": "9f0dbd2aadfc4b73708c19dc27c8a759314ecbc8f77f49cefe457b89fe465c92",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/9f0dbd2aadfc4b73708c19dc.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/LIB/LTWRITE3.OVL",
+   "size": 724,
+   "sha": "7f25950c2bf3a6e763a7603e941a54209c36c143eaa941eaf5c7254fd64ebbd3",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/7f25950c2bf3a6e763a7603e.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/LIB/LTWRITE4.OVL",
+   "size": 962,
+   "sha": "7da149b3631fa5171d6aae5ce34a348698c99bc40e42039f23d62a36b4d75c89",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/7da149b3631fa5171d6aae5c.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/LIB/LTWRITE5.OVL",
+   "size": 429,
+   "sha": "132f8729bf8c700bc9eeccf3de0991a103f69d87ef1a686336a8155902ebd3da",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/132f8729bf8c700bc9eeccf3.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/LIB/LTWRITE6.OVL",
+   "size": 1015,
+   "sha": "2d0304c54d9e00df9fb34d68b5d5b6d50daf882d658032eb46414008dc83c151",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/2d0304c54d9e00df9fb34d68.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/LIB/LTWRITEH.OVL",
+   "size": 1536,
+   "sha": "0b03cd321a7794a8338d98b589e7d201b601e47ebc36e721cfae17e4a4cc7c0b",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/0b03cd321a7794a8338d98b5.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/BIN/SPELL.PRG",
+   "size": 3469,
+   "sha": "e7ba04bdb16b4c9deb64625aa078e5281839f299fdae49b825bd696e444d120b",
+   "kind": "system",
+   "group": "Programs",
+   "what": "The words in a file that are not in the word lists",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/e7ba04bdb16b4c9deb64625a.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/HELP.HLP",
+   "size": 13120,
+   "sha": "e6b31bd2d60f4b4d0b8329af2150da593e504cfae6c8feea124669f473b516dc",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/03fd17dcf0b828140924e348.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/e6b31bd2d60f4b4d0b8329af.gz",
+   "since": "2026-12-12 08:32"
+  },
+  {
+   "path": "/HELP2.HLP",
+   "size": 12914,
+   "sha": "9234dc14de5098810eca64e64c4efc886b9a47617895e13cf79cc6797a11e4c9",
+   "kind": "system",
+   "group": "Help and documents",
+   "what": "",
+   "minmb": 0,
+   "protect": true,
+   "obj": "o/9234dc14de5098810eca64e6.gz",
+   "since": "2026-12-12 08:32"
   },
   {
    "path": "/HELP3.HLP",
@@ -1983,6 +2103,7 @@
    "needs": [
     "/BIBLE/KJV.TXT",
     "/BIBLE/KJV.WRD",
+    "/BIBLE/KJV.DIC",
     "/BIN/VERSE.PRG",
     "/BIN/SEARCH.PRG"
    ],
@@ -2002,6 +2123,7 @@
    "needs": [
     "/BIBLE/KJV.TXT",
     "/BIBLE/KJV.IDX",
+    "/BIBLE/KJV.DIC",
     "/BIN/VERSE.PRG",
     "/BIN/SEARCH.PRG"
    ],
@@ -2021,10 +2143,31 @@
    "needs": [
     "/BIBLE/KJV.IDX",
     "/BIBLE/KJV.WRD",
+    "/BIBLE/KJV.DIC",
     "/BIN/VERSE.PRG",
     "/BIN/SEARCH.PRG"
    ],
    "obj": "o/4b51ca750ca07913b4eb9f31.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/BIBLE/KJV.DIC",
+   "size": 27648,
+   "sha": "1d0079eb4d2d257be65e275b5089c964dd39be3da2e2fde608004f483df4c98a",
+   "kind": "bible",
+   "group": "Bible",
+   "what": "The King James Bible (1769) - VERSE, SEARCH",
+   "minmb": 25,
+   "protect": false,
+   "set": "KJV",
+   "needs": [
+    "/BIBLE/KJV.TXT",
+    "/BIBLE/KJV.IDX",
+    "/BIBLE/KJV.WRD",
+    "/BIN/VERSE.PRG",
+    "/BIN/SEARCH.PRG"
+   ],
+   "obj": "o/1d0079eb4d2d257be65e275b.gz",
    "since": "1980-01-01 00:00"
   },
   {
@@ -2082,6 +2225,22 @@
     "/BIN/SEARCH.PRG"
    ],
    "obj": "o/32c3da43056022b58c6a4122.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/LIB/ENGLISH.DIC",
+   "size": 169984,
+   "sha": "f4482b76aff67278c6adb0a97cf957343e0e9edd5b75bf5df4f734fe2a334ef6",
+   "kind": "dict",
+   "group": "Office",
+   "what": "English words for SPELL and LTWRITER (SCOWL)",
+   "minmb": 0,
+   "protect": false,
+   "set": "ENGLISH",
+   "needs": [
+    "/BIN/SPELL.PRG"
+   ],
+   "obj": "o/f4482b76aff67278c6adb0a9.gz",
    "since": "1980-01-01 00:00"
   },
   {
@@ -2796,9 +2955,10 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-11 22:29",
+ "made": "2026-12-12 08:32",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
-  "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH"
+  "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",
+  "ENGLISH": "English words for SPELL and LTWRITER (SCOWL) - every card"
  }
 }

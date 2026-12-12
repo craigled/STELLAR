@@ -234,6 +234,20 @@ about 13 KB at most.
 
   SORT NAMES.TXT
   SORT -n -r SCORES.TXT > TOP.TXT
+@SPELL The words in a file that are not in the word lists
+Usage:  SPELL name
+
+Each word not in a list is shown once, with the line it is first on:
+  recieve (12)  teh (15)
+The lists: /LIB/ENGLISH.DIC (about 45,000 common English words, US and
+UK spellings, names and places), /BIBLE/KJV.DIC on the big cards (thee,
+begat ...) and your own: /CFG/WORDS.TXT, a word a line. Not checked: a
+word all in capitals (LTOS), one with a digit or an accented letter, one
+letter alone, and lines starting with a dot (EROFF's). In LTWRITER:
+Alt-S. The word lists are from SCOWL (wordlist.aspell.net).
+
+  SPELL /DOCS/LETTER.TXT
+  SPELL NOTES.TXT > WORDS.LST
 @UNIQ Leave out repeated lines
 Usage:  UNIQ [-c] [-d] name
 
