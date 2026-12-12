@@ -647,10 +647,18 @@ RL6A:   LDN     RC
         LBNZ    RL6A
         SEP     R4
         DW      NBCALC
-        LBNF    RL8
+        LBNF    RL6B
         SEP     R4
         DW      FAIL
         DB      'Too big (32 MB at most).',0
+RL6B:   LOAD    RD, NBLK        ; its clusters in one run, where the card has one (runfit.inc)
+        LDA     RD
+        PHI     RC
+        LDN     RD
+        PLO     RC
+        SEP     R4
+        DW      RUNFIT
+        LBR     RL8
 RL7:    SEP     R4              ; a block of the file
         DW      WRBLK
         LBNF    RL8
@@ -1022,6 +1030,7 @@ USE:    SEP     R4
         DB      'XFER -S name  (the card to the PC/Mac/Linux: elfser.py pull NAME FILE)',0DH,0AH,0
         LBR     K_MAIN
         INCL    "protq.inc"
+        INCL    "runfit.inc"
 OLD:    SEP     R4
         DW      K_PIN
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0

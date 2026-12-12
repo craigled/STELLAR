@@ -497,6 +497,51 @@ UP1:    LOAD    RF, PKN
         GHI     RD
         SMBI    0
         PHI     RD
+        GHI     RA              ; its clusters in one run, where the card has one (runfit.inc): RC + 511 >> 9
+        STXD                    ;  sectors (RA RC RD kept)
+        GLO     RA
+        STXD
+        GHI     RC
+        STXD
+        GLO     RC
+        STXD
+        GHI     RD
+        STXD
+        GLO     RD
+        STXD
+        GLO     RC
+        ADI     0FFH
+        GHI     RC
+        ADCI    1
+        PLO     RC
+        LDI     0
+        ADCI    0
+        PHI     RC
+        GLO     RC              ; (RC.1 + 1 + carry, as 9 bits) >> 1
+        SHR
+        PLO     RC
+        GHI     RC
+        LBZ     RUX1
+        GLO     RC
+        ORI     80H
+        PLO     RC
+RUX1:   LDI     0
+        PHI     RC
+        SEP     R4
+        DW      RUNFIT
+        IRX
+        LDXA
+        PLO     RD
+        LDXA
+        PHI     RD
+        LDXA
+        PLO     RC
+        LDXA
+        PHI     RC
+        LDXA
+        PLO     RA
+        LDX
+        PHI     RA
         SEP     R4              ; (a protected file replaced stays protected)
         DW      PSAVE
         LBDF    UP3
@@ -515,6 +560,7 @@ UP3:    LOAD    RD, FAILS
         LBR     UP1
 UP9:    SEP     R5
         INCL    "psave.inc"
+        INCL    "runfit.inc"
 ; UPDIR: a .MUS goes in /MUSIC if the card has one, a .MAN in /MAN, a .SC in /SRC, a .BAS or .BTX in /BASIC; with /BIN, a .OVL or .LIB in
 ;        /LIB if the card has one; the file at PKP goes in /BIN if it is a .PRG, .STL, .OVL or .LIB (or in the folder in
 ;        /BIN that has it already); the rest in the root
