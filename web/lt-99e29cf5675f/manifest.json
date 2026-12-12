@@ -436,15 +436,15 @@
   },
   {
    "path": "/BIN/XFER.PRG",
-   "size": 2666,
-   "sha": "8373c1b151ac04a77bbccaf84033f8998907ccb4337831b7146d7ec79836ad81",
+   "size": 2902,
+   "sha": "47cb2b37c9cda54fd2d3286bcd3eca8192b9811d017c5a13d90fd4abc8860b21",
    "kind": "system",
    "group": "Programs",
    "what": "Move a file of any size to or from the PC/Mac/Linux",
    "minmb": 0,
    "protect": false,
-   "obj": "o/8373c1b151ac04a77bbccaf8.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/47cb2b37c9cda54fd2d3286b.gz",
+   "since": "2026-12-12 21:52"
   },
   {
    "path": "/BIN/AWK.PRG",
@@ -784,15 +784,15 @@
   },
   {
    "path": "/BIN/SYSRX.PRG",
-   "size": 1582,
-   "sha": "03485cfa020b3ccd90450ea663b8c4d1a297d3687414419b826f5952a695d404",
+   "size": 1856,
+   "sha": "5945fc71ad0cce5cf9ba2ab347a79de352394103d883900dc1b86e3c36add883",
    "kind": "system",
    "group": "Programs",
    "what": "Every LTOS program from the PC/Mac/Linux, in one go",
    "minmb": 0,
    "protect": false,
-   "obj": "o/03485cfa020b3ccd90450ea6.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/5945fc71ad0cce5cf9ba2ab3.gz",
+   "since": "2026-12-12 21:52"
   },
   {
    "path": "/BIN/SYSTEM/SQUEEZE.PRG",
@@ -2951,7 +2951,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-12 18:49",
+ "made": "2026-12-12 21:52",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",
