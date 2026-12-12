@@ -8,6 +8,11 @@
      it was; Alt-J again on the outline's first item: that item only (the next one starts an item);
   3. no /CFG: WIDTH 72 - a long line typed breaks before column 73; the title says LTWRITER.
 
+  23. Enter on an outline line: the line's own number + 1 - 1. after an A. B. list goes on 2. 3. (not 4.);
+      IV. -> V.; c) -> d).
+  24. Alt-N: a blank line starts a new list, and its first label keeps its number (1. 3. -> 1. 2.; III. VII. ->
+      III. IV.; 5) 9) -> 5) 6)).
+
     python3 LTOS/verify_ltwriter.py [-v] [scenario numbers]
 """
 import os, re, sys
@@ -327,6 +332,26 @@ def main():
             if 'leter (2)' not in t or 'wordz (3)' not in t: e.append('SPELL said: %r' % t[t.find('SPELL'):][:300])
             if '_LTW.SH' in fl: e.append('/_LTW.SH left on the card')
             report('Alt-S on %s from the root, LAST= another file: SPELL checks this one' % how, e)
+
+    if chosen(23):
+        st, t, rc, fl = session({'L.TXT': b'A. Apples\nB. Pears\n\n1. One\n'}, [
+            ('LTOS> ', b'LTWRITER L.TXT\r'),
+            (' LTWRITER ', b'\x0e\x0e\x0e\x05\rTwo\rThree\r\r\rIV. Four\rFive\r\r\r    c) Sea\rDee\x0f'),
+            ('bytes to L.TXT', b'\x18')])
+        e = []; check_end(e, st, rc, t)
+        want = (b'A. Apples\nB. Pears\n\n1. One\n2. Two\n3. Three\n\nIV. Four\nV. Five\n\n'
+                b'    c) Sea\n    d) Dee\n')
+        if fl.get('L.TXT') != want: e.append('L.TXT %r, want %r' % (fl.get('L.TXT'), want))
+        report('Enter: the line\'s own number + 1 (a new list after A. B.: 1. 2. 3.; IV. V.; c) d))', e)
+
+    if chosen(24):
+        st, t, rc, fl = session({'M.TXT': b'A. Apples\nD. Pears\n\n1. One\n3. Two\n\nIII. a\nVII. b\n\n    5) x\n    9) y\n'}, [
+            ('LTOS> ', b'LTWRITER M.TXT\r'), (' LTWRITER ', b'\x1bn'), ('Renumbered 4', b'\x0f'),
+            ('bytes to M.TXT', b'\x18')])
+        e = []; check_end(e, st, rc, t)
+        want = b'A. Apples\nB. Pears\n\n1. One\n2. Two\n\nIII. a\nIV. b\n\n    5) x\n    6) y\n'
+        if fl.get('M.TXT') != want: e.append('M.TXT %r, want %r' % (fl.get('M.TXT'), want))
+        report('Alt-N: a blank line starts a new list, its first label keeps its number (A. B. / 1. 2. / III. IV. / 5) 6))', e)
 
     print('\nLTOS + LTWRITER: %s' % ('ALL PASS' if ok else 'FAIL'))
 

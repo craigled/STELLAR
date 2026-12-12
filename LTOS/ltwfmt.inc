@@ -5,7 +5,7 @@
 ; FMT: PVAL in the style PKIND / PUP, then PTERM -> at RF (RF on)
 YFMT:    LOAD    RD, PVAL
         LDN     RD
-        PLO     RB
+YFMTD:   PLO     RB              ; (YFMTD: D the number, not PVAL)
         LOAD    RD, PKIND
         LDN     RD
         XRI     K_DEC

@@ -2,8 +2,9 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; ltwov1.asm - LTWRITER.OV1: Enter, Tab and Shift-Tab on an outline line (ltwovl.inc runs it at OVBASE; the
 ;   text at [GH, TEND), the cursor's place in OVCUR). D = 0 Enter, 1 Tab, 2 Shift-Tab. It answers with an edit
-;   (EDP EDK INB EDC; D = 1) or D = 2: the key as always. A label's number is counted: one more than the labelled
-;   lines at its level before it, back to one at a shallower level. Its style: the line's own (Enter), or the last
+;   (EDP EDK INB EDC; D = 1) or D = 2: the key as always. Enter: the new label's number is the line's
+;   own + 1. Tab, Shift-Tab: counted, one more than the labelled lines at the new level before it, back to one
+;   at a shallower level. Its style: the line's own (Enter), or the last
 ;   at that level's, or the level's own (STYLE: I. A. 1. a. i.).
         CPU     1802
         INCL    "ltos.inc"
@@ -48,9 +49,9 @@ OVGO:   PHI     RA
         IRX
         LBZ     YRET2           ; (not an outline line: the key as always)
         LDX
-        LBZ     YENT
+        BZ      YENT
         SMI     1
-        LBZ     YTAB
+        BZ      YTAB
 ; Shift-Tab: a level up
         LOAD    RD, PLEV
         LDN     RD
@@ -95,35 +96,43 @@ YENT:   SEP     R4              ; the cursor before the label's end: Enter as al
         BNZ     YEN1
         LOAD    RD, PLEV
         LDN     RD
-        LBZ     YEN0
+        BZ      YEN0
         SMI     1
         LBR     YRELEV
 YEN0:   LOAD    RF, INB
         LDI     0
         STR     RF
         LBR     YREPF
-YEN1:   SEP     R4              ; the line's own: kept over YSIBS
-        DW      YSAVE
-        LOAD    RD, PKIND
+YEN1:   LOAD    RD, PKIND       ; a list line: its mark
         LDN     RD
         XRI     1
-        BZ      YEN2
-        LOAD    RD, PLEV        ; its number: the ones before it + 1; the new one's + 2
-        LDN     RD
+        BZ      YEN3
+        LDI     0               ; a label: the new one is the line's own number + 1, in its style, so a list
+        PLO     R8              ;  goes on from whatever number the user typed. Its number (R8.0): 1, 2, 3 ...
+YOW1:   INC     R8              ;  made into a label at INB until one is the line's own, its term too (none by
+        GLO     R8              ;  255: 0)
+        BZ      YOW9
+        LOAD    RF, INB
+        GLO     R8
         SEP     R4
-        DW      YSIBS
+        DW      YFMTD
+        LDI     0
+        STR     RF
         SEP     R4
-        DW      YREST
-        LOAD    RD, YSCNT
-        LDN     RD
-        ADI     2
-        PHI     RA
-        LOAD    RD, PVAL
-        GHI     RA
+        DW      GVA
+        DW      OTOK
+        LOAD    RF, INB
+YOW2:   LDA     RF
+        BZ      YOW9
+        STR     R2
+        LDA     R7
+        XOR
+        BNZ     YOW1
+        BR      YOW2
+YOW9:   LOAD    RD, PVAL
+        GLO     R8
+        ADI     1
         STR     RD
-        BR      YEN3
-YEN2:   SEP     R4
-        DW      YREST
 YEN3:   LOAD    RF, INB         ; "\n", the indent, the label (or the mark), a space - at the cursor
         LDI     0AH
         STR     RF
@@ -147,7 +156,7 @@ YEN3:   LOAD    RF, INB         ; "\n", the indent, the label (or the mark), a s
         STR     RD
         SEP     R4
         DW      YILEN
-        LBR     YEDC
+        BR      YEDC
 
 ; YRELEV: the line made one at level D (its indent, its label: counted; a list line keeps its mark)
 YRELEV: PHI     RA
@@ -287,7 +296,7 @@ YSIBS:  PHI     RA
         PLO     R8
 YSB1:   SEP     R4              ; the line before (none: done)
         DW      ATTOP
-        LBDF    YSB9
+        BDF     YSB9
         DEC     R8
         SEP     R4
         DW      OLSTRT
@@ -321,13 +330,13 @@ YSB2:   LOAD    RD, YSCNT
         STR     RD
         LOAD    RD, YFKND       ; the nearest: its style
         LDN     RD
-        LBNZ    YSB1
+        BNZ     YSB1
         LOAD    RD, PKIND
         LOAD    RF, YFKND
         LDI     3
         SEP     R4
         DW      YCPN
-        LBR     YSB1
+        BR      YSB1
 
 ; YSAVE / YREST: the line's PIND PLEV PKIND PUP PTERM PBUL PLEND kept (YSIBS parses others) / put back
 YSAVE:  LOAD    RD, PIND

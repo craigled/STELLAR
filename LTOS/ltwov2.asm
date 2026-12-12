@@ -2,7 +2,8 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; ltwov2.asm - LTWRITER.OV2: Alt-N, the part's outline numbered again (ltwovl.inc runs it at OVBASE: the text at
 ;   [GH, TEND), the gap [TS, GH)). Each labelled line at level L: one more than the last at L since a shallower
-;   labelled line, in its own style. Pass 1: which labels change, and the most the text grows on the way (the gap
+;   labelled line, in its own style. A blank line starts a new list, and a list's first label (after a blank
+;   line, or the part's first) keeps its own number, so a list goes on from whatever number the user typed. Pass 1: which labels change, and the most the text grows on the way (the gap
 ;   must hold it); pass 2: the text copied down into the gap from TS with the new labels, then up to end at TEND.
 ;   The undo log is emptied (this can't be undone). D = 0.
         CPU     1802
@@ -22,15 +23,8 @@ OVGO:   SEP     R4              ; OTXB = GH: the text's start
         LOAD    RD, ZPASS
         LDI     0
         STR     RD
-ZN0:    LOAD    RD, ZCNT        ; the counts 0
-        LDI     8
-        PLO     RC
-ZN0A:   LDI     0
-        STR     RD
-        INC     RD
-        DEC     RC
-        GLO     RC
-        BNZ     ZN0A
+ZN0:    SEP     R4              ; the counts 0, a list starts
+        DW      ZCLR
         LOAD    R7, 0           ; the growth, its most, the labels changed
         SEP     R4
         DW      PVA
@@ -69,8 +63,30 @@ ZN1:    GHI     R8              ; the end?
         LOAD    RD, PKIND
         LDN     RD
         SMI     K_DEC
-        LBNF    ZN6             ; not labelled: as it is
-        LOAD    RD, PLEV        ; ZCNT[L] + 1; the deeper ones 0
+        LBNF    ZNB             ; not labelled: as it is
+        LOAD    RD, ZFRESH      ; a list's first label (after a blank line, or the first): it keeps its own
+        LDN     RD              ;  number - ZCNT[L] = its number - 1 (the shallower ones are 0)
+        BZ      ZNF9
+        LDI     0
+        STR     RD
+        SEP     R4
+        DW      ZOWN
+        BZ      ZNF9            ; (none by 255: counted)
+        SMI     1
+        PHI     RC
+        LOAD    RD, PLEV
+        LDN     RD
+        SMI     8
+        BDF     ZNF9            ; (deeper than 7: counted)
+        ADI     8
+        ADI     LOW(ZCNT)
+        PLO     RD
+        LDI     HIGH(ZCNT)
+        ADCI    0
+        PHI     RD
+        GHI     RC
+        STR     RD
+ZNF9:   LOAD    RD, PLEV        ; ZCNT[L] + 1; the deeper ones 0
         LDN     RD
         SMI     8
         BNF     ZN2
@@ -145,7 +161,7 @@ ZN4C:   SEP     R4              ; changed: one more
         PLO     RB
         LOAD    RD, ZPASS
         LDN     RD
-        LBNZ    ZN5
+        BNZ     ZN5
         SEP     R4              ; pass 1: ZGROW += it; ZGMAX = the most
         DW      GVA
         DW      ZGROW
@@ -167,7 +183,7 @@ ZN4D:   STR     R2
         DW      ZGROW
         GHI     R7              ; (below 0: no new most)
         ANI     80H
-        LBNZ    ZN6
+        BNZ     ZN6
         GHI     R7
         PHI     RB
         GLO     R7
@@ -183,7 +199,7 @@ ZN4D:   STR     R2
         STR     R2
         GHI     RB
         SMB
-        LBNF    ZN6
+        BNF     ZN6
         GHI     RB
         PHI     R7
         GLO     RB
@@ -191,7 +207,7 @@ ZN4D:   STR     R2
         SEP     R4
         DW      PVA
         DW      ZGMAX
-        LBR     ZN6
+        BR      ZN6
 ZN5:    SEP     R4              ; pass 2: up to the label as it was, the new label, then past the old one
         DW      GVA
         DW      OTOK
@@ -223,6 +239,14 @@ ZN5B:   SEP     R4
         GHI     R8
         ADCI    0
         PHI     R8
+ZNB:    SEP     R4              ; a blank line (spaces only): the counts 0, a new list starts
+        DW      GVA
+        DW      OTOK
+        LDN     R7
+        XRI     0AH
+        BNZ     ZN6
+        SEP     R4
+        DW      ZCLR
 ZN6:    SEP     R4              ; the rest of the line (pass 2: copied); R8 the next
         DW      ONEXTL
         LOAD    RD, ZPASS
@@ -237,7 +261,7 @@ ZN7:    GHI     RC
         LBR     ZN1
 ZN9:    LOAD    RD, ZPASS
         LDN     RD
-        LBNZ    ZN10
+        BNZ     ZN10
         SEP     R4              ; pass 1 done: nothing to change? room for the most it grows?
         DW      GVA
         DW      ZNCHG
@@ -281,12 +305,12 @@ ZN11:   GLO     R8
         BNZ     ZN12
         GHI     R8
         XRI     HIGH(TS)
-        BZ      ZN13
+        LBZ     ZN13
 ZN12:   DEC     R8
         DEC     R9
         LDN     R8
         STR     R9
-        BR      ZN11
+        LBR     ZN11
 ZN13:   GHI     R9
         PHI     R7
         GLO     R9
@@ -346,6 +370,50 @@ ZC3:    SEP     R4
         DW      ZWP
         SEP     R5
 
+; ZCLR: the counts (ZCNT) 0; ZFRESH 1 (the next label keeps its own number)
+ZCLR:   LOAD    RD, ZCNT
+        LDI     8
+        PLO     RC
+ZCL1:   LDI     0
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        BNZ     ZCL1
+        LOAD    RD, ZFRESH
+        LDI     1
+        STR     RD
+        SEP     R5
+; ZOWN: D = the parsed line's own number: 1, 2, 3 ... made into its label (its style, at ZLBUF) until one is the
+;   label on the line, its term too (0: none by 255)
+ZOWN:   LOAD    RD, ZOV
+        LDI     0
+        STR     RD
+ZO1:    LOAD    RF, ZLBUF
+        LOAD    RD, ZOV
+        LDN     RD
+        ADI     1
+        STR     RD
+        BZ      ZO9
+        SEP     R4
+        DW      YFMTD
+        LDI     0
+        STR     RF
+        SEP     R4
+        DW      GVA
+        DW      OTOK
+        LOAD    RF, ZLBUF
+ZO2:    LDA     RF
+        BZ      ZO9
+        STR     R2
+        LDA     R7
+        XOR
+        BNZ     ZO1
+        BR      ZO2
+ZO9:    LOAD    RD, ZOV
+        LDN     RD
+        SEP     R5
+
         INCL    "ltwfmt.inc"
 
 ZPASS:  DS      1
@@ -355,6 +423,8 @@ ZGMAX:  DS      2
 ZNCHG:  DS      2
 ZWP:    DS      2
 ZLBUF:  DS      12
+ZFRESH: DS      1
+ZOV:    DS      1
 PVAL:   DS      1
 OVEND:
         END
