@@ -357,11 +357,8 @@ HP2:    LDA     RF
         INC     RD
         BNZ     HP2
         DEC     RD
-        LOAD    RF, NAMEZ
-HP3:    LDA     RF
-        STR     RD
-        INC     RD
-        BNZ     HP3
+        SEP     R4              ; the file's whole path (the shell may be in another folder; no /CFG: no LAST=)
+        DW      WHOLE
 HP4:    LOAD    RD, QUITJ + 1   ; QUIT, then K_EXEC (not K_MAIN)
         LDI     HIGH(K_EXEC)
         STR     RD
@@ -369,6 +366,86 @@ HP4:    LOAD    RD, QUITJ + 1   ; QUIT, then K_EXEC (not K_MAIN)
         LDI     LOW(K_EXEC)
         STR     RD
         LBR     QUIT
+; RKW (RKEY): an Esc with nothing soon after it - the next key, however long it takes: Esc again is a lone Esc
+;   (a prompt's cancel; in the text it only takes the mark away), any other its Alt key (Craig 2026-12-12)
+RKW:    SEP     R4
+        DW      GETK
+        XRI     1BH
+        LBZ     RKESC
+        XRI     1BH
+        LBR     RK1B
+; WHOLE: the file's whole path -> RD ("/DOCS/LETTER.TXT", 0-ended; RD at the 0): its folder (V_MYDIR) named by the
+;   kernel's WHERE (CWD set to it a moment; then WDIR = it, CWD back), "/", NAMEZ. WHERE's text is at $7180-$71C7 (the key ring, INB).
+WHOLE:  GHI     RD
+        STXD
+        GLO     RD
+        STXD
+        LOAD    RD, NOTE + V_MYDIR ; RA = the document's folder (WDIR moves: the overlays' /LIB ..), RB = CWD;
+        LDA     RD              ;  CWD = it
+        PHI     RA
+        LDN     RD
+        PLO     RA
+        LOAD    RD, KS_CWD
+        LDA     RD
+        PHI     RB
+        LDN     RD
+        PLO     RB
+        DEC     RD
+        GHI     RA
+        STR     RD
+        INC     RD
+        GLO     RA
+        STR     RD
+        GHI     RB
+        STXD
+        GLO     RB
+        STXD
+        GHI     RA
+        STXD
+        GLO     RA
+        STXD
+        SEP     R4
+        DW      KS_WHERE        ; RF -> the folder's path ("" for the root)
+        IRX
+        LDXA
+        PLO     RA
+        LDXA
+        PHI     RA
+        LDXA
+        PLO     RB
+        LDXA
+        PHI     RB
+        LDXA
+        PLO     RD
+        LDX
+        PHI     RD
+        LOAD    RC, KS_WDIR     ; WDIR, CWD back
+        GHI     RA
+        STR     RC
+        INC     RC
+        GLO     RA
+        STR     RC
+        INC     RC
+        GHI     RB
+        STR     RC
+        INC     RC
+        GLO     RB
+        STR     RC
+WH1:    LDA     RF
+        LBZ     WH2
+        STR     RD
+        INC     RD
+        LBR     WH1
+WH2:    LDI     '/'
+        STR     RD
+        INC     RD
+        LOAD    RF, NAMEZ
+WH3:    LDA     RF
+        STR     RD
+        LBZ     WH9
+        INC     RD
+        LBR     WH3
+WH9:    SEP     R5
 ; OUTQ: D = what OV1 is to do: the cursor's line an item (ITEMQ)? OVRUN; else the key's own (RF)
 OUTQ:   STXD
         SEP     R4

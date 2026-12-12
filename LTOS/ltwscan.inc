@@ -146,8 +146,8 @@ OVNM:   DB      'LTWRITE1OVL'
 OVXT:   DB      '12H3456'       ; OVT's order (OVRUN: OVENT's high 4 bits): LTWRITE1.OVL, 2, H (its help), 3 ..
 
 ; LTWOPT: LTWRITER -t TEMPLATE NAME (a new file: /CFG/TEMPLATE/TEMPLATE.TXT's text - TPLCP) / (Alt-P: print) / -k NAME (back from printing); RF at the arguments, left at the name.
-;   -p: /_LTW.SH (hidden) = EROFF path > path.PRN, PRINT path.PRN, LTWRITER -k path - the path LAST='s (the whole
-;   path; else NAME as given), then SH /_LTW (never back here).  -k: the script ends with this (K_SHHOOK 0),
+;   -p: /_LTW.SH (hidden) = EROFF path > path.PRN, PRINT path.PRN, LTWRITER -k path - the path as given (WHOLE: the
+;   whole path), then SH /_LTW (never back here).  -k: the script ends with this (K_SHHOOK 0),
 ;   EROFF and PRINT's words left to read until a key, then the document as always.
 LTWOPT: SEP     R4
         DW      K_SKIPSP
@@ -193,6 +193,8 @@ LOK:    LOAD    RD, K_SHHOOK
         LDI     0
         STR     RD
         SEP     R4
+        DW      DLTW
+        SEP     R4
         DW      K_PIN
         DB      0DH,0AH,'Press a key to go back to LTWRITER.',0
         SEP     R4
@@ -200,10 +202,6 @@ LOK:    LOAD    RD, K_SHHOOK
         LBR     K_SKIPSP
 LOP:    SEP     R4
         DW      K_SKIPSP
-        LOAD    RD, CFGLP       ; LAST=: the whole path
-        LDN     RD
-        LBZ     QLP1
-        LOAD    RF, CFGLP
 QLP1:    LOAD    RA, SCRB
         LOAD    RD, SCER
         SEP     R4
@@ -289,7 +287,9 @@ LPF:    SEP     R4
         DB      'LTWRITER: /_LTW.SH could not be written (the card full?)',0DH,0AH,0
         LBR     K_MAIN
 ; -i n NAME (Alt-V, back from VERSE: the script's last line): ^_ n Enter Alt-V queued as keys, VFLG = 1
-LOI:    LOAD    RD, K_SHHOOK
+LOI:    SEP     R4              ; (back from Alt-V: /_LTW.SH goes)
+        DW      DLTW
+LOI2:    LOAD    RD, K_SHHOOK
         LDI     0
         STR     RD
         SEP     R4
@@ -326,7 +326,7 @@ LI2:    LDI     0DH
         PLO     RF
         LBR     K_SKIPSP
 ; -v n NAME ref (Alt-V): /_LTW.SH = VERSE ref >
-;   /CFG/_VERSE.TXT, LTWRITER -i n path (LAST='s whole path; else NAME); then SH /_LTW
+;   /CFG/_VERSE.TXT, LTWRITER -i n path (the whole path, as WHOLE gives it); then SH /_LTW
 LOV:    SEP     R4
         DW      K_SKIPSP
         LOAD    RD, VPN
@@ -334,20 +334,10 @@ LOV:    SEP     R4
         DW      VPUT
         SEP     R4
         DW      VSKW
-        LOAD    RD, CFGLP       ; LAST=: the whole path
-        LDN     RD
-        LBZ     LV1
-        LOAD    RD, VPP
-        LDI     HIGH(CFGLP)
-        STR     RD
-        INC     RD
-        LDI     LOW(CFGLP)
-        STR     RD
-        LBR     LV2
-LV1:    LOAD    RD, VPP
+        LOAD    RD, VPP         ; the path (LTWRITER gives it whole: WHOLE)
         SEP     R4
         DW      VPUT
-LV2:    SEP     R4
+    SEP     R4
         DW      VSKW
         LOAD    RD, VPR
         SEP     R4
@@ -381,13 +371,9 @@ LV2:    SEP     R4
         SEP     R4
         DW      CPZ
         LBR     LPW
-; -s NAME (Alt-S): /_LTW.SH = SPELL path, LTWRITER -k path (LAST='s whole path; else NAME); then SH /_LTW
+; -s NAME (Alt-S): /_LTW.SH = SPELL path, LTWRITER -k path (the whole path, as WHOLE gives it); then SH /_LTW
 LOS:    SEP     R4
         DW      K_SKIPSP
-        LOAD    RD, CFGLP
-        LDN     RD
-        LBZ     LSP1
-        LOAD    RF, CFGLP
 LSP1:   LOAD    RA, SCRB
         LOAD    RD, SCSPL
         SEP     R4
@@ -404,6 +390,30 @@ LSP1:   LOAD    RA, SCRB
         DW      CPZ
         LBR     LPW
 SCSPL:  DB      'SPELL ',0
+; DLTW: /_LTW.SH done with (-k, -i: back from the shell) - deleted: left on the card, it could sit in a document's
+;   FAT sector, and ATTACH would then need a new free one each time. RF kept.
+DLTW:
+        GHI     RF              ; /_LTW.SH done with: deleted (left on the card, it could sit in a document's FAT
+        STXD                    ;  sector - ATTACH then needs a new free one each time; the -k path is whole)
+        GLO     RF
+        STXD
+        LOAD    RF, SCNM
+        LOAD    RD, SCRB
+        SEP     R4
+        DW      K_PARSE
+        LBDF    LKD1
+        LOAD    RD, SCRB
+        SEP     R4
+        DW      KS_FINDN
+        LBDF    LKD1
+        SEP     R4
+        DW      KS_DELENT
+LKD1:   IRX
+        LDXA
+        PLO     RF
+        LDX
+        PHI     RF
+        SEP     R5
 ; VPUT: RF -> the word at RD.  VGET: the word at RD -> RD.  VGETF: -> RF.  VSKW: RF past a word and its spaces
 VPUT:   GHI     RF
         STR     RD
@@ -711,13 +721,13 @@ TPLCP:  LOAD    RD, TPLN
         LDI     0
         PLO     RB
 TC1:    LDA     RD
-        BZ      TC2
+        LBZ     TC2
         STR     RA
         INC     RA
         XRI     '.'
-        BNZ     TC1
+        LBNZ    TC1
         INC     RB
-        BR      TC1
+        LBR     TC1
 TC2:    GLO     RB
         BNZ     TC3
         LOAD    RD, TPLX

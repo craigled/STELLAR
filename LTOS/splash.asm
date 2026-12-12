@@ -4,26 +4,29 @@
 ; The screen is cleared and "Welcome to the 1802 Stellar LTOS System!" put on line 3. After 2 s each group of
 ; programs comes in turn: its heading on line 5, then its names dropping in one a line, 0.3 s apart; 2 s after the
 ; last one the list is rubbed out and the next group comes. Then MORE ON THE WAY!, 3 s, a clear screen, and back
-; to LTOS. Esc, Ctrl-C or Ctrl-X skips the rest at once (the screen cleared all the same).
+; to LTOS. 1.2 (Craig 2026-12-12): the group shows right of centre (its heading at column 34, names at 36); when its
+; list is rubbed out the heading goes into a list down the left (column 3, from line 5), so at the end every group's
+; heading is there, beside MORE ON THE WAY!. Esc, Ctrl-C or Ctrl-X skips the rest at once (the screen cleared all the same).
 ; SPLASH -l loops: after the 3 s it starts again from the welcome, until Esc, Ctrl-X or Ctrl-C (Craig 2026-12-11).
 ; The time comes from the DS12887, as SLEEP's does: register A's rate bits set to 64 Hz (the time itself
 ; untouched), its periodic flag (register C bit 6) counted, and A put back at the end. 2 s = 128 flags, 0.3 s =
-; 19 (0.297 s), 3 s = 192. With no clock, or a flag that never comes, a counted loop stands in, worked out for
-; Craig's Elf2K at 1.79 MHz (223,722 machine cycles a second): 3,496 cycles a 1/64 s.
+; 20 (a wait starts part way into a tick), 3 s = 192. With no clock, or a flag that never comes, a counted loop
+; stands in, worked out for Craig's Elf2K at 1.79 MHz (223,722 machine cycles a second): 3,496 cycles a 1/64 s.
         CPU     1802
         INCL    "ltos.inc"
         INCL    "kapi.inc"
 
 T2S     EQU     128             ; 2 s in 1/64 s
-T03     EQU     19              ; 0.3 s
+T03     EQU     20              ; 0.3 s (19 ticks, less the part tick a wait starts in, came out 0.27 s)
 T3S     EQU     192             ; 3 s
+; Columns (written into the strings below): the heading and MORE ON THE WAY! 34, the names 36, the left list 3.
 LOOPN   EQU     532             ; the stand-in loop: 6 x 532 + 12 + WAIT's and the calls' ~290 = 3,496 cycles (measured in
                                 ; verify_splash.py's cycle-counting sim)
 
         ORG     PRGORG - 6
         DW      PRGORG, PEND - PRGORG, START
         ORG     PRGORG
-        DB      'VER:1.1',0
+        DB      'VER:1.2',0
 START:  LOAD    RD, LOOPF       ; -l: loop until Esc / Ctrl-X / Ctrl-C
         LDI     0
         STR     RD
@@ -74,7 +77,10 @@ A9:     LOAD    RD, MODE        ; 0: the clock times it; 1: the loop
         LDI     1               ; does the flag come? (no: the loop, at once)
         SEP     R4
         DW      WAIT
-S1:     SEP     R4              ; the screen cleared, the welcome on line 3
+S1:     LOAD    RD, LROW        ; the left list starts on line 5
+        LDI     5
+        STR     RD
+        SEP     R4              ; the screen cleared, the welcome on line 3
         DW      K_PIN
         DB      1BH,'[2J',1BH,'[H',1BH,'[3;21H',1BH,'[1m'
         DB      'Welcome to the 1802 Stellar LTOS System!',1BH,'[0m',0
@@ -84,9 +90,15 @@ S1:     SEP     R4              ; the screen cleared, the welcome on line 3
         LOAD    R8, GROUPS      ; R8: the next group's heading (an empty one: the end)
 G1:     LDN     R8
         LBZ     G9
+        LOAD    RD, HPTR        ; (kept for the left list)
+        GHI     R8
+        STR     RD
+        INC     RD
+        GLO     R8
+        STR     RD
         SEP     R4              ; the heading on line 5
         DW      K_PIN
-        DB      1BH,'[5;21H',1BH,'[1m',0
+        DB      1BH,'[5;34H',1BH,'[1m',0
         SEP     R4
         DW      PSTR
         SEP     R4
@@ -110,7 +122,7 @@ G2:     LDN     R8              ; the names, one a line, 0.3 s apart
         DW      K_PDEC
         SEP     R4
         DW      K_PIN
-        DB      ';23H',0
+        DB      ';36H',0
         SEP     R4
         DW      PSTR
         INC     R9
@@ -119,13 +131,70 @@ G3:     INC     R8              ; (past the group's end)
         LDI     T2S
         SEP     R4
         DW      WAIT
-        SEP     R4              ; the list rubbed out, its heading too
+        LDI     5               ; the list rubbed out, its heading too: lines 5 .. R9.0-1, from column 16
+        PHI     R9
+E1:     SEP     R4
         DW      K_PIN
-        DB      1BH,'[5;1H',1BH,'[J',0
+        DB      1BH,'[',0
+        GHI     R9
+        PLO     RD
+        LDI     0
+        PHI     RD
+        SEP     R4
+        DW      K_PDEC
+        SEP     R4
+        DW      K_PIN
+        DB      ';16H',1BH,'[K',0
+        GHI     R9
+        ADI     1
+        PHI     R9
+        GLO     R9
+        STR     R2
+        GHI     R9
+        XOR
+        LBNZ    E1
+        LOAD    RD, NPTR        ; the heading into the left list: ESC [ LROW ; 3 H
+        GHI     R8
+        STR     RD
+        INC     RD
+        GLO     R8
+        STR     RD
+        SEP     R4
+        DW      K_PIN
+        DB      1BH,'[',0
+        LOAD    RD, LROW
+        LDN     RD
+        PLO     RD
+        LDI     0
+        PHI     RD
+        SEP     R4
+        DW      K_PDEC
+        SEP     R4
+        DW      K_PIN
+        DB      ';3H',1BH,'[1m',0
+        LOAD    RD, HPTR
+        LDA     RD
+        PHI     R8
+        LDN     RD
+        PLO     R8
+        SEP     R4
+        DW      PSTR
+        SEP     R4
+        DW      K_PIN
+        DB      1BH,'[0m',0
+        LOAD    RD, LROW
+        LDN     RD
+        ADI     1
+        STR     RD
+        LOAD    RD, NPTR
+        LDA     RD
+        PHI     R8
+        LDN     RD
+        PLO     R8
         LBR     G1
 G9:     SEP     R4              ; the last line
         DW      K_PIN
-        DB      1BH,'[5;21H',1BH,'[1m','MORE ON THE WAY!',1BH,'[0m',0
+        DB      1BH,'[5;34H',1BH,'[1m','MORE ON THE WAY!',1BH,'[0m',0
         LDI     T3S
         SEP     R4
         DW      WAIT
@@ -276,28 +345,31 @@ SETA:   PLO     RE
         SEP     R5
 
 ; The groups, in Craig's words: a heading, its names, an empty name (the group's end); an empty heading ends them.
-GROUPS: DB      'PROGRAMMING:',0
+GROUPS: DB      'PROGRAMMING',0
         DB      'Tiny C',0,'Stellar C',0,'Stellar Programming Layer',0,'Awk',0,'Raw 1802 Programming',0
         DB      'Shell Programming',0,'RCBASIC',0,0
-        DB      'OFFICE:',0
+        DB      'OFFICE',0
         DB      'Calendar',0,'Calculators',0,'Contact Management',0,'Eroff/Deroff',0
         DB      'LTWriter Word Processor',0,'LtCalc Spreadsheet',0,'LTPlan Project Planner',0
         DB      'Nano Quick Editor',0,'TODO List Management',0,0
-        DB      'GAMES:',0
+        DB      'GAMES',0
         DB      'At-Man',0,'Breakout',0,'CanonBall',0,'Cosmo',0,'Descend',0,'Eliza',0,'Freefall',0
         DB      'Invaders',0,'Mazerace',0,'Moonbase',0,'Orbit',0,'Racer',0,'SeaBattle',0,'Snake',0,'and more...',0,0
-        DB      'MUSIC:',0
+        DB      'MUSIC',0
         DB      '(Using the ABC notes)',0,'Birthday',0,'Chimes',0,'Amazing Grace',0,'Ode to Joy',0,'Twinkle',0
         DB      'and more...',0,0
-        DB      'SYSTEM:',0
+        DB      'SYSTEM',0
         DB      'Cron',0,'LTOS File Commander',0,'Login',0,'Password',0,'Fsck',0,'Diskinfo',0
         DB      'Linux-like Apps',0,0
-        DB      'HOBBY:',0
+        DB      'HOBBY',0
         DB      'Morse Code Send/Recv',0,'Bible Search',0,0
         DB      0
 
 MODE:   DS      1
 LOOPF:  DS      1
+LROW:   DS      1               ; the left list's next line
+HPTR:   DS      2               ; this group's heading
+NPTR:   DS      2               ; the next group
 OLDA:   DS      1
 PEND:
         END

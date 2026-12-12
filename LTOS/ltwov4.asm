@@ -147,6 +147,12 @@ VERS:   LOAD    R8, VQ
         GHI     R7
         ADC
         PHI     R7
+        LOAD    RF, INB             ; the reference kept at KS_LINE + 80H (WHOLE's WHERE writes over INB)
+        LOAD    RD, KS_LINE + 80H
+VS0:    LDA     RF
+        STR     RD
+        INC     RD
+        LBNZ    VS0
         LOAD    RF, VCMD
         LOAD    RD, KS_LINE
 VS1:    LDA     RF
@@ -156,10 +162,12 @@ VS1:    LDA     RF
         DEC     RD
         SEP     R4
         DW      VDEC
-        LOAD    RF, NAMEZ
+        LDI     ' '
+        STR     RD
+        INC     RD
         SEP     R4
-        DW      VCP
-        LOAD    RF, INB
+        DW      WHOLE
+        LOAD    RF, KS_LINE + 80H
         SEP     R4
         DW      VCP
         LOAD    RD, VGO

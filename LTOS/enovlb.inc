@@ -660,7 +660,11 @@ HESC:   SEP     R4
         DW      GB
         DB      V_MKON
         BNZ     UNMARK
+        IF      LTW
+        LBR     LOOP            ; LTWRITER: Esc never leaves (^X does; Craig 2026-12-12)
+        ELSE
         LBR     HEXIT
+        ENDI
 ; HCUTX (^K): the marked text cut; with no mark, the line (HCUT)
 HCUTX:  SEP     R4
         DW      GB

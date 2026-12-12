@@ -618,8 +618,12 @@ RKEY:   SEP     R4
         SEP     R5
 RK1:    SEP     R4
         DW      ESCW
+        IF      LTW
+        LBNF    RKW             ; LTWRITER: Esc alone waits for the next key (Esc, then x by hand: Alt-x; ltwc.inc)
+        ELSE
         BNF     RKESC
-        PLO     RC
+        ENDI
+RK1B:   PLO     RC
         XRI     '['
         BZ      RK2
         XRI     '[' XOR 'O'

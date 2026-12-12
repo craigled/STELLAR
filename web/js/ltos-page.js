@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var V = '246';                                    // the ?v= the card is fetched with
+  var V = '247';                                    // the ?v= the card is fetched with
   var KEY = null;                                   // what saved changes are kept under: this card's fingerprint
   var ELF2K = 170000;                               // 1802 instructions a second on Craig's 3 MHz Elf2K
   var CPS = 375000;                                 // its machine cycles a second (3 MHz / 8)
@@ -28,7 +28,9 @@
     ['SPLASH', 'the Stellar LTOS welcome screen: each group of programs in turn, the names dropping in (about 30 s; SPLASH -l goes round and round until Esc or Ctrl-X)'],
     ['CAL', 'a calendar, as Unix cal lays it out: this month, today reversed; CAL 2026 a year; CAL 9 1752 the month with 11 days gone'],
     ['STWRITER DOCS/CHRISTMS.TXT', 'Lite-Writer 3: A Christmas Carol (Stave 1, 36 KB), a part at a time (Ctrl-N, Ctrl-P)'],
-    ['LTWRITER DOCS/LETTER.TXT', 'LTWRITER: a word processor in 1802 code, built on NANO - outlines, undo, find and replace, Alt-S checks the spelling of a file in this folder, so CD DOCS and LTWRITER LETTER.TXT for that (Esc then a letter does what Alt does; Ctrl-G: every key)'],
+    ['VERSE JOHN 3:16', 'the King James Bible at the prompt: a verse, a range (VERSE PS 23:1-3) or a chapter; VERSE -b IRISH JOHN 3:16 for the Irish Bible'],
+    ['SEARCH SHEPHERD', 'every verse with the words you give (SEARCH -b IRISH for the Irish Bible)'],
+    ['LTWRITER DOCS/LETTER.TXT', 'LTWRITER: a word processor in 1802 code, built on NANO - outlines, undo, find and replace; Alt-S checks the spelling. Alt-x is Esc then x (Esc never leaves: Ctrl-X does); Ctrl-G lists every key'],
     ['SPELL DOCS/LETTER.TXT', 'SPELL: the words in a file that are not in its 45,000-word English list (SCOWL), each with the line it is first on'],
     ['NANO DOCS/CHRISTMS.TXT', 'NANO: a small editor in 1802 code - Dickens\' long paragraphs wrapped, Shift+arrow selects (Ctrl-G: every key)'],
     ['LTCALC DOCS/BUDGET', 'LTCALC: a small spreadsheet in 1802 code; change a number and watch the totals'],
@@ -266,9 +268,15 @@
   window.addEventListener('pagehide', save);
 
   // ---- start ----
-  fetch('ltos/ltos-card.bin?v=' + V).then(function (r) {
+  status('Loading the card (32 MB, both Bibles on it: about 5 MB to fetch)…');
+  fetch('ltos/ltos-card.bin.gz?v=' + V).then(function (r) {
     if (!r.ok) throw new Error('the card image: ' + r.status);
     return r.arrayBuffer();
+  }).then(function (buf) {                                   // gzipped, unless the server has unpacked it already
+    var b = new Uint8Array(buf);
+    if (b[0] !== 0x1F || b[1] !== 0x8B) return buf;
+    if (typeof DecompressionStream === 'undefined') throw new Error('this browser cannot unpack the card (too old)');
+    return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   }).then(function (buf) {
     base = window.Elf2K.parseCard(buf);
     var h = 0x811C9DC5, b = new Uint8Array(buf);             // FNV-1a: changes saved for an older card are not

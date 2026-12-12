@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The reference LTOS session for test_ltos.mjs: the baked card (ltos/ltos-card.bin) booted in the Python Elf2K
+"""The reference LTOS session for test_ltos.mjs: the baked card (ltos/ltos-card.bin.gz) booted in the Python Elf2K
 with the web BIOS (LTOS/verify_webbios.py), these commands typed one at each prompt, and what it printed.
 
     python3 web/build/ltos_ref.py [path/to/stellar-1802]      -> web/build/ltos-session.json
@@ -23,7 +23,7 @@ COMMANDS = ['VER', 'DISKINFO', 'DIR', 'DIR /BIN', 'TYPE README.TXT', 'TEST', 'SH
 
 
 def main():
-    raw = open(os.path.join(WEB, 'ltos', 'ltos-card.bin'), 'rb').read()
+    raw = __import__('gzip').decompress(open(os.path.join(WEB, 'ltos', 'ltos-card.bin.gz'), 'rb').read())
     n, count = struct.unpack('<II', raw[4:12])
     cf = V.CV.CF(sectors=n)
     cf.disk = {}

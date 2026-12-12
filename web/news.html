@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=246">
+<link rel="stylesheet" href="css/site.css?v=247">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,10 +47,21 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">12 Dec</span><div><span class="k">new</span><strong>Both Bibles on the demo card</strong>. The LTOS
+      demo here now runs on a 32 MB card, like a real big card, with <code>VERSE</code> and <code>SEARCH</code> and both
+      Bibles: the King James and the Irish (1602 and 1685). Try <code>VERSE JOHN 3:16</code>,
+      <code>VERSE -b IRISH JOHN 3:16</code> or <code>SEARCH SHEPHERD</code>. The card comes gzipped (about 5 MB), and the
+      demo's terminal now shows UTF-8 accents as a Mac or PC terminal does.</div></li>
+    <li><span class="d">12 Dec</span><div><span class="k">new</span><strong>SPLASH 1.2</strong>. Each group's heading
+      now joins a list down the left once its programs have dropped in and gone, so the last screen shows every group beside
+      MORE ON THE WAY!; the names sit further right, to balance it. <code>SPLASH</code> in <code>/BIN/SYSTEM</code>,
+      or <code>SPLASH -l</code> to go round until Esc.</div></li>
     <li><span class="d">12 Dec</span><div><span class="k">app</span><strong>LTWRITER, a word processor in 1802 code, and SPELL</strong>.
       The new <code>LTWRITER</code> is built on NANO's code and goes further: numbered outlines (Alt-N renumbers),
       undo and redo, find and replace, word wrap, bookmarks, today's date (Alt-D), a Bible verse (Alt-V, on cards with
-      the Bible) and a spelling check (Alt-S); Ctrl-G lists every key. <code>SPELL</code> does the check at the prompt:
+      the Bible) and a spelling check (Alt-S); Ctrl-G lists every key. Every Alt key is also Esc then the letter, typed at
+      any pace: in LTWRITER Esc is kept for that (Esc Esc is a plain Esc), and Ctrl-X leaves. Alt-S, Alt-P and Alt-V work on
+      a file in any folder. <code>SPELL</code> does the check at the prompt:
       <code>SPELL /DOCS/LETTER.TXT</code> shows each word not in its lists once, with the line it is first on. Its words are
       <code>/LIB/ENGLISH.DIC</code>, about 45,000 common English words from SCOWL; the big cards add
       <code>/BIBLE/KJV.DIC</code> (thee, begat ...), and your own go in <code>/CFG/WORDS.TXT</code>. On the demo card here,
@@ -417,6 +428,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=246"></script>
+<script src="js/nav.js?v=247"></script>
 </body>
 </html>

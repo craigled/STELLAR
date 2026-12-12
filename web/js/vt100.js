@@ -174,7 +174,23 @@
   VT100.prototype.write = function (bytes) {
     var s = this.pending;
     this.pending = '';
-    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i] & 0xFF);
+    // UTF-8, as a Mac or PC terminal reads it (the Irish Bible's accents): a whole sequence is one character; a byte
+    // that is not part of one shows as itself (Latin-1), as before. A sequence cut between batches waits in u8.
+    var b = this.u8 ? this.u8.concat(Array.prototype.slice.call(bytes)) : bytes;
+    this.u8 = null;
+    for (var i = 0; i < b.length; i++) {
+      var c = b[i] & 0xFF, n = c >= 0xF0 && c <= 0xF4 ? 3 : c >= 0xE0 && c <= 0xEF ? 2 : c >= 0xC2 && c <= 0xDF ? 1 : 0;
+      if (n) {
+        var k = 1;
+        while (k <= n && i + k < b.length && ((b[i + k] & 0xC0) === 0x80)) k++;
+        if (k > n) {
+          var cp = c & (0x3F >> n);
+          for (var q = 1; q <= n; q++) cp = (cp << 6) | (b[i + q] & 0x3F);
+          if (cp >= [0, 0x80, 0x800, 0x10000][n] && cp <= 0x10FFFF) { s += String.fromCodePoint(cp); i += n; continue; }
+        } else if (i + k === b.length) { this.u8 = Array.prototype.slice.call(b, i); break; }
+      }
+      s += String.fromCharCode(c);
+    }
     var p = 0;
     while (p < s.length) {
       var ch = s.charAt(p), code = s.charCodeAt(p);

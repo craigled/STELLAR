@@ -1360,111 +1360,111 @@
   },
   {
    "path": "/BIN/SYSTEM/SPLASH.PRG",
-   "size": 1270,
-   "sha": "61a2f80a26393ef130b72b6c7ea7828893f9b85507a17b1a8dee23b599ab8ce2",
+   "size": 1393,
+   "sha": "e6c2b0d159f29ca50487afe600aad8a3e5264be5f3b7d37288a9c70a7763616d",
    "kind": "system",
    "group": "System",
    "what": "The Stellar LTOS welcome screen",
    "minmb": 0,
    "protect": false,
-   "obj": "o/61a2f80a26393ef130b72b6c.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/e6c2b0d159f29ca50487afe6.gz",
+   "since": "2026-12-12 16:11"
   },
   {
    "path": "/BIN/OFFICE/LTWRITER.PRG",
-   "size": 10449,
-   "sha": "d913d13956bba0d59fe1a79eda9f336ee6f554aba95c10b4a782e7fdfd46cdcf",
+   "size": 10443,
+   "sha": "440608da4ee03ee19f13f61b135e2ad4a4d05a3c108d191d4699fe9b25741cc4",
    "kind": "system",
    "group": "Office",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/d913d13956bba0d59fe1a79e.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/440608da4ee03ee19f13f61b.gz",
+   "since": "2026-12-12 16:11"
   },
   {
    "path": "/LIB/LTWRITER.OVL",
-   "size": 6022,
-   "sha": "bf4515f7d39e27072d5709ac4242765a084cdcef624ecc9ac4143094dfa95371",
+   "size": 6127,
+   "sha": "eff42906bfe2aadc59917c36b571a1eed74ce0946cb69cfc92708a685fab20ef",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/bf4515f7d39e27072d5709ac.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/eff42906bfe2aadc59917c36.gz",
+   "since": "2026-12-12 16:11"
   },
   {
    "path": "/LIB/LTWRITE1.OVL",
    "size": 1018,
-   "sha": "65fd81de0b20b4c565e7dd40371291728f887d50324ad93b9ee9c1e26bb2b8af",
+   "sha": "5b72de301a728398b3e91d3b02d7497382eff81c88feddd70d17b70ee1f2218a",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/65fd81de0b20b4c565e7dd40.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/5b72de301a728398b3e91d3b.gz",
+   "since": "2026-12-12 16:11"
   },
   {
    "path": "/LIB/LTWRITE2.OVL",
    "size": 892,
-   "sha": "9f0dbd2aadfc4b73708c19dc27c8a759314ecbc8f77f49cefe457b89fe465c92",
+   "sha": "dc50b96fe83b36ab5333ddf581d8b78c124c7509efd12640c053175ea3fbfd03",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/9f0dbd2aadfc4b73708c19dc.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/dc50b96fe83b36ab5333ddf5.gz",
+   "since": "2026-12-12 16:11"
   },
   {
    "path": "/LIB/LTWRITE3.OVL",
    "size": 724,
-   "sha": "7f25950c2bf3a6e763a7603e941a54209c36c143eaa941eaf5c7254fd64ebbd3",
+   "sha": "ce217c066e9e1149c26edd2be7ef7f551869450259ff51363c80603c92ffcd85",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/7f25950c2bf3a6e763a7603e.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/ce217c066e9e1149c26edd2b.gz",
+   "since": "2026-12-12 16:11"
   },
   {
    "path": "/LIB/LTWRITE4.OVL",
-   "size": 962,
-   "sha": "7da149b3631fa5171d6aae5ce34a348698c99bc40e42039f23d62a36b4d75c89",
+   "size": 978,
+   "sha": "027ac8ab267f372653fcf86f7a350549f88c47503ed9a52cc334cc8234532b1a",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/7da149b3631fa5171d6aae5c.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/027ac8ab267f372653fcf86f.gz",
+   "since": "2026-12-12 16:11"
   },
   {
    "path": "/LIB/LTWRITE5.OVL",
    "size": 429,
-   "sha": "132f8729bf8c700bc9eeccf3de0991a103f69d87ef1a686336a8155902ebd3da",
+   "sha": "816d991d590dfb57aec880fdf2d19dac55bc4e9f85bcbf343d75df16a2676e79",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/132f8729bf8c700bc9eeccf3.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/816d991d590dfb57aec880fd.gz",
+   "since": "2026-12-12 16:11"
   },
   {
    "path": "/LIB/LTWRITE6.OVL",
    "size": 1015,
-   "sha": "2d0304c54d9e00df9fb34d68b5d5b6d50daf882d658032eb46414008dc83c151",
+   "sha": "a0de59eeed6a2c867de196d5d43ac9b003c2687f99a4760375560bcc6be7ac1a",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/2d0304c54d9e00df9fb34d68.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/a0de59eeed6a2c867de196d5.gz",
+   "since": "2026-12-12 16:11"
   },
   {
    "path": "/LIB/LTWRITEH.OVL",
@@ -2231,15 +2231,11 @@
    "path": "/LIB/ENGLISH.DIC",
    "size": 169984,
    "sha": "f4482b76aff67278c6adb0a97cf957343e0e9edd5b75bf5df4f734fe2a334ef6",
-   "kind": "dict",
-   "group": "Office",
-   "what": "English words for SPELL and LTWRITER (SCOWL)",
+   "kind": "file",
+   "group": "Libraries",
+   "what": "",
    "minmb": 0,
    "protect": false,
-   "set": "ENGLISH",
-   "needs": [
-    "/BIN/SPELL.PRG"
-   ],
    "obj": "o/f4482b76aff67278c6adb0a9.gz",
    "since": "1980-01-01 00:00"
   },
@@ -2955,7 +2951,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-12 08:32",
+ "made": "2026-12-12 16:11",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

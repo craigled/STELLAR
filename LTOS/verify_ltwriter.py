@@ -198,7 +198,7 @@ def main():
         if fl.get('DOCS/D.TXT') != b'Hello world more\n': e.append('D.TXT %r' % fl.get('DOCS/D.TXT'))
         prn = fl.get('DOCS/D.PRN') or b''
         if b'Hello world more' not in prn: e.append('D.PRN %r' % prn[:200])
-        if '_LTW.SH' not in fl: e.append('no /_LTW.SH: %r' % sorted(fl)[:20])
+        if '_LTW.SH' in fl: e.append('/_LTW.SH left on the card (the -k start deletes it)')
         report('Alt-P: written, then EROFF /DOCS/D.TXT > /DOCS/D.PRN, PRINT (no elf2k-term: said), a key, '
                'LTWRITER again', e)
 
@@ -292,7 +292,7 @@ def main():
         a = fl.get('A.TXT') or b''
         if not (a.startswith(b'one\nJohn 3:16 For God so loved') and a.endswith(b'everlasting\nlife.\ntwo\n')):
             e.append('A.TXT %r' % a)
-        if fl.get('_LTW.SH') is None: e.append('no /_LTW.SH')
+        if '_LTW.SH' in fl: e.append('/_LTW.SH left on the card (the -k start deletes it)')
         report('Alt-V: VERSE run by the shell, the verse put in at the cursor\'s line on the way back', e)
 
     if chosen(20):
@@ -312,8 +312,21 @@ def main():
         e = []; check_end(e, st, rc, t)
         if 'leter (1)' not in t: e.append('SPELL did not say leter (1): %r' % t[-600:])
         if fl.get('DOCS/S.TXT') != b'xA leter here.\n': e.append('S.TXT %r (written first?)' % fl.get('DOCS/S.TXT'))
-        if b'SPELL /DOCS/S.TXT' not in (fl.get('_LTW.SH') or b''): e.append('_LTW.SH %r' % fl.get('_LTW.SH'))
+        if '_LTW.SH' in fl: e.append('/_LTW.SH left on the card (the -k start deletes it)')
         report('Alt-S: written, SPELL run on it by the shell, a key back to LTWRITER', e)
+
+    if chosen(22):
+        doc = b'Dear Bob,\nThis leter is long enough to count.\nMore wordz here.\n'
+        for how in ('DOCS/L.TXT', '/DOCS/L.TXT'):
+            files = {'LIB/ENGLISH.DIC': build.spell_files()[0][1], 'BIN/SPELL.PRG': build.prg('spell'),
+                     'DOCS/L.TXT': doc, 'A.TXT': b'', 'CFG/LTWRITER.CFG': b'LAST=/A.TXT\nWIDTH=72\nRECENT=/A.TXT\n'}
+            st, t, rc, fl = session(files, [
+                ('LTOS> ', b'LTWRITER ' + how.encode() + b'\r'), (' LTWRITER ', b'\x1bs'), ('go back to LTWRITER', b' '),
+                (' LTWRITER ', b'\x18')])
+            e = []; check_end(e, st, rc, t)
+            if 'leter (2)' not in t or 'wordz (3)' not in t: e.append('SPELL said: %r' % t[t.find('SPELL'):][:300])
+            if '_LTW.SH' in fl: e.append('/_LTW.SH left on the card')
+            report('Alt-S on %s from the root, LAST= another file: SPELL checks this one' % how, e)
 
     print('\nLTOS + LTWRITER: %s' % ('ALL PASS' if ok else 'FAIL'))
 

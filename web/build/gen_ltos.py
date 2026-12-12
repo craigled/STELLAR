@@ -21,7 +21,7 @@ import verify_phase0 as V
 import verify_phase1 as P1
 import verify_phase2 as P2
 
-SECTORS = 16384                                  # an 8 MB card
+SECTORS = 62720                                  # a 32 MB card, like Craig's SanDisk: room for both Bibles (Craig 2026-12-12)
 SAMPLES = os.path.join(WEB, 'samples')
 APPS = [                                         # (NAME on the card, the .lst)
     ('GALAXIA', os.path.join(WORK, 'APPLICATIONS', 'Galaxia', 'Galaxia.lst')),
@@ -166,6 +166,11 @@ def add_files(m):
     for p, d in build.spell_files():                                  # SPELL's (and LTWRITER's Alt-S) English words: not in
         os.makedirs(os.path.join(m, os.path.dirname(p).lstrip('/')), exist_ok=True)     #  the bundle (170 KB), so here
         open(os.path.join(m, p.lstrip('/')), 'wb').write(d)
+    bible = build.bible_files() + [('/BIBLE/' + n, open(os.path.join(WORK, 'BIBLE', n), 'rb').read())
+                                   for n in ('IRISH.IDX', 'IRISH.WRD', 'IRISH.TXT')]
+    for p, d in bible:                                                # VERSE, SEARCH, the King James and Irish Bibles
+        os.makedirs(os.path.join(m, os.path.dirname(p).lstrip('/')), exist_ok=True)     #  (12 MB: big cards only)
+        open(os.path.join(m, p.lstrip('/')), 'wb').write(d)
     sys.path.insert(0, os.path.join(WORK, 'tools'))                   # the card layout template (LTOS/layout.txt):
     import card_layout                                                #  /BIN/GAMES, /BIN/OFFICE, /BIN/SYSTEM ...
     card_layout.arrange_dir(m, say=lambda *a: None)
@@ -191,7 +196,9 @@ def main():
     out = bytearray(b'LTCD' + struct.pack('<II', SECTORS, len(used)))
     for l, s in used: out += struct.pack('<I', l) + s
     os.makedirs(os.path.join(WEB, 'ltos'), exist_ok=True)
-    open(os.path.join(WEB, 'ltos', 'ltos-card.bin'), 'wb').write(out)
+    with open(os.path.join(WEB, 'ltos', 'ltos-card.bin.gz'), 'wb') as f:      # gzipped (the Bibles: 14 MB -> ~5):
+        f.write(__import__('gzip').compress(bytes(out), 9, mtime=0))          #  the page unpacks it (DecompressionStream)
+    if os.path.exists(os.path.join(WEB, 'ltos', 'ltos-card.bin')): os.remove(os.path.join(WEB, 'ltos', 'ltos-card.bin'))
     m, s = build.assemble('webbios')
     bios = bytearray(b'\xFF' * 0x8000)
     for a, b in m.items(): bios[a - 0x8000] = b
@@ -199,8 +206,8 @@ def main():
           '// ($8000-$FFFF), base64. Not the Spare Time Gizmos ROM.\n'
           'window.LTOS_WEBBIOS = "%s";\n' % __import__('base64').b64encode(bytes(bios)).decode())
     open(os.path.join(WEB, 'js', 'webbios.js'), 'w').write(js)
-    print('ltos-card.bin: %d sectors used of %d, %d bytes; webbios.js: %d bytes of code'
-          % (len(used), SECTORS, len(out), len(m)))
+    print('ltos-card.bin.gz: %d sectors used of %d, %d bytes (gzipped %d); webbios.js: %d bytes of code'
+          % (len(used), SECTORS, len(out), os.path.getsize(os.path.join(WEB, 'ltos', 'ltos-card.bin.gz')), len(m)))
 
 
 if __name__ == '__main__':

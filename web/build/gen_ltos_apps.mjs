@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Craig Ledbetter
 // SPDX-License-Identifier: GPL-3.0-or-later
 // gen_ltos_apps.mjs - the LTOS page's gallery (web/ltos/apps.json): each program's real screen, captured by booting
-// the web card (ltos/ltos-card.bin, from gen_ltos.py) in the web Elf2K under Node and typing what a visitor would.
+// the web card (ltos/ltos-card.bin.gz, from gen_ltos.py) in the web Elf2K under Node and typing what a visitor would.
 //
 //   node web/build/gen_ltos_apps.mjs              all of them -> web/ltos/apps.json
 //   node web/build/gen_ltos_apps.mjs COSMO ...    only these, their screens printed (nothing written)
@@ -17,7 +17,7 @@ const WEB = path.dirname(path.dirname(new URL(import.meta.url).pathname));
 const E = require(WEB + '/js/elf2k.js'), VT = require(WEB + '/js/vt100.js');
 const firmware = require(WEB + '/js/firmware-0061-37.js');
 const bios = Uint8Array.from(Buffer.from(/LTOS_WEBBIOS = "([^"]+)"/.exec(fs.readFileSync(WEB + '/js/webbios.js', 'utf8'))[1], 'base64'));
-const CARD = new Uint8Array(fs.readFileSync(WEB + '/ltos/ltos-card.bin'));
+const CARD = new Uint8Array(require('zlib').gunzipSync(fs.readFileSync(WEB + '/ltos/ltos-card.bin.gz')));
 const CPS = 375000;                                  // the Elf2K's machine cycles a second
 
 const R = '\r', ESC = '\x1b';

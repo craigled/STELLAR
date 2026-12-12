@@ -17,7 +17,7 @@ const firmware = require(join(WEB, 'js', 'firmware-0061-37.js'));
 const E = require(join(WEB, 'js', 'elf2k.js'));
 const b64 = /LTOS_WEBBIOS = "([^"]+)"/.exec(readFileSync(join(WEB, 'js', 'webbios.js'), 'utf8'))[1];
 const bios = Uint8Array.from(Buffer.from(b64, 'base64'));
-const raw = readFileSync(join(WEB, 'ltos', 'ltos-card.bin'));
+const raw = (await import('zlib')).gunzipSync(readFileSync(join(WEB, 'ltos', 'ltos-card.bin.gz')));
 const ref = JSON.parse(readFileSync(join(HERE, 'ltos-session.json'), 'utf8'));
 let ok = true;
 const report = (label, errs) => { console.log(label + ': ' + (errs.length ? 'FAIL' : 'OK')); errs.forEach(e => console.log('    ' + e)); ok = ok && !errs.length; };
