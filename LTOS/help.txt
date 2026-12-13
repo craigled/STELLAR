@@ -845,6 +845,29 @@ Settings in /CFG/NANO.CFG: TAB=n (2, 4, 8), INDENT=1, LINES=CRLF - NANO.MAN.
 
   NANO NOTES.TXT
   NANO DOCS/BOOK.TXT
+@LTWRITER The word processor (in 1802 code), with outlines
+Usage:  LTWRITER [name]      (no name: the recent ones; a number picks)
+        LTWRITER -t TEMPLATE name   a new document from a template
+
+For letters, notes, outlines and chapters up to 60,000 bytes. NANO's keys
+(HELP NANO), and typing wraps at the margin (WIDTH=72) with real line
+ends. ^G shows every key. Alt-x is Esc, then x (or Alt, if sent).
+  ^Z Alt-Z   undo, redo          ^R      find and replace (Y N A Esc)
+  Alt-J      fill the paragraph  Alt-D   type today's date
+  Alt-M n    bookmark 1-4        Alt-1..4 go to a bookmark
+  Alt-I      put a file in       Alt-O   write the marked text
+  Alt-L      layout (EROFF's dot lines: centre, page, margin, header)
+  Alt-P      print (EROFF, then PRINT)   Alt-S  spelling (SPELL)
+  Alt-V      a Bible verse typed in (big cards: VERSE)
+Outlines: a line starting 1. a. i. A. I. (or 1) a) ...) or - or * goes on
+with Enter (1. then 2.); Tab, Shift-Tab: a level down, up. Alt-N numbers
+them again; a blank line starts a new list from the number you type.
+Settings: /CFG/LTWRITER.CFG (TAB INDENT LINES WIDTH AUTOSAVE). Templates:
+/CFG/TEMPLATE/NAME.TXT. It needs LTWRITE1-6.OVL and LTWRITEH.OVL in /LIB,
+each in one piece. All of it: LTWRITER.MAN.
+
+  LTWRITER /DOCS/LETTER.TXT
+  LTWRITER -t LETTER /DOCS/TOM.TXT
 @APPS List the STELLAR apps, or the programs in /BIN
 Usage:  APPS [-P]
 

@@ -22,9 +22,9 @@ def main():
         print('%s: %s' % (label, 'OK' if not e else 'FAIL')); [print('    ' + x) for x in e]; ok &= not e
 
     cf, e2k, st = P1.installed_full(mem, 16384)
-    cmds = ['HELP', '?', 'HELP dir', 'help DEL', 'HELP PATHS', 'HELP NOSUCH', 'HELP LTPLAN', 'help ltpsync', 'MKDIR X', 'CD X', 'HELP CD']
+    cmds = ['HELP', '?', 'HELP dir', 'help DEL', 'HELP PATHS', 'HELP NOSUCH', 'HELP LTPLAN', 'help ltpsync', 'HELP LTWRITER', 'MKDIR X', 'CD X', 'HELP CD']
     pauses = build.help_list().count('\n') // 22            # (a pause after every 22 lines, the last too)
-    keys = b''.join(c.encode() + b'\r' + (b' ' * pauses if c in ('HELP', '?') else b'') for c in cmds) + b'MON\r'
+    keys = b''.join(c.encode() + b'\r' + (b' ' * pauses if c in ('HELP', '?') else b' ' if c == 'HELP LTWRITER' else b'') for c in cmds) + b'MON\r'
     b, st, t = P3.session(cf, keys, rtc=P3.clock())
     if '-v' in sys.argv: print(t)
     def out(c):
@@ -34,9 +34,10 @@ def main():
     want = build.help_list().replace('\n', '\r\n')
     for c in ('HELP', '?'):
         if out(c) != want: e.append('%s: %r' % (c, (out(c) or '')[:300]))
-    if t.count('-- more: a key goes on') != 2 * pauses: e.append('pauses: %d (want %d in each list)' % (t.count('-- more: a key goes on'), pauses))
     recs = {n: r for r in build.help_records() if r[0] == 'c' for n in r[1]}
-    for c, nm in (('HELP dir', 'DIR'), ('help DEL', 'RM'), ('HELP PATHS', 'PATHS'), ('HELP CD', 'CD'), ('HELP LTPLAN', 'LTPLAN'), ('help ltpsync', 'LTPLAN')):
+    pw = 2 * pauses + (2 + len(recs['LTWRITER'][3])) // 22    # HELP LTWRITER's page is long enough for a pause too
+    if t.count('-- more: a key goes on') != pw: e.append('pauses: %d (want %d)' % (t.count('-- more: a key goes on'), pw))
+    for c, nm in (('HELP dir', 'DIR'), ('help DEL', 'RM'), ('HELP PATHS', 'PATHS'), ('HELP CD', 'CD'), ('HELP LTPLAN', 'LTPLAN'), ('help ltpsync', 'LTPLAN'), ('HELP LTWRITER', 'LTWRITER')):
         r = recs[nm]
         w = ', '.join(r[1]) + ' - ' + r[2] + '\r\n' + ('\r\n' + ''.join(l + '\r\n' for l in r[3]) if r[3] else '')
         if out(c) != w: e.append('%s: %r (want %r)' % (c, (out(c) or '')[:200], w[:200]))
@@ -44,7 +45,7 @@ def main():
         e.append('HELP NOSUCH: %r' % out('HELP NOSUCH'))
     if st != 'stop': e.append('MON: %s' % st)
     report('HELP and ? list every command (a pause each screen); HELP dir / help DEL (the other name) / HELP PATHS / '
-           'HELP CD from a folder, HELP LTPLAN show that page; HELP NOSUCH says so', e)
+           'HELP CD from a folder, HELP LTPLAN, HELP LTWRITER show that page; HELP NOSUCH says so', e)
     print('HELP: %s' % ('ALL PASS' if ok else 'FAILURES'))
     return ok
 

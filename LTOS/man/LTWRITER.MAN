@@ -1,0 +1,287 @@
+LTWRITER - THE USER MANUAL
+==========================
+
+LTWRITER is the LTOS word processor, in 1802 code. It is for documents:
+letters, sermon notes, outlines, articles and chapters, up to 60,000
+bytes. It is built from NANO, so it has NANO's keys, and adds word wrap,
+outline numbering, undo, find and replace, page layout, printing,
+spelling and more. The file stays plain text, so TYPE, GREP, NANO, EROFF,
+PRINT and a PC can all read it.
+
+(STWRITER and LW2 are the older word processors, in STELLAR: STWRITER.MAN.)
+
+Contents
+  1. A first look
+  2. Typing and word wrap
+  3. Moving around and bookmarks
+  4. Marking, cut, copy and paste
+  5. Undo and redo
+  6. Find, and find and replace
+  7. Outlines and lists
+  8. Page layout and printing
+  9. Spelling, the date and Bible verses
+ 10. Other files: put in, write out, templates
+ 11. Saving, leaving and long documents
+ 12. Settings: /CFG/LTWRITER.CFG
+ 13. Limits and messages
+
+
+1. A FIRST LOOK
+---------------
+
+  LTWRITER /DOCS/LETTER.TXT
+
+opens LETTER.TXT, or starts it if there is none. LTWRITER alone lists
+the documents you opened last, by number, and asks for a name: type a
+number and Enter to open one, Enter alone for the last one, or a new
+name. Type, then press ^O to write the file and ^X to leave.
+^G shows every key at any time.
+
+^ means hold Ctrl: ^O is Ctrl and O together. Alt-J means press Esc,
+then J. If your terminal sends the Alt key (on a Mac: Terminal, Settings,
+Profiles, Keyboard, "Use Option as Meta key"), holding Alt works too. In
+LTWRITER, Esc always waits for the next key, however long you take: Esc
+twice is a plain Esc, which cancels a question or takes a mark away.
+
+The screen is NANO's: the text, then a status line at the bottom with the
+name, line and column when you stop typing, and LTWRITER's messages.
+
+
+2. TYPING AND WORD WRAP
+-----------------------
+
+Type and the text goes in at the cursor. When a word passes the right
+margin (column 72, or WIDTH= in the settings), it moves down to a new
+line, and the file gets a real line end there, so it prints as you see
+it. Press Enter only at the end of a paragraph. Leave a blank line
+between paragraphs.
+
+After changing words in the middle of a paragraph, its lines may be
+ragged: Alt-J fills the paragraph again to the margin, from the cursor's
+line to the next blank line. Its first line's indent is kept.
+
+  Bksp  ^H   delete the character before the cursor
+  Del   ^D   delete the character at the cursor
+  ^K         cut the line (more ^K: more lines)
+  Tab        spaces to the next tab stop (TAB=4)
+
+
+3. MOVING AROUND AND BOOKMARKS
+------------------------------
+
+  Arrows             move about (or ^P ^N up and down)
+  ^A  Home  ^E  End  the line's start, its end
+  ^Y PgUp  ^V PgDn   a screen up, down
+  ^T  Alt-\          the top of the document
+  ^B  Alt-/          the end of the document
+  ^_                 go to a line, by number
+  ^C                 where am I: the line, column and bytes
+  ^L                 draw the screen again
+
+Bookmarks keep up to four places while you work. Alt-M, then 1 to 4,
+sets a bookmark at the cursor ("Bookmark set"); Alt-1 to Alt-4 goes back
+to it. They last while LTWRITER runs.
+
+
+4. MARKING, CUT, COPY AND PASTE
+-------------------------------
+
+^^ (Ctrl and 6, or Ctrl-Shift-6) or Alt-A sets a mark at the cursor; then
+move, and the text from the mark to the cursor is shown highlighted. Or
+hold Shift with an arrow to mark as you move. Then:
+
+  ^K      cut the marked text
+  Alt-6   copy it
+  ^U      paste it at the cursor (as often as you like)
+  Esc Esc take the mark away
+
+With nothing marked, ^K cuts the cursor's line; ^K again adds the next
+line to it. The cut text (512 bytes at most) stays while you move to
+other parts of the document. Alt-O writes the marked text to a new file
+(section 10).
+
+
+5. UNDO AND REDO
+----------------
+
+^Z undoes the last change, and more ^Z go further back. Typing is undone
+a word at a time; a word wrap, an Alt-J or a whole ^R goes back in one
+step. Alt-Z does again what ^Z undid. The log keeps the last 256 bytes of
+changes, for the part you are in: moving to another part starts it
+again, and so does Alt-N. "Nothing to undo" and "Nothing to redo" say
+when it is at an end.
+
+
+6. FIND, AND FIND AND REPLACE
+-----------------------------
+
+^W (or ^F) asks for the text to find, and goes to the next place it is,
+on through the parts of a long document. Capitals and small letters are
+the same. ^W then Enter finds the same text again.
+
+^R asks "Find:" and "With:", then goes to each place in turn and asks
+"Replace? Y N A(ll) Esc": Y replaces this one, N leaves it, A replaces
+this one and all the rest, Esc stops. At the end it says "Replaced n".
+^Z undoes the whole ^R.
+
+
+7. OUTLINES AND LISTS
+---------------------
+
+An outline line starts with a label and a space, after an indent of 4
+spaces a level:
+
+  I. The big heading
+      A. A point
+          1. A smaller point
+              a. Smaller again
+                  i. And again
+
+Labels can be numbers (1.), capitals (A.), small letters (a.), Roman
+numerals (I. or i.), each with a full stop or a bracket: 1) a). A list
+line starts with - or * and a space.
+
+Enter at the end of an outline line starts the next one at the same
+level, numbered on from it: after 3. comes 4., after c) comes d), after
+IV. comes V. On a list line, Enter starts the next with the same mark.
+
+Tab at the start of an outline line moves it a level down, Shift-Tab (or
+Alt-Tab) a level up; the label changes to that level's style (I. A. 1.
+a. i.) and its number counts on from the lines above at that level.
+
+Alt-N numbers the whole part again, after lines were moved, cut or
+pasted: "Renumbered n", or "The numbers are right". A blank line ends a
+list, and the first label of a list keeps the number you typed: a list
+that starts at 5. goes 5. 6. 7. Alt-N can't be undone.
+
+A letter alone at the outer level (no indent) that is also a Roman
+numeral - I V X L C, i v x l c - is read as one: start a capital-letter
+list at the outer level with A. B., or indent it.
+
+
+8. PAGE LAYOUT AND PRINTING
+---------------------------
+
+The layout is kept in EROFF's dot lines: short lines that start with a
+dot, which EROFF obeys when it prints (HELP EROFF, EROFF.MAN). So the
+document stays plain text. Alt-L shows:
+
+  Layout: C centre  B new page  M margin  L page length  H header
+          N page no.  W words
+
+and each letter puts its dot line above the cursor's line:
+
+  C  .ce           centre the next line
+  B  .bp           start a new page here
+  M  .ll 65        the line length (it asks; EROFF's own: 65)
+  L  .pl 60        the page length (it asks; 0: no pages)
+  H  .he 'text'''  a header at the top of each page (it asks)
+  N  .fo ''- % -'' page numbers at the foot of each page
+  W  this part's words, lines and bytes, and the file's bytes
+
+Esc leaves the menu with nothing done. You can type dot lines yourself,
+too.
+
+Alt-P prints. It writes the document first, if it changed, then runs
+EROFF on it into a file of the same name with .PRN (LETTER.PRN), then
+PRINT sends that to the Mac's printer through elf2k-term (HELP PRINT).
+Press a key after their messages to come back to the document. The .PRN
+file is left on the card: TYPE it to see the pages.
+
+
+9. SPELLING, THE DATE AND BIBLE VERSES
+--------------------------------------
+
+Alt-S writes the document, then SPELL lists each word not in the word
+lists, with the line it is first on: recieve (12). Press a key to come
+back, then ^_ goes to the line. The lists are /LIB/ENGLISH.DIC, the King
+James words on the big cards, and your own /CFG/WORDS.TXT, a word a line:
+add a name there and it is not shown again (HELP SPELL).
+
+Alt-D types today's date from the Elf2K's clock at the cursor, as
+13 December 2026. No clock: "There is no clock".
+
+Alt-V (cards of 32 MB or more, with VERSE and the Bible) asks
+"Verse (JOHN 3:16): ", writes the document, and types the verse in at
+the cursor. Without VERSE: "Empty file (no VERSE?)".
+
+
+10. OTHER FILES: PUT IN, WRITE OUT, TEMPLATES
+---------------------------------------------
+
+Alt-I asks "Put in: " for a file's name and puts its text in at the
+cursor ("Put in n bytes"). Alt-O asks "Write to: " and writes the marked
+text to a new file ("Wrote n bytes"); it won't write over a file that is
+there ("There already"). Both need room in the part: "Too full here:
+write the file and part it first" means write with ^O and move on.
+
+Templates start a new document from a model: a letter, a sermon outline.
+Put the model in /CFG/TEMPLATE, as /CFG/TEMPLATE/LETTER.TXT (2,047 bytes
+at most), then
+
+  LTWRITER -t LETTER /DOCS/TOM.TXT
+
+makes TOM.TXT from it and opens it. The new file must not be there yet.
+
+
+11. SAVING, LEAVING AND LONG DOCUMENTS
+--------------------------------------
+
+^O or ^S writes the file. ^X leaves, and asks first if the text changed
+since it was written. With AUTOSAVE=5 in the settings, the part is
+written every 5 minutes of the clock while you change it.
+
+A long document is kept in parts: a few thousand bytes are in memory, the
+rest stays on the card. Moving past a part's top or end brings in the
+part before or after - and WRITES the document first, if it changed. ^T
+and ^B go to the document's very top and end. Find (^W, ^R) goes on
+through the parts; Alt-N, Alt-J, undo and Alt-L's W work in the part you
+are in.
+
+
+12. SETTINGS: /CFG/LTWRITER.CFG
+-------------------------------
+
+A text file, one setting a line, made and kept by LTWRITER (edit it with
+NANO). Any other line is left alone.
+
+  LAST=/DOCS/LETTER.TXT   the document opened last (LTWRITER keeps it)
+  RECENT=/DOCS/NOTES.TXT  the ones before it, newest first (it keeps 4)
+  WIDTH=72                the right margin for word wrap, 20 to 79
+  TAB=4                   Tab's stops: 1, 2, 4 or 8
+  INDENT=1                a new line starts under the one before
+  LINES=CRLF              written with PC line ends (CR LF)
+  AUTOSAVE=5              write every n minutes of changes, 1 to 60
+
+With no /CFG folder, nothing is kept and the settings are as above
+(without INDENT, CRLF and AUTOSAVE).
+
+
+13. LIMITS AND MESSAGES
+-----------------------
+
+  The document           60,000 bytes ("Full: 60,000 bytes at most")
+  The cut text           512 bytes
+  The undo log           256 bytes, for the part you are in
+  Bookmarks              4, while LTWRITER runs
+  Recent documents       5 (LAST= and 4 RECENT=)
+  A template             2,047 bytes
+
+LTWRITER needs, in /LIB: LTWRITER.OVL, LTWRITE1.OVL to LTWRITE6.OVL and
+LTWRITEH.OVL (the ^G keys), and ATTACH.PRG in /BIN. Each .OVL must be in
+one piece on the card, as SYSRX, XFER and the card tool put them.
+
+  LTWRITER.OVn: missing, in pieces or wrong
+      that part isn't in /LIB, or not in one piece: send it again (XFER),
+      or run an Update.
+  No LTWRITEH.OVL      ^G's keys aren't in /LIB.
+  No room to undo / No room to replace / Too full to renumber this part
+      the part is too full: write the file (^O), and try again.
+  Mark the text first (Alt-A), then Alt-O
+  No bookmark there (Alt-M sets one)
+  LTWRITER: /_LTW.SH could not be written (the card full?)
+      Alt-P, Alt-S and Alt-V run a short hidden script, /_LTW.SH, and
+      the card had no room for it.
+
+NANO is still the editor for scripts, lists and settings: it has no word
+wrap, so it never changes a line you didn't touch.
