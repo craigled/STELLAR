@@ -52,15 +52,15 @@
   },
   {
    "path": "/HELP.TXT",
-   "size": 5293,
-   "sha": "c42dfc735fae002e6e85563736f0351240957173f864c2f21a257b3c9c2d8b1e",
+   "size": 5356,
+   "sha": "9dadf931133535eaed6e430d0380f02e915d50d44dbb424790db6f96fd4eddfb",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/c42dfc735fae002e6e855637.gz",
-   "since": "2026-12-12 08:32"
+   "obj": "o/9dadf931133535eaed6e430d.gz",
+   "since": "2026-12-13 08:28"
   },
   {
    "path": "/ABOUT.TXT",
@@ -1376,7 +1376,7 @@
    "sha": "440608da4ee03ee19f13f61b135e2ad4a4d05a3c108d191d4699fe9b25741cc4",
    "kind": "system",
    "group": "Office",
-   "what": "",
+   "what": "The word processor (in 1802 code), with outlines",
    "minmb": 0,
    "protect": false,
    "obj": "o/440608da4ee03ee19f13f61b.gz",
@@ -1388,7 +1388,7 @@
    "sha": "eff42906bfe2aadc59917c36b571a1eed74ce0946cb69cfc92708a685fab20ef",
    "kind": "system",
    "group": "Libraries",
-   "what": "",
+   "what": "The word processor (in 1802 code), with outlines",
    "minmb": 0,
    "protect": false,
    "obj": "o/eff42906bfe2aadc59917c36.gz",
@@ -1528,27 +1528,27 @@
   },
   {
    "path": "/HELP4.HLP",
-   "size": 12692,
-   "sha": "88ba8589b9e8f2654c904b1105a6e511fd21c1131099bda990fabb7f2f33a1e2",
+   "size": 12786,
+   "sha": "66098f99760ec93bba35c2a4b7381fb5db6eae19bb97bcab7c2467171d1819c8",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/88ba8589b9e8f2654c904b11.gz",
-   "since": "2026-12-11 22:29"
+   "obj": "o/66098f99760ec93bba35c2a4.gz",
+   "since": "2026-12-13 08:28"
   },
   {
    "path": "/HELP5.HLP",
-   "size": 10885,
-   "sha": "e5e54478c1f15b060155d0c18635df9494858098a3198f70c2ad8cd510c94072",
+   "size": 12114,
+   "sha": "5788a179cae93ba9356964c6f0b6b24ad6b32c88165eb640c23928e9b994d382",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/e5e54478c1f15b060155d0c1.gz",
-   "since": "2026-12-11 22:29"
+   "obj": "o/5788a179cae93ba9356964c6.gz",
+   "since": "2026-12-13 08:28"
   },
   {
    "path": "/MUSIC/BIRTHDAY.MUS",
@@ -1992,6 +1992,18 @@
    "minmb": 0,
    "protect": true,
    "obj": "o/262fcc08a8f2a8543f376b73.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/MAN/LTWRITER.MAN",
+   "size": 11594,
+   "sha": "3553b6325c7d301c6602be7dac2531f9b5caea71da284b5981921fd56e41961d",
+   "kind": "system",
+   "group": "Manuals",
+   "what": "The word processor (in 1802 code), with outlines",
+   "minmb": 0,
+   "protect": true,
+   "obj": "o/3553b6325c7d301c6602be7d.gz",
    "since": "1980-01-01 00:00"
   },
   {
@@ -2951,7 +2963,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-12 21:52",
+ "made": "2026-12-13 08:28",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",
