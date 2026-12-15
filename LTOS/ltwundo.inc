@@ -150,12 +150,10 @@ UTAB1:  LDI     'I'
         SEP     R4
         DW      UPRE
         LBR     HTAB
-USTAB:  LOAD    RF, LOOP        ; Shift-Tab (Esc [ Z, Alt-Tab): LTWRITER.OV1
-        LDI     2
-        LBR     OVRUN
-HRENUM: LOAD    RF, LOOP        ; Alt-N: the outline numbered again
-        LDI     10H
-        LBR     OVRUN
+USTAB:  LDI     2              ; Shift-Tab (Esc [ Z, Alt-Tab): LTWRITER.OV1
+        LBR     OVRUNL
+HRENUM: LDI     10H            ; Alt-N: the outline numbered again
+        LBR     OVRUNL
 ; Bookmarks: Alt-M then 1-4 marks the cursor's line; Alt-1 .. Alt-4 goes back to it (NANO's go to a line: GO4,
 ;   across parts). Kept while LTWRITER runs.
 HBMS:   SEP     R4
@@ -239,9 +237,8 @@ HV0:    LDA     RF
         STR     RD
         INC     RD
         LBNZ    HV0
-        LOAD    RF, LOOP
-        LDI     62H
-        LBR     OVRUN
+        LDI     62H     
+        LBR     OVRUNL
 HV1:    LOAD    RF, HVGO
         LDI     42H
         LBR     OVRUN
@@ -265,12 +262,10 @@ HIO:    PHI     RA
         LOAD    RF, LOOP
         GHI     RA
         LBR     OVRUN
-HDATE:  LOAD    RF, LOOP        ; Alt-D: the date (LTWRITER.OV4)
-        LDI     41H
-        LBR     OVRUN
-HLAYT:  LOAD    RF, LOOP        ; Alt-L: the layout menu (LTWRITER.OV3: OVT's fourth)
-        LDI     30H
-        LBR     OVRUN
+HDATE:  LDI     41H            ; Alt-D: the date (LTWRITER.OV4)
+        LBR     OVRUNL
+HLAYT:  LDI     30H            ; Alt-L: the layout menu (LTWRITER.OV3: OVT's fourth)
+        LBR     OVRUNL
 ; ^G: LTWRITEH.OVL (packed as NANO's help: 80H + n is n spaces), a sector at a time
 HHELP:  LOAD    RA, OVT + 10    ; (the third in OVT)
         LDA     RA
@@ -325,7 +320,7 @@ HH1:    GLO     R7
         INC     R8
 HH2:    DEC     RC
         GLO     RC
-        BNZ     HH1
+        LBNZ    HH1
         SEP     R4
         DW      RKEY
         LBR     HREFR
@@ -1045,12 +1040,10 @@ QD3:    GHI     R8
         SEP     R5
 
 ; ---- ^Z / Alt-Z: undo, redo (LTWRITER.OV5: ltwov5.asm)
-UNDO:   LOAD    RF, LOOP
-        LDI     50H
-        LBR     OVRUN
-REDO:   LOAD    RF, LOOP
-        LDI     51H
-        LBR     OVRUN
+UNDO:   LDI     50H     
+        LBR     OVRUNL
+REDO:   LDI     51H     
+        LBR     OVRUNL
 
 ; DELN: UN bytes deleted at UPOS (the cursor taken there)
 DELN:   SEP     R4

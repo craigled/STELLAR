@@ -12,6 +12,13 @@
       IV. -> V.; c) -> d).
   24. Alt-N: a blank line starts a new list, and its first label keeps its number (1. 3. -> 1. 2.; III. VII. ->
       III. IV.; 5) 9) -> 5) 6)).
+  25. A long outline item typed (WIDTH=30): each wrap starts the new line under the item's text (3 spaces after
+      "1. "), and Enter on the wrapped line gives the item's next label (2.).
+  26. Tab on an item with another line: the label a level down and the other line to the new text's column;
+      Shift-Tab back; ^Z after Tab: both lines as they were, in one step.
+  27. Alt-I of a file too big for the part (6,000 bytes, CR LF): put in a piece at a time (LTWRITE7.OVL), CR left
+      out, between a document's two lines.
+  28. Alt-I of a 5,000-byte file at line 200 of a 300-line document (its part not the first).
 
     python3 LTOS/verify_ltwriter.py [-v] [scenario numbers]
 """
@@ -37,6 +44,22 @@ def wrap_typed(text, width):
         sp = line.rfind(b' ')
         if sp < 0 or len(line) <= width or not line[:sp].strip(b' '): continue
         out[ls + sp] = 10
+    return bytes(out)
+
+
+def wrap_outline(line, typed, width):
+    """WCHAR's wraps, typed at the end of an outline item's line: each new line starts with the item's text's column
+    of spaces (LTWRITER.OV7) -> bytes."""
+    col = len(re.match(r' *(\S+[.)] |[-*] )?', line).group(0))
+    out = bytearray(line.encode())
+    for ch in typed.encode():
+        out.append(ch)
+        if ch == 32: continue
+        ls = out.rfind(b'\n') + 1
+        cur = out[ls:]
+        sp = cur.rfind(b' ')
+        if sp < 0 or len(cur) <= width or not cur[:sp].strip(b' '): continue
+        out[ls + sp:ls + sp + 1] = b'\n' + b' ' * col
     return bytes(out)
 
 
@@ -352,6 +375,55 @@ def main():
         want = b'A. Apples\nB. Pears\n\n1. One\n2. Two\n\nIII. a\nIV. b\n\n    5) x\n    6) y\n'
         if fl.get('M.TXT') != want: e.append('M.TXT %r, want %r' % (fl.get('M.TXT'), want))
         report('Alt-N: a blank line starts a new list, its first label keeps its number (A. B. / 1. 2. / III. IV. / 5) 6))', e)
+
+    if chosen(25):
+        typed = ' and a long sentence that runs on well past the margin, twice over at least'
+        want = wrap_outline('1. Apples', typed, 30) + b'\n2. Pears\n'
+        st, t, rc, fl = session({'CFG/LTWRITER.CFG': b'WIDTH=30\n', 'W.TXT': b'1. Apples\n'}, [
+            ('LTOS> ', b'LTWRITER W.TXT\r'), (' LTWRITER ', b'\x05' + typed.encode() + b'\rPears\x0f'),
+            ('bytes to W.TXT', b'\x18')])
+        e = []; check_end(e, st, rc, t)
+        if fl.get('W.TXT') != want: e.append('W.TXT %r, want %r' % (fl.get('W.TXT'), want))
+        report('WIDTH=30, a long item typed: wrapped under its text (3 spaces); Enter on its last line: 2.', e)
+
+    if chosen(26):
+        orig = b'1. One\n2. Two is a long item\n   that goes on here\n3. Three\n'
+        tabbed = b'1. One\n    A. Two is a long item\n       that goes on here\n3. Three\n'
+        st, t, rc, fl = session({'A.TXT': orig, 'B.TXT': tabbed, 'C.TXT': orig}, [
+            ('LTOS> ', b'LTWRITER A.TXT\r'), (' LTWRITER ', b'\x0e\t\x0f'), ('bytes to A.TXT', b'\x18'),
+            ('LTOS> ', b'LTWRITER B.TXT\r'), (' LTWRITER ', b'\x0e\x1b[Z\x0f'), ('bytes to B.TXT', b'\x18'),
+            ('LTOS> ', b'LTWRITER C.TXT\r'), (' LTWRITER ', b'\x0e\t\x1ax\x0f'), ('bytes to C.TXT', b'\x18')])
+        e = []; check_end(e, st, rc, t)
+        if fl.get('A.TXT') != tabbed: e.append('Tab: A.TXT %r' % fl.get('A.TXT'))
+        if fl.get('B.TXT') != orig: e.append('Shift-Tab: B.TXT %r' % fl.get('B.TXT'))
+        want = b'1. One\n2. xTwo is a long item\n   that goes on here\n3. Three\n'
+        if fl.get('C.TXT') != want: e.append('Tab, ^Z, x: C.TXT %r, want %r' % (fl.get('C.TXT'), want))
+        report('Tab and Shift-Tab move the item\'s other line to its text\'s column; ^Z undoes both lines at once (the cursor at the label\'s end)', e)
+
+    if chosen(27):
+        big = b''.join(b'big line %04d of the inserted file\r\n' % i for i in range(160))[:6000]
+        want = b'top\n' + big.replace(b'\r', b'') + b'bottom\n'
+        st, t, rc, fl = session({'D.TXT': b'top\nbottom\n', 'BIG.TXT': big}, [
+            ('LTOS> ', b'LTWRITER D.TXT\r'), (' LTWRITER ', b'\x0e\x1bi'), ('Put in: ', b'BIG.TXT\r\x0f'),
+            ('Wrote %d bytes' % len(want), b'\x18')])
+        e = []; check_end(e, st, rc, t)
+        if fl.get('D.TXT') != want: e.append('D.TXT %d bytes %r..., want %d' % (len(fl.get('D.TXT') or b''), (fl.get('D.TXT') or b'')[:80], len(want)))
+        report('Alt-I a 6,000-byte file (CR LF): a piece at a time, CR left out, between "top" and "bottom"', e)
+
+    if chosen(28):
+        doc = b''.join(b'doc line %03d\n' % i for i in range(1, 301))
+        big = b''.join(b'inserted %04d\n' % i for i in range(358))[:5000]
+        lines = doc.split(b'\n')
+        want = b'\n'.join(lines[:199]) + b'\n' + big + b'\n'.join(lines[199:])
+        st, t, rc, fl = session({'D.TXT': doc, 'BIG.TXT': big}, [
+            ('LTOS> ', b'LTWRITER D.TXT\r'), (' LTWRITER ', b'\x1f'), ('Go to line: ', b'200\r'),
+            ('Line 200', b'\x1bi'), ('Put in: ', b'BIG.TXT\r\x0f'), ('Wrote %d bytes' % len(want), b'\x18')])
+        e = []; check_end(e, st, rc, t)
+        got = fl.get('D.TXT') or b''
+        if got != want:
+            i = next((k for k in range(min(len(got), len(want))) if got[k] != want[k]), min(len(got), len(want)))
+            e.append('D.TXT %d bytes, want %d; differs at %d: %r / %r' % (len(got), len(want), i, got[i-20:i+30], want[i-20:i+30]))
+        report('Alt-I a 5,000-byte file at line 200 of 300 (a later part): the document right around it', e)
 
     print('\nLTOS + LTWRITER: %s' % ('ALL PASS' if ok else 'FAIL'))
 

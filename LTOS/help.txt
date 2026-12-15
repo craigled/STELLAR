@@ -274,6 +274,51 @@ $? is 0 if the same, 1 if they differ. A screen at a time (Q stops).
 
   DIFF OLD.TXT NEW.TXT
   DIFF -b GAME.PRG /BIN/GAME.PRG
+@TR Change or delete characters (as Unix tr)
+Usage:  TR [-d] [-s] [-c] set1 [set2] name
+
+Puts out the file with each character of set1 changed to the one in the
+same place in set2 (the last of set2 again if set2 is shorter).
+  -d   delete set1's characters        -s   squeeze: a run of one
+  -c   set1 is every character NOT in it      character out becomes one
+Sets: a-z ranges, \n \t \r \\ \nnn (octal), and [:upper:] [:lower:]
+[:alpha:] [:digit:] [:alnum:] [:space:] [:blank:] [:punct:] [:xdigit:].
+Quote a set with a space in it.
+
+  TR a-z A-Z NOTE.TXT          in capitals
+  TR -d [:digit:] A.TXT        the digits taken out
+  TR -s " " A.TXT > B.TXT      runs of spaces made one
+@PRIMEGEN The prime numbers up to a number (a sieve, in 1802 code)
+Usage:  PRIMEGEN [-c] [-1] [from] to       (to: 2 to 65535)
+
+Shows the primes from 2 (or from) to "to", 10 to a line, then how many.
+  -c   only how many      -1   one a line, nothing else (for > a file)
+
+  PRIMEGEN 100
+  PRIMEGEN -c 65535            6542 primes (about 15 seconds)
+  PRIMEGEN -1 1000 2000 > P.TXT
+@MAN A manual from /MAN, in pages (else the HELP page)
+Usage:  MAN name
+
+Shows /MAN/NAME.MAN (and NAME2.MAN ... when it is in parts) from any
+folder; with no manual, the HELP page for name. DIR /MAN lists them.
+  Up Down PgUp PgDn (Space b)  move      Home End (g G)  top, end
+  /  find (any case)   n  the next one   Esc q  quit
+With > it writes the manual out instead: MAN CC > CC.TXT
+
+  MAN CC          programming in LTOS C
+  MAN MAKE        building programs with MAKEFILEs
+@HEXEDIT Change a file's bytes, in hex
+Usage:  HEXEDIT name             (12,288 bytes at most)
+
+Shows the file 16 bytes a row, in hex and as characters, a screen at a
+time. Type hex digits over a byte; Tab to the characters' side to type
+characters instead. Bytes are changed, never put in or taken out.
+  Arrows PgUp PgDn  move     ^T ^B (Home End)  the top, the end
+  ^G  go to an offset (hex)  ^S  save        Esc  quit (asks to save)
+The bottom row shows the byte's offset and value in hex, decimal, binary.
+
+  HEXEDIT GAME.PRG
 @FILE What kind of file it is, from what is in it
 Usage:  FILE names                (paths and patterns: FILE *.*, FILE /BIN/)
 
@@ -532,7 +577,8 @@ Usage:  TODO [-b file] [-u] [-t date] [text] | -l [when] | -d n | -r n | -c
                     U urgent, D remove, C clear, F show when, Esc
   TODO -u -t +2 Ring the bank   add one: -u urgent, -t due date
   TODO -l [when]    numbered; when: today tomorrow week nextweek month
-                    overdue, +7 (next 7 days), a date, or two (from-to)
+                    overdue, +7 (next 7 days), a date, or two (from-to);
+                    undone: every task not done yet
   TODO -d 3 / -r 3 / -c      3 done / 3 removed / clear done ones
 Dates: 2026-12-05, 12-05, T, +3. The list: /TODO.TXT, urgent first.
 @LTPLAN,LTPSYNC A planner: projects, their tasks, and TODO

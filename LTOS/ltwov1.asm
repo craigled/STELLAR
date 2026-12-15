@@ -5,7 +5,8 @@
 ;   (EDP EDK INB EDC; D = 1) or D = 2: the key as always. Enter: the new label's number is the line's
 ;   own + 1. Tab, Shift-Tab: counted, one more than the labelled lines at the new level before it, back to one
 ;   at a shallower level. Its style: the line's own (Enter), or the last
-;   at that level's, or the level's own (STYLE: I. A. 1. a. i.).
+;   at that level's, or the level's own (STYLE: I. A. 1. a. i.). Enter on an item's other line (OFHEAD): as on
+;   the item. After each edit, OV7 (OVMORE 74H) moves the item's other lines to its text's new column.
         CPU     1802
         INCL    "ltos.inc"
         INCL    "kapi.inc"
@@ -25,7 +26,7 @@ OVGO:   PHI     RA
         DW      GVA
         DW      OVCUR
         SEP     R4
-        DW      YADDT
+        DW      OADDT
         SEP     R4
         DW      PVA
         DW      YCURP
@@ -47,7 +48,7 @@ OVGO:   PHI     RA
         SEP     R4              ; the line
         DW      OPARSL
         IRX
-        LBZ     YRET2           ; (not an outline line: the key as always)
+        LBZ     YCONT           ; (not an outline line: the key as always - but Enter on an item's other line)
         LDX
         BZ      YENT
         SMI     1
@@ -158,6 +159,22 @@ YEN3:   LOAD    RF, INB         ; "\n", the indent, the label (or the mark), a s
         DW      YILEN
         BR      YEDC
 
+; YCONT: not an outline line. Enter on an item's other line (indented, after a wrap): as at the item's end - the
+;   item's next label, at its level (OFHEAD: the item's line parsed). Else the key as always.
+YCONT:  LDX
+        LBNZ    YRET2
+        SEP     R4
+        DW      GVA
+        DW      OLSP
+        GHI     R7
+        PHI     R8
+        GLO     R7
+        PLO     R8
+        SEP     R4
+        DW      OFHEAD
+        LBDF    YRET2
+        LBR     YEN1
+
 ; YRELEV: the line made one at level D (its indent, its label: counted; a list line keeps its mark)
 YRELEV: PHI     RA
         LOAD    RD, YNLEV
@@ -235,7 +252,7 @@ YREPF:  SEP     R4              ; EDK = PLEND - OLSP
         DW      GVA
         DW      OLSP
         SEP     R4
-        DW      YSUBT
+        DW      OSUBT
         SEP     R4
         DW      PVA
         DW      EDP
@@ -252,6 +269,9 @@ YEDC:   STR     R2
         SEP     R4
         DW      PVA
         DW      EDC
+        LOAD    RD, OVMORE      ; then LTWRITER.OV7: the item's other lines to its text's column
+        LDI     74H
+        STR     RD
         LDI     1
         SEP     R5
 YRET0:  LDI     0
@@ -263,7 +283,7 @@ YRET2:  LDI     2
 YLAB:   LOAD    RD, PKIND
         LDN     RD
         XRI     1
-        BNZ     YLB1
+        LBNZ    YLB1
         LOAD    RD, PBUL
         LDN     RD
         STR     RF
@@ -356,42 +376,6 @@ YC1:    LDA     RD
         SEP     R5
 
 ; ---- small helpers
-YADDT:  GHI     R7              ; R7 + OTXB
-        PHI     RB
-        GLO     R7
-        PLO     RB
-        SEP     R4
-        DW      GVA
-        DW      OTXB
-        GLO     RB
-        STR     R2
-        GLO     R7
-        ADD
-        PLO     R7
-        GHI     RB
-        STR     R2
-        GHI     R7
-        ADC
-        PHI     R7
-        SEP     R5
-YSUBT:  GHI     R7              ; R7 - OTXB
-        PHI     RB
-        GLO     R7
-        PLO     RB
-        SEP     R4
-        DW      GVA
-        DW      OTXB
-        GLO     R7
-        STR     R2
-        GLO     RB
-        SM
-        PLO     R7
-        GHI     R7
-        STR     R2
-        GHI     RB
-        SMB
-        PHI     R7
-        SEP     R5
 ; YCBEF: the cursor before PLEND? DF = 1. YCAFT: after it? DF = 1.
 YCBEF:  SEP     R4
         DW      GVA
@@ -427,12 +411,12 @@ YCB1:   GLO     RB              ; R7 - RB: a borrow, DF = 1
 ; YSPC: D spaces at RF (RF on)
 YSPC:   PLO     RC
 YSP1:   GLO     RC
-        BZ      YSP9
+        LBZ     YSP9
         LDI     ' '
         STR     RF
         INC     RF
         DEC     RC
-        BR      YSP1
+        LBR     YSP1
 YSP9:   SEP     R5
 ; YILEN: D = INB's length
 YILEN:  LOAD    R8, INB

@@ -1,7 +1,7 @@
 ; Copyright (C) 2026 Craig Ledbetter
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; ltwscan.inc - LTWRITER's start (with CFGRD, before ATTACH): where its gap overlays are on the card. Each,
-;   LTWRITE1.OVL .. LTWRITE6.OVL and LTWRITEH.OVL (^G's help), found as NANO.OVL is (FINDP): in one run of clusters (else it cannot be read
+;   LTWRITE1.OVL .. LTWRITE7.OVL and LTWRITEH.OVL (^G's help), found as NANO.OVL is (FINDP): in one run of clusters (else it cannot be read
 ;   later), at most OVMAXS sectors -> OVT: its sector count, then its first sector (4 bytes, high first). Not there,
 ;   too big or in pieces: a count of 0 (the key then says so). While LTWRITER runs, the kernel's own file calls
 ;   would overwrite $6C00-$6FFF (the overlay, the cut buffer), so OVRUN reads the sectors itself (ltwc.inc).
@@ -143,7 +143,7 @@ OS9:    INC     RC
         LBNZ    OS1
         SEP     R5
 OVNM:   DB      'LTWRITE1OVL'
-OVXT:   DB      '12H3456'       ; OVT's order (OVRUN: OVENT's high 4 bits): LTWRITE1.OVL, 2, H (its help), 3 ..
+OVXT:   DB      '12H34567'       ; OVT's order (OVRUN: OVENT's high 4 bits): LTWRITE1.OVL, 2, H (its help), 3 ..
 
 ; LTWOPT: LTWRITER -t TEMPLATE NAME (a new file: /CFG/TEMPLATE/TEMPLATE.TXT's text - TPLCP) / (Alt-P: print) / -k NAME (back from printing); RF at the arguments, left at the name.
 ;   -p: /_LTW.SH (hidden) = EROFF path > path.PRN, PRINT path.PRN, LTWRITER -k path - the path as given (WHOLE: the

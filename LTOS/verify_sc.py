@@ -36,7 +36,8 @@ def main():
 
     progs = dict((k.upper()[:8], src) for k, (src, _, _) in T.TESTS.items())
     progs['BIG'] = BIG
-    for name, d in build.srcfiles(): progs[name[:8].decode().strip()] = d.decode('latin1')   # the /SRC examples
+    for name, d in build.srcfiles():                                                        # the /SRC examples (.SC)
+        if name.endswith(b'SC '): progs[name[:8].decode().strip()] = d.decode('latin1')
     bad = [('E%d' % i, src, line, words) for i, (src, line, words) in enumerate(T.BAD)]
     kimg, _ = build.kernel()
     mem, _, _ = build.build(kimg)

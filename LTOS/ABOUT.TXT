@@ -43,7 +43,7 @@ WHERE THINGS ARE ON THE CARD
   /SRC          Tiny Stellar C examples, to compile on the 1802 itself
   /BASIC        games for RCBASIC (Werewolves' text in the .BTX files)
   /MUSIC        tunes for PLAY
-  /MAN          user manuals: TYPE /MAN/LTPLAN.MAN (NANO, TODO, CONTACTS ...)
+  /MAN          user manuals: MAN LTPLAN, MAN CC, MAN MAKE ... (DIR /MAN)
   /BIBLE        the verses MEMVERSE picks from
   /DOCS         CHRISTMS.TXT: Dickens' A Christmas Carol, Stave 1 - try STWRITER or NANO
   /TRASH        what DELETE moved there (EMPTY empties it)
@@ -55,12 +55,13 @@ and its folders, then in the root: you never need to type the folder.
 THE EVERYDAY COMMANDS
 ---------------------
   DIR CD PWD MKDIR RMDIR TREE FIND   folders and finding things
-  TYPE CAT HEAD TAIL HEX NL          looking at files
+  TYPE CAT HEAD TAIL HEX NL HEXEDIT  looking at files (HEXEDIT: change bytes)
   COPY MV REN DELETE EMPTY RM HIDE   copying, moving, deleting
-  WC GREP SORT UNIQ SED AWK FILE     text tools, as Unix has them
+  WC GREP SORT UNIQ SED AWK TR FILE  text tools, as Unix has them
   FREE DISKINFO FSCK SQUEEZE         the card: room, details, checks
   DATE TIME CAL                      the clock, and a calendar
   ECHO SLEEP GETSTR FETCH POS CLS    for scripts and the screen
+  HELP name, MAN name                a command's help; its manual in /MAN
 
 To and from a PC or Mac over the serial line: RECV and SEND, XFER (any
 size), and SYSRX, which brings a whole new LTOS in one go. The "Elf2K

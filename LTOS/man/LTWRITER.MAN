@@ -210,10 +210,15 @@ the cursor. Without VERSE: "Empty file (no VERSE?)".
 ---------------------------------------------
 
 Alt-I asks "Put in: " for a file's name and puts its text in at the
-cursor ("Put in n bytes"). Alt-O asks "Write to: " and writes the marked
-text to a new file ("Wrote n bytes"); it won't write over a file that is
-there ("There already"). Both need room in the part: "Too full here:
-write the file and part it first" means write with ^O and move on.
+cursor ("Put in n bytes"). A file too big for the part goes in a piece
+of 2 KB at a time: the document is written after each piece ("Wrote n
+bytes"), and the cursor ends just after the file's text. The document
+can grow to 60,000 bytes. Alt-I can't be undone with ^Z.
+
+Alt-O asks "Write to: " and writes the marked text to a new file
+("Wrote n bytes"); it won't write over a file that is there ("There
+already"). Both need room in the part: "Too full: write the file first"
+means write with ^O and move on.
 
 Templates start a new document from a model: a letter, a sermon outline.
 Put the model in /CFG/TEMPLATE, as /CFG/TEMPLATE/LETTER.TXT (2,047 bytes

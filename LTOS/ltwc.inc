@@ -10,7 +10,8 @@
 OVLHD:  DW      PEND
 
 ; ---- WCHAR: the character typed (LP5J is patched to come here: encfg.inc) into the text; then, past the margin, the
-;   line broken at its last space before the cursor (that space becomes the line's end). A space typed: no break.
+;   line broken at its last space before the cursor (that space becomes the line's end; LTWRITER.OV7 indents the new
+;   line as an outline item's text, ltwov7.asm). A space typed: no break.
 ;   No space in the line (but leading ones): no break - a word longer than the line stays whole.
 WCHAR:  SEP     R4
         DW      INS1
@@ -84,40 +85,21 @@ WW5:    GHI     R9
         GLO     RC
         SD                      ; WIDTH - the count: no borrow, within the margin
         LBDF    LOOP
-        LDI     0AH             ; the space: the line's end
-        STR     R9
-        GLO     R9              ; (the undo log: 'R', part of the character's step)
-        SMI     LOW(TS)
+        GLO     R9              ; the space becomes the line's end, the new line indented as the item's text:
+        SMI     LOW(TS)         ;  LTWRITER.OV7 (D 3), EDP = the space's place
         PLO     R7
         GHI     R9
         SMBI    HIGH(TS)
         PHI     R7
         SEP     R4
         DW      PVA
-        DW      UPOS
-        LOAD    R7, LFC
-        SEP     R4
-        DW      PVA
-        DW      USRC
-        SEP     R4
-        DW      GW
-        DB      V_CLN
-        INC     R7
-        SEP     R4
-        DW      PW
-        DB      V_CLN
-        LDI     2
-        SEP     R4
-        DW      SETRD
-        LDI     'R' + 80H
-        SEP     R4
-        DW      LOGN1
-        LBR     LOOP
+        DW      EDP
+        LDI     73H     
+        LBR     OVRUNL
 
 ; ---- HREFL: Alt-J - the paragraph filled again (LTWRITER.OV4: ltwov4.asm)
-HREFL:  LOAD    RF, LOOP
-        LDI     40H
-        LBR     OVRUN
+HREFL:  LDI     40H     
+        LBR     OVRUNL
 
 ; ITEMQ: does the line at R8 start an item - a space, -, *, . (an EROFF line), or 1 to 4 letters or digits then
 ;   . or ) then a space (1. a) iv. B.)? DF = 1: yes. R8 kept (RA RD used).

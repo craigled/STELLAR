@@ -14,8 +14,14 @@ OVKEY:  DW      0               ; D = 2: where the key goes
 EDP:    DW      0               ; D = 1: the edit
 EDK:    DB      0
 EDC:    DW      0
+OVMORE: DB      0               ; not 0: after its edit, the overlay runs again with this D (OV1 -> OV7's re-indent)
+OVCHN:  DB      0               ; 80H: the next edit is part of the same undo step (0 again once the screen is drawn)
 
-; OVRUN: D = what to do; RF = where the key goes if the overlay says 2 (an LBR: never returns)
+; OVRUNL: OVRUN with RF = LOOP. OVRUN: D = what to do; RF = where the key goes if the overlay says 2 (an LBR: never
+;   returns)
+OVRUNL: PHI     RA
+        LOAD    RF, LOOP
+        GHI     RA
 OVRUN:  PHI     RA
         LOAD    RD, OVENT
         GHI     RA
@@ -140,12 +146,63 @@ OVBAD:  SEP     R4              ; the cursor back
         DW      MOVETO
 OVMIS:  SEP     R4
         DW      MSGI
-        DB      'LTWRITER.OVn: missing, in pieces or wrong',0
+        DB      'LTWRITER.OVn missing or bad',0
+        LBR     LOOP
+; OVPCX, OVPCF: Alt-I's file too big for the part, put in a piece at a time (LTWRITE6.OVL opens it, LTWRITE7.OVL
+;   D 5 reads each piece into an empty part at the cursor): OVPCX the part written, then OV7 again; OVPCF (the
+;   last) the part written and one read from the cursor's line.
+OVPCX:  SEP     R4
+        DW      SAVE
+        LBDF    LOOP
+        LDI     75H
+        LBR     OVRUNL
+OVPCF:  SEP     R4
+        DW      FULLP
         LBR     LOOP
 
+; OADDT, OSUBT: the overlays' places and addresses (the text at OTXB: the cursor at the part's top)
+OADDT:  GHI     R7              ; R7 + OTXB (a place -> its address: the overlays)
+        PHI     RB
+        GLO     R7
+        PLO     RB
+        SEP     R4
+        DW      GVA
+        DW      OTXB
+        GLO     RB
+        STR     R2
+        GLO     R7
+        ADD
+        PLO     R7
+        GHI     RB
+        STR     R2
+        GHI     R7
+        ADC
+        PHI     R7
+        SEP     R5
+OSUBT:  GHI     R7              ; R7 - OTXB (an address -> its place)
+        PHI     RB
+        GLO     R7
+        PLO     RB
+        SEP     R4
+        DW      GVA
+        DW      OTXB
+        GLO     R7
+        STR     R2
+        GLO     RB
+        SM
+        PLO     R7
+        GHI     R7
+        STR     R2
+        GHI     RB
+        SMB
+        PHI     R7
+        SEP     R5
 ; EDAPP: the overlay's edit (D = 1): EDK bytes out at EDP, INB in; the cursor to EDC. One step for undo.
-EDAPP:  LOAD    RD, LGRP
-        LDI     0
+EDAPP:  LOAD    RD, OVCHN       ; a new undo step (or, run again: the same)
+        LDN     RD
+        PLO     RE
+        LOAD    RD, LGRP
+        GLO     RE
         STR     RD
         SEP     R4
         DW      GVA
@@ -168,11 +225,14 @@ EDAPP:  LOAD    RD, LGRP
         SEP     R4
         DW      PVA
         DW      USRC
-        LOAD    RD, LTYP
-        LDI     'D'
-        STR     RD
         LOAD    RD, LGRP
+        LDN     RD
+        ORI     'D'
+        PLO     RE
         LDI     80H
+        STR     RD
+        LOAD    RD, LTYP
+        GLO     RE
         STR     RD
         SEP     R4
         DW      LOGADD
@@ -208,7 +268,21 @@ EA2:    SEP     R4
         DW      MOVETO
         SEP     R4
         DW      MARK
-OVDRAW: LOAD    R7, 0FFFFH      ; the screen drawn again
+        LOAD    RD, OVMORE      ; again? (its edit and the next: one undo step)
+        LDN     RD
+        LBZ     OVDRAW
+        PLO     RE
+        LDI     0
+        STR     RD
+        INC     RD              ; (OVCHN: after OVMORE)
+        LDI     80H
+        STR     RD
+        GLO     RE
+        LBR     OVRUNL
+OVDRAW: LOAD    RD, OVCHN
+        LDI     0
+        STR     RD
+        LOAD    R7, 0FFFFH      ; the screen drawn again
         SEP     R4
         DW      PW
         DB      V_PGAP

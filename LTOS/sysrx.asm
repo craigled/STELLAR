@@ -4,7 +4,7 @@
 ;   The one file out/LTOS-ALL.PAK comes in XFER's frames: block 0 says how many parts and how many blocks in each;
 ;   each part (an LPAK bundle, as RECV SYSTEM's) is gathered in memory, and its files saved before the ACK of its
 ;   last block, so the sender waits for the card. Each .OVL and .LIB goes in /LIB if there is one; each .PRG, .STL, .OVL and .LIB in /BIN if there is one, each .MUS in
-;   /MUSIC if there is one (.SC in /SRC, .BAS and .BTX in /BASIC, .MAN in /MAN), the rest in the root. RECV SYSTEM stays for a plain terminal program, which has no way to wait.
+;   /MUSIC if there is one (.SC .C .MK in /SRC, .BAS and .BTX in /BASIC, .MAN in /MAN), the rest in the root. RECV SYSTEM stays for a plain terminal program, which has no way to wait.
 ;   Fixed K_ calls only, except BINWALK behind a stamp check (UPDIR): it still works right after U puts a new kernel on.
 ; The receive code is XFER's. Nothing is printed until the end: the sender is listening for ACKs.
 ; verify_sysrx.py runs it on the simulated Elf2K.
@@ -561,7 +561,7 @@ UP3:    LOAD    RD, FAILS
 UP9:    SEP     R5
         INCL    "psave.inc"
         INCL    "runfit.inc"
-; UPDIR: a .MUS goes in /MUSIC if the card has one, a .MAN in /MAN, a .SC in /SRC, a .BAS or .BTX in /BASIC; with /BIN, a .OVL or .LIB in
+; UPDIR: a .MUS goes in /MUSIC if the card has one, a .MAN in /MAN, a .SC .C .MK in /SRC, a .BAS or .BTX in /BASIC; with /BIN, a .OVL or .LIB in
 ;        /LIB if the card has one; the file at PKP goes in /BIN if it is a .PRG, .STL, .OVL or .LIB (or in the folder in
 ;        /BIN that has it already); the rest in the root
 UPDIR:  LOAD    RF, PKP         ; RF -> its extension
@@ -585,12 +585,18 @@ UPDIR:  LOAD    RF, PKP         ; RF -> its extension
         LOAD    RF, PMUS
         LBR     UPGO
 UPMA:   XRI     'U' XOR 'A'     ; a .MAN (the user manuals): in /MAN, if the card has one
-        LBNZ    UPD0
+        LBNZ    UPMK
         LDN     RF
         XRI     'N'
         LBNZ    UPD0
         LOAD    RF, PMAN
         LBR     UPGO
+UPMK:   XRI     'A' XOR 'K'     ; a .MK (an example's MAKEFILE): in /SRC
+        LBNZ    UPD0
+        LDN     RF
+        XRI     ' '
+        LBNZ    UPD0
+        LBR     UPSR
 UPS0:   XRI     'M' XOR 'S'     ; a .SC (the Stellar C examples): in /SRC, if the card has one
         LBNZ    UPBA
         LDA     RF
@@ -599,14 +605,14 @@ UPS0:   XRI     'M' XOR 'S'     ; a .SC (the Stellar C examples): in /SRC, if th
         LDN     RF
         XRI     ' '
         LBNZ    UPD0
-        LOAD    RF, PSRC
+UPSR:   LOAD    RF, PSRC
 UPGO:   SEP     R4
         DW      UPAT
         XRI     3
         LBNZ    UPD0
         SEP     R5              ; (WDIR = /MUSIC, /MAN, /SRC or /BASIC)
 UPBA:   XRI     'S' XOR 'B'     ; a .BAS or .BTX (RCBASIC's games, their text): in /BASIC, if the card has one
-        LBNZ    UPD1
+        LBNZ    UPCC
         LDA     RF
         XRI     'A'
         LBNZ    UPBT
@@ -621,6 +627,15 @@ UPBT:   XRI     'A' XOR 'T'
         LBNZ    UPD0
 UPBG:   LOAD    RF, PBAS
         LBR     UPGO
+UPCC:   XRI     'B' XOR 'C'     ; a .C (CC's examples): in /SRC
+        LBNZ    UPD1
+        LDA     RF
+        XRI     ' '
+        LBNZ    UPD0
+        LDN     RF
+        XRI     ' '
+        LBNZ    UPD0
+        LBR     UPSR
 UPD0:   LOAD    RF, PKP         ; (RF back to its extension)
         LDA     RF
         PHI     RD

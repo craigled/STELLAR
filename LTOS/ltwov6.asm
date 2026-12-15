@@ -44,7 +44,7 @@ WOUT:   SEP     R4
         LBNZ    WO1
         SEP     R4
         DW      MSGI
-        DB      'Mark the text first (Alt-A), then Alt-O',0
+        DB      'Mark the text first (Alt-A)',0
         LDI     0
         SEP     R5
 WO1:    SEP     R4              ; QA = the smaller of the mark and the cursor, QN = the bytes between
@@ -135,7 +135,7 @@ QGAP:   SEP     R4
         LBDF    QG9
         SEP     R4
         DW      MSGI
-        DB      'Too full here: write the file and part it first',0
+        DB      'Too full: write the file first',0
         SMI     0
         SEP     R5
 QG9:    ADI     0
@@ -240,7 +240,10 @@ WN:     LOAD    RD, QN          ; n bytes
         DW      MSGE
         LDI     0
         SEP     R5
-WSAY:   PLO     RC              ; the error's words: QERRT's n-th
+WSAY:   XRI     7               ; 7: Alt-I's file a piece at a time - the part written first (OVPCX), then OV7
+        LBZ     WPC1
+        XRI     7
+        PLO     RC              ; the error's words: QERRT's n-th
         LOAD    R8, QERRT
 WS1:    DEC     RC
         GLO     RC
@@ -256,6 +259,8 @@ WS3:    SEP     R4
         DW      MSGE
         LDI     0
         SEP     R5
+QINS:   DB      'Put in: ',0
+QOUTT:  DB      'Write to: ',0
 SEC1E:                          ; (build.py: below OVBASE + 512)
 
 ; ==== the second sector: the kernel's calls (D = 0 Alt-I, 1 Alt-O)
@@ -342,7 +347,7 @@ WIN:    PHI     RA              ; QWH: which
         STR     R2
         GHI     R7
         SMB
-        LBNF    WBIG
+        LBNF    WPCE            ; (too big for the part: a piece at a time)
         LOAD    RD, QN
         GHI     RC
         STR     RD
@@ -364,6 +369,16 @@ WIN:    PHI     RA              ; QWH: which
         LBDF    WER
         LBR     WEND
 WBIG:   LDI     4
+        LBR     WER
+WPC1:   LOAD    R7, OVPCX       ; (WSAY: the first sector read again, this one still here)
+        SEP     R4
+        DW      PVA
+        DW      OVKEY
+        LDI     2
+        SEP     R5
+WPCE:   SEP     R4              ; opened: LTWRITE7.OVL reads it a piece at a time (QERR 7: WSAY)
+        DW      KS_FOPEN
+        LDI     7
         LBR     WER
 ; -- Alt-O: not there already; written
 WW:     LOAD    RD, Q11
@@ -477,8 +492,6 @@ QN2:    LDI     0
         SEP     R5
 QN3:    SMI     0
         SEP     R5
-QINS:   DB      'Put in: ',0
-QOUTT:  DB      'Write to: ',0
 QERR:   DB      0
 QWH:    DB      0               ; 0 Alt-I, 1 Alt-O
 QWD:    DW      0

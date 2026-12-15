@@ -1,0 +1,199 @@
+MAKE - BUILDING PROGRAMS WITH MAKEFILES
+=======================================
+
+Making a program from a .C file takes two steps (CC, then ASM), and a
+few minutes on the Elf2K. MAKE remembers the steps for you, in a file
+called a MAKEFILE, and does only the ones that are needed: when nothing
+has changed it does nothing at all. It goes by the files' times, so the
+Elf2K needs its clock card (DATE shows the time).
+
+  1. A first MAKEFILE           5. Variables
+  2. How MAKE decides           6. A program from several .C files
+  3. Running MAKE               7. The RPN example, step by step
+  4. A Stellar C app (.SC)      8. Good habits and mistakes
+
+
+1. A FIRST MAKEFILE
+-------------------
+
+In a folder holding HELLO.C, write a file called MAKEFILE (NANO
+MAKEFILE) holding this:
+
+    HELLO.PRG: HELLO.ASM
+            ASM HELLO
+
+    HELLO.ASM: HELLO.C
+            CC HELLO
+
+Each rule has a first line, the TARGET (the file made), a colon, and
+the names it is made FROM. Under it, indented, are the commands that
+make it: any LTOS commands, one a line. (A Tab indents them; spaces
+will do on LTOS.) Then type:
+
+  MAKE
+
+and MAKE shows each command, then runs it: CC HELLO, then ASM HELLO.
+
+
+2. HOW MAKE DECIDES
+-------------------
+
+MAKE starts with the target asked for (none named: the first rule's,
+here HELLO.PRG). Before it looks at a target, it does the same for each
+name the target is made from - so HELLO.ASM is looked at first.
+
+A target is made again when it is not there, or when any name it is
+made from is newer than it. So:
+
+  change HELLO.C, MAKE     -> CC HELLO, then ASM HELLO
+  MAKE again at once       -> nothing to do: both are up to date
+  delete HELLO.PRG, MAKE   -> ASM HELLO only
+
+A command that fails (CC finds a mistake, say) stops MAKE there, and
+$? is 1. Nothing after it is run.
+
+
+3. RUNNING MAKE
+---------------
+
+  MAKE                the first rule's target
+  MAKE HELLO.ASM      only that target (and what it needs)
+  MAKE -n             shows the commands, runs none: what would happen
+  MAKE -f OTHER.MK    reads OTHER.MK instead of MAKEFILE
+  MAKE NAME=value     a variable (section 5), over the MAKEFILE's
+
+
+4. A STELLAR C APP (.SC)
+------------------------
+
+SC makes a .STL in one step:
+
+    GUESS.STL: GUESS.SC
+            SC GUESS
+
+Several programs in one MAKEFILE: put a rule first whose target is not
+a file, and say so with .PHONY. Its "commands" are its names:
+
+    .PHONY: all
+    all: GUESS.STL OXO.STL
+
+    GUESS.STL: GUESS.SC
+            SC GUESS
+
+    OXO.STL: OXO.SC
+            SC OXO
+
+MAKE makes all of them; change OXO.SC, and MAKE makes only OXO.STL.
+
+
+5. VARIABLES
+------------
+
+  NAME = value        a variable          $(NAME) or ${NAME} its value
+  NAME += more        adds to it          NAME ?= value   only if unset
+
+In a rule's commands:
+
+  $@     the target              $<     the first name it is made from
+  $^     all the names           $$     a $ (for a script's variable)
+  @CMD   the command is not shown first
+  -CMD   a failure does not stop MAKE (a file already gone, say)
+
+So the HELLO MAKEFILE can be written once for any program:
+
+    P = HELLO
+
+    $(P).PRG: $(P).ASM
+            ASM $(P)
+
+    $(P).ASM: $(P).C
+            CC $(P)
+
+and MAKE P=TIMER makes TIMER.PRG with it.
+
+
+6. A PROGRAM FROM SEVERAL .C FILES
+----------------------------------
+
+CC compiles one file, and has no #include. A program grows past one
+file easily, though: the parts that deal with one thing are easier to
+find and change in a file of their own. So the parts are kept apart,
+and MAKE joins them with CAT into one file just before CC:
+
+    ALL.C: PART1.C PART2.C MAIN.C
+            CAT $^ > $@
+
+$^ is the names in the order written, and that order matters: a
+function must come before the code that calls it, so the parts that
+others use go first, and main() last.
+
+Change any part and MAKE joins them again, then compiles; change none
+and it does nothing.
+
+
+7. THE RPN EXAMPLE, STEP BY STEP
+--------------------------------
+
+/SRC holds a whole program made this way: RPN, a calculator you type
+sums into the "reverse Polish" way (the numbers first, then what to do
+with them: 3 4 + 2 * gives 14). It is three files:
+
+  RPNSTK.C    the stack: push(), pop(), top() - the numbers kept
+  RPNIO.C     readln() reads a line typed; showstk() shows the stack
+  RPNMAIN.C   the calculator: a word at a time, and main()
+
+and its MAKEFILE, RPN.MK:
+
+    PARTS = RPNSTK.C RPNIO.C RPNMAIN.C
+
+    .PHONY: all clean
+    all: RPN.PRG
+
+    RPN.C: $(PARTS)
+            CAT $^ > $@
+
+    RPN.ASM: RPN.C
+            CC RPN
+
+    RPN.PRG: RPN.ASM
+            ASM RPN
+
+    clean:
+            -RM RPN.C
+            -RM RPN.ASM
+            -RM RPN.PRG
+
+To make it, copy the four files to a folder of your own (an LTOS
+update puts /SRC back as it was), and use them there:
+
+  MKDIR /WORK
+  COPY /SRC/RPN*.* /WORK
+  CD /WORK
+  MAKE -f RPN.MK -n     what it will do: CAT, CC, ASM
+  MAKE -f RPN.MK        does it (a few minutes)
+  RPN                   runs it:
+                          > 3 4 + 2 *
+                          [ 14 ]
+                          > q
+
+Now change something - say the stack's size, DEPTH, in RPNSTK.C - and
+MAKE -f RPN.MK again: it joins the parts, compiles and assembles, as
+RPN.C is now older than RPNSTK.C. MAKE -f RPN.MK clean takes away the
+three files it made; -RM keeps going if one is not there.
+
+
+8. GOOD HABITS AND MISTAKES
+---------------------------
+
+- MAKE -n first, when a MAKEFILE is new: it shows what will run.
+- No clock card, or a clock that is wrong: MAKE cannot tell old from
+  new, and may say a changed program is up to date. Take the made
+  files away (MAKE -f RPN.MK clean, or RM) and it makes them all.
+- "MAKE: no rule to make X (needed by Y)": X is neither a file here
+  nor a target. Look for a misspelling, or a file in another folder.
+- "a second rule for X": one rule a target.
+- MAKE writes its commands to /_MAKE.SH (hidden) and runs that, so a CD
+  in one command holds for the next ones.
+
+HELP MAKE and HELP MAKEFILE: the short versions. MAN CC and MAN SC: the
+languages.

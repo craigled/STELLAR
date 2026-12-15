@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=250">
+<link rel="stylesheet" href="css/site.css?v=251">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,22 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">15 Dec</span><div><span class="k">new</span><strong>LTWRITER: outlines that wrap, and Alt-I of any size</strong>.
+      A long outline item now wraps with its next lines starting under the item's text, not at the margin; Enter on such a
+      line gives the next label, and Tab or Shift-Tab moves the item's other lines along with its label (one ^Z undoes it all).
+      Alt-I now puts in a file of any size: one too big for the part in memory goes in 2 KB at a time, the document written
+      after each piece, up to LTWRITER's 60,000 bytes.</div></li>
+    <li><span class="d">15 Dec</span><div><span class="k">new</span><strong>TR, PRIMEGEN, HEXEDIT and MAN</strong>.
+      <code>TR</code> changes or deletes characters as Unix tr does (<code>TR a-z A-Z NOTES.TXT</code>);
+      <code>PRIMEGEN 1000</code> lists the primes with a sieve in 1802 code; <code>HEXEDIT GAME.PRG</code> shows a file's
+      bytes in hex and lets you change them one by one; <code>MAN LTWRITER</code> pages through a manual from
+      <code>/MAN</code>, with find, or shows the HELP page when there is no manual. <code>TODO -l undone</code> lists every
+      task not done yet, by date.</div></li>
+    <li><span class="d">15 Dec</span><div><span class="k">new</span><strong>Manuals for Stellar C, CC and MAKE</strong>.
+      <code>/MAN/SC.MAN</code> (Tiny Stellar C), <code>CC.MAN</code> (native C) and <code>MAKE.MAN</code> explain each with
+      examples that are checked by running them, and <code>/SRC</code> has RPN, a calculator in three C files with its
+      MAKEFILE, <code>RPN.MK</code>: copy them to a folder of your own and <code>MAKE -f RPN.MK</code>
+      (<code>MAN MAKE</code> goes through it step by step).</div></li>
     <li><span class="d">13 Dec</span><div><span class="k">new</span><strong>LTWRITER's help and manual</strong>.
       <code>HELP LTWRITER</code> now shows its keys, outlines, settings and templates on one page, and
       <code>/MAN/LTWRITER.MAN</code> is its full user manual: typing and word wrap, marking, undo, find and replace,
@@ -442,6 +458,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=250"></script>
+<script src="js/nav.js?v=251"></script>
 </body>
 </html>

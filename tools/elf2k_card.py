@@ -305,7 +305,7 @@ def compare(b, say):
         byname.setdefault(p.rsplit('/', 1)[1], []).append((p, sz))
     def right_place(n, p):                                   # where SYSRX puts each kind (a /BIN folder counts)
         if n.endswith('.MUS'): return p == '/MUSIC/' + n
-        if n.endswith('.SC'): return p == '/SRC/' + n
+        if n.endswith(('.SC', '.C', '.MK')): return p == '/SRC/' + n
         if n.endswith(('.BAS', '.BTX')): return p == '/BASIC/' + n
         if n.endswith('.MAN'): return p == '/MAN/' + n
         if n.endswith(('.OVL', '.LIB')): return p.startswith(('/LIB/', '/BIN/'))

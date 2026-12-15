@@ -1,0 +1,222 @@
+CC - PROGRAMMING IN LTOS C
+==========================
+
+CC compiles a small C of its own (NAME.C) into 1802 code: ASM then makes
+it an LTOS program (NAME.PRG) that you run by typing NAME. It is the
+language of Tiny Stellar C (MAN SC) and more: signed numbers, byte
+arrays, text, the words typed after the program's name, files, and 1802
+code of your own. A CC program runs 5 to 20 times as fast as the same
+program from SC, and may be up to 15 KB.
+
+  1. Making a program          6. The words after its name
+  2. What CC adds to SC        7. Reading a file
+  3. Signed numbers: int       8. A key without waiting
+  4. Bytes and text: u8        9. Your own 1802 code: extern
+  5. Text in an array         10. Bigger programs, several files
+
+
+1. MAKING A PROGRAM
+-------------------
+
+  NANO HELLO.C     write it
+  CC HELLO         HELLO.C -> HELLO.ASM   (about a minute on the Elf2K)
+  ASM HELLO        HELLO.ASM -> HELLO.PRG (a minute or two)
+  HELLO            runs it
+
+A mistake: CC (or ASM) shows its line and saves nothing ($? 1). CC
+copies its runtime from /LIB/CC.LIB, so that file must be there. MAKE
+can do the CC and ASM steps for you, and only when the .C has changed:
+MAN MAKE. Everything in MAN SC (sections 3 to 8) works the same here.
+
+  Example 1: HELLO.C
+  ----
+    void main() {
+        u16 i;
+        print("Hello, LTOS!\r\n");
+        for (i = 1; i <= 5; i++) { printu(i * i); putc(' '); }
+        print("\r\n");
+    }
+  ----
+  It shows:
+    Hello, LTOS!
+    1 4 9 16 25
+
+
+2. WHAT CC ADDS TO SC
+---------------------
+
+  int x, t[8];        signed numbers: -32768 to 32767
+  u8 b[100];          an array of bytes, 0-255 each (outside functions)
+  printi(e)           a signed number: -5 (printu(e) would show 65531)
+  print(b)            the text in a u8 array (up to its 0)
+  args(b)             the words typed after the program's name -> b
+  fopen(name)         a file to read: 1 if it is there, else 0
+  fgetc()  fgets(b)   its next byte; its next line (65535 at the end)
+  key()               the key waiting, 0 if none (it does not wait)
+  extern              1802 code of your own (section 9)
+  f(b)                an array's name alone gives its address
+
+
+3. SIGNED NUMBERS: INT
+----------------------
+
+An int holds -32768 to 32767. When either side of < > <= >= / % or >>
+is an int, the sum is worked out signed. Functions can take and give
+ints: int f(int a). Show one with printi().
+
+  Example 2: SIGNED.C
+  ----
+    int t[5];
+    int smallest(u16 n) {
+        int m;
+        u16 i;
+        m = t[0];
+        for (i = 1; i < n; i++) if (t[i] < m) m = t[i];
+        return m;
+    }
+    void main() {
+        t[0] = 12; t[1] = -7; t[2] = 3; t[3] = -40; t[4] = 25;
+        printi(smallest(5)); putc(' ');
+        printi(-7 / 2); putc(' ');
+        printi(100 - 250);
+        print("\r\n");
+    }
+  ----
+  It shows:
+    -40 -3 -150
+
+
+4. BYTES AND TEXT: U8
+---------------------
+
+A u8 array holds bytes: 4,097 bytes in an array of u16 would take 8 KB,
+in u8 4 KB. Text is kept in one, a 0 after its last character, and
+print(b) shows it.
+
+  Example 3: UPPER.C
+  ----
+    u8 s[20];
+    void main() {
+        u16 i;
+        s[0] = 'l'; s[1] = 't'; s[2] = 'o'; s[3] = 's'; s[4] = 0;
+        print(s); print(" -> ");
+        for (i = 0; s[i] != 0; i++)
+            if (s[i] >= 'a' && s[i] <= 'z') s[i] = s[i] - 32;
+        print(s);
+        print("\r\n");
+    }
+  ----
+  It shows:
+    ltos -> LTOS
+
+
+5. TEXT IN AN ARRAY
+-------------------
+
+Reading a line a key at a time into a u8 array, with Backspace, is a
+job most programs need. This function does it, and the example uses it.
+
+  Example 4: ASKNAME.C
+  ----
+    u8 ln[40];
+    u16 readln() {
+        u16 n = 0;
+        u16 c;
+        while (1) {
+            c = getc();
+            if (c == 13) break;
+            if (c == 8 || c == 127) {
+                if (n != 0) { n--; print("\b \b"); }
+            } else if (c >= 32 && n < 39) { ln[n] = c; n++; putc(c); }
+        }
+        ln[n] = 0;
+        print("\r\n");
+        return n;
+    }
+    void main() {
+        u16 n;
+        print("Your name? ");
+        n = readln();
+        print("Hello, "); print(ln); print(" (");
+        printu(n); print(" letters)\r\n");
+    }
+  ----
+  Keys: Craig\r
+  It shows:
+    Your name? Craig
+    Hello, Craig (5 letters)
+
+
+6. THE WORDS AFTER ITS NAME
+---------------------------
+
+args(b) puts what was typed after the program's name into the u8 array
+b and gives its length: for COUNT A.TXT it is "A.TXT", 5.
+
+
+7. READING A FILE
+-----------------
+
+fopen("/DOCS/A.TXT") (or fopen(b), the name in a u8 array) opens a file
+from its start: 1 if it is there. fgetc() gives its next byte, fgets(b)
+its next line (a CR left out) and the line's length; both give 65535 at
+the end. This one counts a file's lines and its longest:
+
+    // LINES.C - LINES name: its lines, and its longest line's length
+    u8 nm[40];
+    u8 ln[256];
+    void main() {
+        u16 n, len, most;
+        if (args(nm) == 0) { print("LINES name\r\n"); return; }
+        if (!fopen(nm)) { print("There is no "); print(nm);
+                          print("\r\n"); return; }
+        n = 0; most = 0;
+        while (1) {
+            len = fgets(ln);
+            if (len == 65535) break;
+            n++;
+            if (len > most) most = len;
+        }
+        printu(n); print(" lines, the longest ");
+        printu(most); print(" characters\r\n");
+    }
+
+A program that reads files is tied to the kernel it was compiled with:
+after an LTOS update it says so - compile it again.
+
+
+8. A KEY WITHOUT WAITING
+------------------------
+
+getc() waits for a key; key() does not - it gives the key waiting, or 0.
+A game loop moves things on, and looks at key() each time round:
+
+    while (1) {
+        k = key();
+        if (k == 27) break;          // Esc: quit
+        if (k == 'a') x--;
+        ...                          // move, draw, wait a little
+    }
+
+/SRC/TIMER.C (a countdown with a big clock) uses it to stop early.
+
+
+9. YOUR OWN 1802 CODE: EXTERN
+-----------------------------
+
+  extern "MY.LIB";             copies /LIB/MY.LIB (else MY.LIB) in
+  extern u16 f(u16, int);      a routine in it, its label f
+
+Up to 3 values go in in RF, RD, RC; the answer comes back in RD (a void
+one gives none). The routine ends SEP R5; RE.1 and R2 must stay as they
+were. MAN ASM's language is a18's (HELP ASMLANG).
+
+
+10. BIGGER PROGRAMS, SEVERAL FILES
+----------------------------------
+
+CC takes one file, and has no #include. A program in several files is
+joined into one first - CAT A.C B.C MAIN.C > ALL.C - with the parts that
+others call first. MAKE does that, and CC and ASM, and only when a part
+has changed: /SRC/RPN is a calculator made from three files, with its
+MAKEFILE (MAN MAKE tells how it works).

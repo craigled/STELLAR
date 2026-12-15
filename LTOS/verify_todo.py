@@ -25,10 +25,12 @@ ODD = (b'no box task\r\n\r\n   \t  \r\n[X] 2026-01-01 ! old one\r\n[ ]\t2026-12-
 # the list as it is before TODO -d 2, numbered; then what each when shows (the overdue first), today Monday 2026-11-30
 LN = {1: '  1 [ ] 2026-12-01 ! Ring the bank', 2: '  2 [ ] 2026-11-20   Pay the gas bill  (overdue)',
       3: '  3 [ ] 2026-11-30   Water the plants  (today)', 4: '  4 [ ] 2026-12-03   Post the parcel',
-      5: '  5 [ ] 2026-12-25   Christmas dinner', 6: '  6 [ ] 2027-01-05   Return library books'}
+      5: '  5 [ ] 2026-12-25   Christmas dinner', 6: '  6 [ ] 2027-01-05   Return library books',
+      7: '  7 [ ]              Buy stamps'}
 WHEN = [('TODO -l today', [2, 3]), ('TODO -l TOMORROW', [2, 1]), ('TODO -l week', [2, 1, 3, 4]),
         ('TODO -l nextweek', [2]), ('TODO -l overdue', [2]), ('TODO -l month', [2, 3]), ('TODO -l +30', [2, 1, 3, 4, 5]),
-        ('TODO -l 12-01 12-24', [2, 1, 4]), ('TODO -l 2027-01-05', [2, 6]), ('TODO -l t', [2, 3])]
+        ('TODO -l 12-01 12-24', [2, 1, 4]), ('TODO -l 2027-01-05', [2, 6]), ('TODO -l t', [2, 3]),
+        ('TODO -l undone', [2, 1, 3, 4, 5, 6, 7])]
 FULL = L(*['[ ] task %02d' % k for k in range(50)])
 TOOMANY = L(*['[ ] task %02d' % k for k in range(51)])
 
@@ -119,7 +121,7 @@ def main():
         w = ''.join(LN[k] + '\n' for k in want) + '%d due then; 7 to do, 0 done, 1 overdue.\n' % len(want)
         if body != w or rc != 0: e.append('%s: %r %r' % (cmd, body, rc))
     report('add: -u, -t YYYY-MM-DD / YYYY/MM/DD, T, +3, MM-DD (12-25 this year, 01-05 next); -l in order, numbered, '
-           '(today) (overdue), the counts; -l today tomorrow week nextweek overdue month +30, two dates, one', e)
+           '(today) (overdue), the counts; -l today tomorrow week nextweek overdue month +30 undone, two dates, one', e)
 
     e = []
     c, body, rc = seg('TODO -d 2')

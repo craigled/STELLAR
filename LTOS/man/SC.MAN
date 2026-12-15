@@ -1,0 +1,214 @@
+SC - PROGRAMMING IN TINY STELLAR C
+==================================
+
+Tiny Stellar C is a small language like C. SC, on the Elf2K, compiles
+a program in it (NAME.SC) into a STELLAR app (NAME.STL); type NAME and
+STELLAR runs it. Every number is 16 bits, 0 to 65535. For programs that
+must be fast, CC compiles nearly the same language into 1802 code: MAN
+CC. To remake programs by themselves when they change: MAN MAKE.
+
+  1. Your first program        6. Arrays
+  2. Compiling and running     7. Characters and keys
+  3. Numbers and variables     8. Lights, switches and the clock
+  4. Deciding and repeating    9. Mistakes SC tells you about
+  5. Functions                10. What SC does not do
+
+
+1. YOUR FIRST PROGRAM
+---------------------
+
+Type this into a new file with NANO (NANO HELLO.SC):
+
+  Example 1: HELLO.SC
+  ----
+    // HELLO.SC - the smallest program
+    void main() {
+        print("Hello from the 1802!\r\n");
+    }
+  ----
+  It shows:
+    Hello from the 1802!
+
+Every program has a main(); it starts there. print() shows text: \r\n
+ends the line (return, then line feed). // starts a comment, to the
+line's end; /* ... */ is a comment too.
+
+
+2. COMPILING AND RUNNING
+------------------------
+
+  SC HELLO        HELLO.SC -> HELLO.STL (a few seconds)
+  HELLO           STELLAR runs it
+
+A mistake: SC shows the line and what is wrong, and saves nothing. The
+app holds 3 KB at most: its code, its variables and its strings.
+Examples are in /SRC: CD /SRC, SC FIRST, FIRST. Copy one before you
+change it (an LTOS update puts them back as they were).
+
+
+3. NUMBERS AND VARIABLES
+------------------------
+
+  u16 a, b = 5;         two variables (b starts at 5)
+  const N = 10;         a name for a number (it takes no room)
+  123  0x1F  'A'        a number in decimal, in hex, a character's code
+
+The sums: + - * / % (the remainder), and & | ^ ~ for bits, << >> to
+shift (by a constant). Past 65535 a sum wraps round: 65535 + 1 is 0, and
+0 - 1 is 65535. Sums are worked out left to right, * / % before + -,
+and ( ) first, as in C.
+
+  x = e;   x += e;  (also -= *= /= %= &= |= ^=)   x++;  x--;
+
+printu(e) shows a number. putc(e) shows one character.
+
+  Example 2: SUMS.SC
+  ----
+    void main() {
+        u16 a = 17, b = 5;
+        printu(a + b); putc(' ');
+        printu(a - b); putc(' ');
+        printu(a * b); putc(' ');
+        printu(a / b); putc(' ');
+        printu(a % b); putc(' ');
+        printu(0 - 1);
+        print("\r\n");
+    }
+  ----
+  It shows:
+    22 12 85 3 2 65535
+
+
+4. DECIDING AND REPEATING
+-------------------------
+
+  if (c) s  else s          while (c) s
+  for (i = 0; i < N; i++) s     break;   continue;   { s s s }
+
+A test is a number: 0 is false, anything else true. == != < <= > >=
+compare; && || ! join tests (&& and || stop as soon as they know).
+
+  Example 3: FIZZ.SC
+  ----
+    void main() {
+        u16 i;
+        for (i = 1; i <= 15; i++) {
+            if (i % 15 == 0) print("FizzBuzz");
+            else if (i % 3 == 0) print("Fizz");
+            else if (i % 5 == 0) print("Buzz");
+            else printu(i);
+            putc(' ');
+        }
+        print("\r\n");
+    }
+  ----
+  It shows:
+    1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz 11 Fizz 13 14 FizzBuzz
+
+
+5. FUNCTIONS
+------------
+
+  u16 name(u16 a, u16 b) { ... return e; }    gives a number back
+  void name() { ... }                          gives nothing back
+
+A function must come before the code that calls it, and it cannot call
+itself (no recursion). Variables made inside one are its own.
+
+  Example 4: GCD.SC
+  ----
+    u16 gcd(u16 a, u16 b) {
+        u16 t;
+        while (b != 0) { t = a % b; a = b; b = t; }
+        return a;
+    }
+    void main() {
+        printu(gcd(1802, 1806)); putc(' ');
+        printu(gcd(144, 60));
+        print("\r\n");
+    }
+  ----
+  It shows:
+    2 12
+
+
+6. ARRAYS
+---------
+
+  u16 t[10];        ten numbers, t[0] to t[9] (outside the functions)
+
+An array is made outside every function. Nothing checks the index: t[10]
+is past the end and changes something else.
+
+  Example 5: PRIMES.SC
+  ----
+    const N = 50;
+    u16 crossed[N];
+    void main() {
+        u16 i, j;
+        for (i = 2; i < N; i++) {
+            if (crossed[i] == 0) {
+                printu(i); putc(' ');
+                for (j = i * i; j < N; j += i) crossed[j] = 1;
+            }
+        }
+        print("\r\n");
+    }
+  ----
+  It shows:
+    2 3 5 7 11 13 17 19 23 29 31 37 41 43 47
+
+
+7. CHARACTERS AND KEYS
+----------------------
+
+  getc()      waits for a key, and gives its code (not shown)
+  putc(c)     shows the character c
+  'A' '\n' '\r' '\t' '\b' '\e' '\0' '\\' '\'' '\"'   characters
+
+Enter gives 13, Backspace 8 (or 127), Esc 27. /SRC/GUESS.SC reads a
+number typed a digit at a time.
+
+  Example 6: CODES.SC
+  ----
+    void main() {
+        u16 c;
+        for (c = 'A'; c <= 'E'; c++) {
+            putc(c); putc('='); printu(c); putc(' ');
+        }
+        print("\r\n");
+    }
+  ----
+  It shows:
+    A=65 B=66 C=67 D=68 E=69
+
+
+8. LIGHTS, SWITCHES AND THE CLOCK
+---------------------------------
+
+  q(n)        the Q light: 0 off, 1 on, 2 and 3 blink
+  ef(n)       1 if EF line n (1-4) is on, else 0
+  waitef(n)   waits for a press of EF n (4: the INPUT switch)
+  rtc(n)      the clock: 0 seconds 1 minutes 2 hours 3 weekday 4 day
+              5 month 6 year; rtc(7) is 1 if there is a clock chip
+  halt()      ends the program at once
+
+In these, n is a constant. /SRC/TIMENOW.SC shows the time.
+
+
+9. MISTAKES SC TELLS YOU ABOUT
+------------------------------
+
+SC stops at the first mistake, shows its line number and what it is,
+and saves nothing ($? is 1, so a script or MAKE can tell). The usual
+ones: a ; left out, a name not made yet (or a function used before it
+is written), ( ) or { } that do not pair, and a program over 3 KB.
+
+
+10. WHAT SC DOES NOT DO
+-----------------------
+
+No negative numbers (use CC's int), no u8 byte arrays, no strings in
+variables, no files, no recursion, no #include. CC does more of these:
+MAN CC. Several files can still make one program: MAKE joins them
+first (MAN MAKE).

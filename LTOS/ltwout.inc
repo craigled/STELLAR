@@ -205,6 +205,73 @@ OP9A:   GHI     RC
         LDN     RD
         SEP     R5
 ROMS:   DB      'ivxlc',0
+; OFHEAD: R8 = a line's start -> DF = 0: the item the line is part of, R8 = its line's start, P.. its parse (the
+;   line itself if it has a label or a mark); DF = 1: none. A line with no label that is indented and not blank
+;   goes with the labelled line above it (the item's other lines, after a wrap). (R7 R8 RA RB RC RD used)
+OFHEAD: SEP     R4
+        DW      OFPAR
+        LBZ     OHD8
+        XRI     1
+        LBNZ    OHD9
+OHD1:   SEP     R4
+        DW      ATTOP
+        LBDF    OHD9
+        DEC     R8
+        SEP     R4
+        DW      OLSTRT
+        SEP     R4
+        DW      OFPAR
+        LBZ     OHD8
+        XRI     1
+        LBZ     OHD1
+OHD9:   SMI     0
+        SEP     R5
+OHD8:   ADI     0
+        SEP     R5
+; OFPAR: the line at R8 parsed (R8 kept) -> D = 0 a label or a mark; 1 indented, not blank, no label; 2 neither
+OFPAR:  GHI     R8
+        STXD
+        GLO     R8
+        STXD
+        SEP     R4
+        DW      OPARSE
+        IRX
+        LDXA
+        PLO     R8
+        LDX
+        PHI     R8
+        LOAD    RD, PKIND
+        LDN     RD
+        LBNZ    OPR0
+        LOAD    RD, PIND
+        LDN     RD
+        LBZ     OPR2
+        STR     R2              ; blank: its spaces reach its LF (PEOL)
+        GLO     R8
+        ADD
+        PLO     RB
+        GHI     R8
+        ADCI    0
+        PHI     RB
+        SEP     R4
+        DW      GVA
+        DW      PEOL
+        GLO     R7
+        STR     R2
+        GLO     RB
+        XOR
+        LBNZ    OPR1
+        GHI     R7
+        STR     R2
+        GHI     RB
+        XOR
+        LBNZ    OPR1
+OPR2:   LDI     2
+        SEP     R5
+OPR1:   LDI     1
+        SEP     R5
+OPR0:   LDI     0
+        SEP     R5
 ; STYLE: D = a level -> PKIND, PUP: I. A. 1. a. i., then 1. a. i. again
 STYLE:  SMI     5
         BNF     SY2
@@ -276,7 +343,7 @@ ATEND:  GHI     R8
         BZ      AT1
         ADI     0
         SEP     R5
-OVN     EQU     7               ; OVT: LTWRITE1.OVL, 2, H (help), 3 .. 6 (ltwscan.inc)
+OVN     EQU     8               ; OVT: LTWRITE1.OVL, 2, H (help), 3 .. 7 (ltwscan.inc)
 OVMAXS  EQU     6               ; sectors in one at most (the overlays: 2, build.py)
 OVT:    DS      5 * OVN         ; each: its sectors (0: none), its first sector (4 bytes, high first)
 VFLG:   DB      0               ; Alt-V: 1 - back from VERSE (LTWRITER -i), the next Alt-V puts VNAME in

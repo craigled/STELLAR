@@ -9,7 +9,8 @@
 ;   TODO -l [when]              the list, numbered (to the output: TODO -l > LIST.TXT works); when: today,
 ;                               tomorrow, week (today to Sunday), nextweek, month (to its end), overdue,
 ;                               +n (today and n days on), a date, or two (from - to): only the tasks not done
-;                               that are due then, the overdue ones first. On the screen: F asks the same.
+;                               that are due then, the overdue ones first; undone: every task not done (the
+;                               overdue first, then in the list's order). On the screen: F asks the same.
 ;   TODO -d n                   task n done        TODO -r n    remove task n        TODO -c    clear the done ones
 ;   -b file                     another list (/TODO.TXT when not said; no extension: .TXT)
 ;
@@ -61,7 +62,8 @@ ORD     EQU     7840H           ;  the list's order: task numbers (NMAX)
 VW      EQU     7880H           ;  the view: places in the list (NMAX)
 FTXT    EQU     78C0H           ;  the when asked, to show (24)
 LNAME   EQU     7900H           ;  the list's name (64)
-HIGHE   EQU     7940H
+FUND    EQU     7940H           ;  1: undone - every task not done (FON too)
+HIGHE   EQU     7941H
 FBUF    EQU     5C80H           ; the file as read or written (50 x 78 bytes at most)
 FBTOP   EQU     PTOP
 
@@ -559,7 +561,7 @@ BADDT:  SEP     R4
         LBR     FAILST
 BADFL:  SEP     R4
         DW      PIN
-        DB      'When? today tomorrow week nextweek month overdue, +n (days), a date or two.',0DH,0AH,0
+        DB      'When? today tomorrow week nextweek month overdue undone, +n (days), a date or two.',0DH,0AH,0
         LBR     FAILST
 BADNM:  SEP     R4
         DW      PIN
@@ -983,8 +985,8 @@ QT6:    SEP     R4
         DW      PIN
         DB      1BH,'[?25h',1BH,'[2J',1BH,'[H','Not saved.',0DH,0AH,0
         LBR     FAILST
-QSHOW:  DB      'Show: today tomorrow week nextweek month overdue +n dates: ',0
-QSHOW2: DB      'Try: today tomorrow week nextweek month overdue +n dates: ',0
+QSHOW:  DB      'Show: today tomorrow week nextweek month overdue undone +n dates: ',0
+QSHOW2: DB      'Try: today tomorrow week nextweek month overdue undone +n: ',0
 QTASK:  DB      'Task: ',0
 QNEW:   DB      'New task: ',0
 QDATE:  DB      'Due date (Enter: none): ',0
@@ -1505,11 +1507,19 @@ BV4:    LOAD    RD, NREC
         LDN     RD
         SEP     R4
         DW      RECADR
-        LDN     RA              ; not done, with a date
-        ANI     F_DONE + F_DATE
-        XRI     F_DATE
+        LDN     RA              ; not done, with a date (undone: with or without one)
+        ANI     F_DONE
         LBNZ    BV7
-        SEP     R4
+        LDN     RA
+        ANI     F_DATE
+        LBNZ    BVD
+        LOAD    RD, FUND        ; no date: only for undone, in pass 1
+        LDN     RD
+        LBZ     BV7
+        GLO     R9
+        LBZ     BV7
+        LBR     BV6
+BVD:        SEP     R4
         DW      DSTATE
         XRI     2
         LBNZ    BV5
@@ -1521,6 +1531,9 @@ BV4:    LOAD    RD, NREC
         LBR     BV6
 BV5:    GLO     R9              ; in the range: pass 1
         LBZ     BV7
+        LOAD    RD, FUND        ; (undone: no range)
+        LDN     RD
+        LBNZ    BV6
         GLO     RA              ; FLO <= its date
         ADI     1
         PLO     RC
@@ -1580,11 +1593,20 @@ DC9:    SEP     R5
 FPARSE: LOAD    RD, FOVR
         LDI     1
         STR     RD
+        LOAD    RD, FUND
+        LDI     0
+        STR     RD
         SEP     R4
         DW      KWMATCH
         LBZ     FP5
-        PLO     R7              ; a word: 1 tomorrow 2 nextweek 3 week 4 month 5 overdue
-        LOAD    RD, HAVET       ; (all need the clock)
+        PLO     R7              ; a word: 1 tomorrow 2 nextweek 3 week 4 month 5 overdue 6 undone
+        XRI     6
+        LBNZ    FP0
+        LOAD    RD, FUND        ; undone: every task not done (no clock needed)
+        LDI     1
+        STR     RD
+        LBR     FPOK
+FP0:        LOAD    RD, HAVET       ; (all need the clock)
         LDN     RD
         LBZ     FPBAD
         GLO     R7
@@ -1752,7 +1774,7 @@ KW6:    GHI     R9
         SEP     R5
 KW9:    LDI     0
         SEP     R5
-KWTAB:  DB      'TOMORROW',0,'NEXTWEEK',0,'WEEK',0,'MONTH',0,'OVERDUE',0,0
+KWTAB:  DB      'TOMORROW',0,'NEXTWEEK',0,'WEEK',0,'MONTH',0,'OVERDUE',0,'UNDONE',0,0
 
 ; ==== the list in memory
 ; RECADR: D = a task's number -> RA = where it is

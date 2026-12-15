@@ -31,7 +31,7 @@ def main():
     def report(label, e):
         nonlocal ok
         print('%s: %s' % (label, 'OK' if not e else 'FAIL')); [print('    ' + str(x)[:200]) for x in e[:8]]; ok &= not e
-    files = dict((n[:8].decode().strip(), d.decode('latin1')) for n, d in build.srcfiles())
+    files = dict((n[:8].decode().strip(), d.decode('latin1')) for n, d in build.srcfiles() if n.endswith(b'SC '))
     secret, gk = guess_keys(b'Craig')
     tests = {
         'FIRST': (b'', ['Hello from Tiny Stellar C on the COSMAC 1802!', '2 + 3 * 4 = 14']),
