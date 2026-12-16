@@ -820,7 +820,7 @@ length in ms. Keys:
 Typing NAME runs, the first one found of:
   NAME.SH    a script: SH NAME
   NAME.PRG   a program
-  NAME.STL   a STELLAR app: LW2 DOC.TXT is STELLAR LW2 DOC.TXT
+  NAME.STL   a STELLAR app: STWRITER DOC.TXT is STELLAR STWRITER DOC.TXT
 Each is looked for here, then in the root, then in /BIN, then in each
 folder in /BIN (/BIN/SYS, /BIN/GAMES: one level down, in the order
 DIR /BIN lists them; hidden ones not). Two of one name: the first found
@@ -837,24 +837,15 @@ Loads the STELLAR firmware (STELLAR.BIN unless one is named) and the apps
 program ends, LTOS starts again by itself.
 With -M it ends at the monitor instead, showing the registers.
 
-  STELLAR LW2               Lite-Writer 2
-  STELLAR LW2 NOTE.TXT      Lite-Writer 2 with NOTE.TXT to edit
-  LW2 NOTE.TXT              the same: an app's name alone starts it
-  STELLAR NOTE.TXT          the same (a document alone means LW2)
+  STELLAR STWRITER          Lite-Writer 3
+  STELLAR STWRITER NOTE.TXT Lite-Writer 3 with NOTE.TXT to edit
+  STWRITER NOTE.TXT         the same: an app's name alone starts it
+  STELLAR NOTE.TXT          the same (a document alone means STWRITER)
   STELLAR S2.BIN TG         another firmware, and the app TG.STL
-@LW2 Lite-Writer 2, the word processor
-Usage:  LW2 [NAME.TXT]       (or STELLAR LW2 [NAME.TXT])
-
-Edits NAME.TXT from the card (up to 5,204 characters); a new name makes a
-new file. LW2 alone starts a new document here: its first ^W asks for a
-name. Inside Lite-Writer: ^G help, ^W writes the file to the card, ^X
-leaves (it offers to write first). Under LTOS there are no slots (^S, ^L):
-they are only for Lite-Writer run on its own, with no card. Longer
-documents: STWRITER.
 @STWRITER Lite-Writer 3, for documents longer than memory
 Usage:  STWRITER [NAME.TXT]  (or STELLAR STWRITER [NAME.TXT])
 
-Lite-Writer 2's editor for documents up to 60,000 bytes: a part of the
+A STELLAR word processor for documents up to 60,000 bytes: a part of the
 document is in memory, the rest stays on the card. Moving past a part's
 top or bottom (or ^P / ^N) brings the part before or after; ^T / ^B go
 to the document's top / bottom. Every move to another part SAVES the

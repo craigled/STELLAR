@@ -20,12 +20,12 @@ apps and 15 C examples on a standard card, and does all of this:
 | **Files** | A FAT16 card that a Mac, PC or Linux machine reads and writes too (cards from 8 MB to 512 MB are in use; FAT16 itself goes to 2 GB). Folders and paths (`/BIN/GAMES/X.PRG`, `..`), wildcards, the time each file was written from the card's clock. DIR, TREE, COPY, MV, REN, RM, DELETE (to /TRASH), MKDIR, RMDIR, TOUCH, PROTECT (read-only), HIDE, FIND, FILE |
 | **A Unix-style shell** | A prompt with a line editor and history; `>`, `>>` and `> NUL` for every program; `$?`. SH scripts with variables, `if`, `while`, `for`, `case`, functions, `$(...)`, `$((...))`, `read` and `test`. Typing `NAME` runs `NAME.SH` or `NAME.PRG`, found here, in the root, in /BIN or in any folder in /BIN |
 | **Text tools** | TYPE, CAT, HEAD, TAIL, GREP, SED, AWK, SORT, UNIQ, WC, NL, DIFF, HEX, DUMP, EROFF and DEROFF (formatting), ECHO |
-| **Editors and office** | NANO; Lite-Writer 2 and 3 (word processors); LTCALC (a spreadsheet, CSV in and out); LTPLAN (a project planner); CONTACTS; TODO; CAL; calculators |
+| **Editors and office** | NANO; LTWRITER and STWRITER (word processors); LTCALC (a spreadsheet, CSV in and out); LTPLAN (a project planner); CONTACTS; TODO; CAL; calculators |
 | **Languages** | CC (a small C compiler that makes .PRG files on the 1802 itself); ASM (an 1802 assembler); RCBASIC (Rc/Basic); SC (Tiny Stellar C); AWK; MAKE (makefiles that run any of them) |
 | **Sound and fun** | PLAY (music from a text file, on Q), SAY (speech on Q), MORSE (send and receive), and games, from Cosmo Kid to Descend |
 | **Housekeeping** | FSCK (checks and mends the card), DISKINFO, SQUEEZE (packs a folder), CRON (jobs by the clock), TIME, DATE, SLEEP, TIMER, LC (a two-pane file manager) |
 | **Other computers** | XFER and RECV/SEND move files over the serial line; SYSRX takes the whole system at once. With elf2k-term on the Mac, PRINT, PUT, GET, BACKUP and SYNC reach the Mac's printer and disk from the LTOS prompt |
-| **STELLAR** | The Elf2K's virtual machine runs from LTOS and comes back to it. Typing an app's name (`LW2 DOC.TXT`) starts it with its file. MON goes to the monitor and keeps the card |
+| **STELLAR** | The Elf2K's virtual machine runs from LTOS and comes back to it. Typing an app's name (`STWRITER DOC.TXT`) starts it with its file. MON goes to the monitor and keeps the card |
 
 Contents:
 1. [The aims](#1-the-aims)
@@ -204,7 +204,7 @@ pasted line keeps up at 19,200 baud.
    in `/BIN` in the order `DIR /BIN` lists them (`BINWALK`). It makes one pass per folder, and `.SH` wins over
    `.PRG`. BINWALK remembers /BIN's folders from one pass (24 at most), instead of walking each one separately.
 3. A `.PRG` is loaded and run with RF pointing at the rest of the line. A `.SH` runs SH.PRG with the whole line.
-4. If neither is found, the name may be a STELLAR app (`LW2 DOC.TXT`), so STELLAR.PRG gets the whole line. It
+4. If neither is found, the name may be a STELLAR app (`STWRITER DOC.TXT`), so STELLAR.PRG gets the whole line. It
    looks for `NAME.STL` the same way. If there is none, STELLAR.PRG prints `Unknown command: NAME  (see HELP)` and
    sets `$?` to 127, as sh does. (Each word could be another app, up to 4 of them. A mistyped sentence used to
    reach that limit first and say "Too many apps". Since 7 Dec it looks for the first word before it counts.)

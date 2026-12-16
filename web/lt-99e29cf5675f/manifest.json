@@ -2528,18 +2528,6 @@
    "since": "1980-01-01 00:00"
   },
   {
-   "path": "/BIN/OFFICE/LW2.STL",
-   "size": 12800,
-   "sha": "a354b3bbc4a0c3ea414431ef4f04b3e4a3e95808c1d629ab3e21c791c35301c6",
-   "kind": "app",
-   "group": "Office",
-   "what": "Lite-Writer 2, the word processor",
-   "minmb": 0,
-   "protect": false,
-   "obj": "o/a354b3bbc4a0c3ea414431ef.gz",
-   "since": "1980-01-01 00:00"
-  },
-  {
    "path": "/BIN/GAMES/MANDEL.STL",
    "size": 3584,
    "sha": "f0e584909136c134bd1507f83f17245ab5311d14015ad64a95c87f8412ee4a7f",
@@ -2963,7 +2951,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-13 08:28",
+ "made": "2026-12-16 00:19",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

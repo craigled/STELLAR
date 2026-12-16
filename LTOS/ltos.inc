@@ -48,8 +48,8 @@ IDE_CTL  EQU    0EH             ;   device control: 04 soft reset, 02 interrupts
 MR1     EQU     31FDH           ; MON's stub, MACT = 1: R1 for STELLAR (the monitor's breakpoint entry)
 MACT    EQU     31FFH           ; MON's last step (monstub, at $3000): 0 = then the monitor, 1 = start STELLAR
 MJOBS   EQU     3200H           ;  its jobs: [sectors, where (2), the sectors' numbers (2 each)] ..., 0
-NAMESB  EQU     3400H           ; ATTACH.PRG's list of a folder's names for LW2 with no file (STELLAR.PRG's job -> LWNAMES)
-LWNAMES EQU     70CDH           ; ... where Lite-Writer 2 checks a new name against it: the top of its text room under
+NAMESB  EQU     3400H           ; ATTACH.PRG's list of a folder's names for STWRITER with no file (STELLAR.PRG's job -> LWNAMES)
+LWNAMES EQU     70CDH           ; ... where Lite-Writer checks a new name against it: the top of its text room under
                                 ; LTOS, ending at its card code ($7740); the text stays below it until the name is set
 ATTORG  EQU     4D00H           ; ATTACH.PRG's address (just after STELLAR.PRG): its TEMP follows it
 NAMESMX EQU     150             ; at most this many names (more: no new file there); build_litewriter2.py checks the room

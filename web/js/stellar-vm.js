@@ -333,8 +333,8 @@
     var mem = new Uint8Array(0x10000);
     loadFirmwareImage(mem, this.firmware);
     // RAM that outlives a load, as on the Elf2K (opts.keepRam = {addr, bytes}): the
-    // Simulator carries Lite-Writer 2's slot pool over, so text Morse Receiver v11 left
-    // in a slot opens in Lite-Writer. The program's own bytes still win.
+    // Simulator carries the slot pool over, so text Morse Receiver v11 left in a slot
+    // is still there for the next program. The program's own bytes still win.
     if (this.keepRam) mem.set(this.keepRam.bytes, this.keepRam.addr);
     this.programPokes.forEach(function (p) { mem[p[0]] = p[1]; });
     // core setup (calc_interactive.run_calc)

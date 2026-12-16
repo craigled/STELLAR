@@ -25,7 +25,6 @@ SECTORS = 62720                                  # a 32 MB card, like Craig's Sa
 SAMPLES = os.path.join(WEB, 'samples')
 APPS = [                                         # (NAME on the card, the .lst)
     ('GALAXIA', os.path.join(WORK, 'APPLICATIONS', 'Galaxia', 'Galaxia.lst')),
-    ('LW2', os.path.join(WORK, 'APPLICATIONS', 'Lite-Writer-2', 'Lite-Writer-2.lst')),
     ('STWRITER', os.path.join(WORK, 'APPLICATIONS', 'Lite-Writer-3', 'Lite-Writer-3.lst')),
     ('FREEFALL', 'Freefall.lst'), ('BREAKOUT', 'Breakout.lst'), ('SNAKE', 'Snake.lst'),
     ('LANDER', 'Lunar-Lander.lst'), ('RACER', 'Racer.lst'), ('BOUNCE', 'Bounce.lst'), ('INVADERS', 'Invaders.lst'),
@@ -56,7 +55,7 @@ Some things to try:
   HELP              every command          HELP SCRIPTS   what a script can do
   DIR /BIN          the programs           TYPE DEMO.SH   a shell script
   DEMO you          run DEMO.SH            SH -x TEST     each line as it runs
-  LW2 DOCS/LETTER.TXT       Lite-Writer 2 (^X: the menu)
+  LTWRITER DOCS/LETTER.TXT  the word processor (^G: its keys)
   STWRITER DOCS/BOOK.TXT    Lite-Writer 3: a 20 KB file, a part at a time
   LTCALC DOCS/BUDGET        a small spreadsheet (= starts a formula)
   NANO DOCS/BOOK.TXT        a small editor; Shift+arrow selects (^G: keys)
@@ -77,9 +76,9 @@ This letter lives on an emulated CompactFlash card, in a FAT16 folder called
 DOCS. LTOS reads and writes it a 512-byte sector at a time, exactly as it does
 on Craig's Elf2K.
 
-Lite-Writer 2 is a STELLAR program: STELLAR.PRG loads the STELLAR firmware,
-which runs the editor in its virtual machine. Ctrl-X shows the menu; save, and
-the letter goes back onto the card.
+LTWRITER is the word processor, in 1802 code: word wrap, outlines, spelling
+and more. Ctrl-G shows its keys; Ctrl-O writes the letter back onto the card,
+and Ctrl-X leaves.
 
 Best wishes,
 The 1802

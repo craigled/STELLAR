@@ -19,6 +19,8 @@
   27. Alt-I of a file too big for the part (6,000 bytes, CR LF): put in a piece at a time (LTWRITE7.OVL), CR left
       out, between a document's two lines.
   28. Alt-I of a 5,000-byte file at line 200 of a 300-line document (its part not the first).
+  29. An empty new file opened and left four times: the root has no more deleted entries than after one open
+      (ATTACH counts it as laid out); then opened, typed and saved.
 
     python3 LTOS/verify_ltwriter.py [-v] [scenario numbers]
 """
@@ -424,6 +426,37 @@ def main():
             i = next((k for k in range(min(len(got), len(want))) if got[k] != want[k]), min(len(got), len(want)))
             e.append('D.TXT %d bytes, want %d; differs at %d: %r / %r' % (len(got), len(want), i, got[i-20:i+30], want[i-20:i+30]))
         report('Alt-I a 5,000-byte file at line 200 of 300 (a later part): the document right around it', e)
+
+    if chosen(29):
+        def dead(img):                                  # the root's deleted entries (FAT16, maybe partitioned)
+            import struct
+            off = struct.unpack_from('<I', img, 0x1C6)[0] * 512 if img[0x1C2] else 0
+            bps, spc, res, nf, rootn = struct.unpack_from('<HBHBH', img, off + 11)
+            spf = struct.unpack_from('<H', img, off + 22)[0]
+            r = off + (res + nf * spf) * bps
+            return sum(1 for i in range(rootn) if img[r + 32 * i] == 0xE5)
+        def opens(k, last=b''):
+            steps = []
+            for i in range(k):
+                steps += [('LTOS> ', b'LTWRITER E0.TXT\r'), (' LTWRITER ', b'\x18')]
+            if last: steps += [('LTOS> ', b'LTWRITER E0.TXT\r'), (' LTWRITER ', last + b'\x0f'), ('bytes to E0.TXT', b'\x18')]
+            got = {}
+            orig = V.image
+            def keep(cf, n):
+                got['img'] = orig(cf, n); return got['img']
+            V.image = keep
+            try: st, t, rc, fl = session({}, steps)
+            finally: V.image = orig
+            return st, t, rc, fl, dead(got['img'])
+        e = []
+        st, t, rc, fl, d1 = opens(1); check_end(e, st, rc, t)
+        st, t, rc, fl, d4 = opens(4); check_end(e, st, rc, t)
+        if fl.get('E0.TXT') != b'': e.append('E0.TXT %r after 4 opens' % fl.get('E0.TXT'))
+        if d4 != d1: e.append('deleted root entries: %d after one open, %d after four' % (d1, d4))
+        st, t, rc, fl, d5 = opens(3, b'hello there')
+        check_end(e, st, rc, t)
+        if fl.get('E0.TXT') != b'hello there': e.append('E0.TXT %r after typing' % fl.get('E0.TXT'))
+        report('an empty file opened again and again: no deleted entries left each time (%d, %d); then typed and saved' % (d1, d4), e)
 
     print('\nLTOS + LTWRITER: %s' % ('ALL PASS' if ok else 'FAIL'))
 

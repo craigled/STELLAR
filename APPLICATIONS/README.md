@@ -42,7 +42,6 @@ has most of them as samples, and its download list is built from the same copies
 | Banner | [`Banner.lst`](Text/Banner.lst) | Prints what you type as big block letters. |
 | ELIZA | [`ELIZA.lst`](Text/ELIZA.lst) | The classic 1966 chatbot psychotherapist. |
 | GETSTR | [`GETSTR.lst`](Text/GETSTR.lst) | The $C2 line-input opcode: read a line, print it back. |
-| Lite-Writer 2 | [`Lite-Writer-2.lst`](Text/Lite-Writer-2.lst) | Full-screen word processor: word wrap, find, cut/paste, 4 save slots. VT100. *(the 2026-10-03 keep-the-slots change is simulator-verified, not yet on hardware)* |
 | STAR-Writer | [`STAR-Writer.lst`](Text/STAR-Writer.lst) | The early line-oriented text editor (before Lite-Writer). *(no hardware run on record)* |
 | String Store | [`String-Store.lst`](Text/String-Store.lst) | Keep three typed lines in slots and print them back. |
 

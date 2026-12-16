@@ -1,15 +1,12 @@
 ; ==========================================================================
 ; STELLAR MORSE RECEIVER v11  -  key it on the Input switch   (loads at $4000, VM1)
-;                                 the text can go into a LITE-WRITER 2 slot
+;                                 the text can go into a memory slot
 ; ==========================================================================
-; Load, cold-boot. It asks for a Lite-Writer 2 slot (1-4; that slot's old text is
+; Load, cold-boot. It asks for a memory slot (1-4; that slot's old text is
 ; replaced; Enter = do not save), then roughly how fast you key (5-25 WPM, Enter = 12).
 ; Key Morse on the Elf2K's Input switch (EF4). Each letter appears on the terminal
 ; (and the hex display) as you finish it, and goes into the slot at once; a longer
 ; pause is a word space. Q follows the key. Q or ESC on the terminal quits.
-;
-; TO EDIT IT: load Lite-Writer-2.lst (a build that keeps the slots - 2026-10-03 or
-; later), run it, press ^L and the slot number.
 ;
 ; IT LEARNS YOUR HAND: running averages of your dots and dashes decide dot or dash,
 ; and separate averages of YOUR gaps - inside a letter, between letters, between
@@ -22,7 +19,7 @@
 ; 18+ WPM can split a letter now and then. Best at 5-20 WPM.
 ;
 ; NEEDS the GETEFA mask patch (in V0061.34 and later): the key is bit 3 of GETEFA's mask.
-; Uses VM4's block for the slot pool ($7001-$7EFF) as Lite-Writer 2 does; $7000 stays $00.
+; Uses VM4's block for the slot pool ($7001-$7EFF); $7000 stays $00.
 ;
 ; VERIFICATION (Firmware-Math/morse_rx11_verify.py): ALL PASS 2026-10-03, timed in machine cycles: 12/20/8/15 WPM, jitter, a sloppy hand, told 12 keyed 15, punctuation, a long message, a rerun, the first key 0.8-4 s after Listening; slot 2 replaced with 1 and 3 kept byte for byte; Enter = nothing saved; garbage pool x6; a full pool. KNOWN LIMIT (v10 the same): a hand slowing 18 -> 8 WPM within a few letters splits letters.
 ; NOT YET RUN ON HARDWARE.
@@ -289,7 +286,7 @@
 ; D 4273 BE 00          RETURN
 ; SPACE:
 ; D 4275 10 00 20       LOADAI 0020
-; D 4278 BD 02 98       CALL KEEP                          a space in the slot: Lite-Writer wraps the words itself
+; D 4278 BD 02 98       CALL KEEP                          a space in the slot: the words are wrapped when shown
 ; D 427B 11 06 00 00    LOADXI R6 0000
 ; D 427F 11 07 00 40    LOADXI R7 0040
 ; D 4283 89 87          TESTLXY R8 < R7

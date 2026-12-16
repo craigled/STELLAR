@@ -352,7 +352,7 @@ UKF:    LOAD    RD, DATTR
         LOAD    RD, SHNM        ; NAME.SH: SH.PRG (the root, then /BIN) with the whole line - SH NAME ...
         LBR     UKS2
 ; UKS: no NAME.SH or NAME.PRG here, in the root, in /BIN or in a folder in /BIN - perhaps a STELLAR app: STELLAR.PRG (the root, then
-;      /BIN) is run with the whole line, as if STELLAR had been typed in front ("LW2 DOC.TXT"). A path typed, or
+;      /BIN) is run with the whole line, as if STELLAR had been typed in front ("STWRITER DOC.TXT"). A path typed, or
 ;      STELLAR.PRG or SH.PRG itself not found: unknown.
 UKS:    LOAD    RD, UKM
         LDN     RD

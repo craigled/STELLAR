@@ -8,7 +8,7 @@ outline numbering, undo, find and replace, page layout, printing,
 spelling and more. The file stays plain text, so TYPE, GREP, NANO, EROFF,
 PRINT and a PC can all read it.
 
-(STWRITER and LW2 are the older word processors, in STELLAR: STWRITER.MAN.)
+(STWRITER is the older word processor, in STELLAR: STWRITER.MAN.)
 
 Contents
   1. A first look

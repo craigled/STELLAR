@@ -106,13 +106,6 @@
  },
  {
   "group": "Text",
-  "name": "Lite-Writer 2",
-  "what": "Full-screen word processor: word wrap, find, cut/paste, 4 save slots. VT100.",
-  "href": "samples/Lite-Writer-2.lst",
-  "note": "the 2026-10-03 keep-the-slots change is simulator-verified, not yet on hardware"
- },
- {
-  "group": "Text",
   "name": "ELIZA",
   "what": "The classic 1966 chatbot psychotherapist.",
   "href": "samples/ELIZA.lst",
@@ -163,7 +156,7 @@
  {
   "group": "Morse",
   "name": "Morse Receiver v11",
-  "what": "Key Morse on the Input switch; it learns your hand, and can put the text in a Lite-Writer 2 slot.",
+  "what": "Key Morse on the Input switch; it learns your hand, and can keep the text in a memory slot.",
   "href": "samples/Morse-Receiver-v11.lst",
   "note": "simulator-verified, not yet run on hardware"
  },

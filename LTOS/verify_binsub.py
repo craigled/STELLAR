@@ -6,7 +6,7 @@
 
   * NAME.PRG (ECHO) and NAME.SH (HI) in a folder run; SH.PRG itself in /BIN/SYS; SH HI finds the script too;
   * HELP.PRG and HELP.HLP in /BIN/SYS: HELP ECHO; NANO.PRG in /BIN/GAMES with NANO.OVL and ATTACH.PRG in /BIN/SYS;
-  * a STELLAR app: LW2.STL in /BIN/GAMES, STELLAR.PRG and ATTACH.PRG in /BIN/SYS - LW2 starts Lite-Writer;
+  * a STELLAR app: STWRITER.STL in /BIN/GAMES, STELLAR.PRG and ATTACH.PRG in /BIN/SYS - STWRITER starts it;
   * two of one name: /BIN's own wins, then the first folder's; a folder two levels down is not searched;
     a name nowhere: still "Unknown command";
   * how long it takes at 1.79 MHz: a program in /BIN, in the first folder, in the second, and an unknown name.
@@ -36,7 +36,7 @@ def main():
     kimg, _ = build.kernel()
     mem, _, _ = build.build(kimg)
     cf, e2k, st = P1.installed_full(mem, N)
-    lw2 = build.stl_of(open(os.path.join(HERE, '..', 'APPLICATIONS', 'Lite-Writer-2', 'Lite-Writer-2.lst')).read())
+    stw = build.stl_of(open(os.path.join(HERE, '..', 'APPLICATIONS', 'Lite-Writer-3', 'Lite-Writer-3.lst')).read())
 
     def put(m):
         b = os.path.join(m, 'BIN'); s = os.path.join(b, 'SYS'); g = os.path.join(b, 'GAMES')
@@ -52,7 +52,7 @@ def main():
         os.rename(os.path.join(b, 'NANO.PRG'), os.path.join(g, 'NANO.PRG'))
         pwd, echo = open(os.path.join(b, 'PWD.PRG'), 'rb').read(), open(os.path.join(s, 'ECHO.PRG'), 'rb').read()
         w = lambda p, d: open(os.path.join(b, p), 'wb').write(d)
-        w('GAMES/LW2.STL', lw2)
+        w('GAMES/STWRITER.STL', stw)
         w('GAMES/HI.SH', b'ECHO hi from games\r\n')
         w('DUP.PRG', pwd); w('SYS/DUP.PRG', echo)                 # /BIN's own first
         w('SYS/TWO.PRG', pwd); w('GAMES/TWO.PRG', echo)           # then the first folder's
@@ -105,12 +105,12 @@ def main():
 
     e = []
     P1.load_image(cf, base)
-    b = V.Elf2K(cf, keys=b'LW2\r', later=[('press any key', b' '), ('^W asks for a name', b'\x18')]); b.rtc = P3.clock()
+    b = V.Elf2K(cf, keys=b'STWRITER\r', later=[('press any key', b' '), ('^W asks for a name', b'\x18')]); b.rtc = P3.clock()
     b.c.R[2] = 0x7EF0; b.c.X = 2; b.c.R[0xE] = 0x0100; b.c.R[3] = 0xFF00; b.c.P = 3
     s = P4.run_to_back(b, 2_500_000_000)
     t = clean(b.text())
     if s != 'stop' or '^W asks for a name' not in t: e.append('the end %s: %r' % (s, t[-400:]))
-    report('LW2: STELLAR.PRG (SYS) runs LW2.STL (GAMES), ATTACH.PRG from SYS - Lite-Writer starts, ^X leaves', e)
+    report('STWRITER: STELLAR.PRG (SYS) runs STWRITER.STL (GAMES), ATTACH.PRG from SYS - it starts, ^X leaves', e)
 
     e = []                                                       # RECV SYSTEM: a sorted /BIN stays sorted
     news = b'ECHO NEW\r\n'

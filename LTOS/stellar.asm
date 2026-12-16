@@ -133,7 +133,7 @@ AR3:    LOAD    RD, TMPN+8      ; no extension: .STL
         INC     RD
         LDI     'L'
         STR     RD
-AR4:    LOAD    RD, TMPN+8      ; .STL: an app (anything else: a document for Lite-Writer 2)
+AR4:    LOAD    RD, TMPN+8      ; .STL: an app (anything else: a document for STWRITER)
         LDA     RD
         XRI     'S'
         LBNZ    ARDOC
@@ -198,13 +198,13 @@ AR6:    LDA     RC
         LBNZ    AR6
         LBR     ARG
 ; ---- the firmware's 24 sectors (the kernel's SECLST: in KS_STLLST)
-ARGEND: LOAD    RD, HASDOC      ; a document but no app: Lite-Writer 2 (STELLAR DOC.TXT = STELLAR LW2 DOC.TXT)
+ARGEND: LOAD    RD, HASDOC      ; a document but no app: STWRITER (STELLAR DOC.TXT = STELLAR STWRITER DOC.TXT)
         LDN     RD
         LBZ     AN0
         LOAD    RD, NAPPS
         LDN     RD
         LBNZ    AE1
-        LOAD    RC, LW2N        ; TMPN = LW2.STL, named alone in the current folder (RF stays at the end)
+        LOAD    RC, DOCAN       ; TMPN = STWRITER.STL, named alone in the current folder (RF stays at the end)
         LOAD    RD, TMPN
         LDI     11
         PLO     RB
@@ -225,7 +225,7 @@ AE0:    LDA     RC
         LDI     0
         STR     RD
         LBR     AR4
-AN0:    LOAD    RD, NAPPS       ; LW2 (or STWRITER) alone, no document: HASDOC = 2 - a new one here, named at its first ^W
+AN0:    LOAD    RD, NAPPS       ; STWRITER (or LW2, gone 2026-12-15) alone, no document: HASDOC = 2 - a new one here, named at its first ^W
         LDN     RD
         XRI     1
         LBNZ    AE1
@@ -551,7 +551,7 @@ AP6:    LOAD    RD, KIDX        ; the next sector: in this cluster, or the next 
         STR     RD
         LBR     AP4
 ; ---- the monitor's breakpoint entry: its RUN's ending, in the ROM
-GO:     LOAD    RD, HASDOC      ; a document (or LW2 alone): the file attached
+GO:     LOAD    RD, HASDOC      ; a document (or STWRITER alone): the file attached
         LDN     RD
         LBZ     GO9
 ; ---- ATTACH.PRG puts the document in place on the card and writes its note at NOTEB ($7EA0 later)
@@ -587,7 +587,7 @@ GA0A:   LOAD    RD, KS_LDDST    ; its code to ATTORG (the 6-byte header skipped)
         SEP     R4
         DW      KS_LOADF
         LBDF    KS_LDFAIL
-        LOAD    RD, HASDOC      ; LW2 alone: no document - ATTACH gets a new one ready, here (no name yet)
+        LOAD    RD, HASDOC      ; STWRITER alone: no document - ATTACH gets a new one ready, here (no name yet)
         LDN     RD
         XRI     2
         LBZ     GA1
@@ -785,7 +785,7 @@ MR2:    INC     RF              ; (MACT follows)
 GOSTUB: LOAD    R6, 3000H       ; the BIOS's SCRT for MON's stub (LTOS-SH's own goes when STELLAR loads)
         LBR     F_INITCALL
 ; ---- trouble
-; NOAPP: the app is not on the card. Run by the kernel for "LW2 DOC.TXT" (no LW2.PRG: the arguments start at
+; NOAPP: the app is not on the card. Run by the kernel for "STWRITER DOC.TXT" (no STWRITER.PRG: the arguments start at
 ; the line's first word) and the first app is the one missing: an unknown command, as the kernel says it.
 ; A script by that name (NAME.SH: here, the root, /BIN) is run instead: "SH NAME ..." (SH.PRG).
 NOAPP:  SEP     R4              ; (RD -> the line's first word)
@@ -1189,7 +1189,7 @@ NOATT:  SEP     R4
         DB      'ATTACH.PRG is not on the card.',0DH,0AH,0
 GA9:    SEP     R5
 ATTN:   DB      'ATTACH  PRG'
-LW2N:   DB      'LW2     STL'
+DOCAN:  DB      'STWRITERSTL'     ; a document's app (LW2.STL until 2026-12-15, when LW2 was taken off)
 DEFNM:  DB      'STELLAR BIN'
 STLID:  DB      'STL1'
 ; BACK - run with P = R1 when a STELLAR program ends: interrupts off, then the BIOS's F_BOOT ($FF00, P = R3,
@@ -1221,7 +1221,7 @@ APPI:   DS      1
 FWREC:  DS      3               ; the firmware's folder (2) and 1 = a path was given
 APREC:  DS      12              ; the same for each app
 RECP:   DS      2
-HASDOC: DS      1               ; 1: a document, attached for the app (Lite-Writer 2); 2: LW2 alone (no name yet)
+HASDOC: DS      1               ; 1: a document, attached for the app (STWRITER); 2: STWRITER alone (no name yet)
 DOCNM:  DS      11
 DOCREC: DS      3
 CURN:   DS      2

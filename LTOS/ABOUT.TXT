@@ -75,7 +75,6 @@ OFFICE
              (SUM AVG MIN MAX COUNT), insert and delete rows and columns;
              its files are plain text; reads and writes CSV
   CSV2CLC    makes a CSV file from a PC or Mac spreadsheet into a sheet
-  LW2        Lite-Writer 2, a full-screen word processor (STELLAR)
   STWRITER   Lite-Writer 3, for documents longer than memory
   NANO       a small full-screen editor in 1802 code
   CONTACTS   an address book

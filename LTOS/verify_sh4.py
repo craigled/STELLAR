@@ -125,15 +125,15 @@ def main():
     # ---- a name alone: NAME.SH first, then NAME.PRG, then NAME.STL (in each folder: here, the root, /BIN). (The
     #      programs are all in the root on this card: HELLO.SH beside HELLO.PRG, after it; VER.PRG nearer than /BIN's VER.SH)
     e = []
-    more = {'HELLO.SH': b'echo HELLO.SH, not HELLO.PRG: $1\n', 'BIN/VER.SH': b'echo BIN/VER.SH ran\n', 'LW2.SH': b'echo LW2.SH, not LW2.STL\n',
+    more = {'HELLO.SH': b'echo HELLO.SH, not HELLO.PRG: $1\n', 'BIN/VER.SH': b'echo BIN/VER.SH ran\n', 'STWRITER.SH': b'echo STWRITER.SH, not STWRITER.STL\n',
             'DOCS/T.SH': b'echo DOCS/T.SH $#\n'}
     R.TEXTS.update(more)
     cf2 = R.card(mem)
     for n in more: del R.TEXTS[n]
-    cmds = ['HELLO hi', 'LW2', 'DOCS/T a b', 'VER > NUL', 'VER', 'NOPE', 'HELLO.PRG', 'HELLO.SH x']
+    cmds = ['HELLO hi', 'STWRITER', 'DOCS/T a b', 'VER > NUL', 'VER', 'NOPE', 'HELLO.PRG', 'HELLO.SH x']
     b, st, t = P3.session(cf2, b'', rtc=P3.clock(), later=[('LTOS> ', (c + '\r').encode()) for c in cmds] + [('LTOS> ', b'MON\r')])
     if '-v' in sys.argv: print(t)
-    for c, w in (('HELLO hi', 'HELLO.SH, not HELLO.PRG: hi\r\n'), ('LW2', 'LW2.SH, not LW2.STL\r\n'),
+    for c, w in (('HELLO hi', 'HELLO.SH, not HELLO.PRG: hi\r\n'), ('STWRITER', 'STWRITER.SH, not STWRITER.STL\r\n'),
                  ('DOCS/T a b', 'DOCS/T.SH 2\r\n'), ('VER > NUL', ''), ('VER', None),
                  ('NOPE', 'Unknown command: NOPE  (see HELP)\r\n'), ('HELLO.SH x', 'HELLO.SH, not HELLO.PRG: x\r\n')):
         if w is None: w = T.out(t, c) if T.out(t, c).startswith('LTOS 0.5') else 'LTOS 0.5 ...'

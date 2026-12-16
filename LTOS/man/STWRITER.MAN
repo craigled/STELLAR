@@ -6,12 +6,6 @@ memory: letters, articles, chapters, up to 60,000 bytes. It is written in
 STELLAR, the multitasking language layer of the Elf2K, with its card work
 done in 1802 code.
 
-Lite-Writer 2 (LW2) is its smaller sister, for documents up to 5,204
-characters held wholly in memory. It has the same keys, except that it has
-no parts (section 6): in LW2, ^N starts a new document instead. Its ^S and
-^L (save and load slots) are only for Lite-Writer run on its own, with no
-card.
-
 Contents
   1. A first look
   2. The screen
@@ -143,7 +137,6 @@ way. EROFF can lay a document out in pages for printing (/MAN/EROFF.MAN).
 ----------------------
 
   STWRITER: up to 60,000 bytes; a part about 1,800 bytes plus 1,000 typed
-  LW2:      up to 5,204 characters, all in memory
   a line:   kept as one line, however long, but a line typed in STWRITER
             cannot grow past what a part holds
 

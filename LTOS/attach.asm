@@ -1,8 +1,8 @@
 ; Copyright (C) 2026 Craig Ledbetter
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; attach.asm - ATTACH.PRG: STELLAR.PRG's helper for STELLAR LW2 DOC.TXT (loaded at ATTORG, $4D00, and CALLed, RD -> the
+; attach.asm - ATTACH.PRG: STELLAR.PRG's helper for STELLAR STWRITER DOC.TXT (loaded at ATTORG, $4D00, and CALLed, RD -> the
 ; document's 11-byte name, WDIR = its folder; RC = ATTFND: STELLAR.PRG's FINDN of it just found it, so it is
-; not searched for again). It makes the file one Lite-Writer 2 can rewrite on its own,
+; not searched for again). It makes the file one Lite-Writer (STWRITER; LTWRITER too) can rewrite on its own,
 ; with no FAT code and no buffer, then leaves Lite-Writer a note (NOTEB, copied to $7EA0 by MON's stub):
 ;   * its data starts at the first cluster of a FAT sector that is ALL free (so that FAT sector holds only
 ;     this file's chain), with room for ROOMS (128) sectors, 64 KB, from it;
@@ -19,14 +19,14 @@
 ; A file laid out so already (the last open did it, and ^W keeps it so) is not rewritten: nothing on the card is
 ; written, only the note is made (LAID) - on Craig's 8 MB card the writes were most of an open's 8 s.
 ; DF = 0: done. DF = 1: it said why (nothing on the card changed, or the file is as it was, rewritten).
-; No name (11 spaces: LW2 with no document): no file is made - the folder's names go to NAMESB, T and the FAT
+; No name (11 spaces: STWRITER with no document): no file is made - the folder's names go to NAMESB, T and the FAT
 ; sector are found as for a new file, and the note's entry has no name; Lite-Writer asks for one at ^W (NN0).
         CPU     1802
         INCL    "ltos.inc"
         INCL    "kapi.inc"
         INCL    "out/ksyms.inc"
 
-MAXF    EQU     60000           ; the longest document (Lite-Writer 3 holds a part at a time; LW2 refuses one over 5,204)
+MAXF    EQU     60000           ; the longest document (Lite-Writer 3 holds a part at a time)
 ROOMS   EQU     128             ; the sectors kept for the file, 64 KB (2026-10-30: was 8, for 4 KB) - in its own FAT
                                 ; sector they cost nothing: nothing else may be written in that FAT sector anyway
 
@@ -58,7 +58,7 @@ START:  GLO     RC              ; R9.0 = 0: RC = ATTFND (STELLAR.PRG's FINDN jus
         LOAD    RD, NONM        ; NONM = 0: a name was given
         LDI     0
         STR     RD
-        LOAD    RD, ANAME       ; no name (spaces: LW2 alone): the folder's names for LW2, and a place made ready
+        LOAD    RD, ANAME       ; no name (spaces: STWRITER alone): the folder's names for it, and a place made ready
         LDN     RD
         XRI     ' '
         LBZ     NN0
@@ -137,7 +137,7 @@ OT1:    LDA     RF
         STR     RD
         SEP     R4              ; laid out already (the last open made it so; ^W keeps it so)? Then nothing
         DW      LAID            ; on the card is written - only the note
-        LBNF    S5
+        LBNF    LDONE
         LOAD    RD, COPYF       ; no: copied at step 4 (it stays where it is until it has been)
         LDI     1
         STR     RD
@@ -353,6 +353,9 @@ SS3:    LOAD    RD, C1          ; C1 = S x 256; the next file written starts the
         INC     RD
         LDI     0
         STR     RD
+        LOAD    RD, EMPTL       ; an empty file laid out already (LAID): C1 found, nothing written - the note
+        LDN     RD
+        LBNZ    S5
         LOAD    RD, NONM        ; no name yet: nothing more is written - the entry is only the note's
         LDN     RD
         LBNZ    NN4
@@ -757,7 +760,7 @@ CY9A:   INC     RC
         LBDF    CARD
         LBR     S4E
 
-; ---- no name yet (STELLAR LW2 with no document): Lite-Writer asks for one at its first ^W
+; ---- no name yet (STELLAR STWRITER with no document): Lite-Writer asks for one at its first ^W
 ;   NAMESB: the 11-byte names in the folder, then a 0 (STELLAR.PRG's job copies them to LWNAMES, where
 ;   Lite-Writer checks the name typed against them); T and S are found as for a new file, but no entry is
 ;   written - the note's +17 is an entry with no name yet (spaces), 0 bytes, stamped now.
@@ -858,7 +861,7 @@ NN6:    LDI     0
         LBR     S5
 MANYN:  SEP     R4
         DW      K_PIN
-        DB      'That folder holds too many files for a new document - use a name: LW2 NAME.TXT',0DH,0AH,0
+        DB      'That folder holds too many files for a new document - use a name: STWRITER NAME.TXT',0DH,0AH,0
         LBR     FAIL
 ; ---- trouble (DF = 1, said)
 ISDIR:  SEP     R4
@@ -895,7 +898,13 @@ FAIL:   SMI     0               ; DF = 1
 ;   * its entry is the first of its directory sector, the rest of that sector 0;
 ;   * its first cluster C is the first of FAT sector C.1, room for K clusters from it;
 ;   * that FAT sector is its chain - C -> C+1 -> ... -> an end mark, n clusters for LEN bytes - and the rest 0.
-LAID:   LOAD    RD, KS_DPTR     ; the entry first in DIRBUF: DNEXT's DPTR (the next one) = DIRBUF + 32
+;   An empty file (LEN 0, no cluster) with its entry so: laid out too (EMPTL = 1) - only C1 is still to be found
+;   (step 3, which writes nothing). It used to be moved to a new directory sector at every open, the old one left
+;   as 16 deleted entries (2026-12-15).
+LAID:   LOAD    RD, EMPTL
+        LDI     0
+        STR     RD
+        LOAD    RD, KS_DPTR     ; the entry first in DIRBUF: DNEXT's DPTR (the next one) = DIRBUF + 32
         LDA     RD
         XRI     HIGH(KS_DIRBUF+32)
         LBNZ    LNO
@@ -915,7 +924,7 @@ LA1:    LDA     RF
         LOAD    RD, KS_DCLUS    ; C: C.0 = 0, C.1 > 0
         LDA     RD
         PHI     RC
-        LBZ     LNO
+        LBZ     LEMP
         LDN     RD
         LBNZ    LNO
         PLO     RC
@@ -998,7 +1007,7 @@ LA6:    INC     RC
         LOAD    RC, C1
         SEP     R4
         DW      CP2
-        LOAD    RD, KS_DSEC
+LA8:    LOAD    RD, KS_DSEC
         LOAD    RC, TSEC
         SEP     R4
         DW      CP2
@@ -1030,6 +1039,22 @@ LA7:    LDA     RD
         SEP     R5
 LNO:    SMI     0               ; DF = 1
         SEP     R5
+LEMP:   LDN     RD              ; no first cluster: an empty file (C 0, LEN 0)? Laid out, C1 still to find
+        LBNZ    LNO
+        LOAD    RD, LEN
+        LDA     RD
+        LBNZ    LNO
+        LDN     RD
+        LBNZ    LNO
+        LOAD    RD, EMPTL
+        LDI     1
+        STR     RD
+        LBR     LA8
+LDONE:  LOAD    RD, EMPTL       ; laid out: an empty file still needs C1 (step 3), else only the note
+        LDN     RD
+        LBNZ    SF2
+        LBR     S5
+EMPTL:  DB      0               ; 1: LAID found an empty file laid out (no cluster yet)
 ; KCALC: R9.1 = R9.0 sectors / SPC, rounded up (R9.0 > 0)
 KCALC:  LOAD    RD, KS_SPC
         LDN     RD
@@ -1069,7 +1094,7 @@ TSEC:   DS      2
 RUNST:  DS      2               ; the first all-deleted sector before the end marker (FFFF: none)
 OLDT:   DS      13              ; the old entry's bytes 13-25: its created, used and written dates
 OLDF:   DS      1               ; 1: the file was there (follows OLDT)
-NONM:   DS      1               ; 1: no name yet (LW2 alone)
+NONM:   DS      1               ; 1: no name yet (STWRITER alone)
 COPYF:  DS      1               ; 1: the file is copied to its new place at step 4
 OLDE:   DS      32              ; the old entry
 CLBA:   DS      4               ; the next sector it is copied to

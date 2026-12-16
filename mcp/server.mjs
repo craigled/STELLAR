@@ -51,7 +51,7 @@ const TOOLS = [
     description: 'The STELLAR apps: the .STL files in /BIN on the card (start one with launch_app) and the sample .lst programs for stellar_load.',
     props: {} },
   { name: 'launch_app',
-    description: 'Start a STELLAR app from the LTOS> prompt by its name (GALAXIA, SNAKE, WALK, LW2 ...). LTOS loads the STELLAR firmware and the app. Most games show a title and start on any key. Esc comes back to LTOS, which loads again and clears the screen.',
+    description: 'Start a STELLAR app from the LTOS> prompt by its name (GALAXIA, SNAKE, WALK, STWRITER ...). LTOS loads the STELLAR firmware and the app. Most games show a title and start on any key. Esc comes back to LTOS, which loads again and clears the screen.',
     props: { name: { type: 'string', description: 'An app from list_apps, with or without .STL.' }, max_seconds: seconds(30) },
     required: ['name'] },
   { name: 'stellar_load',

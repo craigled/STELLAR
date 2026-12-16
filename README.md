@@ -72,7 +72,7 @@ What it can do:
 - **Time:** CAL shows a calendar as Unix cal does, today marked; SLEEP waits a number of seconds, timed by the clock card.
 - **Welcome screen:** SPLASH shows the Stellar LTOS welcome and each group of programs in turn, timed by the clock card; `SPLASH -l` loops until Esc or Ctrl-X.
 - **awk:** AWK is awk written in 1802 code.
-- **Editors:** NANO, a small editor in the style of GNU nano, written from scratch in 1802 code and not part of the GNU project; Lite-Writer 2 (LW2) and Lite-Writer 3 (STWRITER) on STELLAR, for files up to 60 KB.
+- **Editors:** NANO, a small editor in the style of GNU nano, written from scratch in 1802 code and not part of the GNU project; LTWRITER, a word processor in 1802 code (word wrap, outlines, spelling, up to 60,000 bytes); Lite-Writer 3 (STWRITER) on STELLAR, for files up to 60 KB.
 - **Word processing:** LTWRITER, built on NANO's code: numbered outlines, undo and redo, find and replace, word wrap, bookmarks and a spelling check (Alt-S). SPELL checks a file at the prompt against /LIB/ENGLISH.DIC, about 45,000 English words from SCOWL (its notice is in the file and in LTOS/spell/SCOWL-COPYRIGHT.txt).
 - **Spreadsheet:** LTCALC, in 1802 code: 256 cells (8 columns by 32 rows, the screen scrolling), two decimals, formulas with SUM, AVG, MIN, MAX and COUNT, saved as plain text; it reads CSV files and writes its values as CSV.
 - **Music:** PLAY plays tunes on the Q output, from text files of notes (C D E, sharps, lengths, rests, octaves, tempo); `-s 1.79` sets it for a slower Elf2K's clock. Songs are in /MUSIC, and `LTOS/tomus.py` makes more from ABC, MIDI, RTTTL or BASIC music found on the internet.

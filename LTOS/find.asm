@@ -4,7 +4,7 @@
 ;   Linux's find -name). Wildcards * and ?; no dot means any extension (FIND NOTE finds NOTE.TXT). The whole
 ;   card, from the root, a screen at a time. Folders end with a /.
 ;
-;       FIND *.STL      /GAMES/LW2.STL ...       FIND DOCS     /DOCS/
+;       FIND *.STL      /GAMES/SNAKE.STL ...       FIND DOCS     /DOCS/
         CPU     1802
         INCL    "ltos.inc"
         INCL    "kapi.inc"
