@@ -27,7 +27,7 @@
     { name: 'Mandelbrot × 4 — one quarter per VM', blurb: 'The same 40 × 24 Mandelbrot as the Simulator sample, drawn by all four VMs at once: VM1 top-left, VM2 top-right, VM3 bottom-left, VM4 bottom-right. There is still one 1802, so four VMs are not faster than one — what you see is the scheduler sharing it, all four quarters growing together. Each pixel is ONE PRINTSTR (cursor position and character together), so the VMs never garble each other. VM1 clears the screen and then opens itself with SHAREVM, which is the others\' start signal; the last one to finish reads the four VM states in the CIDP page and puts the cursor back. About 6½ minutes at Elf2K speed — try 10× or flat out.',
       programs: ['sched-mandel1.lst', 'sched-mandel2.lst', 'sched-mandel3.lst', 'sched-mandel4.lst'], id: 'mandel4' },
     { name: 'STELLAR ORBIT — Apollo 7 on the 1802', blurb: 'A whole game on the 1802. Press Run, click the shared terminal and press SPACE to start the count. VM1 (with VM2\'s block lent to it) is the flight computer: the keys, the mission clock from the real-time clock, and the physics in raw 1802 code through RUNMC. It watches the keys and the clock, and each second flies that second (or many, at the warp) and publishes a 64-byte STATE record. VM3 (with VM4\'s block) draws the whole screen - the map, the rocket, the flight-data panel and the event line; it pauses itself until VM1 wakes it, and draws with multitasking off. Beside the Earth the Saturn drops its stages as they separate, down to the capsule, which falls to the water on its chutes. Climb (E before 4 g, T for the tower, C at the cut-off), orbit, set the de-orbit burn (+ -), B to time it and B again on the zero, then the drogues (D) and the mains (M) down to the recovery ship. Each mission brings 1 to 3 emergencies at random - a cabin leak or a fuel-cell failure that cuts the time you have, or an SPS engine that fails to ignite the first time. ? shows every key.',
-      programs: ['../downloads/Stellar-Orbit.lst'], id: 'orbit' }
+      programs: ['../downloads/Stellar-Orbit.lst'], id: 'orbit', vms: [1, 3] }
   ];
   var STATE = { 0x00: 'done', 0x01: 'active', 0x02: 'cycle', 0x03: 'idle', 0x04: 'paused', 0x05: 'killed', 0x06: 'error', 0x0F: 'unknown' };
   function byId(id) { return document.getElementById(id); }
@@ -47,8 +47,14 @@
   var serialLen = 0, prevRegs = {}, built = 0, vt = null;
   var expandedVM = null, coreView = null;
 
+  // The VMs a scenario shows: its own list when it has one (ORBIT runs VM1 and VM3, each with the next VM's
+  // block, so the firmware counts 2 programs and the plain rule would show VM2 instead of VM3), else 1..total.
+  var shownVMs = null;
+  function shown(v, cd) { return v.num !== 0 && (shownVMs ? shownVMs.indexOf(v.num) >= 0 : v.num <= cd.totalVMs); }
+
   function loadScenario(i, then) {
     var s = SCENARIOS[i];
+    shownVMs = s.vms || null;
     byId('blurb').textContent = s.blurb;
     byId('status').textContent = 'loading ' + s.name + '…';
     Promise.all(s.programs.map(function (f) {
@@ -60,7 +66,7 @@
       if (vt) vt.reset(); else byId('term').textContent = '';
       byId('cores').innerHTML = '';
       render();
-      byId('status').textContent = 'ready — ' + mv.cidp().totalVMs + ' VMs booted';
+      byId('status').textContent = 'ready — ' + (shownVMs ? shownVMs.length : mv.cidp().totalVMs) + ' VMs booted';
       if (then) then();
     }).catch(function (e) { byId('status').textContent = 'load failed: ' + e; });
   }
@@ -106,7 +112,7 @@
   function renderCIDP(cd) {
     var rows = '';
     cd.vms.forEach(function (v, i) {
-      if (v.num === 0 || v.num > cd.totalVMs) return;
+      if (!shown(v, cd)) return;
       var active = cd.currentVM === v.num;
       var base = 0x2F00 + (v.num - 1) * 0x10;
       rows += '<tr class="' + (active ? 'vm-active' : '') + '">' +
@@ -129,7 +135,7 @@
 
   function renderCores(cd) {
     var host = byId('cores');
-    var vms = cd.vms.filter(function (v) { return v.num !== 0 && v.num <= cd.totalVMs; });
+    var vms = cd.vms.filter(function (v) { return shown(v, cd); });
     if (built !== vms.length) { host.innerHTML = ''; built = vms.length; }
     vms.forEach(function (v) {
       var s = mv.snapshotVM(v.num);
@@ -185,7 +191,7 @@
 
   function updateDetail(cd) {
     var dp = byId('vmdetail');
-    if (!expandedVM || !mv || expandedVM > cd.totalVMs) { dp.hidden = true; return; }
+    if (!expandedVM || !mv || !shown(cd.vms[expandedVM - 1], cd)) { dp.hidden = true; return; }
     dp.hidden = false;
     if (!coreView) coreView = new window.CoreView(byId('vd-core'));
     var active = cd.currentVM === expandedVM;

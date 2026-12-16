@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=253">
+<link rel="stylesheet" href="css/site.css?v=254">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -50,7 +50,8 @@
     <li><span class="d">16 Dec</span><div><span class="k">fix</span><strong>Multitasking: the typing example keeps going</strong>.
       In <em>Typing &mdash; one VM waits, the other runs</em>, VM2 used to stop after 4 keys, and VM1's 48 dots were gone in
       a blink at Elf2K speed. Now VM1 prints a few dots a second, VM2 echoes every key you type (Enter starts a new
-      line), and Esc ends both: VM1 reads VM2's state in the CIDP page and stops when VM2 has.</div></li>
+      line), and Esc ends both: VM1 reads VM2's state in the CIDP page and stops when VM2 has. And the STELLAR ORBIT example now shows the two VMs it really runs, VM1 and VM3 (each borrows the next VM's
+      block); the page used to show VM1 and an empty VM2.</div></li>
     <li><span class="d">16 Dec</span><div><span class="k">fix</span><strong>Opening an empty file leaves the card as it was</strong>.
       Each time LTWRITER or STWRITER opened a new, still-empty document, the card's folder gained 16 deleted entries,
       and LTOS reads past every one of them whenever it looks for a file, so commands slowly got slower. An empty file is
@@ -467,6 +468,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=253"></script>
+<script src="js/nav.js?v=254"></script>
 </body>
 </html>
