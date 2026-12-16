@@ -1,4 +1,4 @@
-;multi-VM input demo, VM2: SERIN + echo, 4 characters, then halts.
+;multi-VM input demo, VM2: echoes every key you type; Enter starts a new line, Esc ends it.
 ;SERIN yields to the scheduler while no byte is waiting, so VM1 keeps running.
-D 4000 CD 11 03 00 04 B3 01 CB C9 43 03 8C 03 A3 01 00
-D 4010 F0 00 00
+D 4000 CD B3 01 CB 81 00 1B A2 02 C9 81 00 0D A3 01 10
+D 4010 00 0A C9 B4 01 B3 02 00 F0 00 00

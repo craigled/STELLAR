@@ -154,8 +154,8 @@ APPS = [
   [30 * M], 'scheduler.html#app=race'),
  (['sched-echo-tick.lst', 'sched-echo-read.lst'], 'Multitasking', 'Typing while it runs',
   'One VM prints a row of dots while the other waits for your keys: waiting for a key yields the CPU, '
-  'so the dots never stop and your letters land among them.',
-  [3_000, b'S', 6_000, b'T', 6_000, b'A', 6_000, b'R', 3 * M], 'scheduler.html#app=typing'),
+  'so the dots never stop and your letters land among them. Esc ends both.',
+  [150_000, b'S', 100_000, b'T', 100_000, b'A', 100_000, b'R', 100_000, b'T', 400_000], 'scheduler.html#app=typing'),
  (['sched-count1.lst', 'sched-count2.lst', 'sched-count3.lst'], 'Multitasking', 'Three counters',
   'Three VMs count at once, each by its own step, printing as they go - the scheduler interleaves them '
   'on the one terminal.',

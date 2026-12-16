@@ -1,4 +1,5 @@
-;multi-VM input demo, VM1: prints a dot 48x so you can see it keep running
-;while VM2 sits waiting on the keyboard.
-D 4000 CD 11 01 00 30 B3 01 10 00 2E C9 43 01 8C 01 A2
-D 4010 02 B4 01 B3 02 00 F0 00 00
+;multi-VM input demo, VM1: prints a dot, counts R3 down (a pause made of ordinary opcodes, so the
+;scheduler keeps switching), and goes on until VM2 has finished: its state byte in the CIDP, $2F15, is 0.
+D 4000 CD 20 00 11 02 2F 15 B3 01 10 00 2E C9 11 03 00
+D 4010 40 B3 02 43 03 B8 03 02 35 01 02 8D 00 A3 01 00
+D 4020 F0 00 00
