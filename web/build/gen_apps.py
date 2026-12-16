@@ -163,7 +163,7 @@ APPS = [
  (['sched-tick1.lst', 'sched-tick2.lst', 'sched-tick3.lst', 'sched-tick4.lst'], 'Multitasking', 'Four tickers',
   'The simplest picture of multitasking: four VMs each print their own number, and the output 1 2 3 4 1 2 3 4 '
   'is the scheduler handing the CPU round.',
-  [3 * M], 'scheduler.html#app=tickers'),
+  [5 * M], 'scheduler.html#app=tickers'),
  # ---------------------------------------------------------------- morse + clock
  ('Morse-Sender-v18.lst', 'Morse', 'Morse Sender',
   'Type a message and it is sent in Morse code on the Q line - turn the Sound on and listen to it at 700 Hz.',

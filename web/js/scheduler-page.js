@@ -4,13 +4,13 @@
 // state, and the cooperative round-robin hand-off.
 (function () {
   var SCENARIOS = [
-    { name: '3 tickers — round-robin', blurb: 'Each VM prints its own digit in a loop. The interleaved output (1 2 3 1 2 3 …) is the scheduler cycling the CPU between VMs.',
+    { name: '3 tickers — round-robin', blurb: 'Each VM prints its own digit in a loop, with a short pause after each one. The interleaved output (1 2 3 1 2 3 …) is the scheduler cycling the CPU between VMs; the pause is ordinary opcodes too, so it is shared out the same way.',
       programs: ['sched-tick1.lst', 'sched-tick2.lst', 'sched-tick3.lst'] },
     { name: '2 tickers', blurb: 'Two VMs alternating on the single 1802.',
       programs: ['sched-tick1.lst', 'sched-tick2.lst'] },
     { name: '4 tickers — all cores', blurb: 'All four VMs active — the CPU cycles 1→2→3→4.',
       programs: ['sched-tick1.lst', 'sched-tick2.lst', 'sched-tick3.lst', 'sched-tick4.lst'], id: 'tickers' },
-    { name: '3 counters (CVT2DEC + OUTDEC)', blurb: 'Each VM counts by a different step and prints via CVT2DEC + OUTDEC — watch the registers change per core.',
+    { name: '3 counters (CVT2DEC + OUTDEC)', blurb: 'Each VM counts by a different step and prints via CVT2DEC + OUTDEC — watch the registers change per core. A number and its space are two opcodes, so each VM prints them with multitasking off (SETMULTI 00 … 01): otherwise another VM could come between them and the numbers would run together.',
       programs: ['sched-count1.lst', 'sched-count2.lst', 'sched-count3.lst'], id: 'counters' },
     { name: 'Typing — one VM waits, the other runs', blurb: 'Click the shared terminal and type. VM1 prints a dot, waits a moment and prints another; VM2 sits in SERIN waiting for a key and echoes each one you type (Enter starts a new line). Because SERIN yields to the scheduler instead of blocking, the dots keep coming while VM2 waits, and your characters appear among them. Press Esc to finish: VM2 halts, and VM1, which reads VM2\'s state byte in the CIDP page ($2F15) after every dot, sees it and halts too.',
       programs: ['sched-echo-tick.lst', 'sched-echo-read.lst'], id: 'typing' },
@@ -58,7 +58,7 @@
     byId('blurb').textContent = s.blurb;
     byId('status').textContent = 'loading ' + s.name + '…';
     Promise.all(s.programs.map(function (f) {
-      return fetch('samples/' + f + '?v=253').then(function (r) { return r.text(); });
+      return fetch('samples/' + f + '?v=255').then(function (r) { return r.text(); });
     })).then(function (texts) {
       mv = new window.StellarMultiVM({ firmware: window.STELLAR_FIRMWARE, programs: texts });
       mv.bootUntilReady();      // run CREATE_CIDP + scheduler so VMs are active

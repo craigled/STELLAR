@@ -1,3 +1,5 @@
-;multi-VM front-panel demo, VM2: holds Q off and writes $22 to the output latch, 24x
-D 4000 CD 11 03 00 18 B3 01 0A 00 04 22 43 03 8C 03 A3
-D 4010 01 00 F0 00 00
+;multi-VM front-panel demo, VM2: holds Q off and writes $22 to the output latch, 24x, with a pause: R4 counted down with ordinary opcodes, so the scheduler keeps switching VMs while it waits
+;VM2 waits half a pause first, so its writes fall between VM1's and the latch shows each value about half the time.
+D 4000 CD 11 04 00 40 B3 04 43 04 B8 04 04 11 03 00 18
+D 4010 B3 01 0A 00 04 22 11 04 00 80 B3 03 43 04 B8 04
+D 4020 03 43 03 8C 03 A3 01 00 F0 00 00

@@ -104,7 +104,7 @@ async function session(check) {
   if (r.data.stop !== 'waiting' || !r.text.includes('Low limit:')) e.push('ended: ' + r.data.stop + ' ' + tail(r));
   r = await call('type', { text: '3\n60\n', max_seconds: 60 });
   if (r.data.stop !== 'halted' || !r.text.includes('3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59')) e.push('primes: ' + r.data.stop + ' ' + tail(r));
-  r = await call('stellar_load', { programs: [{ sample: 'sched-count1' }, { sample: 'sched-count2' }, { sample: 'sched-count3' }] });
+  r = await call('stellar_load', { programs: [{ sample: 'sched-count1' }, { sample: 'sched-count2' }, { sample: 'sched-count3' }], max_seconds: 30 });
   if (!r.text.includes('1 2 3 2 4 6 3 6 9 4 8 12 5 10 15 6 12 18')) e.push('three VMs: ' + tail(r));
   r = await call('peek', { address: '$5000', length: 16 });
   if (!/^5000  ([0-9A-F]{2} ){15}[0-9A-F]{2}  /.test(r.text) || /^5000  (00 ){15}00/.test(r.text)) e.push('peek $5000: ' + tail(r));

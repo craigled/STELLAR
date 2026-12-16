@@ -1,3 +1,4 @@
-;multi-VM demo: VM3 prints '3' 24x in a loop
-D 4000 CD 11 01 00 18 B3 01 10 00 33 C9 43 01 8C 01 A2
-D 4010 02 B4 01 B3 02 00 F0 00 00
+;multi-VM demo: VM3 prints '3' 24x in a loop, with a pause: R4 counted down with ordinary opcodes, so the scheduler keeps switching VMs while it waits
+D 4000 CD 11 01 00 18 B3 01 10 00 33 C9 11 04 00 60 B3
+D 4010 03 43 04 B8 04 03 43 01 8C 01 A2 02 B4 01 B3 02
+D 4020 00 F0 00 00

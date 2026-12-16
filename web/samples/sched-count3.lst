@@ -1,4 +1,6 @@
-;multi-VM demo: counts by 3 up to 18 via CVT2DEC+OUTDEC
+;multi-VM demo: counts by 3 up to 18 via CVT2DEC+OUTDEC, with a pause: R4 counted down with ordinary opcodes, so the scheduler keeps switching VMs while it waits.
+;The number and its space are printed with multitasking off (SETMULTI 00 ... 01), so no other VM can come between them.
 D 4000 CD 11 03 00 00 B3 01 52 03 00 03 22 03 24 6B 00
-D 4010 6E 10 00 20 C9 86 03 00 12 A2 02 B4 01 B3 02 00
-D 4020 F0 00 00
+D 4010 C7 00 6E 10 00 20 C9 C7 01 11 04 01 90 B3 03 43
+D 4020 04 B8 04 03 86 03 00 12 A2 02 B4 01 B3 02 00 F0
+D 4030 00 00
