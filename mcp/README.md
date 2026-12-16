@@ -54,7 +54,7 @@ Every tool that runs the machine says how much Elf2K time passed, in seconds and
 
 **"Waiting for a key" is worked out.** Nothing in the machine says it is waiting. The server calls it waiting when nothing has been printed and no key read for a quarter of a second of Elf2K time, and the UART has been asked for a key at least 50 times since, the last time within 5,000 cycles. At the LTOS prompt the UART is asked about every 7 cycles. A game that draws all the time is never waiting, so `press` and `run` take a time limit and stop there.
 
-**The card is kept in memory.** It starts as `web/ltos/ltos-card.bin`. Files you write stay across `boot` and are gone when the server stops.
+**The card is kept in memory.** It starts as `web/ltos/ltos-card.bin.gz` (the card the website boots). Files you write stay across `boot` and are gone when the server stops.
 
 **`write_file` goes through LTOS.** It types `RECV NAME` at the prompt and sends Intel HEX, as a terminal program does, so LTOS's own code writes the card. `list_files` and `read_file` read the card image directly and take no Elf2K time. LTOS writes a file to the card before the prompt comes back: the test does `ECHO > ECHO.TXT` and then reads the file from the image.
 
@@ -73,7 +73,7 @@ Every tool that runs the machine says how much Elf2K time passed, in seconds and
 
 Checked, on a Mac with Node 22.23.4:
 
-- `node mcp/test_mcp.mjs` prints `ELF2K MCP: ALL PASS`. It talks to the server over stdin and stdout and does these: the handshake and the 15 tools; boot to `LTOS>`; `DIR /BIN`, whose count and bytes must equal the card image's (93 files, 301979 bytes); a file written, then read back from the image and by `TYPE`; three lines typed into NANO, saved, and sorted by `SORT`; GALAXIA started, VM1 active, and a lone Esc back to `LTOS>`; the card kept across a boot and restored; Prime-Gen v07 and three VMs on the bare firmware; then the whole session again in a second server, which must print the same text.
+- `node mcp/test_mcp.mjs` prints `ELF2K MCP: ALL PASS`. It talks to the server over stdin and stdout and does these: the handshake and the 15 tools; boot to `LTOS>`; `DIR /BIN`, whose count and bytes must equal the card image's (88 files, 220821 bytes); GALAXIA and WALK in `/BIN/GAMES`, NANO in `/BIN/OFFICE`, and `list_apps` finding apps in `/BIN` and its folders; a file written, then read back from the image and by `TYPE`; three lines typed into NANO, saved, and sorted by `SORT`; GALAXIA started, VM1 active, and a lone Esc back to `LTOS>`; the card kept across a boot and restored; Prime-Gen v07 and three VMs on the bare firmware; then the whole session again in a second server, which must print the same text.
 - `node mcp/example_session.mjs` wrote `EXAMPLE-SESSION.md`. Run twice, it wrote the same file (`cmp`).
 - `node web/build/test_ltos.mjs` still prints `LTOS WEB: ALL PASS` with this folder added.
 - Claude Code 2.1.321, run with `claude --mcp-config ... -p` and told only what to get done, not how. In 32 tool calls with no errors it booted, read `HELP NANO`, typed five names into NANO, saved, ran `SORT CREW.TXT > SORTED.TXT` and `WC`, started SNAKE, ate one piece of food (SCORE 001) and left with Esc. That run found a fault: Claude Code showed a result's `structuredContent` in place of its text, so `read_file` showed only a size. Results are now text alone, the test checks it, and a second run read the file.

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Craig Ledbetter
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The MCP server (mcp/server.mjs) driven as an agent drives it: over stdin/stdout, one tool call at a time.
-// A session that boots LTOS, lists /BIN, writes a file and reads it back three ways, edits one in NANO and
+// A session that boots LTOS, lists /BIN and its folders, writes a file and reads it back three ways, edits one in NANO and
 // sorts it, starts GALAXIA and leaves it with Esc, and runs a .lst on the bare firmware. Then the same
 // session in a second server: every result must be the same text, to the machine cycle.
 //     node mcp/test_mcp.mjs
@@ -42,11 +42,21 @@ async function session(check) {
   const all = r.data.scrolled.concat(r.data.screen).join('\n');
   const files = /(\d+) files, (\d+) bytes/.exec(all);
   if (r.data.stop !== 'waiting' || cursorLine(r) !== 'LTOS>') e.push('ended: ' + r.data.stop + ' ' + tail(r));
-  for (const name of ['SORT     PRG', 'NANO     PRG', 'GALAXIA  STL', 'WALK     STL']) if (!all.includes(name)) e.push('DIR /BIN has no ' + name);
+  for (const name of ['SORT     PRG', 'AWK      PRG', 'GAMES', 'OFFICE', 'SYSTEM']) if (!all.includes(name)) e.push('DIR /BIN has no ' + name);
   if (!r.data.scrolled.length) e.push('nothing kept from above the screen');
-  const bin = (await call('list_files', { path: '/BIN' })).data.entries;
+  const bin = (await call('list_files', { path: '/BIN' })).data.entries.filter(f => !f.dir);   // DIR counts files, not folders
   if (!files || +files[1] !== bin.length || +files[2] !== bin.reduce((n, f) => n + f.size, 0)) e.push('DIR says ' + (files && files[0]) + ', the card image holds ' + bin.length + ' files');
   check('DIR /BIN: every line kept, and its count and bytes are the card image\'s (' + (files && files[0]) + ')', e);
+
+  e = [];
+  r = await call('command', { line: 'DIR /BIN/GAMES' });
+  if (cursorLine(r) !== 'LTOS>') e.push('ended: ' + r.data.stop + ' ' + tail(r));
+  for (const name of ['GALAXIA  STL', 'WALK     STL']) if (!r.data.scrolled.concat(r.data.screen).join('\n').includes(name)) e.push('DIR /BIN/GAMES has no ' + name);
+  r = await call('command', { line: 'DIR /BIN/OFFICE' });
+  if (!r.data.screen.join('\n').includes('NANO     PRG')) e.push('DIR /BIN/OFFICE has no NANO: ' + tail(r));
+  r = await call('list_apps');
+  if (!r.data.card.includes('GALAXIA') || !r.data.card.includes('STARS')) e.push('list_apps misses /BIN or /BIN/GAMES: ' + r.data.card.join(' '));
+  check('the apps in /BIN/GAMES and /BIN/OFFICE; list_apps finds them there and in /BIN', e);
 
   e = [];
   r = await call('write_file', { path: 'NOTES.TXT', text: NOTES });
@@ -83,6 +93,7 @@ async function session(check) {
   r = await call('command', { line: 'DIR' });
   if (!r.isError) e.push('command inside an app was not an error');
   r = await call('press', { keys: ['Space'], max_seconds: 1 });
+  r = await call('run', { seconds: 1, stop_when_waiting: false });   // the ship is drawn after the first wait for a key
   if (!r.data.screen[0].includes('STELLAR GALAXIA') || !r.data.screen[0].includes('SCORE 00000') || !r.text.includes('/^\\')) e.push('the game: ' + tail(r));
   r = await call('press', { keys: ['Esc'] });
   if (!r.text.includes('Thanks for playing STELLAR GALAXIA.') || r.data.stop !== 'waiting' || cursorLine(r) !== 'LTOS>') e.push('Esc: ' + r.data.stop + ' ' + tail(r));

@@ -48,7 +48,7 @@ const TOOLS = [
     description: 'The terminal now: 24 rows of 80 as text, and where the cursor is. Runs nothing. A reverse-video blank shows as a block (the apps draw pictures with them).',
     props: {} },
   { name: 'list_apps',
-    description: 'The STELLAR apps: the .STL files in /BIN on the card (start one with launch_app) and the sample .lst programs for stellar_load.',
+    description: 'The STELLAR apps: the .STL files in /BIN and its folders on the card (start one with launch_app) and the sample .lst programs for stellar_load.',
     props: {} },
   { name: 'launch_app',
     description: 'Start a STELLAR app from the LTOS> prompt by its name (GALAXIA, SNAKE, WALK, STWRITER ...). LTOS loads the STELLAR firmware and the app. Most games show a title and start on any key. Esc comes back to LTOS, which loads again and clears the screen.',
@@ -127,8 +127,12 @@ function dump(bytes, at) {
   }
   return lines.join('\n');
 }
+// LTOS finds a program in /BIN and in each folder inside it (/BIN/GAMES, /BIN/OFFICE, ...)
 function stlApps() {
-  return elf.cardList('/BIN').filter(e => !e.dir && e.name.endsWith('.STL')).map(e => e.name.replace(/\.STL$/, ''));
+  const top = elf.cardList('/BIN'), apps = [];
+  for (const list of [top].concat(top.filter(e => e.dir && !e.name.startsWith('.')).map(e => elf.cardList('/BIN/' + e.name))))
+    for (const e of list) if (!e.dir && e.name.endsWith('.STL')) apps.push(e.name.replace(/\.STL$/, ''));
+  return apps.sort();
 }
 function vmLines() {
   const c = elf.cidp();
@@ -162,14 +166,14 @@ const HANDLERS = {
   screen() { return report(null); },
   list_apps() {
     const apps = stlApps(), lst = samples();
-    return plain('On the card, in /BIN (launch_app, from the LTOS> prompt):\n  ' + apps.join(' ') +
+    return plain('On the card, in /BIN and its folders (launch_app, from the LTOS> prompt):\n  ' + apps.join(' ') +
       '\n\nSample programs in web/samples (stellar_load):\n' + lst.map(s => '  ' + s.file.padEnd(26) + (s.blurb ? s.blurb.split('. ')[0].slice(0, 100) : '')).join('\n'),
       { card: apps, samples: lst.map(s => s.file) });
   },
   launch_app(a) {
     if (elf.mode !== 'ltos') throw new Error('launch_app starts an app from LTOS. Call boot first.');
     const name = String(a.name).toUpperCase().replace(/\.STL$/, '');
-    if (!stlApps().includes(name)) throw new Error('There is no ' + name + '.STL in /BIN. list_apps shows them.');
+    if (!stlApps().includes(name)) throw new Error('There is no ' + name + '.STL in /BIN or its folders. list_apps shows them.');
     if (!elf.atPrompt()) throw new Error('The machine is not at the LTOS> prompt (see screen). Esc leaves the program that is running.');
     elf.type(textBytes(name + '\r'));
     return report(elf.run(budget(a.max_seconds, 30)));

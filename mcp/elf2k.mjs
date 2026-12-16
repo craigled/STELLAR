@@ -10,7 +10,8 @@
 //
 // Nothing here reads this computer's clock: time is cpu.cycles, 375,000 a second on a 3 MHz Elf2K, and
 // the DS12887 starts at a fixed date and runs on the same count.
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -25,7 +26,9 @@ const COS = require(join(WEB, 'js', 'cosmac.js'));
 // webbios.js only sets a window global, so its bytes are read out of the text (as test_ltos.mjs does)
 const bios = Uint8Array.from(Buffer.from(
   /LTOS_WEBBIOS = "([^"]+)"/.exec(readFileSync(join(WEB, 'js', 'webbios.js'), 'utf8'))[1], 'base64'));
-const baked = E.parseCard(readFileSync(join(WEB, 'ltos', 'ltos-card.bin')));
+// the site ships the card gzipped (ltos-card.bin.gz); a plain ltos-card.bin, if one is there, wins
+const CARD = join(WEB, 'ltos', 'ltos-card.bin');
+const baked = E.parseCard(existsSync(CARD) ? readFileSync(CARD) : gunzipSync(readFileSync(CARD + '.gz')));
 const SAMPLES = join(WEB, 'samples');
 
 export const CYCLES_PER_SECOND = 375000;      // 3 MHz / 8 clocks a machine cycle
