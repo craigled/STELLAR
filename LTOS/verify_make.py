@@ -150,7 +150,8 @@ def main():
     def newer(m): os.utime(os.path.join(m, 'MK', 'HEAD.RF'), (NEW, NEW))
     img, _ = P2.mac(V.image(cf, n), newer)
     P1.load_image(cf, img)
-    cmds = ['MAKE', 'MAKE -f FAILS', 'SH /RUNMK'] + ['MAKE -f %s' % x for x, _, _ in BAD] + ['MAKE -f']
+    cmds = ['MAKE', 'MAKE -f FAILS', 'SH /RUNMK'] + ['MAKE -f %s' % x for x, _, _ in BAD] + ['MAKE -f',
+            'MAKE -o /O1.TXT -f FAILS > /O1.TXT', 'MAKE -f MISS -o /O2.TXT > /O2.TXT', 'MAKE -f GOOD > /O3.TXT']
     out, s = session(cmds)
     res = dict((k, x) for k, x in enumerate(out))
     e = []
@@ -164,9 +165,22 @@ def main():
     e = []
     for k, (x, _, want) in enumerate(BAD):
         chk(3 + k, [want], 1, 'MAKE -f ' + x)
-    chk(3 + len(BAD), ['Usage: MAKE [-n] [-f file] [NAME=value] [targets]'], 1, 'MAKE -f')
+    chk(3 + len(BAD), ['Usage: MAKE [-n] [-f file] [-o file] [NAME=value] [targets]'], 1, 'MAKE -f')
     report('mistakes: no MAKEFILE, a command before any rule, no rule (needed by), a circle, a second rule, $( with '
            'no ), not a rule, usage - each said, $? 1', e)
+    e = []
+    k = 4 + len(BAD)
+    chk(k, [''], 1, 'MAKE -o (FAILS)')
+    chk(k + 1, [''], 1, 'MAKE -o (MISS)')
+    chk(k + 2, ['ECHO fine', 'fine'], 0, 'MAKE -f GOOD > /O3.TXT')
+    got = files(['O1.TXT', 'O2.TXT', 'O3.TXT'])
+    want = {'O1.TXT': b'TYPE nothere.txt\r\nThere is no file NOTHERE.TXT\r\nMAKE: T failed - stopped.\r\n',
+            'O2.TXT': b'MAKE: no rule to make C (needed by B).\r\n', 'O3.TXT': b''}
+    for f, w in want.items():
+        g = got[f][0] if got[f] else None
+        if g is None or g.replace(b'\r\n', b'\n') != w.replace(b'\r\n', b'\n'): e.append('%s: %r' % (f, g))
+    report('MAKE -o F > F: each command and its output added to F (MAKEFAIL too), $? 1; MAKE\'s own words in F; '
+           'MAKE > F with a script: F closed before SH runs', e)
     rc, _ = P2.fsck_free(V.image(cf, n))
     report('fsck_msdos: the card clean', ['fsck_msdos: %d' % rc] if rc else [])
     print('\nMAKE: %s' % ('ALL PASS' if ok else 'FAIL'))

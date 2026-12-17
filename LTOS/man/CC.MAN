@@ -13,6 +13,7 @@ program from SC, and may be up to 15 KB.
   3. Signed numbers: int       8. A key without waiting
   4. Bytes and text: u8        9. Your own 1802 code: extern
   5. Text in an array         10. Bigger programs, several files
+                              11. Running another program: run
 
 
 1. MAKING A PROGRAM
@@ -54,6 +55,7 @@ MAN MAKE. Everything in MAN SC (sections 3 to 8) works the same here.
   fgetc()  fgets(b)   its next byte; its next line (65535 at the end)
   key()               the key waiting, 0 if none (it does not wait)
   extern              1802 code of your own (section 9)
+  run("cmd")          ends the program, running cmd (section 11)
   f(b)                an array's name alone gives its address
 
 
@@ -220,3 +222,26 @@ joined into one first - CAT A.C B.C MAIN.C > ALL.C - with the parts that
 others call first. MAKE does that, and CC and ASM, and only when a part
 has changed: /SRC/RPN is a calculator made from three files, with its
 MAKEFILE (MAN MAKE tells how it works).
+
+
+11. RUNNING ANOTHER PROGRAM: RUN
+--------------------------------
+
+run("LTWRITER A.TXT") ends the program and runs that line, just as if
+it had been typed at the prompt: > and >> work, and so does a .SH
+script. run(b) runs the line in a u8 array, so a program can build it.
+Up to 255 characters are used; a longer line is cut there.
+
+run() does not come back. The new program loads over this one, and when
+it ends LTOS shows its prompt - or, if a script ran this program, goes
+on with the script's next line. Anything this program printed to a >
+file is written first. To come back to a menu, use a script (MENU.SH)
+instead.
+
+/SRC/MENU.C is a menu: a key picks a program, and run() starts it.
+
+    if (k == '3') run("LTWRITER");
+    if (k == '4') run("LTCALC");
+
+Quotes in the line work as at the prompt: run("ECHO \"a > b\"") shows
+a > b, as the > is inside quotes.

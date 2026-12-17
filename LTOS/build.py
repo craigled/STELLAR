@@ -196,6 +196,14 @@ def ltplan_ovl():
     return parts
 
 
+def awk2c_lib():
+    """AWK2C.LIB, AWK2C2.LIB .. (awk2clib.py: AWK's runtime for the C programs AWK2C makes) -> [(8.3 name, bytes)]"""
+    import awk2clib
+    text, names, missing, clash = awk2clib.make()
+    assert not missing and not clash and names <= 850, 'AWK2C.LIB: %s %s %d names' % (missing, clash, names)
+    return [(n.split('.')[0].ljust(8).encode() + b'LIB', t.encode('latin-1')) for n, t in awk2clib.files(text)]
+
+
 def prg(name):
     """A program (its 6-byte header just before its load address: $3000, $4000 for STELLAR, $6800 for SAVE, DUMP and MON) -> the
     .PRG file's bytes."""
@@ -205,6 +213,12 @@ def prg(name):
     if name == 'atman':                                        # AT-MAN's maze, checked, from atman_gen.py
         import atman_gen; atman_gen.write()
     src = None
+    if name == 'awk2c':                                         # AWK2C.PRG: awk.asm with AWK2C = 1 (the C writer)
+        src = os.path.join(OUT, 'awk2c.asm')
+        t = open(os.path.join(HERE, 'awk.asm'), encoding='latin-1').read()
+        assert t.count('AWK2C   EQU     0') == 1
+        os.makedirs(OUT, exist_ok=True)
+        open(src, 'w', encoding='latin-1').write(t.replace('AWK2C   EQU     0', 'AWK2C   EQU     1'))
     if name == 'ltwriter':                                      # LTWRITER.PRG: enano.asm with LTW = 1 (ltwc.inc its own code)
         src = ltwriter_src()
     mem, syms = assemble(name, src)
@@ -245,13 +259,16 @@ def prg(name):
         assert syms['PEND'] <= syms['CFGLP'] and syms['CFGB'] <= syms['CFGP'], 'LTWRITER.PRG: its start-up code runs into its .CFG bytes ($%04X)' % syms['PEND']
         assert syms['NOTE'] + syms['V_VEND'] <= syms['NAMEZ'] and syms['V_WID'] > syms['V_DNX'] + 1, 'LTWRITER.PRG: its variables'
     if name == 'enano':                                         # its code around ATTACH's note, clear of ATTACH.PRG
-        assert syms['OVLHD'] == 0x6900 == syms['TEND'] and syms['OVLAE'] <= 0x6E00, 'NANO.OVL\'s first half is not in $6900-$6DFF ($%04X)' % syms['OVLAE']
+        assert syms['OVLHD'] == 0x6800 == syms['TEND'] and syms['OVLAE'] <= 0x6E00, 'NANO.OVL\'s first half is not in $6800-$6DFF ($%04X)' % syms['OVLAE']
         assert syms['OVLEND'] <= 0x7C00, 'NANO.OVL\'s second half passes $7BFF ($%04X)' % syms['OVLEND']
-        mem = {a: v for a, v in mem.items() if a < 0x6900}      # (NANO.OVL: enano_ovl())
+        mem = {a: v for a, v in mem.items() if a < 0x6800}      # (NANO.OVL: enano_ovl())
         assert lo == 0x3000 and syms['ENDA'] <= 0x3300, 'NANO.PRG: its first part runs into the note ($%04X)' % syms['ENDA']
         assert syms['CODEB'] == 0x3400 and syms['RESEND'] <= syms['ATTORG'], 'NANO.PRG runs into ATTACH.PRG ($%04X)' % syms['RESEND']
         assert syms['PEND'] <= syms['CFGP'], 'NANO.PRG: its start-up code runs into its NANO.CFG bytes ($%04X)' % syms['PEND']
         assert syms['NOTE'] + syms['V_VEND'] <= syms['NAMEZ'], 'NANO.PRG: its variables run into NAMEZ'
+    if name == 'cc':                                            # CC: its code below its names, its variables in LINE
+        assert syms['PEND'] <= syms['SYMT'], 'CC.PRG runs into its names ($%04X)' % syms['PEND']
+        assert syms['VARS'] == 0x7000 and syms['VEND'] <= 0x7100, 'CC.PRG: its variables are not in $7000-$70FF'
     if name == 'man':                                           # its code below the text it shows (TXT)
         assert syms['PEND'] <= syms['TXT'], 'MAN.PRG runs into its text ($%04X)' % syms['PEND']
     if name == 'hexedit':                                       # its code below the file (BUF)
@@ -265,6 +282,12 @@ def prg(name):
     if name == 'stlrx':                                         # its code in $7700-$7BFF, its variables $7C00 up
         assert lo == 0x7700 and syms['PEND'] <= 0x7C00, 'STLRX.PRG is not in $7700-$7BFF'
         assert 0x7C00 <= syms['NTXT'] and syms['STLVEND'] <= 0x7D00, 'STLRX.PRG\'s variables must sit at $7C00-$7CFF'
+    if name == 'dbg':                                           # its first part at $3000, then its resident part,
+        assert syms['RORG'] == 0x7600 and syms['REND'] <= syms['V'], 'DBG: its resident part runs into its variables ($%04X)' % syms['REND']
+        assert syms['VEND'] <= 0x7D40 and syms['SX'] >> 8 == syms['SAVE'] >> 8, 'DBG: its variables'  #  copied to $7600 up
+        assert syms['CEND'] <= 0x6C00 and syms['CIMG'] + syms['CEND'] - syms['CBASE'] <= syms['CBASE'], 'DBG: its C part'  # (and its C part, for CBASE up)
+        return (bytes(mem.get(a, 0) for a in range(0x2FFA, syms['IMG'])) + bytes(mem.get(a, 0) for a in range(0x7600, syms['REND']))
+                + bytes(mem.get(a, 0) for a in range(syms['CBASE'], syms['CEND'])))
     hdr = min(a for a in mem if a >= 0x2FFA)
     end = max(a for a in mem if a >= 0x2FFA) + 1
     return bytes(mem.get(a, 0) for a in range(hdr, end))
@@ -323,10 +346,10 @@ def ltwriter_ovs():
 
 
 def enano_ovl():
-    """NANO.OVL: NANO's code that is not in NANO.PRG - $6900-$6DFF (1,280 bytes, padded), then $7700 on. NANO.PRG
+    """NANO.OVL: NANO's code that is not in NANO.PRG - $6800-$6DFF (1,536 bytes, padded), then $7700 on. NANO.PRG
     loads it once ATTACH.PRG has run and puts the two halves in place: the screen, the keys, the mark."""
     mem, syms = assemble('enano')
-    return bytes(mem.get(a, 0) for a in range(0x6900, 0x6E00)) + bytes(mem.get(a, 0) for a in range(0x7700, syms['OVLEND']))
+    return bytes(mem.get(a, 0) for a in range(0x6800, 0x6E00)) + bytes(mem.get(a, 0) for a in range(0x7700, syms['OVLEND']))
 
 
 def sysparts():
@@ -426,12 +449,36 @@ def spell_files():
     return [('/LIB/ENGLISH.DIC', spell_dic(words, notice))]
 
 
+def kjv_dic():
+    """/BIBLE/KJV.DIC: the King James words (from KJV.WRD's list) that ENGLISH.DIC hasn't - SPELL looks there too on
+    the big cards (bible_files)"""
+    import re as _re
+    eng = set(open(os.path.join(HERE, 'spell', 'english.txt')).read().split())
+    wrd = open(os.path.join(HERE, '..', 'BIBLE', 'KJV.WRD'), 'rb').read()
+    nw, ws = int.from_bytes(wrd[4:6], 'big'), int.from_bytes(wrd[8:11], 'big')
+    out, at = [], ws
+    for _ in range(nw):
+        e = wrd.index(b'\0', at); out.append(wrd[at:e].decode().lower()); at = e + 6
+    return spell_dic([w for w in out if w not in eng])
+
+
 def ltwriter_files():
     """[(11-byte name, bytes)] - LTWRITER (the new one, NANO's code: enano.asm with LTW = 1) and its parts, SPELL and
     the program (its English word list, 170 KB, is too big for a part: spell_files, put on the card by itself) - 2026-12-12."""
     out = [(b'LTWRITERPRG', prg('ltwriter')), (b'LTWRITEROVL', ltwriter_ovl())]
     out += [(b'LTWRITE%dOVL' % (k + 1), o) for k, o in enumerate(ltwriter_ovs())]
     out += [(b'LTWRITEHOVL', ltwriter_hlp()), (b'SPELL   PRG', prg('spell'))]
+    return out
+
+
+def bible_files():
+    """[(card path, bytes)] - VERSE, SEARCH and the King James Bible (5.5 MB): only for cards of 32 MB and more
+    (Craig 2026-12-09), so they are not in the system bundle - ~/Elf2K-tools/bible_put.py puts them on a big card.
+    MEMVERSE (small) stays in the bundle, for every card."""
+    out = [('/BIN/VERSE.PRG', prg('verse')), ('/BIN/SEARCH.PRG', prg('search'))]
+    for n in ('KJV.IDX', 'KJV.WRD', 'KJV.TXT'):
+        out.append(('/BIBLE/' + n, open(os.path.join(HERE, '..', 'BIBLE', n), 'rb').read()))
+    out.append(('/BIBLE/KJV.DIC', kjv_dic()))
     return out
 
 
@@ -449,7 +496,7 @@ def samples():
             (b'ECHO    PRG', prg('echo')), (b'CAT     PRG', prg('cat')), (b'HEAD    PRG', prg('head')), (b'TAIL    PRG', prg('tail')), (b'TOUCH   PRG', prg('touch')), (b'SH      PRG', prg('sh')), (b'EROFF   PRG', prg('eroff')), (b'PWD     PRG', prg('pwd')), (b'SORT    PRG', prg('sort')), (b'UNIQ    PRG', prg('uniq')), (b'DIFF    PRG', prg('diff')), (b'TR      PRG', prg('tr')), (b'PRIMEGENPRG', prg('primegen')), (b'MAN     PRG', prg('man')), (b'HEXEDIT PRG', prg('hexedit')),
             (b'ATTACH  PRG', prg('attach')), (b'HELP    PRG', prg('help')), (b'NANO    PRG', prg('enano')), (b'NANO    OVL', enano_ovl()),
             (b'GETSTR  PRG', prg('getstr')), (b'FETCH   PRG', prg('fetch')), (b'POS     PRG', prg('pos')),
-            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PROTECT PRG', prg('protect')), (b'PRINT   PRG', prg('print')), (b'PUT     PRG', prg('put')), (b'GET     PRG', prg('get')), (b'BACKUP  PRG', prg('backup')), (b'SYNC    PRG', prg('sync')), (b'CPU     PRG', prg('cpu')), (b'PLAY    PRG', prg('play')), (b'SAY     PRG', prg('say')), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + [(b'SPLASH  PRG', prg('splash'))] + ltwriter_files() + help_dats()
+            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SAWK    PRG', sawk_prg()), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PROTECT PRG', prg('protect')), (b'PRINT   PRG', prg('print')), (b'PUT     PRG', prg('put')), (b'GET     PRG', prg('get')), (b'BACKUP  PRG', prg('backup')), (b'SYNC    PRG', prg('sync')), (b'CPU     PRG', prg('cpu')), (b'PLAY    PRG', prg('play')), (b'SAY     PRG', prg('say')), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'IDE     PRG', prg('ltide')), (b'CFMT    PRG', prg('cfmt')), (b'DBG     PRG', prg('dbg')), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'AWK2C   PRG', prg('awk2c'))] + awk2c_lib() + [ (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + [(b'SPLASH  PRG', prg('splash'))] + ltwriter_files() + help_dats()
 
 
 def stl_of(lst):
@@ -495,7 +542,7 @@ def pak(files):
 
 
 SYSPARTS = []
-SYSMAX = 40                                                   # LTOS-SYSTEM's parts at most (each one RECV SYSTEM)
+SYSMAX = 64                                                   # LTOS-SYSTEM's parts at most (each one RECV SYSTEM)
 
 
 def build(kernel=b''):
@@ -650,6 +697,22 @@ def kernel():
     open(os.path.join(OUT, 'kernel.bin'), 'wb').write(img)
     print('kernel:      $0300-$%04X, %d bytes = %d sectors (MON\'s stub %d bytes)' % (end - 1, len(img), (len(img) + 511) // 512, len(body)))
     return img, syms
+
+
+def sawk_prg():
+    """SAWK.PRG (APPLICATIONS/SAWK/sawkprg.asm: it starts STELLAR with SAWK.STL) built for this kernel - in the
+    bundle, so a card's update keeps it with its kernel (SAWK.STL needs no kernel: put_apps.py puts it)."""
+    sd = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'APPLICATIONS', 'SAWK')
+    text = open(os.path.join(sd, 'sawkprg.asm')).read()
+    text = text.replace('"../../LTOS/out/', '"%s/' % OUT).replace('"../../LTOS/', '"%s/' % HERE)
+    text = text.replace('"sawkmap.inc"', '"%s/sawkmap.inc"' % os.path.abspath(sd))
+    os.makedirs(OUT, exist_ok=True)
+    src = os.path.join(OUT, 'sawkprg_%d.asm' % os.getpid()); open(src, 'w').write(text)
+    try: mem, syms = assemble('sawkprg', src)
+    finally: os.remove(src)
+    lo = min(mem)
+    assert lo == 0x6000 - 6 and syms['FLBUF'] + 260 <= 0x6C00, 'SAWK.PRG is not in $6000-$6BFF'
+    return bytes(mem.get(a, 0) for a in range(lo, max(mem) + 1))
 
 
 def c_prg(name):

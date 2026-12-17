@@ -1,10 +1,15 @@
 ; Copyright (C) 2026 Craig Ledbetter
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; enovla.inc - NANO.OVL, its first half: at $6900-$6DFF while NANO runs (the text's room ends at $6900).
-;   NANO.OVL is loaded once ATTACH.PRG has run (it may use RAM to $6AFF); its first 1,280 bytes go to $6900,
+; enovla.inc - NANO.OVL, its first half: at $6800-$6DFF while NANO runs (the text's room ends at $6800; LTWRITER's
+;   at $6900-$6DFF). NANO.OVL is loaded once ATTACH.PRG has run (it may use RAM to $6AFF); its first 1,536 bytes go
+;   to $6800,
 ;   the rest (enovlb.inc) to $7700. The first word: PEND (NANO.PRG checks it - the two built together).
 ;   FIXUP (the screen's layout), RKEY (the keys), Up / Down by screen rows. RE.1 is never touched; a call clobbers RE.0 and M(R2).
+        IF      LTW
         ORG     6900H
+        ELSE
+        ORG     6800H
+        ENDI
         IF      LTW = 0         ; (LTWRITER: the header starts ltwc.inc, at $6100)
 OVLHD:  DW      PEND
         ENDI
@@ -818,4 +823,7 @@ CI3:    GHI     R7              ; + T1 + T2
         LBR     ADDRB
 
         INCL    "ensetb.inc"
+        IF      LTW = 0
+        INCL    "encmode.inc"
+        ENDI
 OVLAE:

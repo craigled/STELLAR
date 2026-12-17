@@ -125,15 +125,19 @@ AR1:    SEP     R4
         LBNZ    USE
         LBR     AR1
 AR2:    XRI     08H             ; 'N' ^ 'F': -f file
+        LBZ     AR2F
+        XRI     'F' XOR 'O'     ; -o file: each command's output added to it (IDE)
         LBNZ    USE
-        LDN     RF
+        LOAD    RD, OFN
+        LBR     AR2G
+AR2F:   LOAD    RD, MFN
+AR2G:   LDN     RF
         XRI     ' '
         LBNZ    USE
         SEP     R4
-        DW      K_SKIPSP
+        DW      K_SKIPSP        ; (RF only)
         LDN     RF
         LBZ     USE
-        LOAD    RD, MFN
         LDI     63
         PLO     RC
 AR2A:   LDN     RF
@@ -230,6 +234,17 @@ AR9A:   LDA     RD
         STR     RD
         LOAD    RF, SHEAD       ; the script's first lines
         SEP     R4
+        DW      WS
+        LOAD    RD, OFN         ; -o: MAKEFAIL's words into the file too
+        LDN     RD
+        LBZ     SHD9            ; (none: RF is at SHEADM already, past SHEAD's 0)
+        LOAD    RF, SHEADO
+        SEP     R4
+        DW      WS
+        SEP     R4
+        DW      WOUT
+        LOAD    RF, SHEADE
+SHD9:   SEP     R4
         DW      WS
 ; ---- its lines
         LOAD    RD, PP
@@ -776,6 +791,8 @@ GO9:    LOAD    RD, NFLAG       ; -n: shown, that is all
         INC     RF
         LDN     RD
         STR     RF
+        SEP     R4              ; MAKE > F: closed now (K_EXEC skips MAIN's RCLOSE)
+        DW      KS_RCLOSE
         LOAD    RF, RUNL
         LOAD    RD, KS_LINE
 GO10:   LDA     RF
@@ -1266,12 +1283,26 @@ EM8A:   PLO     R9
         LDN     RD
         SEP     R4
         DW      WC
+        SEP     R4
+        DW      WOUT
         LDI     0AH
         SEP     R4
         DW      WC
 EM9:    SEP     R4              ; the command
         DW      WCMD
-        LDI     0AH
+        LOAD    RD, CMDP        ; -o: >> the file, unless it has a > of its own
+        LDA     RD
+        PHI     RF
+        LDN     RD
+        PLO     RF
+EM9A:   LDA     RF
+        LBZ     EM9B
+        XRI     '>'
+        LBNZ    EM9A
+        LBR     EM9C
+EM9B:   SEP     R4
+        DW      WOUT
+EM9C:   LDI     0AH
         SEP     R4
         DW      WC
         LOAD    RD, IGN         ; then: stopped if it failed (unless -)
@@ -1301,6 +1332,15 @@ EMNX:   LOAD    RD, EMP
         PLO     RA
         LBR     EM1
 EMX:    SEP     R5
+; WOUT: -o: " >> file" to the script (none: nothing)
+WOUT:   LOAD    RD, OFN
+        LDN     RD
+        LBZ     EMX
+        LOAD    RF, SAPP
+        SEP     R4
+        DW      WS
+        LOAD    RF, OFN
+        LBR     WS
 WCMD:   LOAD    RD, CMDP
         LDA     RD
         PHI     RF
@@ -2116,7 +2156,7 @@ NOMF:   SEP     R4
         LBR     FAIL
 USE:    SEP     R4
         DW      K_PIN
-        DB      'Usage: MAKE [-n] [-f file] [NAME=value] [targets]',0DH,0AH,0
+        DB      'Usage: MAKE [-n] [-f file] [-o file] [NAME=value] [targets]',0DH,0AH,0
 FAIL:   LOAD    RD, K_STAT
         LDI     1
         STR     RD
@@ -2132,8 +2172,11 @@ SCRN:   DB      '/_MAKE.SH',0
 RUNL:   DB      'SH /_MAKE',0
 SECHO:  DB      'echo ',0
 SCHK:   DB      '[ $? -eq 0 ] || MAKEFAIL ',0
-SHEAD:  DB      '# made by MAKE.PRG: what it runs',0AH
-        DB      'MAKEFAIL() { echo "MAKE: $1 failed - stopped."; exit 1; }',0AH,0
+SAPP:   DB      ' >> ',0
+SHEADO: DB      'MAKEFAIL() { echo "MAKE: $1 failed - stopped."',0
+SHEADE: DB      '; exit 1; }',0AH,0
+SHEAD:  DB      '# made by MAKE.PRG: what it runs',0AH,0
+SHEADM: DB      'MAKEFAIL() { echo "MAKE: $1 failed - stopped."; exit 1; }',0AH,0
 PEND:
 VARS:
 NFLAG:  DS      1
@@ -2176,5 +2219,6 @@ TFLG:   DS      1
 N11:    DS      11
 VNM:    DS      32
 MFN:    DS      64
+OFN:    DS      64              ; -o file (0: none)
 VEND:
         END

@@ -132,6 +132,28 @@ SQUEEZE counts the entries, asks, then packs the ones in use together, in
 the same order, and clears the rest. Your files and their data are not
 moved. The card tool's update squeezes the root and /BIN folders itself.
 Run FSCK afterwards if the power went off while it worked.
+@SEARCH Words in the Bible (King James Version)
+Usage:  SEARCH word [word ...]        the verses with all of them
+        SEARCH -c word ...            how many verses only
+
+  SEARCH SHEPHERD              SEARCH faith hope charity
+  SEARCH BELIEV*               a * at the end: any word starting so
+  SEARCH -c LORD               6749 verses
+  SEARCH JESUS WEPT > JW.TXT   into a file (no pauses)
+
+It says how many verses first, then shows each one as VERSE does
+("Psalms 23:1 A Psalm of David. The LORD is my shepherd; ..."), a
+pause each screen (Q stops). A word is letters only, in any case:
+LORD'S is LORD and S. Up to 6 words; a * may stand for 50 words.
+
+/BIBLE/KJV.WRD lists every word with the verses it is in, so SEARCH
+reads only what it needs, not all 4.6 MB: a word is counted in 2 to 5
+seconds (THE, in most verses, takes longer). Made by
+BIBLE/make_kjv.py on the Mac, with KJV.TXT and KJV.IDX.
+
+SEARCH -b IRISH word ...: another Bible, /BIBLE/IRISH.WRD, IRISH.IDX and
+IRISH.TXT (the Irish Bible, BIBLE/make_irish.py). Type its words with no
+fadas: SEARCH -b IRISH BHFUIL finds it with a fada or not.
 @SED Edit a file's lines by script: the stream editor
 Usage:  SED [-n] [-E] [-e script] [-f file] [script] names
 
@@ -362,6 +384,7 @@ Operators: + - * / %   ++ --   = += -= *= /= %=   < <= > >= == !=
            && || !   ~ !~ (matches)   ( )   "text" ("\t" a tab, "\n")
            side by side: joined ($1 " is " $2)
 HELP AWK2: if, while, for, printf, substr and the rest, with examples.
+HELP AWK2C: an awk program made into a .PRG of its own (AWK2C, CC, ASM).
 
 Numbers are whole, up to about 2 billion: 7/2 is 3, and 3.5 in a file
 counts as 3. SAWK, the STELLAR one, has decimals (no > to a file, though).
@@ -383,6 +406,24 @@ A -f file has a rule or statement a line, # to the line's end ignored.
   AWK '$1 ~ /^[A-Z]/ {n++} END {print n " start with a capital"}' A.TXT
   AWK -v x=5 'NR > x' BOOK.TXT            from line 6 on
   AWK -f TOTALS.AWK *.TXT                 the program in TOTALS.AWK
+@AWK2C An awk program made into a .PRG: AWK2C, CC, then ASM
+Usage:  AWK2C [-F c] [-v x=val] NAME      NAME.AWK -> NAME.C
+
+AWK2C turns an awk program (the language of HELP AWK) into C, so CC and
+ASM make it a program of its own - a command, with no AWK needed:
+
+  AWK2C SUM               SUM.AWK -> SUM.C (replaced if it is there)
+  CC SUM                  SUM.C -> SUM.ASM  (copies in /LIB/AWK2C.LIB)
+  ASM SUM                 SUM.ASM -> SUM.PRG  (a few minutes: the awk
+                          runtime is about 3,900 lines)
+  SUM SALES.TXT           the same as  AWK -f SUM.AWK SALES.TXT
+
+-F c and -v x=val are taken when it is made (the program keeps them);
+the made program takes only the names of the files to read (as AWK's).
+Output goes to the screen a page at a time, or to a file with >.
+The C calls AWK's own runtime (AWK2C.LIB), so what it prints is AWK's.
+A program too big for its buffers says so when it starts: make the awk
+program smaller. NAME.C is plain C: one call a step of the awk program.
 @SEND Send a file to the PC/Mac/Linux
 Usage:  SEND [-T] name
 
@@ -507,6 +548,24 @@ Usage:  MEMVERSE
 
 Shows one line of /BIBLE/MEMVERSE.TXT, picked at random, wrapped at the
 words. Put one verse on each line; blank lines are skipped.
+@VERSE The Bible at the prompt (King James Version)
+Usage:  VERSE book chapter[:verse[-verse]]      VERSE -l   the books
+
+  VERSE JOHN 3:16          one verse            VERSE PS 23     a chapter
+  VERSE 1 COR 13:4-8       verses 4 to 8        VERSE ROM 8:28-9:5
+  VERSE GEN 1-2            chapters 1 and 2     VERSE JUDE 3    verse 3
+                          (a one-chapter book: a number alone is a verse)
+A book: its name (1 JOHN, 1JOHN, SONG OF SOLOMON), a short name (JN PS
+MT 1COR PHIL REV ...) or the start of one name (PHILE). A chapter or more
+pauses each screen (Q stops); VERSE PS 119 > PS119.TXT keeps it.
+
+The text is /BIBLE/KJV.TXT (the 1769 KJV, public domain): a verse a line,
+"John 3:16 For God so loved ...", so GREP, AWK and NANO read it too.
+/BIBLE/KJV.IDX says where each verse is, so a verse comes at once from
+anywhere in its 4.6 MB. Both come from BIBLE/make_kjv.py on the Mac.
+To find verses by their words: SEARCH (HELP SEARCH).
+VERSE -b IRISH JOHN 3:16: another Bible, /BIBLE/IRISH.IDX and IRISH.TXT
+(the Irish Bible of 1602 and 1685, fadas and all, BIBLE/make_irish.py).
 @TIMER A countdown timer, with a big clock and an alarm
 Usage:  TIMER
 
@@ -860,8 +919,9 @@ screen.
   STWRITER                    a new document, named at the first ^W
 @NANO A small full-screen editor (in 1802 code)
 Usage:  NANO [name]          (no name: it asks, Enter: the last file opened)
+        NANO +n name         open the file at line n
 
-Type to put text in at the cursor. Files up to 60,000 bytes: about 5,600
+Type to put text in at the cursor. Files up to 60,000 bytes: about 5,400
 bytes of a long file are in memory at a time. Moving past a part's top or
 end brings in the next part - and WRITES the file first, if it changed.
 A long line is shown whole, wrapped onto more rows; the file keeps it one
@@ -878,7 +938,10 @@ Arrows, Home, End, PgUp, PgDn and Delete work too. A CR LF becomes LF.
 Selecting: ^^ or Alt-A (Esc, then a) marks a spot, or hold Shift with an
 arrow; the text from there to the cursor is shown highlighted. ^K cuts it,
 Alt-6 copies it, ^U pastes it; Esc drops the mark. NANO needs NANO.OVL.
-Settings in /CFG/NANO.CFG: TAB=n (2, 4, 8), INDENT=1, LINES=CRLF - NANO.MAN.
+C mode, for .C .SC .ASM .H: Enter keeps the line's indent, 4 more after
+a {, and a } typed first on a line goes 4 back (CMODE=0: off).
+Settings in /CFG/NANO.CFG: TAB=n (2, 4, 8), INDENT=1, LINES=CRLF, CMODE=0
+- NANO.MAN.
 
   NANO NOTES.TXT
   NANO DOCS/BOOK.TXT
@@ -993,6 +1056,7 @@ made from is newer (the card's file times: a clock card needed). The
 names are looked at first, and their own rules run first.
 Each command is shown, then run; one that fails stops MAKE ($? 1).
   -n          show the commands, run nothing
+  -o file     each command and its output added to the file (IDE)
   NAME=value  a variable, over the MAKEFILE's
 HELP MAKEFILE: what goes in one.
 
@@ -1114,8 +1178,76 @@ back as they were: copy one to change it.
 
   void main() { u16 i; for (i = 1; i <= 5; i++) { printu(i * i);
       putc(32); } print("\r\n"); }
+@IDE A screen for coding: edit, build, go to the mistake, run, debug
+Usage:  IDE [name]           (in the project's folder; name: start on it)
+
+Lists the folder's .C .SC .ASM .BAS .H .MK files and its MAKEFILE (not
+a .ASM that CC makes from a .C of its name), and
+hands each job to the tool that does it, coming back when it ends:
+  ^E Enter  edit the file in NANO          ^A  a new file (NANO makes it)
+  ^B        build: MAKE (a MAKEFILE here, or the .MK chosen), else
+            CC + ASM (.C), SC (.SC), ASM (.ASM)
+  ^J        go to the build's first mistake: NANO opens on its line
+  ^O        the build's whole output       ^R  run (NAME, or RCBASIC)
+  ^D        debug: asks the line to stop at (Enter: main()), builds
+            with CC -g, then DBG; when it ends, back to IDE
+  ^F        lay the file out (CFMT -w)     ^T  its functions: Enter goes
+  ^P ^N     choose a file (or the arrows)  ^L  draw again   ^X Esc  quit
+  ^G        another folder: Enter goes there (^X leaves you in it)
+The build's output is kept in /_IDE.OUT. IDE.CFG in the folder, a line
+RUN=command, says what ^R runs (as RUN=RPN for a MAKEFILE's program),
+and what ^D debugs. A MAKEFILE builds as its lines say: give its CC
+lines -g for C lines in DBG.
+.C .SC .ASM .H files are edited in NANO's C mode (HELP NANO).
+
+  CD /SRC
+  IDE MEMV.C
+@CFMT Lay out a .C or .SC file: indents by its { }
+Usage:  CFMT [-w] name
+
+Each line indented 4 spaces for each { it is inside (a line starting
+with } one less), no spaces at a line's end, CR LF made LF. Nothing in
+"...", '...' or a comment changes, so CC and SC see the same program.
+  CFMT X.C            the laid-out text, shown (or > file: kept there)
+  CFMT -w X.C         X.C itself laid out (up to 11 KB of text)
+IDE's ^F runs CFMT -w on the file chosen.
+
+  CFMT -w /SRC/MENU.C
+@DBG The debugger: stop a program, step it, look at it
+Usage:  DBG [-b n] name [args]  (name: a .PRG here; args: the program's)
+
+The program is loaded and stopped on its first instruction. Then:
+  g          go on, to a breakpoint or its end
+  s          one instruction (into the program's own routines; a call
+             to the kernel is one step). Enter after s: s again
+  b [addr]   a breakpoint at addr (hex, 8 at most); b alone: the list
+  d [addr]   take it out; d alone: all of them
+  r [n val]  the registers (and D DF X Q); r n val sets register n
+  m [addr]   128 bytes of memory; m alone: the next 128
+  w addr bb  bytes into memory          q  stop it, back to LTOS
+Each stop shows the address and its instruction's bytes (ASM -l
+X > X.LST gives each line's address). A program that ends with
+K_MAIN (CC's do) goes straight back to the prompt. DBG lives in
+$7600-$7DFF: not for a program that uses that, nor from a script.
+
+The C level: a program made with CC -g that ends below $6300 stops
+at main() (-b n: runs on to a breakpoint at line n), and each stop
+shows its C line: "Line 14 (main)".
+  s          the next line (into the program's C functions)
+  n          the next line, over calls       Enter: s or n again
+  b n / d n  a breakpoint at line n (or the next line with code)
+  b $addr    an address, as above            b alone: as lines
+  p          the variables here (the function's, or the program's)
+  p name     one of them: p i, p f.i (f's), p t (an array's first
+             8; a u8 array as text), p t[3]. An int below 0: (-5)
+
+  ASM -l T > T.LST
+  DBG T
+  CC -g G
+  ASM G
+  DBG G
 @CC A tiny C, compiled to 1802 code: NAME.C -> NAME.ASM, then ASM
-Usage:  CC name          (no extension: name.C)
+Usage:  CC [-g] name     (no extension: name.C; -g: for DBG's C level)
 
 Compiles a small C of its own (not standard C: HELP SCLANG, and the
 more below) into 1802 code - an LTOS program, not a STELLAR app: 5 to
@@ -1132,13 +1264,26 @@ runtime from /LIB/CC.LIB. SC/tsn.py on a PC makes the same .ASM. A
 More than SC's language holds (so SC does not take these):
   u8 b[4097];        an array of bytes (outside functions): 0-255 each
   print(b)           a u8 array holding text, 0 at its end
+  int x, t[8];       signed: -32768 to 32767 (< > / % >> as signed, if
+                     either side is an int); wherever u16 goes: int f(int a)
+  printi(e)          a signed number (-5); printu(e) 0-65535 (65531)
+  args(b)            what was typed after the program's name, into b
+                     (a u8 array) -> its length:  COUNT A.TXT  gives "A.TXT"
   fopen("/DIR/F.TXT")  1 if the file is there (read from its start)
+  fopen(b)           the same, the name in a u8 array: fopen(b) after args(b)
   fgetc()            the file's next byte; 65535 at its end
   fgets(b)           its next line into b (as much as fits; a CR left
                      out) -> the line's length; 65535 at the end
   key()              the key waiting, not shown; 0 if none (no wait)
-A program that uses fopen works with this LTOS's kernel: after an
-update it says so - compile it again.
+  extern "MY.LIB";   1802 code (/LIB/MY.LIB, else that name) copied in
+  extern u16 f(u16, int);  a routine in it, its label f: up to 3 values
+                     in RF, RD, RC; its answer in RD (void: none)
+  f(b)               an array's name alone gives its address
+  run("CAL 2027")    ends the program: the line runs as if typed (or
+                     run(b), the line in a u8 array; 255 characters at
+                     most). It does not come back. /SRC/MENU.C
+A program that uses fopen, args or run works with this LTOS's kernel:
+after an update it says so - compile it again.
 @REDIR,OUTPUT Sending what a command prints to a file
 Any command's output can go to a file instead of the screen:
 

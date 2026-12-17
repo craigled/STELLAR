@@ -14,7 +14,7 @@
   * curly quotes and dashes from the Mac (UTF-8 E2 80 xx): shown as ' " - (they were ???); ^X: the file as it was;
     an edit and ^O: saved as plain ASCII, any other UTF-8 (an e-acute) kept as it was.
 
-    python3 LTOS/verify_enano.py [-v] [scenario numbers, 1-8]
+    python3 LTOS/verify_enano.py [-v] [scenario numbers, 1-12]
 """
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -253,6 +253,40 @@ def main():
         report('NANO.CFG TAB=8 INDENT=1 LINES=CRLF: "  x" Enter "y" Tab "z": "  x" CR LF "  y     z"; LF.TXT written CR LF; '
                'BIG.TXT (12,900 bytes, parts) ^B X ^O: the same text with CR LF where written, fsck clean; LAST= first, '
                'the other lines kept', e)
+
+    if chosen(11):
+        # ---- NANO +n name: opens at line n (^_ n Enter put in the key ring at the start)
+        st, t, rc, fl = session({'BIG.TXT': BIG, 'DOCS/A.TXT': b'one\ntwo\nthree\n'}, [
+            ('LTOS> ', b'NANO +300 BIG.TXT\r'), ('NANO 1.1', b'\x03'),
+            (where(300, 1, s300, cut1(BIG, s300), N), b'\x18'),
+            ('LTOS> ', b'NANO   +3   /DOCS/A.TXT\r'), ('NANO 1.1', b'\x03'),
+            (where(3, 1, 0, 14, 14), b'X\x0f'), ('bytes to', b'\x18')])
+        e = []
+        if st != 'stop' or rc: e.append('the end %s, fsck %d: %r' % (st, rc, t[-400:]))
+        if fl.get('BIG.TXT') != BIG: e.append('BIG.TXT changed')
+        if fl.get('DOCS/A.TXT') != b'one\ntwo\nXthree\n': e.append('DOCS/A.TXT %r' % fl.get('DOCS/A.TXT'))
+        report('NANO +300 BIG.TXT: ^C line 300 (its part read); NANO +3 /DOCS/A.TXT (spaces, a path): X typed at line 3', e)
+
+    if chosen(12):
+        # ---- C mode (.C .SC .ASM .H): Enter keeps the indent, 4 more after '{'; '}' first on a line: 4 off
+        keys = b'void f() {\rif (a) {\rb;\r}\rc;\r}\r'
+        cmode = b'void f() {\n    if (a) {\n        b;\n    }\n    c;\n}\n'
+        flat = b'void f() {\nif (a) {\nb;\n}\nc;\n}\n'
+        def run(cfg, names):
+            files = {'CFG/NANO.CFG': cfg} if cfg else {'CFG/': b''}
+            steps = []
+            for nm in names: steps += [('LTOS> ', b'NANO ' + nm.encode() + b'\r'), ('NANO 1.1', keys + b'\x0f'), ('bytes to', b'\x18')]
+            return session(files, steps)
+        e = []
+        st, t, rc, fl = run(None, ['T.C', 'T.SC', 'T.TXT'])
+        if st != 'stop' or rc: e.append('the end %s, fsck %d: %r' % (st, rc, t[-400:]))
+        for nm, w in (('T.C', cmode), ('T.SC', cmode), ('T.TXT', flat)):
+            if fl.get(nm) != w: e.append('%s %r' % (nm, fl.get(nm)))
+        st, t, rc, fl = run(b'CMODE=0\n', ['U.C'])
+        if st != 'stop' or rc: e.append('CMODE=0: the end %s, fsck %d: %r' % (st, rc, t[-400:]))
+        if fl.get('U.C') != flat: e.append('CMODE=0: U.C %r' % fl.get('U.C'))
+        report('C mode: T.C and T.SC laid out as typed (indent kept, +4 after {, } back 4); T.TXT as typed; '
+               'NANO.CFG CMODE=0: U.C as typed; fsck clean', e)
 
     print('\nLTOS + NANO: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok

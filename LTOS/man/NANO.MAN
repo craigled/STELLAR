@@ -102,6 +102,9 @@ Up to 768 bytes can be cut or copied at once.
                    ^W then Enter alone finds the same text again.
   ^_               go to a line: type its number and press Enter
 
+NANO +n name opens the file at line n, as if ^_ n Enter had been typed:
+NANO +63 RPN.C. (The IDE uses it to take you to a line CC complained of.)
+
 When the search reaches the end it goes on from the top, and says "Search
 wrapped". "This is the only one" means there is no other.
 
@@ -126,7 +129,7 @@ with LF.
 8. LONG FILES
 -------------
 
-A file up to 60,000 bytes can be edited, but only about 5,600 bytes of it
+A file up to 60,000 bytes can be edited, but only about 5,400 bytes of it
 are in memory at a time: a PART. The rest waits on the card.
 
 Moving past the top or the end of the part brings in the next part. If the
@@ -184,11 +187,25 @@ or edit with NANO itself. One setting a line, in capitals:
                          as the line before it has (none: no spaces)
   LINES=CRLF             files are written with CR LF line ends, as on a
                          PC (none, or LINES=LF: LF, as before)
+  CMODE=0                no C mode (below)
 
 For example, to type Tiny C with 2-space indents:
 
   TAB=2
   INDENT=1
+
+C mode. A .C, .SC, .ASM or .H file is edited in C mode (unless CMODE=0):
+Enter starts the new line with the line's own indent (as INDENT=1), and 4
+spaces more when the line ends with a {. A } typed with only spaces before
+it on its line takes 4 of them away first, so it lines up with its {:
+
+  void main() {
+      if (k == 'Q') {
+          print("Bye.\r\n");
+      }
+  }
+
+C mode always steps 4 spaces, whatever TAB= says.
 
 NANO reads the file when it starts, so a change counts from the next NANO.
 A line it does not know is left as it is. With no /CFG folder, NANO keeps

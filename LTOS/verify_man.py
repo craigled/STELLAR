@@ -45,11 +45,15 @@ def main():
             open(os.path.join(m, n[:8].strip() + '.' + n[8:]), 'wb').write(d)
     img, _ = P2.mac(V.image(cf, 16384), put)
     P1.load_image(cf, img)
+    nano = text_of(MANS['NANO.MAN']).split(b'\n')[:-1]
+    n = len(nano)
+    k = next(i for i, l in enumerate(nano) if b'CUT, COPY' in l.upper() and i > 0)
+    L = lambda i: ' line %d of %d' % (i, n)
     steps = [('LTOS> ', b'MAN ltwriter > O1.OUT\r'), ('LTOS> ', b'MAN LTPLAN > O2.OUT\r'), ('LTOS> ', b'MAN uniq > O3.OUT\r'),
              ('LTOS> ', b'MAN LTPSYNC > O4.OUT\r'), ('LTOS> ', b'MAN NOSUCH\r'), ('LTOS> ', b'MAN\r'),
              ('LTOS> ', b'CD DOCS\r'), ('LTOS /DOCS> ', b'MAN NANO\r'),
-             (' line 1 of 198', b' '), (' line 23 of 198', b'\x1b[F'), (' line 176 of 198', b'/zzqqxx\r'),
-             ('   Not found  ', b'\x1b[H'), (' line 1 of 198', b'/cut, copy\r'), (' line 14 of 198', b'q'),
+             (L(1), b' '), (L(23), b'\x1b[F'), (L(n - 22), b'/zzqqxx\r'),
+             ('   Not found  ', b'\x1b[H'), (L(1), b'/cut, copy\r'), (L(k + 1), b'q'),
              ('LTOS /DOCS> ', b'MAN LTPLAN\r'), (' part 1/2  line 1 of ', b'/LTPSYNC\r'), (' part 2/2  line ', b'\x1b'),
              ('LTOS /DOCS> ', b'CD /\r'), ('LTOS> ', b'MON\r')]
     b = V.Elf2K(cf, keys=b'', later=steps); b.rtc = P3.clock()

@@ -10,8 +10,8 @@
 ;   $3000-$32FF  code (part 1)
 ;   $3300-$335F  ATTACH's note (NOTEB) - read in place     $3360-$33FF  the variables (page VP, by offset)
 ;   $3400-$4CFF  code (part 2)
-;   $4D00-$68FF  the text: a gap buffer [TS, GL) gap [GL, GH) [GH, TEND) (ATTACH.PRG runs at $4D00 first)
-;   $6900-$6DFF  NANO.OVL's first half (enovla.inc)          $7700-$7BFF  its second half (enovlb.inc)
+;   $4D00-$67FF  the text: a gap buffer [TS, GL) gap [GL, GH) [GH, TEND) (ATTACH.PRG runs at $4D00 first)
+;   $6800-$6DFF  NANO.OVL's first half (enovla.inc)          $7700-$7BFF  its second half (enovlb.inc)
 ; and, while it runs, LTOS's buffers (none of them is kept from one command to the next; LTOS's FAT sector is
 ; forgotten when it leaves - KS_FATCUR):
 ;   $6E00-$70FF  the cut buffer (^K / ^U)       $7100-$71FF  the key ring, the search text, the typed line
@@ -34,9 +34,9 @@ TS      EQU     4D00H           ; the text
 TEND    EQU     5B00H           ; LTWRITER: its own code (ltwc.inc) at $5B00-$68FF (a part: 3.5 KB); the undo log at
                                 ;  $7000-$70FF. (encfg.inc's buffers at $5800-$5F92 are used before it is loaded.)
         ELSE
-TEND    EQU     6900H
+TEND    EQU     6800H           ; (2026-12-17: was $6900 - NANO.OVL's first half 256 bytes bigger, for C mode)
         ENDI
-TENDNANO EQU    6900H           ;  ... its end (the low byte 0: an end test is the high byte alone; NANO.OVL's
+TENDNANO EQU    6800H           ;  ... its end (the low byte 0: an end test is the high byte alone; NANO.OVL's
                                 ;  first half from here to $6DFF)
 CLIP    EQU     6E00H           ; the cut buffer
         IF      LTW
@@ -619,7 +619,7 @@ GWD_:   SEP     R4
         GLO     R7
         PLO     RD
         SEP     R5
-; LOADOV: NANO.OVL into the text's room (OVLTMP), then its first 1,280 bytes to $6900 and the rest to $7700;
+; LOADOV: NANO.OVL into the text's room (OVLTMP), then its first 1,536 bytes to $6800 and the rest to $7700;
 ;   it must be this NANO's (its first word: PEND)
         IF      LTW
 OVLTMP  EQU     TEND - 0A00H    ; LTWRITER.OVL: the first half (to $6900), the second (padded to 1,280 bytes: to
@@ -627,8 +627,8 @@ OVLAN   EQU     1280            ;  $7700), then ltwc.inc - which so lands in its
 OVLDST  EQU     6900H
         ELSE
 OVLTMP  EQU     5000H
-OVLAN   EQU     1280
-OVLDST  EQU     6900H           ; (OVLHD)
+OVLAN   EQU     1536
+OVLDST  EQU     6800H           ; (OVLHD)
         ENDI
 LOADOV: LOAD    RD, OVLN
         SEP     R4

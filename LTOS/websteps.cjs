@@ -1,0 +1,37 @@
+// Copyright (C) 2026 Craig Ledbetter
+// SPDX-License-Identifier: GPL-3.0-or-later
+// websteps.cjs - keys typed into the web Elf2K (../STELLAR/web/js/elf2k.js, the same firmware) under Node, each when
+// a text has come: for whole-screen programs (IDE), where webrun.cjs's one command a prompt will not do.
+//   node websteps.cjs IN.img OUT.img < steps.json   ->  JSON {"text": all the output, "stuck": the step's text or ""}
+// steps: [[wait, keys, secs], ...]: wait - a text the output must show (since the step before's keys) first, then
+// keys (a string; \r Enter, \x1b Esc ...) are typed. secs: how long to wait at most (Elf2K seconds; none: 900).
+// OUT.img: the card afterwards ("" for none).
+const fs = require('fs'), path = require('path');
+const W = process.env.STELLAR_WEB || path.join(process.env.HOME, 'Projects/STELLAR/web/js/');
+const E = require(W + 'elf2k.js');
+const firmware = require(W + 'firmware-0061-37.js');
+const bios = Uint8Array.from(Buffer.from(/LTOS_WEBBIOS = "([^"]+)"/.exec(fs.readFileSync(W + 'webbios.js', 'utf8'))[1], 'base64'));
+const [inImg, outImg] = process.argv.slice(2);
+const steps = JSON.parse(fs.readFileSync(0, 'utf8'));
+const raw = fs.readFileSync(inImg); const map = [];
+for (let l = 0; l < raw.length / 512; l++) { const s = raw.subarray(l * 512, l * 512 + 512); if (s.some(x => x)) map.push([l, new Uint8Array(s)]); }
+let all = '', since = 0;
+const m = new E.Machine({ bios, firmware, sectors: raw.length / 512, card: new Map(map), onOutput: b => { all += String.fromCharCode(b); } });
+const CPS = 375000;
+let stuck = '';
+for (const [wait, keys, secs] of steps) {
+  let t = 0; const lim = (secs || 900) * CPS;
+  while (all.indexOf(wait, since) < 0 && t < lim) { m.runCycles(5000); t += 5000; }
+  const k = all.indexOf(wait, since);
+  if (k < 0) { stuck = wait; break; }
+  since = k + wait.length;
+  m.keys(Array.from(keys, ch => ch.charCodeAt(0)));
+}
+if (!stuck) m.runCycles(CPS);                                     // a second more, for the last keys' work
+if (outImg) {
+  const out = Buffer.alloc(raw.length);
+  for (const [l, s] of m.cf.disk) Buffer.from(s).copy(out, l * 512);
+  fs.writeFileSync(outImg, out);
+}
+const c = m.cpu;
+process.stdout.write(JSON.stringify({ text: all, stuck, cpu: stuck ? { P: c.P, X: c.X, R: Array.from(c.R), idle: !m.runCycles(10) } : null }));

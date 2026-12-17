@@ -765,4 +765,188 @@ _WE2:	GLO	RB
 	DW	_EF
 	LBNZ	_WE2
 	SEP	R5
+;@INT
+_PRINTI: GHI	RF		; printi(): RF as a signed number - a '-' first if it is below 0
+	SHL
+	LBNF	_PRINTU
+	LDI	'-'
+	SEP	R4
+	DW	F_TYPE
+	SEP	R4
+	DW	_NEGF
+	LBR	_PRINTU
+_SDIV:	SEP	R4		; RF = RF / RD, signed (toward 0)
+	DW	_SDM
+	GHI	RA		; (the signs differ: the quotient below 0)
+	LBR	_SNG
+_SMOD:	SEP	R4		; RF = RF % RD, signed (the remainder has RF's sign)
+	DW	_SDM
+	GHI	R7
+	PHI	RF
+	GLO	R7
+	PLO	RF
+	GLO	RA
+_SNG:	SHL
+	LBNF	_SN9
+_NEGF:	GLO	RF		; RF = -RF
+	SDI	0
+	PLO	RF
+	GHI	RF
+	SDBI	0
+	PHI	RF
+_SN9:	SEP	R5
+_SDM:	GHI	RF		; RA.0 = RF's high byte, RA.1 = RF's ^ RD's; both made 0 or more; then _DM
+	PLO	RA
+	STR	R2
+	GHI	RD
+	XOR
+	PHI	RA
+	GLO	RA
+	SHL
+	LBNF	_SD1
+	SEP	R4
+	DW	_NEGF
+_SD1:	GHI	RD
+	SHL
+	LBNF	_DM
+	GLO	RD
+	SDI	0
+	PLO	RD
+	GHI	RD
+	SDBI	0
+	PHI	RD
+	LBR	_DM
+;@ARGS
+_ARGS:	LDI	HIGH(K_STAMP)	; args(): the command line after the program's name (spaces before it skipped)
+	PHI	RD		;  -> RF, RC bytes at most, a 0 after it; RD = its length
+	LDI	LOW(K_STAMP)	;  (the kernel's ARGP: this kernel's?)
+	PLO	RD
+	LDA	RD
+	XRI	HIGH(KS_STAMPV)
+	LBNZ	_OLD
+	LDN	RD
+	XRI	LOW(KS_STAMPV)
+	LBNZ	_OLD
+	LDI	HIGH(KS_ARGP)
+	PHI	RD
+	LDI	LOW(KS_ARGP)
+	PLO	RD
+	LDA	RD
+	PHI	RA
+	LDN	RD
+	PLO	RA
+	LDI	0
+	PHI	RD
+	PLO	RD
+_AR1:	LDN	RA
+	XRI	' '
+	LBNZ	_AR2
+	INC	RA
+	LBR	_AR1
+_AR2:	GLO	RC		; room left?
+	STR	R2
+	GHI	RC
+	OR
+	LBZ	_AR9
+	LDA	RA
+	LBZ	_AR9
+	STR	RF
+	INC	RF
+	INC	RD
+	DEC	RC
+	LBR	_AR2
+_AR9:	LDI	0
+	STR	RF
+	SEP	R5
+K_EXEC	EQU	0340H
+_RUN:	LDI	HIGH(K_STAMP)	; run(): LINE = RF's text, K_EXEC
+	PHI	RD
+	LDI	LOW(K_STAMP)
+	PLO	RD
+	LDA	RD
+	XRI	HIGH(KS_STAMPV)
+	LBNZ	_OLD
+	LDN	RD
+	XRI	LOW(KS_STAMPV)
+	LBNZ	_OLD
+	GHI	RF
+	STXD
+	GLO	RF
+	STXD
+	SEP	R4
+	DW	KS_RCLOSE
+	IRX
+	LDXA
+	PLO	RF
+	LDX
+	PHI	RF
+	LDI	HIGH(KS_LINE)
+	PHI	RD
+	LDI	LOW(KS_LINE)
+	PLO	RD
+	LDI	255
+	PLO	RC
+_RU1:	LDA	RF
+	STR	RD
+	LBZ	K_EXEC
+	INC	RD
+	DEC	RC
+	GLO	RC
+	LBNZ	_RU1
+	STR	RD
+	LBR	K_EXEC
 ;@END
+;@ERRS (CC's mistakes, a line each: CC.PRG says line n; a % is the name)
+a /* with no */
+not a character of Stellar C
+a number over 65535
+0x with no digits
+no closing '
+not a character
+no closing "
+a string over 254 characters
+not an escape
+a name over 15 letters
+u16 or int expected
+a name expected
+% defined twice
+too many names
+% is not a constant
+a constant expected
+the expression is too deep
+too much text and first values (1 KB)
+too many variables (512 bytes of their names)
+a shift over 15
+a value expected
+% not defined
+% is a function: ( expected
+no function %() (defined before this?)
+%() calls itself: no recursion
+%() gives no value
+print(name): name must be a u8 array
+print("text") expected
+n out of range: q 0-3, ef 1-4, rtc 0-7
+fopen("name") expected
+the name of a u8 array expected
+fgetc() gives a value: use it
+} expected
+u8 arrays are declared outside functions
+arrays are declared outside functions
+break outside a loop
+continue outside a loop
+a void function returns no value
+return: a value expected
+loops nested too deep (16)
+% is not a variable
+= expected
+a u8 array of 1-16000 expected
+u16, int, u8, void or const expected
+an array of 1-2000 expected
+no main()
+over 8 parameters
+{ expected
+one extern file only
+void, u16 or int expected
+an extern takes 3 values at most
+the extern file is not in /LIB or here
+run("cmd") expected

@@ -1,0 +1,278 @@
+IDE - A SCREEN FOR CODING ON LTOS
+================================
+
+IDE puts a project's files on one screen and gives each job a key: edit,
+build, go to the mistake, run and debug. It does none of the work
+itself. It hands each job to the tool that does it (NANO, CC, ASM, SC,
+MAKE, DBG, CFMT) and comes back when the job ends, just as you left it.
+
+  1. Starting IDE               6. Debugging (^D)
+  2. The screen                 7. Projects of several files
+  3. A first program, step      8. IDE.CFG and other files
+     by step                    9. All the keys
+  4. Building and mistakes     10. Good habits
+  5. Running
+
+
+1. STARTING IDE
+---------------
+
+Keep each project in a folder of its own, go there, and type IDE:
+
+  MKDIR /PROJ
+  CD /PROJ
+  IDE
+
+IDE NAME starts with NAME chosen (IDE SUMSQ.C). IDE lists the folder's
+.C .SC .ASM .BAS .H and .MK files, and its MAKEFILE if it has one.
+Other files (a .PRG, a .TXT) are left out of the list, and so is a
+.ASM that CC made from a .C of the same name (SUMSQ.ASM, next to
+SUMSQ.C): CC writes it again at each build, so it is not for editing.
+
+^G goes to another folder without leaving IDE. It lists the folders in
+this one - with / (the root) and .. (the one above) first, when you
+are not in the root:
+
+   IDE  the folders in /SRC
+         /
+         ..
+         GAMES
+
+Choose one and Enter: IDE is there, with its files. ^G again goes on
+down, or up with .. ; Esc goes back without moving.
+
+^X or Esc leaves IDE, back at the LTOS prompt - in the folder IDE was
+in, so a ^G to /PROJ and ^X leaves you at LTOS /PROJ>.
+
+
+2. THE SCREEN
+-------------
+
+   IDE  /PROJ
+
+  > SUMSQ.C         165 bytes              Build: not yet (^B)
+
+  ^E Edit  ^B Build  ^R Run  ^D Debug  ^J Mistake  ^O Output  ^F Lay out
+  ^A New file  ^T Functions  ^P^N Choose  ^G Folder  ^L Draw  ^X Quit
+
+On the left, the files; > marks the one chosen. Up and Down (or ^P and
+^N) choose another. On the right, how the last build went: not yet,
+worked, or FAILED with the file, line and words of the first mistake.
+The bottom two rows are the keys. Row 22 is for questions and notes.
+
+
+3. A FIRST PROGRAM, STEP BY STEP
+--------------------------------
+
+This adds up the squares of 1, 2 and 3 - with a mistake in it, to see
+what IDE does with one. In /PROJ, press ^A, type SUMSQ.C and Enter:
+NANO opens the new file. Type this (with totl, the mistake, as it is):
+
+  u16 total;
+  u16 sq(u16 x) {
+      return x * x;
+  }
+  void main() {
+      u16 i;
+      for (i = 1; i < 4; i = i + 1) {
+          total = totl + sq(i);
+      }
+      printu(total);
+  }
+
+^O writes it, ^X leaves NANO, and IDE is back. Choose SUMSQ.C.
+
+Build it: press ^B. "IDE: building ..." shows while CC and ASM work,
+then the screen comes back with the mistake:
+
+  Build: FAILED
+  SUMSQ.C line 8:  (^J goes there)
+  totl not defined
+
+Press ^J. NANO opens SUMSQ.C on line 8. Make totl total, ^O, ^X. Back
+in IDE, press ^B again:
+
+  Build: worked
+  Saved SUMSQ.PRG: 395 bytes, $2FFA-$3184.
+
+Run it: press ^R. The program's output shows (14), then
+"IDE: a key to go back". Press a key, and IDE is back.
+
+Debug it: press ^D. IDE asks:
+
+  Debug: stop at line (Enter: main(); Esc: no): 8
+
+Type 8 and Enter. IDE builds SUMSQ again for the debugger (CC -g),
+then DBG runs the program and stops on line 8, in the loop:
+
+  Line 8 (main)
+  dbg> p
+  i = 1
+  dbg> s
+  Line 3 (sq)
+  dbg> p x
+  x = 1
+  dbg> n
+  Line 7 (main)
+  dbg> n
+  Line 8 (main)
+  dbg> p total
+  total = 1
+  dbg> d
+  dbg> g
+  14
+  IDE: a key to go back
+
+p shows the variables, s steps into sq, n steps over a line, d takes
+the breakpoint out, and g lets the program run to its end. A key, and
+IDE is back. (Section 6 has all of DBG's commands.)
+
+
+4. BUILDING AND MISTAKES
+------------------------
+
+^B builds the file chosen, with the tool its name says:
+
+  .C       CC NAME, then ASM NAME        -> NAME.PRG
+  .SC      SC NAME                       -> a STELLAR app
+  .ASM     ASM NAME                      -> NAME.PRG
+  .MK      MAKE -f NAME.MK
+  any file, when the folder has a MAKEFILE: MAKE
+
+Everything the build says goes into /_IDE.OUT. ^O shows it all, then a
+key comes back to IDE. IDE keeps the first mistake it finds there: a
+line such as "SUMSQ.C line 8: totl not defined" (CC, SC and ASM all
+say it that way). ^J opens NANO on that line of that file.
+
+A mistake is found where the compiler notices it, which is not always
+where it is. A missing ; is noticed at the next line's first word: if
+line 9 looks right, look at the end of line 8.
+
+^F lays the file out (CFMT -w): each line indented 4 spaces for each {
+it is inside. ^T lists the file's functions with their lines; choose
+one and Enter opens NANO there. Both are for .C .SC and .H files.
+
+
+5. RUNNING
+----------
+
+^R runs the program by the file chosen: NAME for NAME.C NAME.ASM
+NAME.SC or NAME.MK (its .PRG, or its STELLAR app), and RCBASIC for a
+.BAS file (it says the LOAD to type there). When it ends, IDE waits for
+a key so its output can be read. A program that waits for keys of its
+own works as it does at the prompt.
+
+To run something else - a MAKEFILE's program, or with arguments - put
+a line in IDE.CFG in the folder (section 8):
+
+  RUN=RPN
+
+
+6. DEBUGGING (^D)
+-----------------
+
+^D asks which line to stop at:
+
+  Debug: stop at line (Enter: main(); Esc: no):
+
+  a number   DBG runs the program to that line and stops there (the
+             next line with code, if that one has none)
+  Enter      DBG stops at main()'s first line
+  Esc        nothing is done
+
+IDE then builds the program with CC -g, which puts the line numbers
+and the variables' names in it, and starts DBG. (^D on a .ASM file
+builds it with ASM, and DBG works at the 1802's level: HELP DBG.) A
+build with a mistake stops there, as ^B does, and ^J goes to it.
+Every stop shows its line and function: "Line 8 (main)". At dbg> :
+
+  s          the next line, into the program's own functions
+  n          the next line, over calls       Enter: s or n again
+  g          go on, to a breakpoint or the program's end
+  b n        a breakpoint at line n          b alone: the list
+  d n        take it out                     d alone: all of them
+  p          the variables here (the function's, or the program's)
+  p name     one of them: p i, p sq.x (sq's), p t (an array's first
+             8; a u8 array as text), p t[3]. An int below 0: (-5)
+  ?          all the commands                q  stop the program
+
+However it ends - the program's end, or q - "IDE: a key to go back",
+and IDE is back as it was.
+
+DBG works at the C level for a program that ends below $6300 (SUMSQ
+ends at $31D2: one 25 times as long would still do). A bigger program
+still runs in DBG, at the 1802's level only: HELP DBG.
+
+After return, n goes on to the caller's next line, not back to the
+line that called.
+
+
+7. PROJECTS OF SEVERAL FILES
+----------------------------
+
+A program made from several .C files has a MAKEFILE (HELP MAKE, and
+MAKE.MAN): /SRC/RPN.MK is one, joining RPNSTK.C RPNIO.C and RPNMAIN.C
+into RPN.C, then CC RPN and ASM RPN. In the project's folder, choose
+RPN.MK and ^B runs MAKE -f RPN.MK. A folder with a file named MAKEFILE
+builds with it, whichever file is chosen.
+
+Two things to know:
+
+  - The line in a mistake is RPN.C's, the joined file, not the part's.
+    ^J opens RPN.C there: find the line in its part, and change the
+    part (RPN.C is made again at the next build).
+  - ^D builds as the MAKEFILE says. For the C level, write its CC line
+    CC -g RPN, and put RUN=RPN in IDE.CFG so ^D knows the program.
+
+
+8. IDE.CFG AND OTHER FILES
+--------------------------
+
+IDE.CFG, in the project's folder, is a text file you write (NANO
+IDE.CFG). It has one setting now:
+
+  RUN=command     what ^R runs, and what ^D debugs: RUN=RPN
+
+IDE writes three files of its own, hidden, in the card's root:
+
+  /_IDE.SH    the job being run (IDE runs each job as a script)
+  /_IDE.OUT   the last build's output (^O shows it)
+  /_IDE.DAT   where IDE was: the file chosen, the last build
+
+Leave them. They are made again for each job.
+
+
+9. ALL THE KEYS
+---------------
+
+  Up Down ^P ^N   choose a file
+  ^E Enter        edit it in NANO (.C .SC .ASM .H in C mode)
+  ^A              a new file: its name asked, NANO makes it
+  ^B              build
+  ^J              NANO at the build's first mistake
+  ^O              the build's whole output
+  ^R              run
+  ^D              debug: the line asked, then CC -g and DBG
+  ^F              lay the file out (CFMT -w)
+  ^T              its functions: Enter opens NANO on one
+  ^G              another folder (/ and .. too): Enter goes there
+  ^L              draw the screen again
+  ^X Esc          quit, back to LTOS
+
+A .BAS file is Rc/Basic's own form, not text: Enter does not open it
+in NANO, and ^R runs it in RCBASIC (LOAD it there).
+
+
+10. GOOD HABITS
+---------------
+
+  - One folder for each project. ^G moves IDE from one to another.
+  - Build often: a mistake found after two new lines is easy to find.
+  - ^F after big changes: the indents show a missing } at once.
+  - Debug with a line: ^D 8 goes straight to the part you doubt, and p
+    shows what the variables really are.
+  - CC's C is small and not standard C: HELP SCLANG, HELP CC and
+    CC.MAN say what it has.
+
+See also: HELP IDE, HELP DBG, HELP CC, HELP MAKE, HELP CFMT, NANO.MAN,
+MAKE.MAN, CC.MAN.

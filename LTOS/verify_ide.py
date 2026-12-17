@@ -1,0 +1,233 @@
+# Copyright (C) 2026 Craig Ledbetter
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""IDE.PRG on the web Elf2K under Node (websteps.cjs: keys typed when a text has come), in a folder /PROJ of a
+card made on the Mac:
+
+ 1. IDE HELLO.C: the list (HELLO.C chosen, RPN.MK, GUESS.SC, OLD.BAS); ^B builds (CC + ASM): FAILED, "HELLO.C
+    line 3" and CC's words; ^J: NANO at line 3, ^K cuts the bad line, ^O ^X: back in IDE; ^B: worked; ^R: HELLO
+    runs ("hi") and a key comes back; Enter on OLD.BAS: not text, said; ^A NEW.C: NANO makes it, IDE comes back
+    on it; ^X: the prompt, FSCK clean.
+ 2. A MAKEFILE project (/MK): ^B runs MAKE -o /_IDE.OUT: FAILED at P.C line 2; ^O shows the output (MAKE's
+    command, CC's words); IDE.CFG RUN=P: ^R after a good build runs P.
+ 3. GUESS.SC with a mistake: ^B (SC) FAILED, "GUESS.SC line 2".
+
+    python3 LTOS/verify_ide.py [-v] [scenario numbers]
+"""
+import json, os, re, shutil, subprocess, sys, tempfile, glob
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import verify_phase0 as V
+import verify_phase1 as P1
+import verify_phase2 as P2
+import build
+
+HELLO = b'void main() {\n    print("hi\\r\\n");\n    oops;\n}\n'
+GUESS = b'void main() {\n    u16 = 3;\n}\n'
+P_BAD = b'void main() {\n    nope;\n    print("P ran\\r\\n");\n}\n'
+MKF = b'P.PRG: P.C\n\tCC P\n\tASM P\n'
+MESSY = b'u16 n;\nu16 sq(u16 x) {\nreturn x * x;\n   }\nvoid main() {\n  n = sq(3);\nprintu(n);   \n}\n'
+TIDY = b'u16 n;\nu16 sq(u16 x) {\n    return x * x;\n}\nvoid main() {\n    n = sq(3);\n    printu(n);\n}\n'
+PROGS = ('ltide', 'enano', 'cc', 'asm', 'sc', 'make', 'sh', 'echo', 'type', 'fsck', 'cd', 'attach', 'cfmt', 'dbg')
+
+
+def steps(img, st, keep=True):
+    node = shutil.which('node') or sorted(glob.glob(os.path.expanduser('~/.nvm/versions/node/*/bin/node')))[-1]
+    d = tempfile.mkdtemp()
+    a, b = os.path.join(d, 'in.img'), os.path.join(d, 'out.img')
+    open(a, 'wb').write(img)
+    r = subprocess.run([node, os.path.join(HERE, 'websteps.cjs'), a, b if keep else ''],
+                       input=json.dumps([[w, k.decode('latin-1') if isinstance(k, bytes) else k] + ([s] if s else [])
+                                         for w, k, s in [(x + (None,))[:3] for x in st]]),
+                       capture_output=True, text=True)
+    if r.returncode: raise SystemExit(r.stderr)
+    got = json.loads(r.stdout)
+    if got.get('cpu') and '-v' in sys.argv:
+        c = got['cpu']; print('stuck: P=%d X=%d idle=%s %s' % (c['P'], c['X'], c['idle'], ' '.join('R%X=%04X' % (i, v) for i, v in enumerate(c['R']))))
+    out = open(b, 'rb').read() if keep else None
+    shutil.rmtree(d)
+    return got['text'], got['stuck'], out
+
+
+def plain(t):
+    return re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', ' ', t)
+
+
+def main():
+    v = '-v' in sys.argv
+    pick = [int(x) for x in sys.argv[1:] if x.isdigit()]
+    chosen = lambda k: not pick or k in pick
+    ok = True
+    def report(label, e):
+        nonlocal ok
+        print('%s: %s' % (label, 'OK' if not e else 'FAIL')); [print('    ' + x) for x in e[:12]]; ok &= not e
+
+    kimg, _ = build.kernel()
+    mem, _, _ = build.build(kimg)
+    n = 16384
+    cf, e2k, st = P1.installed(mem, n)
+    def put(m):
+        for f in ('BIN', 'LIB', 'PROJ', 'MK', 'DB', 'GF/SUB'): os.makedirs(os.path.join(m, f), exist_ok=True)
+        for f, d in (('GF/X.C', HELLO), ('GF/X.ASM', b'; CC made it\n'), ('GF/Y.ASM', b'; my own\n'), ('GF/SUB/S.C', HELLO)):
+            open(os.path.join(m, f), 'wb').write(d)
+        import verify_dbg
+        open(os.path.join(m, 'DB', 'G.C'), 'w').write(verify_dbg.G_C)
+        for p in PROGS:
+            nm = {'ltide': 'IDE', 'enano': 'NANO'}.get(p, p.upper())
+            open(os.path.join(m, 'BIN', nm + '.PRG'), 'wb').write(build.prg(p))
+        open(os.path.join(m, 'LIB', 'NANO.OVL'), 'wb').write(build.enano_ovl())
+        open(os.path.join(m, 'LIB', 'CC.LIB'), 'wb').write(open(os.path.join(HERE, 'cc.lib'), 'rb').read())
+        for f, d in (('MESSY.C', MESSY), ('HELLO.C', HELLO), ('GUESS.SC', GUESS), ('RPN.MK', b'X: Y\n'), ('OLD.BAS', b'\x01\x02'),
+                     ('NOTES.TXT', b'not listed\n')):
+            open(os.path.join(m, 'PROJ', f), 'wb').write(d)
+        for f, d in (('MAKEFILE', MKF), ('P.C', P_BAD), ('IDE.CFG', b'# IDE\nRUN=P\n')):
+            open(os.path.join(m, 'MK', f), 'wb').write(d)
+    img, _ = P2.mac(V.image(cf, n), put)
+
+    def files(img, names):
+        got = {}
+        def rd(m):
+            for x in names:
+                p = os.path.join(m, x)
+                got[x] = open(p, 'rb').read() if os.path.exists(p) else None
+        P2.mac(img, rd)
+        return got
+
+    if chosen(1):
+        t, stuck, out = steps(img, [
+            ('LTOS> ', 'CD PROJ\r'), ('/PROJ> ', 'IDE HELLO.C\r'),
+            ('Quit', '\x02'),                                   # ^B: CC fails
+            ('FAILED', ''), ('Quit', '\x0a'),                     # ^J: NANO at line 3
+            ('NANO 1.1', '\x03'), ('Line 3', '\x0b\x0f'),        # ^C (where), ^K the line, ^O
+            ('bytes to', '\x18'),                                 # ^X: IDE again
+            ('Quit', '\x02'), ('worked', ''), ('Quit', '\x12'),   # ^B: it builds; ^R: HELLO runs
+            ('a key to go back', ' '), ('Quit', '\x18'),         # ^X; IDE OLD.BAS: Enter on it
+            ('/PROJ> ', 'IDE OLD.BAS\r'), ('Quit', '\r'),
+            ('own form', '\x01'), ('New file', 'NEW.C\r'),            # ^A NEW.C: NANO, then back
+            ('NANO 1.1', 'int x;\x0f'), ('bytes to', '\x18'),
+            ('Quit', '\x18'), ('/PROJ> ', 'FSCK\r'), ('/PROJ> ', '')])
+        p = plain(t)
+        if v: print(p[-6000:])
+        e = []
+        if stuck: e.append('stuck at %r: %r' % (stuck, p[-800:]))
+        for w in ('HELLO.C', 'GUESS.SC', 'RPN.MK', 'OLD.BAS', 'HELLO.C line 3:', 'own form', 'FAILED', 'worked', 'hi',
+                  'No problems found.'):
+            if w not in p: e.append('%r not shown' % w)
+        if 'NOTES.TXT' in p: e.append('NOTES.TXT listed')
+        got = files(out, ['PROJ/HELLO.C', 'PROJ/HELLO.PRG', 'PROJ/NEW.C', '_IDE.SH', '_IDE.DAT', '_IDE.OUT'])
+        if v: print(got['_IDE.SH'], got['_IDE.OUT'])
+        if got['PROJ/HELLO.C'] != HELLO.replace(b'    oops;\n', b''): e.append('HELLO.C: %r' % got['PROJ/HELLO.C'])
+        if not got['PROJ/HELLO.PRG']: e.append('no HELLO.PRG')
+        if e: e.append('/_IDE.SH %r' % got['_IDE.SH'])
+        if got['PROJ/NEW.C'] != b'int x;': e.append('NEW.C: %r' % got['PROJ/NEW.C'])
+        if got['_IDE.DAT'] is None or len(got['_IDE.DAT']) != 128: e.append('/_IDE.DAT: %r' % got['_IDE.DAT'])
+        report('IDE HELLO.C: ^B FAILED at HELLO.C line 3, ^J NANO there, fixed; ^B worked; ^R ran it; ^A NEW.C; '
+               '^X; FSCK clean', e)
+
+    if chosen(2):
+        t, stuck, out = steps(img, [
+            ('LTOS> ', 'CD MK\r'), ('/MK> ', 'IDE\r'),
+            ('Quit', '\x02'), ('FAILED', ''), ('Quit', '\x0f'),     # ^B: MAKE fails; ^O: the output
+            ('a key to go back', ' '), ('Quit', '\x0a'),           # ^J: NANO at P.C line 2
+            ('NANO 1.1', '\x03'), ('Line 2', '\x0b\x0f'), ('bytes to', '\x18'),
+            ('Quit', '\x02'), ('worked', ''), ('Quit', '\x12'),     # ^B, then ^R: RUN=P
+            ('a key to go back', ' '), ('Quit', '\x18'), ('/MK> ', '')])
+        p = plain(t)
+        if v: print(p[-6000:])
+        e = []
+        if stuck: e.append('stuck at %r: %r' % (stuck, p[-800:]))
+        for w in ('(MAKEFILE)', 'P.C line 2:', 'IDE build', 'P ran', 'worked'):
+            if w not in p: e.append('%r not shown' % w)
+        got = files(out, ['_IDE.OUT', 'MK/P.PRG'])
+        if not got['MK/P.PRG']: e.append('no P.PRG')
+        o = (got['_IDE.OUT'] or b'').decode('latin-1')
+        if 'ASM P' not in o: e.append('/_IDE.OUT: %r' % o)
+        report('a MAKEFILE: ^B MAKE -o, FAILED at P.C line 2; ^O the output; ^J, fixed; ^B worked; ^R RUN=P', e)
+
+    if chosen(3):
+        t, stuck, out = steps(img, [
+            ('LTOS> ', 'CD PROJ\r'), ('/PROJ> ', 'IDE GUESS.SC\r'),
+            ('Quit', '\x02'), ('FAILED', ''), ('Quit', '\x18'), ('/PROJ> ', '')])
+        p = plain(t)
+        if v: print(p[-3000:])
+        e = []
+        if stuck: e.append('stuck at %r: %r' % (stuck, p[-800:]))
+        if 'GUESS.SC line 2:' not in p: e.append('no "GUESS.SC line 2:"')
+        report('GUESS.SC: ^B (SC) FAILED at GUESS.SC line 2', e)
+
+    if chosen(4):
+        t, stuck, out = steps(img, [
+            ('LTOS> ', 'CD PROJ\r'), ('/PROJ> ', 'IDE MESSY.C\r'),
+            ('Quit', '\x06'), ('a key to go back', ' '),         # ^F: CFMT -w
+            ('Quit', '\x14'), ('Back', '\x0e\r'),                # ^T: the functions; Down, Enter
+            ('NANO 1.1', '\x03'), ('Line 5', '\x18'),
+            ('Quit', '\x18'), ('/PROJ> ', '')])
+        p = plain(t)
+        if v: print(p[-4000:])
+        e = []
+        if stuck: e.append('stuck at %r: %r' % (stuck, p[-800:]))
+        for w in ('MESSY.C laid out: 8 lines.', 'the functions in MESSY.C', '2  u16 sq(u16 x) {', '5  void main() {'):
+            if w not in p: e.append('%r not shown' % w)
+        got = files(out, ['PROJ/MESSY.C', '_IDE.SH'])
+        if v: print(got['_IDE.SH'])
+        if got['PROJ/MESSY.C'] != TIDY: e.append('MESSY.C: %r' % got['PROJ/MESSY.C'])
+        report('^F: CFMT -w lays MESSY.C out; ^T: its functions (lines 2, 5), Down Enter: NANO at line 5', e)
+
+    if chosen(5):
+        t, stuck, out = steps(img, [
+            ('LTOS> ', 'CD DB\r'), ('/DB> ', 'IDE G.C\r'),
+            ('Quit', '\x04'), ('stop at line', '15\r'),             # ^D 15: CC -g, ASM, DBG -i -b 15 G
+            ('dbg> ', 'p stk\r'), ('dbg> ', 'b\r'), ('dbg> ', 'd\r'), ('dbg> ', 'g\r'),
+            ('a key to go back', ' '),                             # it ended (K_MAIN): back to IDE
+            ('Quit', '\x04'), ('stop at line', '\r'),               # ^D Enter: at main(); q: back to IDE
+            ('dbg> ', 'q\r'), ('a key to go back', ' '),
+            ('Quit', '\x14'), ('Back', '\x1b'), ('Quit', '\x18'),  # (IDE as before)
+            ('/DB> ', 'G\r'), ('/DB> ', 'FSCK\r'), ('/DB> ', '')])   # K_MAIN as before: G ends at the prompt
+        p = plain(t)
+        if v: print(p[-5000:])
+        e = []
+        if stuck: e.append('stuck at %r: %r' % (stuck, p[-800:]))
+
+        i = 0
+        for w in ('IDE: building', 'Line 15 (main)', 'stk = 0 0 0 0', 'Line 15 (main)', '5', 'a key to go back',
+                  'Build: worked', 'Line 10 (main)', 'dbg> q', 'a key to go back', 'the functions in G.C', '/DB> G',
+                  '5', '/DB> FSCK', 'No problems found.'):
+            j = p.find(w, i)
+            if j < 0: e.append('%r not shown (after %r)' % (w, p[max(0, i - 80):i])); break
+            i = j + len(w)
+        got = files(out, ['_IDE.SH', 'DB/G.PRG'])
+        if v: print(got['_IDE.SH'])
+        if b'CC -g G' not in (got['_IDE.SH'] or b'') or b'-d' not in got['_IDE.SH']: e.append('/_IDE.SH %r' % got['_IDE.SH'])
+        report('^D: asks a line; CC -g + ASM, then DBG -i -b 15 G: stops at line 15; the end and q go back to IDE; '
+               'G alone ends at the prompt (K_MAIN as before); FSCK clean', e)
+
+    if chosen(6):
+        t, stuck, out = steps(img, [
+            ('LTOS> ', 'CD GF\r'), ('/GF> ', 'IDE\r'),
+            ('Quit', '\x07'), ('Back', '\x0e\x0e\r'),             # ^G: / .. SUB - Down Down Enter: SUB
+            ('Quit', '\x18'), ('/GF/SUB> ', 'IDE\r'),                # ^X: the prompt is in SUB too
+            ('Quit', '\x07'), ('Back', '\x0e\r'),                   # ^G: .. - back in /GF
+            ('Quit', '\x07'), ('Back', '\r'),                       # ^G: / - the root
+            ('Quit', '\x07'), ('Back', '\x1b'),                     # ^G Esc: back, nothing changed
+            ('Quit', '\x18'), ('LTOS> ', 'FSCK\r'), ('LTOS> ', '')])
+        p = plain(t)
+        if v: print(p[-6000:])
+        e = []
+        if stuck: e.append('stuck at %r: %r' % (stuck, p[-800:]))
+        first = p[p.find('IDE  /GF'):p.find('the folders in')]
+        if 'X.C' not in first or 'Y.ASM' not in first or 'X.ASM' in first: e.append('the list in /GF: %r' % first[:400])
+        i = 0
+        for w in ('the folders in /GF', '/', '..', 'SUB', 'IDE  /GF/SUB', 'S.C', '/GF/SUB> ', 'IDE  /GF/SUB',
+                  'the folders in /GF/SUB', 'IDE  /GF ', 'the folders in /GF', 'IDE  / ', 'the folders in /',
+                  'IDE  / ', 'LTOS> FSCK', 'No problems found.'):
+            j = p.find(w, i)
+            if j < 0: e.append('%r not shown (after %r)' % (w, p[max(0, i - 80):i])); break
+            i = j + len(w)
+        report('^G: the folders (/ .. SUB), Enter: IDE there and the prompt too; .., /, Esc; X.ASM (from X.C) '
+               'not listed, Y.ASM listed; FSCK clean', e)
+
+    print('\nIDE: %s' % ('ALL PASS' if ok else 'FAIL'))
+    return ok
+
+
+if __name__ == '__main__':
+    sys.exit(0 if main() else 1)

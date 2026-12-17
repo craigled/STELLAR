@@ -6,6 +6,8 @@ NAME.C -> CC -> NAME.ASM -> ASM -> NAME.PRG (CC.PRG makes this same .ASM); here 
 A .SC file (Tiny Stellar C, SC.PRG's) compiles too: CC's language is that, and u8 arrays, fopen, fgetc, fgets, key().
 
     python3 SC/tsn.py prog.c             -> prog.ASM beside it (and prog.PRG, with -p: a18 runs)
+    -g: for DBG - a line marker (DB 0C8H, DW line: an LSKP) where each line's code starts, each function's names
+        after its code (D_name), the program's names at _DBGV, found from 'CDBG' just after HEAD
 
 The same front end as tsc (its Lexer; the same names, rules and mistakes), a new back end:
   * an expression is worked out in R7-RC as a stack (6 deep: deeper is a mistake, as tsc's 11);
@@ -16,7 +18,9 @@ The same front end as tsc (its Lexer; the same names, rules and mistakes), a new
   * calls are LTOS's SCRT (SEP R4 / DW, SEP R5); a call keeps the caller's working registers on the stack;
   * every branch is a long one (no page to think about), except in the runtime's EF tests, kept in one page;
   * print / printu / putc go through F_TYPE, so LTOS's > and >> take the output to a file; getc is F_READ;
-    halt() and the end of main() go back to LTOS (K_MAIN); * / % are runtime routines (shift and add).
+    halt() and the end of main() go back to LTOS (K_MAIN);
+    run("cmd") ends the program, running cmd as if typed (K_EXEC: no coming back);
+    * / % are runtime routines (shift and add).
 The program loads at $3000 (an LTOS .PRG: the 6-byte header before it); its code, strings and variables
 must end below $6C00 (LTOS's buffers).
 """
@@ -28,11 +32,11 @@ from tsc import Lexer as TscLexer, Error, KEYW, BUILTINS as TSC_BUILTINS
 
 class Lexer(TscLexer):
     def name(s):                                # (u8 is a word of the language too: not a name)
-        if s.kind == 'id' and s.val == 'u8': s.err('a name expected')
+        if s.kind == 'id' and s.val in ('u8', 'int', 'extern'): s.err('a name expected')
         return TscLexer.name(s)
 
 
-BUILTINS = TSC_BUILTINS + ('fopen', 'fgetc', 'fgets', 'key')
+BUILTINS = TSC_BUILTINS + ('fopen', 'fgetc', 'fgets', 'key', 'printi', 'args', 'run')
 KSYMS = os.path.join(HERE, '..', 'LTOS', 'out', 'ksyms.inc')
 
 
@@ -52,8 +56,10 @@ def T(k): return 'R%X' % (6 + k)               # working register k (1..6) -> R7
 
 
 class Native:
-    def __init__(s, src):
+    def __init__(s, src, g=False):
         s.lx = Lexer(src)
+        s.g = g                                 # -g: DBG's line markers and names (see marker, dbgrec)
+        s.asize = {}                            # an array's label -> its bytes (for -g's table)
         s.code = []                             # (label or None, op, arg, size)
         s.data = []                             # initialised data: (label, 'DW'/'DB', text, size)
         s.bss = []                              # (label, bytes)
@@ -61,6 +67,8 @@ class Native:
         s.k = 0; s.flag = None                  # flag: None (a number in Tk), ('df', t): true when DF = t,
         s.loops = []; s.nl = 0; s.used = set()  #   ('z', t): true when D is zero (t = 1) / not zero (t = 0)
         s.nstr = 0; s.pend = None
+        s.sg = [False] * 8                      # sg[k]: T(k) holds an int (signed: < > / % >> as signed)
+        s.extfile = None                        # extern "NAME.LIB": copied into the .ASM, whole
 
     def err(s, msg): raise Error(s.lx.line, msg)
 
@@ -69,6 +77,17 @@ class Native:
         s.code.append((None, op, arg, SIZE.get(op, 1)))
 
     def call(s, where): s.code.append((None, 'SEP', 'R4', 1)); s.code.append((None, 'DW', where, 2))
+
+    def marker(s):
+        """-g: a line's start: LSKP + the line (run, it skips its own 2 bytes; CC makes no other LSKP)."""
+        if s.g: s.code.append((None, 'DB', '0C8H', 1)); s.code.append((None, 'DW', '%d' % s.lx.line, 2))
+
+    def dbgrec(s, e):
+        """-g: a name's record for DBG: DB 'name',0,kind (1 u16/int, 2 an array, 3 a u8 array, 4 a function) and
+        DW its label, how many (a function: where its code ends, D_name) - as lines."""
+        k, lab = {'v': 1, 'a': 2, 'b': 3, 'f': 4}[e[1]], e[2]
+        sz = 'D_' + e[0] if k == 4 else '%d' % {1: 1, 2: s.asize.get(lab), 3: e[3]}[k]
+        return ["        DB      '%s',0,%d" % (e[0], k), '        DW      %s,%s' % (lab, sz)]
 
     def label(s, name=None):
         if name is None: s.nl += 1; name = 'L%d' % s.nl
@@ -97,11 +116,17 @@ class Native:
             if e[0] == n: return e
         return None
 
-    def add(s, n, kind, val, extra=0):
+    def add(s, n, kind, val, extra=0, sg=False):
         lo = s.nglob if s.fn else 0
         for e in s.syms[lo:]:
             if e[0] == n: s.err('%s defined twice' % n)
-        s.syms.append([n, kind, val, extra]); return s.syms[-1]
+        s.syms.append([n, kind, val, extra, sg]); return s.syms[-1]
+
+    def taketype(s):
+        """u16 or int taken -> 'u16' / 'int' (None if neither)."""
+        if s.lx.take('int'): return 'int'
+        if s.lx.take('u16'): return 'u16'
+        return None
 
     def cexpr(s):
         neg = s.lx.take('-')
@@ -116,7 +141,7 @@ class Native:
     # ---- working registers
     def push(s):
         if s.k >= NT: s.err('the expression is too deep')
-        s.k += 1; return T(s.k)
+        s.k += 1; s.sg[s.k] = False; return T(s.k)
 
     def two(s, a, b, lo, hi):
         """a = a (op) b, byte by byte through M(R2): lo for the low byte, hi for the high."""
@@ -163,12 +188,14 @@ class Native:
                 a = T(s.k)
                 for _ in range(n):
                     if op == '<<': s.op('GLO', a); s.op('SHL'); s.op('PLO', a); s.op('GHI', a); s.op('SHLC'); s.op('PHI', a)
+                    elif s.sg[s.k]:           # an int: its sign kept (arithmetic shift)
+                        s.op('GHI', a); s.op('SHL'); s.op('GHI', a); s.op('SHRC'); s.op('PHI', a); s.op('GLO', a); s.op('SHRC'); s.op('PLO', a)
                     else: s.op('GHI', a); s.op('SHR'); s.op('PHI', a); s.op('GLO', a); s.op('SHRC'); s.op('PLO', a)
                 continue
             v = s.immediate(op, lvl)
             if v is not None: s.binimm(op, T(s.k), v); continue
             s.expr(lvl + 1); s.value()
-            b = T(s.k); a = T(s.k - 1); s.k -= 1
+            b = T(s.k); a = T(s.k - 1); s.sg[s.k - 1] = s.sg[s.k - 1] or s.sg[s.k]; s.k -= 1
             s.binop(op, a, b)
 
     IMM = ('+', '-', '&', '|', '^', '==', '!=', '<', '<=', '>', '>=')
@@ -197,14 +224,20 @@ class Native:
             s.op('GLO', 'RE'); s.op('OR'); s.flag = ('z', 1 if op == '==' else 0)
         else:                                   # a - v (< >=), v - a (> <=): DF = 0 when it borrows
             l, h = ('SMI', 'SMBI') if op in ('<', '>=') else ('SDI', 'SDBI')
-            s.op('GLO', a); s.op(l, lo); s.op('GHI', a); s.op(h, hi)
+            if s.sg[s.k]:                       # signed: both high bytes' tops flipped, then unsigned
+                v ^= 0x8000; lo, hi = 'LOW(%d)' % v, 'HIGH(%d)' % v
+                s.op('GLO', a); s.op(l, lo); s.op('GHI', a); s.op('XRI', '80H'); s.op(h, hi)
+            else: s.op('GLO', a); s.op(l, lo); s.op('GHI', a); s.op(h, hi)
             s.flag = ('df', 0 if op in ('<', '>') else 1)
 
     def binop(s, op, a, b):
         if op == '+': s.two(a, b, 'ADD', 'ADC')
         elif op == '-': s.two(a, b, 'SM', 'SMB')
         elif op in ('&', '|', '^'): o = {'&': 'AND', '|': 'OR', '^': 'XOR'}[op]; s.two(a, b, o, o)
-        elif op in ('*', '/', '%'): s.runtime({'*': 'MUL', '/': 'DIV', '%': 'MOD'}[op], a, b)
+        elif op == '*': s.runtime('MUL', a, b)
+        elif op in ('/', '%'):
+            if s.sg[s.k]: s.used.add('INT'); s.runtime({'/': 'SDIV', '%': 'SMOD'}[op], a, b)
+            else: s.runtime({'/': 'DIV', '%': 'MOD'}[op], a, b)
         elif op in ('==', '!='):
             s.op('GLO', b); s.op('STR', 'R2'); s.op('GLO', a); s.op('XOR'); s.op('PLO', 'RE')
             s.op('GHI', b); s.op('STR', 'R2'); s.op('GHI', a); s.op('XOR'); s.op('STR', 'R2'); s.op('GLO', 'RE'); s.op('OR')
@@ -212,12 +245,14 @@ class Native:
         else:                                   # unsigned: x - y, DF = 0 when x < y
             x, y = (a, b) if op in ('<', '>=') else (b, a)
             s.op('GLO', y); s.op('STR', 'R2'); s.op('GLO', x); s.op('SM')
-            s.op('GHI', y); s.op('STR', 'R2'); s.op('GHI', x); s.op('SMB')
+            if s.sg[s.k]:                       # signed: the high bytes' tops flipped
+                s.op('GHI', y); s.op('XRI', '80H'); s.op('STR', 'R2'); s.op('GHI', x); s.op('XRI', '80H'); s.op('SMB')
+            else: s.op('GHI', y); s.op('STR', 'R2'); s.op('GHI', x); s.op('SMB')
             s.flag = ('df', 0 if op in ('<', '>') else 1)
 
     def runtime(s, name, a, b):
         """a = a (name) b by a routine: RF = a, RD = b in; RF out. The registers above a are free (b was the last)."""
-        s.used.add(name)
+        if name not in ('SDIV', 'SMOD'): s.used.add(name)
         s.saveregs(s.k - 1)                     # Tk-1 and below that are not a itself ... (a is Tk here)
         s.op('GHI', a); s.op('PHI', 'RF'); s.op('GLO', a); s.op('PLO', 'RF')
         s.op('GHI', b); s.op('PHI', 'RD'); s.op('GLO', b); s.op('PLO', 'RD')
@@ -250,7 +285,7 @@ class Native:
     def unary(s):
         if s.pend is not None: return s.primary()   # (a number already taken: its - is a binary one)
         if s.lx.take('-'):
-            s.unary(); s.value(); r = T(s.k)
+            s.unary(); s.value(); r = T(s.k); s.sg[s.k] = True
             s.op('GLO', r); s.op('SDI', '0'); s.op('PLO', r); s.op('GHI', r); s.op('SDBI', '0'); s.op('PHI', r); return
         if s.lx.take('~'):
             s.unary(); s.value(); r = T(s.k)
@@ -268,16 +303,19 @@ class Native:
         if lx.take('('): s.expr(); lx.need(')'); return
         if s.pend is not None: r = s.push(); s.ldi16(r, s.pend); s.pend = None; return     # (taken by immediate())
         if lx.kind == 'num': r = s.push(); s.ldi16(r, lx.val); lx.next(); return
+        if lx.kind == 'str': r = s.push(); s.ldi16(r, s.string(lx.val)); lx.next(); return     # "text": its address
         if lx.kind != 'id': s.err('a value expected')
         n = lx.name()
         if lx.is_('('): return s.fcall(n, True)
         e = s.find(n)
         if not e: s.err('%s not defined' % n)
         if e[1] == 'c': r = s.push(); s.ldi16(r, e[2]); return
-        if e[1] == 'v': r = s.push(); s.ld(e[2], r); return
+        if e[1] == 'v': r = s.push(); s.ld(e[2], r); s.sg[s.k] = e[4]; return
+        if e[1] in ('a', 'b') and not lx.is_('['):     # an array's name alone: its address (for an extern)
+            r = s.push(); s.ldi16(r, e[2]); return
         if e[1] == 'a':
             lx.need('['); s.expr(); s.value(); lx.need(']')
-            r = T(s.k); s.element(r, e[2]); s.op('LDA', 'RF'); s.op('PHI', r); s.op('LDN', 'RF'); s.op('PLO', r); return
+            r = T(s.k); s.element(r, e[2]); s.op('LDA', 'RF'); s.op('PHI', r); s.op('LDN', 'RF'); s.op('PLO', r); s.sg[s.k] = e[4]; return
         if e[1] == 'b':
             lx.need('['); s.expr(); s.value(); lx.need(']')
             r = T(s.k); s.belement(r, e[2]); s.op('LDN', 'RF'); s.op('PLO', r); s.op('LDI', '0'); s.op('PHI', r); return
@@ -307,10 +345,18 @@ class Native:
             s.expr(); s.value()
         lx.need(')')
         if s.k - k0 != nargs: s.err('%s() takes %d values' % (n, nargs))
+        if params is None:                      # an extern: its values in RF, RD, RC; its answer in RD
+            s.k = k0; s.saveregs(k0)
+            for j in range(nargs):
+                r, d = T(k0 + 1 + j), ('RF', 'RD', 'RC')[j]
+                s.op('GHI', r); s.op('PHI', d); s.op('GLO', r); s.op('PLO', d)
+            s.call(e[2]); s.restregs(k0)
+            if want: r = s.push(); s.op('GHI', 'RD'); s.op('PHI', r); s.op('GLO', 'RD'); s.op('PLO', r); s.sg[s.k] = e[4]
+            return
         for j in range(nargs): s.st(T(k0 + 1 + j), params[j])
         s.k = k0
         s.saveregs(k0); s.call(e[2]); s.restregs(k0)
-        if want: r = s.push(); s.op('GHI', 'RD'); s.op('PHI', r); s.op('GLO', 'RD'); s.op('PLO', r)
+        if want: r = s.push(); s.op('GHI', 'RD'); s.op('PHI', r); s.op('GLO', 'RD'); s.op('PLO', r); s.sg[s.k] = e[4]
 
     def string(s, text):
         s.nstr += 1; lab = 'S%d' % s.nstr
@@ -327,11 +373,12 @@ class Native:
             elif lx.kind != 'str': s.err('print("text") expected')
             else: lab = s.string(lx.val); lx.next(); lx.need(')')
             s.used.add('PUTS'); s.saveregs(s.k); s.ldi16('RF', lab); s.call('_PUTS'); s.restregs(s.k); return
-        if n in ('printu', 'putc'):
+        if n in ('printu', 'putc', 'printi'):
             if want: s.err('%s() gives no value' % n)
             s.expr(); s.value(); lx.need(')'); r = T(s.k); s.k -= 1
             s.saveregs(s.k)
             if n == 'printu': s.used.add('PRINTU'); s.op('GHI', r); s.op('PHI', 'RF'); s.op('GLO', r); s.op('PLO', 'RF'); s.call('_PRINTU')
+            elif n == 'printi': s.used.add('INT'); s.op('GHI', r); s.op('PHI', 'RF'); s.op('GLO', r); s.op('PLO', 'RF'); s.call('_PRINTI')
             else: s.used.add('PUTC'); s.op('GLO', r); s.call('_PUTC')
             s.restregs(s.k); return
         if n in ('q', 'ef', 'waitef', 'rtc'):
@@ -354,19 +401,29 @@ class Native:
                 r = s.push(); s.op('GLO', 'RD'); s.op('PLO', r); s.op('LDI', '0'); s.op('PHI', r)
                 if not want: s.k -= 1
             return
-        if n == 'fopen':
-            if lx.kind != 'str': s.err('fopen("name") expected')
-            lab = s.string(lx.val); lx.next(); lx.need(')')
+        if n == 'fopen':                        # fopen("name") or fopen(b): the name in a u8 array
+            e = s.find(lx.val) if lx.kind == 'id' else None
+            if e and e[1] == 'b': lab = e[2]; lx.next(); lx.need(')')
+            elif lx.kind != 'str': s.err('fopen("name") expected')
+            else: lab = s.string(lx.val); lx.next(); lx.need(')')
             s.used.add('FILE'); s.saveregs(s.k); s.ldi16('RF', lab); s.call('_FOPEN'); s.restregs(s.k)
             r = s.push(); s.op('GLO', 'RD'); s.op('PLO', r); s.op('LDI', '0'); s.op('PHI', r)
             if not want: s.k -= 1
             return
-        if n == 'fgets':                        # fgets(b): a line into the u8 array b -> its length, 65535 at the end
+        if n == 'run':                          # run("cmd") or run(b): the line run as if typed (K_EXEC) - it does not come back
+            if want: s.err('run() gives no value')
             e = s.find(lx.val) if lx.kind == 'id' else None
-            if not e or e[1] != 'b': s.err('fgets(name): name must be a u8 array')
+            if e and e[1] == 'b': lab = e[2]; lx.next(); lx.need(')')
+            elif lx.kind != 'str': s.err('run("cmd") expected')
+            else: lab = s.string(lx.val); lx.next(); lx.need(')')
+            s.used.add('FILE'); s.used.add('ARGS'); s.saveregs(s.k); s.ldi16('RF', lab); s.call('_RUN'); s.restregs(s.k)
+            return
+        if n in ('fgets', 'args'):              # fgets(b): a line into the u8 array b -> its length, 65535 at the end
+            e = s.find(lx.val) if lx.kind == 'id' else None     # args(b): the command line's words into b -> its length
+            if not e or e[1] != 'b': s.err('the name of a u8 array expected')
             lx.next(); lx.need(')')
-            s.used.add('FILE'); s.used.add('FGETS'); s.saveregs(s.k); s.ldi16('RF', e[2]); s.ldi16('RC', e[3] - 1)
-            s.call('_FGETS'); s.restregs(s.k)
+            s.used.add('FILE'); s.used.add('FGETS' if n == 'fgets' else 'ARGS'); s.saveregs(s.k); s.ldi16('RF', e[2]); s.ldi16('RC', e[3] - 1)
+            s.call('_FGETS' if n == 'fgets' else '_ARGS'); s.restregs(s.k)
             r = s.push(); s.op('GHI', 'RD'); s.op('PHI', r); s.op('GLO', 'RD'); s.op('PLO', r)
             if not want: s.k -= 1
             return
@@ -393,12 +450,14 @@ class Native:
                 s.stmt()
             return
         if lx.take(';'): return
+        s.marker()
         if lx.take('u8'): s.err('u8 arrays are declared outside functions')
-        if lx.take('u16'):
+        ty = s.taketype()
+        if ty:
             while True:
                 n = lx.name()
                 if lx.is_('['): s.err('arrays are declared outside functions')
-                a = s.var(n); s.add(n, 'v', a)
+                a = s.var(n); s.add(n, 'v', a, 0, ty == 'int')
                 if lx.take('='): s.k = 0; s.expr(); s.value(); s.st(T(1), a); s.k = 0
                 if not lx.take(','): break
             lx.need(';'); return
@@ -410,7 +469,7 @@ class Native:
             else: s.label(at)
             return
         if lx.take('while'):
-            top = s.label(); lx.need('(')
+            top = s.label(); s.marker(); lx.need('(')
             if lx.kind == 'num':                    # while (1): no test; while (0): never
                 v = lx.val; lx.next()
                 if lx.is_(')'):
@@ -423,7 +482,7 @@ class Native:
         if lx.take('for'):
             lx.need('(')
             if not lx.is_(';'): s.simple()
-            lx.need(';'); top = s.label(); end = s.new()
+            lx.need(';'); top = s.label(); s.marker(); end = s.new()
             if not lx.is_(';'): s.k = 0; s.expr(); s.jump(s.test(), False, end)
             lx.need(';')
             body = s.new(); s.op('LBR', body)
@@ -477,9 +536,9 @@ class Native:
         op = lx.val if lx.kind == 'op' else ''
         if op not in ('++', '--', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^='): s.err('= expected')
         lx.next()
-        r = s.push(); ld()
+        r = s.push(); ld(); s.sg[s.k] = e[1] != 'b' and e[4]
         if op in ('++', '--'): s.op('INC' if op == '++' else 'DEC', r); return sv()
-        s.expr(); s.value(); b = T(s.k); s.k -= 1
+        s.expr(); s.value(); b = T(s.k); s.sg[s.k - 1] = s.sg[s.k - 1] or s.sg[s.k]; s.k -= 1
         s.binop(op[0], r, b); sv()
 
     # ---- the program
@@ -489,6 +548,7 @@ class Native:
             if lx.take('const'):
                 n = lx.name(); lx.need('='); s.add(n, 'c', s.cexpr()); lx.need(';'); continue
             if lx.take('void'): s.function(lx.name(), False); continue
+            if lx.take('extern'): s.extern(); continue
             if lx.take('u8'):
                 while True:
                     n = lx.name(); lx.need('[')
@@ -497,17 +557,20 @@ class Native:
                     s.nstr += 1; lab = 'B%d_%s' % (s.nstr, n); s.bss.append((lab, sz)); s.add(n, 'b', lab, sz)
                     if not lx.take(','): break
                 lx.need(';'); continue
-            if not lx.take('u16'): s.err('u16, u8, void or const expected')
+            ty = s.taketype()
+            if not ty: s.err('u16, int, u8, void or const expected')
+            sg = ty == 'int'
             n = lx.name()
-            if lx.is_('('): s.function(n, True); continue
+            if lx.is_('('): s.function(n, True, sg); continue
             while True:
                 if lx.take('['):
                     sz = s.cexpr(); lx.need(']')
                     if not 1 <= sz <= 2000: s.err('an array of 1-2000 expected')
-                    s.nstr += 1; lab = 'A%d_%s' % (s.nstr, n); s.bss.append((lab, 2 * sz)); s.add(n, 'a', lab)
+                    s.nstr += 1; lab = 'A%d_%s' % (s.nstr, n); s.bss.append((lab, 2 * sz)); s.add(n, 'a', lab, 0, sg)
+                    s.asize[lab] = sz
                 else:
                     init = s.cexpr() if lx.take('=') else None
-                    s.add(n, 'v', s.var(n, init))
+                    s.add(n, 'v', s.var(n, init), 0, sg)
                 if not lx.take(','): break
                 n = lx.name()
             lx.need(';')
@@ -515,27 +578,61 @@ class Native:
         if not m or m[1] != 'f': raise Error(lx.line, 'no main()')
         return s.asm(m[2])
 
-    def function(s, n, val):
+    def extern(s):
+        """extern "NAME.LIB";  or  extern u16 name(u16, int b);  (void, u16 or int; 3 values at most, their names
+        not needed): a routine in that file, its label the name - its values come in RF, RD, RC, its answer in RD."""
+        lx = s.lx
+        if lx.kind == 'str':
+            if s.extfile is not None: s.err('one extern file only')
+            s.extfile = lx.val.decode('latin-1'); lx.next(); lx.need(';'); return
+        if lx.take('void'): val, sg = False, False
+        else:
+            ty = s.taketype()
+            if not ty: s.err('void, u16 or int expected')
+            val, sg = True, ty == 'int'
+        n = lx.name(); lx.need('(')
+        k = 0
+        if not lx.is_(')'):
+            while True:
+                if not s.taketype(): s.err('u16 or int expected')
+                if lx.kind == 'id': lx.name()
+                k += 1
+                if not lx.take(','): break
+        lx.need(')')
+        if k > 3: s.err('an extern takes 3 values at most')
+        lx.need(';')
+        s.add(n, 'f', n, (k, val, None), sg)
+
+    def function(s, n, val, sg=False):
         lx = s.lx; lx.need('(')
         params = []
         if not lx.is_(')'):
             while True:
-                lx.need('u16'); params.append(lx.name())
+                ty = s.taketype()
+                if not ty: s.err('u16 or int expected')
+                params.append((lx.name(), ty == 'int'))
                 if not lx.take(','): break
         lx.need(')')
         labs = [s.var('') for p in params]           # (V12_: a parameter's - numbered only)
-        e = s.add(n, 'f', 'F_' + n, (len(params), val, labs))
+        e = s.add(n, 'f', 'F_' + n, (len(params), val, labs), sg)
         s.nglob = len(s.syms); s.fn = e
-        for p, lab in zip(params, labs): s.add(p, 'v', lab)
+        for (p, psg), lab in zip(params, labs): s.add(p, 'v', lab, 0, psg)
         if not lx.is_('{'): s.err('{ expected')
         s.label('F_' + n)
+        s.marker()
         s.stmt()
         s.op('SEP', 'R5')
+        if s.g:                                 # its parameters' and variables' records (never run: after SEP R5)
+            s.label('D_' + n)
+            for x in s.syms[s.nglob:]:
+                if x[1] == 'v': s.code += [(None, None, l, 0) for l in s.dbgrec(x)]
+            s.op('DB', '0')
         del s.syms[s.nglob:]; s.fn = None
 
     # ---- the runtime: only what the program uses, from LTOS/cc.lib (CC.PRG's CC.LIB: the same text)
-    PARTS = ('PUTS', 'PUTC', 'GETC', 'PRINTU', 'MUL', 'DIV', 'MOD', 'DM', 'BLINK', 'RTC', 'FILE', 'FGETS', 'EF')
-    KS = ('KS_MNTCHK', 'KS_FINDN', 'KS_DATTR', 'KS_FOPEN', 'KS_FREAD', 'KS_DATBUF', 'KS_STAMPV')
+    PARTS = ('PUTS', 'PUTC', 'GETC', 'PRINTU', 'MUL', 'DIV', 'MOD', 'DM', 'BLINK', 'RTC', 'FILE', 'FGETS', 'EF', 'INT', 'ARGS')
+    KS = ('KS_MNTCHK', 'KS_FINDN', 'KS_DATTR', 'KS_FOPEN', 'KS_FREAD', 'KS_DATBUF', 'KS_STAMPV', 'KS_ARGP',
+          'KS_RCLOSE', 'KS_LINE')
 
     def asm(s, main):
         """The .ASM, in the order a one-pass compiler (CC.PRG) can write it: HEAD; the code; the runtime's parts used
@@ -543,9 +640,12 @@ class Native:
         lib = lib_parts()
         need = set(s.used)
         if need & {'DIV', 'MOD'}: need.add('DM')
+        if 'INT' in need: need |= {'PRINTU', 'DM'}       # (_PRINTI ends in _PRINTU; _SDIV / _SMOD use _DM)
         lines = list(lib['HEAD'])
+        if s.g: lines += ["        DB      'CDBG'", '        DW      _DBGV,_BEND']
         for lab, op, arg, _ in s.code:
-            if op is None: lines.append('%s:' % lab)
+            if op is None and lab is None: lines.append(arg)
+            elif op is None: lines.append('%s:' % lab)
             else: lines.append('        %-7s %s' % (op, arg) if arg else '        %s' % op)
         for name in s.PARTS:
             if name not in need: continue
@@ -553,11 +653,17 @@ class Native:
             if name == 'FILE':                  # its calls are the kernel's own routines (it checks the kernel)
                 ks = ksyms(); lines += ['%-9s EQU     0%04XH' % (n, ks[n]) for n in s.KS]
                 s.bss += [('_FCNT', 2), ('_FPTR', 2), ('_FEOF', 1), ('_FN11', 11)]
+        if s.extfile is not None: lines += ext_lines(s.extfile, s.lx.line)
         for lab, kind, text, _ in s.data:
             parts = text.split(',')
             step = 16 if kind == 'DB' else 8
             for i in range(0, len(parts), step):
                 lines.append('%-7s %s      %s' % ((lab + ':') if i == 0 else '', kind, ','.join(parts[i:i + step])))
+        if s.g:                                 # the program's names, for DBG
+            lines.append('_DBGV:')
+            for e in s.syms:
+                if e[1] in 'vabf' and not (e[1] == 'f' and not e[2].startswith('F_')): lines += s.dbgrec(e)
+            lines.append('        DB      0')
         lines.append('_BSS:')
         for lab, n in s.bss: lines.append('%-7s DS      %d' % (lab + ':', n))
         lines += ['_BEND:', '        END']
@@ -576,8 +682,33 @@ def lib_parts():
     return parts
 
 
-def compile_text(src):
-    return Native(src).program()
+EXTDIRS = [os.path.join(HERE, '..', 'LTOS')]       # where an extern file is looked for on the Mac (then the name as given)
+
+
+def ext_lines(name, line):
+    """An extern file's lines as CC copies them: CRs left out, Tabs as spaces to the next 8th column, up to its first
+    line starting ";@"; 126 characters a line at most. A line ";@+NAME" goes on with the file NAME (found the same way)."""
+    base = name.rsplit('/', 1)[-1]
+    for d in EXTDIRS:
+        for f in (base, base.lower()):
+            p = os.path.join(d, f)
+            if os.path.exists(p): break
+        else: continue
+        break
+    else:
+        p = name
+        if not os.path.exists(p): raise Error(line, 'the extern file is not in /LIB or here')
+    out = []
+    for l in open(p, encoding='latin-1').read().replace('\r', '').split('\n'):
+        if l.startswith(';@+'): out += ext_lines(l[3:].strip(), line); break     # it goes on in that file
+        if l.startswith(';@'): break
+        out.append(l[:126].expandtabs(8))
+    if out and out[-1] == '': out.pop()
+    return out
+
+
+def compile_text(src, g=False):
+    return Native(src, g).program()
 
 
 A18 = os.path.join(HERE, '..', 'Firmware-Math', 'scratchpad', 'a18')
@@ -610,7 +741,7 @@ def main():
     a = [x for x in sys.argv[1:] if not x.startswith('-')]
     if not a: print(__doc__); return 1
     src = open(a[0], encoding='latin-1').read()
-    try: text = compile_text(src)
+    try: text = compile_text(src, '-g' in sys.argv)
     except Error as e: print('%s %s' % (a[0], e)); return 1
     base = os.path.splitext(a[0])[0]
     open(base + '.ASM', 'w').write(text)

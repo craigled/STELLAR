@@ -48,7 +48,9 @@ def main():
         def put(m):
             os.makedirs(os.path.join(m, 'BIN'), exist_ok=True)
             open(os.path.join(m, 'BIN', 'STWRITER.STL'), 'wb').write(lw3)
-            for nm, d in files.items(): open(os.path.join(m, nm), 'wb').write(d)
+            for nm, d in files.items():
+                if nm.endswith('/'): os.makedirs(os.path.join(m, nm), exist_ok=True)
+                else: open(os.path.join(m, nm), 'wb').write(d)
         img, _ = P2.mac(V.image(cf, n), put)
         P1.load_image(cf, img)
         b = V.Elf2K(cf, keys=cmd, later=later); b.rtc = P3.clock(); c = b.c
@@ -191,14 +193,15 @@ def main():
     report('STWRITER HUGE.TXT (59,000 bytes): ^N, X at part 2\'s top (56 KB move up the card), ^B, END, ^W: the Mac reads '
            'the model\'s %d bytes, fsck clean' % len(want), e)
 
-    # ---- STWRITER alone: a new document, named at ^W
-    st, t, rc, fl = session({}, b'STWRITER\r', [
-        ('press any key', b' '), ('^W asks for a name', b'Hello there\x17'), ('Save as', b'note\r'),
+    # ---- STWRITER alone: a new document, named at ^W (in a folder of its own: the test card's root holds more
+    #   than NAMESMX names, and ATTACH then asks for a name on the command line)
+    st, t, rc, fl = session({'DOCS/': b''}, b'', [
+        ('LTOS> ', b'CD /DOCS\r'), ('DOCS> ', b'STWRITER\r'), ('press any key', b' '), ('^W asks for a name', b'Hello there\x17'), ('Save as', b'note\r'),
         ('bytes to NOTE.TXT', b'\x18')])
     e = []
     if st != 'stop' or rc: e.append('the end %s, fsck %d: %r' % (st, rc, t[-300:]))
-    if fl.get('NOTE.TXT') != b'Hello there': e.append('NOTE.TXT %r (files %r)' % (fl.get('NOTE.TXT'), sorted(fl)))
-    report('STWRITER alone: "Hello there", ^W, Save as note: NOTE.TXT; fsck clean', e)
+    if fl.get('DOCS/NOTE.TXT') != b'Hello there': e.append('DOCS/NOTE.TXT %r' % fl.get('DOCS/NOTE.TXT'))
+    report('STWRITER alone (in /DOCS): "Hello there", ^W, Save as note: DOCS/NOTE.TXT; fsck clean', e)
 
     print('\nLTOS + Lite-Writer 3: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok

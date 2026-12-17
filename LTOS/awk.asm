@@ -19,6 +19,9 @@
         INCL    "ltos.inc"
         INCL    "kapi.inc"
         INCL    "out/ksyms.inc"
+AWK2C   EQU     0               ; 1: AWK2C.PRG (build.py makes its source from this): the program as C, not run
+AWKRUN  EQU     1 - AWK2C
+; >>LIB  (AWK2C.LIB - the runtime of the programs AWK2C makes - takes the lines between >>LIB and <<LIB: awk2clib.py)
 FLMAX   EQU     60
 LMAX    EQU     250
 VMAX    EQU     40              ; variables (NR NF FNR FILENAME FS OFS are 0-5)
@@ -140,6 +143,7 @@ OINDEX  EQU     38
 OTOUP   EQU     39
 OTOLOW  EQU     40
 OPUSHV  EQU     41              ; + where (2), length: a -v value (a text that may look like a number)
+; <<LIB
 
         ORG     PRGORG - 6
         DW      START, PEND - START, START
@@ -315,6 +319,47 @@ AFF:    SEP     R4              ; -f NAME: the program from that file (into PSRC
         LOAD    RD, KS_FNAME
         SEP     R4
         DW      KS_NAMEP
+        IF      AWK2C
+        LOAD    RD, KS_FNAME + 8        ; no extension: .AWK
+        LDN     RD
+        XRI     ' '
+        LBNZ    AFX1
+        LDI     'A'
+        STR     RD
+        INC     RD
+        LDI     'W'
+        STR     RD
+        INC     RD
+        LDI     'K'
+        STR     RD
+AFX1:   LOAD    RD, KS_FNAME    ; the C: NAME.C in the same folder (ONAME, OWDIR; OMODE 1)
+        LOAD    RC, ONAME
+        LDI     8
+        PLO     RB
+AFX2:   LDA     RD
+        STR     RC
+        INC     RC
+        DEC     RB
+        GLO     RB
+        LBNZ    AFX2
+        LDI     'C'
+        STR     RC
+        INC     RC
+        LDI     ' '
+        STR     RC
+        INC     RC
+        STR     RC
+        LOAD    RD, KS_WDIR
+        LOAD    RC, OWDIR
+        LDA     RD
+        STR     RC
+        INC     RC
+        LDN     RD
+        STR     RC
+        LOAD    RD, OMODE
+        LDI     1
+        STR     RD
+        ENDI
         GHI     RF              ; (the line's rest)
         STXD
         GLO     RF
@@ -525,7 +570,18 @@ AVBAD:  SEP     R4
         DW      EMSGR
         DB      '-v takes name=value',0
 ; ---- the program -> PSRC (0-ended): in single quotes, or one word
-AR5:    LOAD    RD, GOTF        ; -f gave the program: the rest are names
+        IF      AWK2C
+AR5:    LOAD    RD, GOTF        ; AWK2C NAME: the program is NAME.AWK
+        LDN     RD
+        LBNZ    AP9N
+        LDN     RF
+        LBZ     USE
+        LBR     AFF
+AR5A:
+        ELSE
+AR5:
+        ENDI
+        LOAD    RD, GOTF        ; -f gave the program: the rest are names
         LDN     RD
         LBNZ    AP9N
         LDN     RF
@@ -597,6 +653,10 @@ AP9N:   LOAD    RD, NAMES       ; the names: after it
         LDI     ORET
         SEP     R4
         DW      EMIT1
+        IF      AWK2C
+        LBR     CWRITE          ; AWK2C: the steps as C (NAME.C)
+        ENDI
+        IF      AWKRUN
 ; ---- the variables (on top of the compiler, no longer needed): all 0; FS and OFS " ", or FS = -F's
         LOAD    RD, VARS
         LOAD    RC, VMAX * 8
@@ -763,6 +823,7 @@ RECORD: LOAD    RD, NRV
         LBR     RUNS
 RC9:    SEP     R5
 
+; >>LIB
 ; GLINE: the open file's next line -> LBUF, LLEN (LF-ended, CR dropped, past LMAX cut). DF = 1: the file
 ;        has ended (LBUF, LLEN, the fields: still the last line's - END sees it). A sector at a time: KS_FREAD.
 GLINE:  LOAD    RD, LLEN        ; (the last line's length, if nothing more comes)
@@ -871,15 +932,22 @@ SETSP:  LDI     TSTR
         STR     RD
         SEP     R5
 SPACE1: DB      ' '
+; <<LIB
+        ENDI
 
 USE:    SEP     R4
         DW      K_PIN
+        IF      AWK2C
+        DB      'AWK2C [-F c] [-v x=val] NAME     (NAME.AWK -> NAME.C, then CC NAME: HELP AWK2C)',0DH,0AH,0
+        ELSE
         DB      'AWK [-F c] [-v x=val] [-o file] ',27H,'program',27H,' (or -f file) names - HELP AWK',0DH,0AH,0
+        ENDI
         SEP     R5
 OLD:    SEP     R4
         DW      K_PIN
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
         SEP     R5
+; >>LIB
 ; EMSG: "AWK: " and the text after the call.  EMSGN: and then NEAR.  EMSGR: and then RERR.
 ;       RERR: a new line, back to the prompt.
 EMSGR:  LDI     2
@@ -921,7 +989,10 @@ OGIVE:  LOAD    RD, WFIRST      ; -o's clusters taken so far: given back
 OG1:    SEP     R4
         DW      KS_FREECH
         LBR     K_MAIN
+; <<LIB
 
+        IF      AWKRUN          ; (not in AWK2C.PRG: it writes C, runs nothing)
+; >>LIB
 ; ======== running the steps ========
 ; RUNS: the steps whose start is at RD.  RUNC: the steps at R7, to their ORET. R7 = the next step, R8 = the value stack's top (VSTK up, 5 bytes each).
 RUNS:   LDA     RD
@@ -1711,9 +1782,11 @@ XMATCH: SEP     R4
         LDI     0
         SHLC                    ; D = DF
         LBR     XCR3
+        ENDI                    ; (AWK2C.PRG too)
 XMSP:   SEP     R4
         DW      EMSGR
         DB      '( ) | in a pattern come later',0
+        IF      AWKRUN
 ; RMATCH: does the text at RA (RB.0 long) contain the pattern at RC (RB.1 long)? DF = 1: yes. Uses R9, RD, RF,
 ;         RE.0 (not RE.1: the BIOS's). The pattern ends at RXEND throughout. Only * + ? go deeper (the stack).
 RMATCH: GHI     RB              ; RXEND = its end
@@ -2249,7 +2322,9 @@ IVP1:   LDA     RD
         GLO     RB
         LBNZ    IVP1
 XIV9:   SEP     R5
+        ENDI                    ; (AWK2C.PRG too)
 KONE:   DB      0, 0, 0, 1
+        IF      AWKRUN
 
 ; CLASS: a field at RF (TFLD) -> TSN if it looks like a number, else TSTR. RF kept.
 CLASS:  LDN     RF
@@ -2392,6 +2467,7 @@ TS2:    GHI     RF
         DEC     RF
         DEC     RF
 TS9:    SEP     R5
+        ENDI                    ; (AWK2C.PRG too)
 ; STRTON: the text at RA (RB.0 long) -> its leading number (blanks, a sign, digits) -> 4 bytes at RD.
 ;         Uses R9, RA, RB, RC, RF; RD kept.
 STRTON: LDI     0
@@ -2537,6 +2613,7 @@ X10A:   GLO     RC              ; (x 8)
         PHI     R9
         SEX     R2
         SEP     R5
+        IF      AWKRUN
 ; NTOS: the number at RD -> its digits in TMPH: RA = them, RB.0 = how many. Uses R9, RB, RC, RD, RF.
 NTOS:   LOAD    RF, NV          ; NV = it
         LDI     4
@@ -3909,6 +3986,8 @@ XTU6:   STR     RA
         LBR     XTU1
 XTU9:   SEP     R5
 
+; <<LIB
+        ENDI
 ; ======== -o NAME: the output file
 ; OOPEN: ONAME in OWDIR: there already - "replace it?" (ESEC/EPTR its entry, OLDCL its clusters); new - a free
 ;        entry (DSLOT). The old file stays until OCLOSE switches the entry.
@@ -3945,6 +4024,9 @@ OOPEN:  SEP     R4
         LOAD    RD, REPL
         LDI     1
         STR     RD
+        IF      AWK2C
+        LBR     OO3             ; (AWK2C: NAME.C replaced, as CC replaces NAME.ASM)
+        ENDI
         SEP     R4              ; (the question on the screen, even with the output in a file)
         DW      K_TTYON
         SEP     R4
@@ -4469,6 +4551,7 @@ SUB512: INC     RD
         INCL    "tools.inc"
         INCL    "flist.inc"
 
+; >>LIB
 ; SPECIAL: the text at RA (RB.0 long) has a pattern character AWK cannot do yet: ( ) |? DF = 1: yes.
 ;          RA, RB, RF kept.
 SPECIAL: GHI    RA
@@ -4495,6 +4578,634 @@ SPC9:   LDI     0
         SHR
         SEP     R5
 SPCH:   DB      '()|',0
+; <<LIB
+
+        IF      AWK2C
+; ======== AWK2C: the steps (STEPB to EMP) written as C - NAME.C, for CC with AWK2C.LIB (awk2clib.asm). A step is
+;   a call (awo, awv, awn, aws); a jump is "pc = n; continue;" in run()'s loop, n the place (from STEPB) of the
+;   step it goes to, each such place an "if (pc == n) {" - pass 1 marks them (LBM: a bit each), pass 2 writes.
+CWRITE: LOAD    RD, LBM         ; no place marked yet
+        LOAD    RC, STEPN / 8
+CWZ:    LDI     0
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        LBNZ    CWZ
+        SEP     R4
+        DW      OOPEN
+        SEP     R4
+        DW      CPUT
+        DB      '/* ',0
+        LOAD    RC, ONAME
+        LOAD    RF, CNAMT
+        SEP     R4
+        DW      NM2TX
+        LOAD    RA, CNAMT
+        SEP     R4
+        DW      CPSTR
+        SEP     R4
+        DW      CPUT
+        DB      ' - made by AWK2C from an awk program; CC, then ASM, make it a .PRG */',0DH,0AH,0
+        LOAD    RD, NVARS       ; the variables' names
+        LDN     RD
+        SMI     7
+        LBNF    CW2
+        SEP     R4
+        DW      CPUT
+        DB      '/* the variables:',0
+        LDI     6
+        PLO     R9
+CW1:    SEP     R4
+        DW      CPUT
+        DB      ' ',0
+        GLO     R9
+        PLO     RD
+        LDI     0
+        PHI     RD
+        SEP     R4
+        DW      CDEC
+        SEP     R4
+        DW      CPUT
+        DB      ' ',0
+        GLO     R9
+        SEP     R4
+        DW      VNAME
+        GHI     RF
+        PHI     RA
+        GLO     RF
+        PLO     RA
+        SEP     R4
+        DW      CPSTR
+        INC     R9
+        LOAD    RD, NVARS
+        LDN     RD
+        STR     R2
+        GLO     R9
+        XOR
+        LBNZ    CW1
+        SEP     R4
+        DW      CPUT
+        DB      ' */',0DH,0AH,0
+CW2:    SEP     R4
+        DW      CPUT
+        DB      'extern "AWK2C.LIB";',0DH,0AH
+        DB      'extern u16 awinit(u16, u16);',0DH,0AH
+        DB      'extern u16 awline();',0DH,0AH
+        DB      'extern u16 awo(u16);',0DH,0AH
+        DB      'extern void awv(u16, u16);',0DH,0AH
+        DB      'extern void awn(u16, u16);',0DH,0AH
+        DB      'extern void aws(u16, u16);',0DH,0AH
+        DB      'void run(u16 pc) {',0DH,0AH
+        DB      '  awo(0);',0DH,0AH
+        DB      '  while (1) {',0DH,0AH,0
+        LOAD    RA, SENT        ; pass 1: where the parts start, where the jumps go
+        LDI     3
+        PLO     R9
+CW3:    LDA     RA
+        PHI     RF
+        LDA     RA
+        PLO     RF
+        SEP     R4
+        DW      CMARK
+        DEC     R9
+        GLO     R9
+        LBNZ    CW3
+        LOAD    R7, STEPB
+CW4:    SEP     R4
+        DW      CATEND
+        LBDF    CW6
+        LDN     R7
+        SEP     R4
+        DW      OPKIND          ; -> D the kind, RB.0 the step's length
+        XRI     4
+        LBZ     CW5
+        XRI     4 XOR 5
+        LBNZ    CW5A
+CW5:    INC     R7              ; OJF OJT OJ: their place marked
+        LDA     R7
+        PHI     RF
+        LDN     R7
+        PLO     RF
+        DEC     R7
+        DEC     R7
+        SEP     R4
+        DW      CINSIDE
+        LBNF    CW5A
+        SEP     R4
+        DW      CMARK
+CW5A:   LDN     R7
+        SEP     R4
+        DW      OPKIND
+        SEP     R4
+        DW      CSKIP
+        LBR     CW4
+CW6:    LOAD    R7, STEPB       ; pass 2
+        LDI     0
+        PLO     R8              ; R8.0 = 1: a block open
+        PHI     R8              ; R8.1 = 1: the steps here are never reached
+CW7:    SEP     R4
+        DW      CATEND
+        LBDF    CW20
+        GHI     R7
+        PHI     RF
+        GLO     R7
+        PLO     RF
+        SEP     R4
+        DW      CTEST
+        LBDF    CW7A
+        GHI     R8
+        LBNZ    CW19A
+        LBR     CW9
+CW7A:   GLO     R8
+        LBZ     CW8
+        GHI     R8
+        LBNZ    CW7B
+        SEP     R4
+        DW      CPUT
+        DB      '    pc = ',0
+        SEP     R4
+        DW      CPLACE
+        SEP     R4
+        DW      CPUT
+        DB      ';',0DH,0AH,0
+CW7B:   SEP     R4
+        DW      CPUT
+        DB      '  }',0DH,0AH,0
+CW8:    LDI     0
+        PHI     R8
+        SEP     R4
+        DW      CPUT
+        DB      '  if (pc == ',0
+        SEP     R4
+        DW      CPLACE
+        SEP     R4
+        DW      CPUT
+        DB      ') {',0DH,0AH,0
+        LDI     1
+        PLO     R8
+CW9:    SEP     R4
+        DW      CPUT
+        DB      '    ',0
+        LDN     R7
+        SEP     R4
+        DW      OPKIND
+        PHI     R9              ; R9.1 = the kind
+        LBNZ    CW10
+        SEP     R4              ; 0: awo(op);
+        DW      CPUT
+        DB      'awo(',0
+        SEP     R4
+        DW      COPN
+        SEP     R4
+        DW      CPUT
+        DB      ');',0
+        LBR     CW19
+CW10:   XRI     1
+        LBNZ    CW11
+        SEP     R4              ; 1: awv(op, n);
+        DW      CPUT
+        DB      'awv(',0
+        SEP     R4
+        DW      COPN
+        SEP     R4
+        DW      CPUT
+        DB      ', ',0
+        INC     R7
+        LDN     R7
+        DEC     R7
+        PLO     RD
+        LDI     0
+        PHI     RD
+        SEP     R4
+        DW      CDEC
+        SEP     R4
+        DW      CPUT
+        DB      ');',0
+        LBR     CW19
+CW11:   XRI     1 XOR 2
+        LBNZ    CW12
+        SEP     R4              ; 2: awn(hi, lo);
+        DW      CPUT
+        DB      'awn(',0
+        INC     R7
+        LDA     R7
+        PHI     RD
+        LDN     R7
+        PLO     RD
+        SEP     R4
+        DW      CDEC
+        SEP     R4
+        DW      CPUT
+        DB      ', ',0
+        INC     R7
+        LDA     R7
+        PHI     RD
+        LDN     R7
+        PLO     RD
+        DEC     R7
+        DEC     R7
+        DEC     R7
+        DEC     R7
+        SEP     R4
+        DW      CDEC
+        SEP     R4
+        DW      CPUT
+        DB      ');',0
+        LBR     CW19
+CW12:   XRI     2 XOR 3
+        LBNZ    CW13
+        SEP     R4              ; 3: aws(op, "text");
+        DW      CPUT
+        DB      'aws(',0
+        SEP     R4
+        DW      COPN
+        SEP     R4
+        DW      CPUT
+        DB      ', ',22H,0
+        INC     R7
+        LDA     R7
+        PHI     RA
+        LDA     R7
+        PLO     RA
+        LDN     R7
+        PLO     RB
+        DEC     R7
+        DEC     R7
+        DEC     R7
+        SEP     R4
+        DW      CTEXT
+        SEP     R4
+        DW      CPUT
+        DB      22H,');',0
+        LBR     CW19
+CW13:   XRI     3 XOR 4
+        LBNZ    CW14
+        SEP     R4              ; 4: if (awo(op)) { pc = n; continue; }
+        DW      CPUT
+        DB      'if (awo(',0
+        SEP     R4
+        DW      COPN
+        SEP     R4
+        DW      CPUT
+        DB      ')) { ',0
+        SEP     R4
+        DW      CJUMP
+        SEP     R4
+        DW      CPUT
+        DB      ' }',0
+        LBR     CW19
+CW14:   XRI     4 XOR 5
+        LBNZ    CW15
+        SEP     R4              ; 5: pc = n; continue;
+        DW      CJUMP
+        LBR     CW19
+CW15:   XRI     5 XOR 6
+        LBNZ    CW16
+        SEP     R4              ; 6: return;
+        DW      CPUT
+        DB      'return;',0
+        LBR     CW19
+CW16:   SEP     R4              ; 7: awo(op); return;
+        DW      CPUT
+        DB      'awo(',0
+        SEP     R4
+        DW      COPN
+        SEP     R4
+        DW      CPUT
+        DB      '); return;',0
+CW19:   SEP     R4
+        DW      CPUT
+        DB      0DH,0AH,0
+        LDN     R7
+        SEP     R4
+        DW      OPKIND
+        SMI     5               ; OJ ORET ONEXT OEXIT: what follows is not reached (until a marked place)
+        LBNF    CW19A
+        LDI     1
+        PHI     R8
+CW19A:  LDN     R7
+        SEP     R4
+        DW      OPKIND
+        SEP     R4
+        DW      CSKIP
+        LBR     CW7
+CW20:   GLO     R8
+        LBZ     CW21
+        SEP     R4
+        DW      CPUT
+        DB      '  }',0DH,0AH,0
+CW21:   SEP     R4
+        DW      CPUT
+        DB      '  }',0DH,0AH,'}',0DH,0AH
+        DB      'void main() {',0DH,0AH
+        DB      '  if (awinit(',0
+        LOAD    RD, FSB         ; -F's character (0: none)
+        LDN     RD
+        PLO     RD
+        LDI     0
+        PHI     RD
+        SEP     R4
+        DW      CDEC
+        SEP     R4
+        DW      CPUT
+        DB      ', ',0
+        LOAD    RD, HASMAIN     ; files to read: with main rules or END
+        LDA     RD
+        STR     R2
+        LDN     RD
+        OR
+        LBZ     CW22
+        LDI     1
+CW22:   PLO     RD
+        LDI     0
+        PHI     RD
+        SEP     R4
+        DW      CDEC
+        SEP     R4
+        DW      CPUT
+        DB      ')) {',0DH,0AH,'    run(',0
+        LOAD    R7, SENT
+        LDI     3
+        PLO     R9
+CW23:   LDA     R7
+        PHI     RF
+        LDA     R7
+        PLO     RF
+        SEP     R4
+        DW      CPLACF
+        DEC     R9
+        GLO     R9
+        XRI     2
+        LBNZ    CW24
+        SEP     R4
+        DW      CPUT
+        DB      ');',0DH,0AH,'    while (awline()) { run(',0
+        LBR     CW23
+CW24:   XRI     2 XOR 1
+        LBNZ    CW25
+        SEP     R4
+        DW      CPUT
+        DB      '); }',0DH,0AH,'    run(',0
+        LBR     CW23
+CW25:   SEP     R4
+        DW      CPUT
+        DB      ');',0DH,0AH,'  }',0DH,0AH,'}',0DH,0AH,0
+        LBR     OCLOSE
+; CATEND: DF = 1 if R7 has reached EMP (the steps' end)
+CATEND: LOAD    RD, EMP
+        GHI     R7
+        STR     R2
+        LDA     RD
+        SM
+        LBNZ    CAE1
+        GLO     R7
+        STR     R2
+        LDN     RD
+        SM
+        LBNZ    CAE1
+        LDI     1
+        SHR
+        SEP     R5
+CAE1:   LDI     0
+        SHR
+        SEP     R5
+; OPKIND: the step D -> D its kind (0 nothing after it, 1 a byte, 2 OPUSHN, 3 OPUSHS/OPUSHV, 4 OJF/OJT, 5 OJ,
+;         6 ORET, 7 ONEXT/OEXIT); RB.0 its length.  CSKIP: R7 past the step (RB.0)
+OPKIND: ADI     LOW(OPKT)
+        PLO     RD
+        LDI     HIGH(OPKT)
+        ADCI    0
+        PHI     RD
+        LDN     RD
+        ADI     LOW(OPLT)
+        PLO     RB
+        LDI     HIGH(OPLT)
+        ADCI    0
+        PHI     RB
+        LDN     RB
+        PLO     RB
+        LDN     RD
+        SEP     R5
+CSKIP:  GLO     RB
+        STR     R2
+        GLO     R7
+        ADD
+        PLO     R7
+        GHI     R7
+        ADCI    0
+        PHI     R7
+        SEP     R5
+OPKT:   DB      6,2,3,1,1,0,0,0,0,0,0,0,0,0,0,0
+        DB      0,0,0,0,0,0,0,4,4,5,1,0,1,1,1,1
+        DB      0,0,7,7,1,1,0,0,0,3
+OPLT:   DB      1,2,5,4,3,3,1,1
+; CINSIDE: RF inside the steps (STEPB to EMP)? DF = 1: yes
+CINSIDE: GLO    RF
+        SMI     LOW(STEPB)
+        GHI     RF
+        SMBI    HIGH(STEPB)
+        LBNF    CAE1            ; below STEPB
+        LOAD    RD, EMP + 1     ; RF - EMP (LDI, LDN and STR leave DF)
+        LDN     RD
+        STR     R2
+        GLO     RF
+        SM
+        LOAD    RD, EMP
+        LDN     RD
+        STR     R2
+        GHI     RF
+        SMB
+        LBDF    CAE1            ; EMP or past it
+        LDI     1
+        SHR
+        SEP     R5
+; CMARK: the step at RF (an address in STEPB) - its place marked.  CTEST: is it? DF = 1: yes.
+CMARK:  SEP     R4
+        DW      CBIT
+        LDN     RD
+        STR     R2
+        GLO     RC
+        OR
+        STR     RD
+        SEP     R5
+CTEST:  SEP     R4
+        DW      CBIT
+        LDN     RD
+        STR     R2
+        GLO     RC
+        AND
+        LBZ     CAE1
+        LDI     1
+        SHR
+        SEP     R5
+CBIT:   GLO     RF              ; RF - STEPB: RD = LBM + it / 8, RC.0 = the bit (1 << (it mod 8))
+        SMI     LOW(STEPB)
+        PLO     RD
+        GHI     RF
+        SMBI    HIGH(STEPB)
+        PHI     RD
+        GLO     RD
+        ANI     7
+        PLO     RB
+        LDI     1
+        PLO     RC
+CB1:    GLO     RB
+        LBZ     CB2
+        GLO     RC
+        SHL
+        PLO     RC
+        DEC     RB
+        LBR     CB1
+CB2:    LDI     3
+        PLO     RB
+CB3:    GHI     RD
+        SHR
+        PHI     RD
+        GLO     RD
+        SHRC
+        PLO     RD
+        DEC     RB
+        GLO     RB
+        LBNZ    CB3
+        GLO     RD
+        ADI     LOW(LBM)
+        PLO     RD
+        GHI     RD
+        ADCI    HIGH(LBM)
+        PHI     RD
+        SEP     R5
+; CPLACE: R7's place (from STEPB) in decimal.  CPLACF: RF's.  CJUMP: "pc = n; continue;" - n the place given
+;         after the step at R7
+CPLACE: GHI     R7
+        PHI     RF
+        GLO     R7
+        PLO     RF
+CPLACF: GLO     RF
+        SMI     LOW(STEPB)
+        PLO     RD
+        GHI     RF
+        SMBI    HIGH(STEPB)
+        PHI     RD
+        LBR     CDEC
+CJUMP:  SEP     R4
+        DW      CPUT
+        DB      'pc = ',0
+        INC     R7
+        LDA     R7
+        PHI     RF
+        LDN     R7
+        PLO     RF
+        DEC     R7
+        DEC     R7
+        SEP     R4
+        DW      CPLACF
+        SEP     R4
+        DW      CPUT
+        DB      '; continue;',0
+        SEP     R5
+; COPN: the step at R7 (its number) in decimal
+COPN:   LDN     R7
+        PLO     RD
+        LDI     0
+        PHI     RD
+; CDEC: RD in decimal (no 0s first)
+CDEC:   LDI     0
+        PLO     RB              ; RB.0 = 1: a digit out already
+        LOAD    RC, CTENS
+CD1:    LDA     RC
+        PHI     RA
+        LDA     RC
+        PLO     RA              ; RA = 10000, 1000 .. 1
+        LDI     '0'
+        PHI     RB
+CD2:    GLO     RD              ; RD - RA while it goes
+        STR     R2
+        GLO     RA
+        SD
+        PLO     RF
+        GHI     RD
+        STR     R2
+        GHI     RA
+        SDB
+        LBNF    CD3
+        PHI     RD
+        GLO     RF
+        PLO     RD
+        GHI     RB
+        ADI     1
+        PHI     RB
+        LBR     CD2
+CD3:    GHI     RB
+        XRI     '0'
+        LBNZ    CD4
+        GLO     RB
+        LBNZ    CD4
+        GLO     RA
+        XRI     1
+        LBNZ    CD5             ; (a 0 first: not written, unless it is the last digit)
+CD4:    GHI     RB
+        SEP     R4
+        DW      OUTC
+        LDI     1
+        PLO     RB
+CD5:    GLO     RA
+        XRI     1
+        LBNZ    CD1
+        SEP     R5
+CTENS:  DW      10000, 1000, 100, 10, 1
+; CPUT: the text after the call into NAME.C.  CPSTR: the 0-ended text at RA.
+CPUT:   LDA     R6
+        LBZ     CP9
+        SEP     R4
+        DW      OUTC
+        LBR     CPUT
+CP9:    SEP     R5
+CPSTR:  LDA     RA
+        LBZ     CP9
+        SEP     R4
+        DW      OUTC
+        LBR     CPSTR
+; CTEXT: the text at RA (RB.0 long) inside C's quotes: \" \\ \n \r \t \b \e; any other byte below 32 (or a text
+;        over 254) C cannot hold - said
+CTEXT:  GLO     RB
+        XRI     255
+        LBZ     CTBAD
+CT1:    GLO     RB
+        LBZ     CP9
+        DEC     RB
+        LDA     RA
+        PLO     RC
+        LOAD    RD, CTESC       ; an escape?
+CT2:    LDA     RD
+        LBZ     CT4
+        STR     R2
+        GLO     RC
+        XOR
+        LBZ     CT3
+        INC     RD
+        LBR     CT2
+CT3:    LDI     5CH
+        SEP     R4
+        DW      OUTC
+        LDN     RD
+        SEP     R4
+        DW      OUTC
+        LBR     CT1
+CT4:    GLO     RC
+        SMI     ' '
+        LBNF    CTBAD
+        GLO     RC
+        SEP     R4
+        DW      OUTC
+        LBR     CT1
+CTBAD:  SEP     R4
+        DW      EMSGR
+        DB      'a text C cannot hold (a control character, or over 254)',0
+CTESC:  DB      22H,22H,5CH,5CH,0AH,'n',0DH,'r',09H,'t',08H,'b',1BH,'e',0
+CNAMT:  DS      14
+LBM:    DS      STEPN / 8
+        ENDI
 
 ; ======== compiling (CBEG to PEND: only until the program is compiled - the buffers for running it
 ;          (LBUF, FLDS, VSTK, VHEAP, FLBUF) are on top of it from then on) ========
@@ -6574,6 +7285,7 @@ NORP:   SEP     R4
         DB      'a ) is missing',0
 PEND:
 ; ---- the variables (from ZBEG to ZEND: set to 0 at the start)
+; >>LIB
 ZBEG:
 LINES:  DS      1
 FSB:    DS      1
@@ -6665,6 +7377,7 @@ REM4:   DS      4
 SGN:    DS      2
 DCNT:   DS      1
 ZEND:
+; <<LIB
 CONB:   DS      CONN + 1
 CONE    EQU     CONB + CONN
 CEND:

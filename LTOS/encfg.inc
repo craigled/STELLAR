@@ -6,6 +6,8 @@
 ;     TAB=4                  Tab: spaces to the next column that is a multiple of 1, 2, 4 (as before) or 8
 ;     INDENT=1               Enter: the new line starts with as many spaces as the one before
 ;     LINES=CRLF             written with CR LF line ends (LINES=LF, or none: LF, as before)
+;     CMODE=0                (NANO) no C mode: a .C, .SC, .ASM or .H file is edited as any other (encmode.inc)
+;   NANO +n name: CFGRD's end puts ^_ n Enter in the key ring, so NANO opens the file at line n.
 ;   CFGRD reads it and puts the settings into NANO's code (TAB=: HTAB's two numbers; INDENT=1: LBR AIND at
 ;   HENTER; LINES=CRLF: CLEN for GLEN in WB and XSAVE, FPUTC for FPUT in WB). ASKNM offers LAST=; CFGWR writes
 ;   the new LAST= (the other lines kept) once the name is good. /CFG is a folder the installer makes; no folder,
@@ -23,6 +25,7 @@ CFGB    EQU     5B00H           ; the file CFGWR writes (LAST=, the folder's pat
 CFG11   EQU     5F80H           ; NANO    CFG
 CFGW    EQU     5F90H           ; WDIR, kept
 CFGR    EQU     5F92H           ; RF, kept
+CMOFF   EQU     5F94H           ; (NANO) 1: CMODE=0 read
 RESEND:                         ; NANO.PRG's code that stays ends here; the rest is for the start alone (ATTACH.PRG,
                                 ;  at $4D00, and then the text are put over it)
 ; CFGKP: WDIR -> CFGW.  CFGEND: WDIR back from CFGW.
@@ -46,6 +49,8 @@ CFGNM:  DB      '/CFG/LTWRITER.CFG',0
 WIDK:   DB      'WIDTH=',0
         ELSE
 CFGNM:  DB      '/CFG/NANO.CFG',0
+CMK:    DB      'CMODE=0',0
+CMEXT:  DB      'C  ','SC ','ASM','H  ',0
         ENDI
 
 ; CFGRD: the file -> CFGP; its settings into the code; CFGLP = LAST='s path. RF and WDIR kept.
@@ -99,6 +104,11 @@ CFGRD:
         STR     RD
         LOAD    RD, CFGLP
         STR     RD
+        IF      LTW = 0
+        LOAD    RD, CMOFF       ; (LOAD leaves its low byte in D)
+        LDI     0
+        STR     RD
+        ENDI
         LOAD    RD, CFGR
         GHI     RF
         STR     RD
@@ -186,6 +196,11 @@ CR1:    LDN     R8
         SEP     R4
         DW      KEYM
         LBNF    CRA
+        ELSE
+        LOAD    RC, CMK
+        SEP     R4
+        DW      KEYM
+        LBNF    CRM
         ENDI
 CRN:    LDA     R8              ; the next line
         LBZ     CR8Z
@@ -256,6 +271,12 @@ CRW2:   GLO     RB
         STR     RD
         LBR     CRN
         ENDI
+        IF      LTW = 0
+CRM:    LOAD    RD, CMOFF       ; CMODE=0
+        LDI     1
+        STR     RD
+        LBR     CRN
+        ENDI
 CRI:    LOAD    RD, HENTER      ; INDENT=1: LBR AIND
         LDI     0C0H
         STR     RD
@@ -290,7 +311,61 @@ CR9:    SEP     R4
         PHI     RF
         LDN     RD
         PLO     RF
-        SEP     R5
+        IF      LTW = 0         ; NANO +n name: ^_ n Enter in the key ring (a name must follow; RA scans, as
+        SEP     R4              ;  PUSHK uses RF.1)
+        DW      K_SKIPSP
+        LDN     RF
+        XRI     '+'
+        LBNZ    CRP9
+        GHI     RF
+        PHI     RA
+        GLO     RF
+        PLO     RA
+        INC     RA
+CRP1:   LDN     RA              ; past the digits and the spaces after them
+        SMI     '0'
+        BNF     CRP2
+        SMI     10
+        BDF     CRP2
+        INC     RA
+        BR      CRP1
+CRP2:   LDN     RA
+        XRI     ' '
+        BNZ     CRP3
+        INC     RA
+        BR      CRP2
+CRP3:   LDN     RA              ; no name after it: +n left as it is
+        LBZ     CRP9
+        GHI     RA              ; RC = the name; RA back to the digits
+        PHI     RC
+        GLO     RA
+        PLO     RC
+        GHI     RF
+        PHI     RA
+        GLO     RF
+        PLO     RA
+        INC     RA
+        LDI     1FH
+        SEP     R4
+        DW      PUSHK
+CRP4:   LDN     RA
+        SMI     '0'
+        BNF     CRP5
+        SMI     10
+        BDF     CRP5
+        LDA     RA
+        SEP     R4
+        DW      PUSHK
+        BR      CRP4
+CRP5:   LDI     0DH
+        SEP     R4
+        DW      PUSHK
+        GHI     RC              ; RF = the name
+        PHI     RF
+        GLO     RC
+        PLO     RF
+        ENDI
+CRP9:   SEP     R5
 ; KEYM: the line at R8 starts with the text at RC (0-ended)? DF = 0: yes, R8 past it; DF = 1: no, R8 kept
 KEYM:   GHI     R8
         PHI     RD
@@ -377,7 +452,12 @@ KN1:    LDA     RC
 ; CFGWR: /CFG/NANO.CFG = LAST= the file's path (the folder's path first for a name not from the root), a LF,
 ;   then the file's other lines as they were - written only when the path is not LAST='s already. No /CFG:
 ;   nothing; a write that fails: nothing said. WDIR kept (WHERE moves it).
-CFGWR:  SEP     R4
+CFGWR:
+        IF      LTW = 0
+        SEP     R4              ; C mode, for this file?
+        DW      CMSET
+        ENDI
+        SEP     R4
         DW      CFGKP
         LOAD    RF, CFGB        ; LAST=
         LOAD    RD, LASTK
@@ -499,4 +579,47 @@ CWW:    LOAD    RD, CFGR        ; the end, kept
 CW9:    LBR     CFGEND
         IF      LTW
         INCL    "ltwscan.inc"
+        ENDI
+
+        IF      LTW = 0
+; CMSET: C mode for a .C, .SC, .ASM or .H file (unless CMODE=0): LBR CIND at HENTER, CINS in HCHAR (encmode.inc)
+CMSET:  LOAD    RD, CMOFF
+        LDN     RD
+        LBNZ    CMS9
+        LOAD    RF, CMEXT
+CMS1:   LDN     RF
+        LBZ     CMS9            ; none of them
+        LOAD    RD, NOTE + V_DOCNM + 8
+        LDI     3
+        PLO     RC
+        LDI     0
+        PLO     RB
+CMS2:   LDA     RF
+        STR     R2
+        LDA     RD
+        XOR
+        BZ      CMS3
+        LDI     1
+        PLO     RB
+CMS3:   DEC     RC
+        GLO     RC
+        BNZ     CMS2
+        GLO     RB
+        BNZ     CMS1
+        LOAD    RD, HENTER
+        LDI     0C0H
+        STR     RD
+        INC     RD
+        LDI     HIGH(CIND)
+        STR     RD
+        INC     RD
+        LDI     LOW(CIND)
+        STR     RD
+        LOAD    RD, HCHAR + 1
+        LDI     HIGH(CINS)
+        STR     RD
+        INC     RD
+        LDI     LOW(CINS)
+        STR     RD
+CMS9:   SEP     R5
         ENDI
