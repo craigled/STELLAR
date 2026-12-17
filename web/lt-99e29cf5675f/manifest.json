@@ -52,15 +52,15 @@
   },
   {
    "path": "/HELP.TXT",
-   "size": 5542,
-   "sha": "b91f7c34c04709d2e461128fafc648f835b4447373c8c8c4bdbec3a0eb891965",
+   "size": 5743,
+   "sha": "7ed46d845625965de4f44e203b3fb0ba5d5b0f77bae20b76080503adf2d03340",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/b91f7c34c04709d2e461128f.gz",
-   "since": "2026-12-16 08:22"
+   "obj": "o/7ed46d845625965de4f44e20.gz",
+   "since": "2026-12-17 19:47"
   },
   {
    "path": "/ABOUT.TXT",
@@ -664,27 +664,27 @@
   },
   {
    "path": "/BIN/OFFICE/NANO.PRG",
-   "size": 8214,
-   "sha": "e2b5e4cd72e6c06575a8e53ab9d417b82c1639e3f4f8ad918993a6bf6ba49401",
+   "size": 8426,
+   "sha": "6e9372e39b320a7ef16d78b1531b34c835f3e782886edb651b9ee09aa96682dc",
    "kind": "system",
    "group": "Office",
    "what": "A small full-screen editor (in 1802 code)",
    "minmb": 0,
    "protect": false,
-   "obj": "o/e2b5e4cd72e6c06575a8e53a.gz",
-   "since": "2026-12-11 08:27"
+   "obj": "o/6e9372e39b320a7ef16d78b1.gz",
+   "since": "2026-12-17 19:47"
   },
   {
    "path": "/LIB/NANO.OVL",
-   "size": 2545,
-   "sha": "60ae7d0e5a1c052a35d3698d5a1e8c5a10246a98468da16c25d074474c0bf7fa",
+   "size": 2801,
+   "sha": "6d60678786cff9e90c2de12b56bb2cdddfdd947847e269800cc4434083880dc5",
    "kind": "system",
    "group": "Libraries",
    "what": "A small full-screen editor (in 1802 code)",
    "minmb": 0,
    "protect": false,
-   "obj": "o/60ae7d0e5a1c052a35d3698d.gz",
-   "since": "2026-12-11 08:27"
+   "obj": "o/6d60678786cff9e90c2de12b.gz",
+   "since": "2026-12-17 19:47"
   },
   {
    "path": "/BIN/GETSTR.PRG",
@@ -1060,14 +1060,50 @@
   },
   {
    "path": "/BIN/MAKE.PRG",
-   "size": 5079,
-   "sha": "f85b3293585d2d537c4b6b5e7e9a6c1c459dcc2d2524f8c9ae20cbba1e9ec9d9",
+   "size": 5259,
+   "sha": "2d4247d4c0fcc1922ca6da6ee9721e60738fc4703be32514a76aab94c3cb7005",
    "kind": "system",
    "group": "Programs",
    "what": "Remake the files that are out of date (by a MAKEFILE)",
    "minmb": 0,
    "protect": false,
-   "obj": "o/f85b3293585d2d537c4b6b5e.gz",
+   "obj": "o/2d4247d4c0fcc1922ca6da6e.gz",
+   "since": "2026-12-17 19:47"
+  },
+  {
+   "path": "/BIN/IDE.PRG",
+   "size": 7186,
+   "sha": "8a25bcfa7c4c4021db81ff95e1a3d856e52f1b1ebd76ff972d9669a171d532ea",
+   "kind": "system",
+   "group": "Programs",
+   "what": "A screen for coding: edit, build, go to the mistake, run, debug",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/8a25bcfa7c4c4021db81ff95.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/BIN/CFMT.PRG",
+   "size": 1328,
+   "sha": "bdd0581de4e79521aec3a7d3429ec53bf60726d750995b2b1d7d4b6ac5d6720c",
+   "kind": "system",
+   "group": "Programs",
+   "what": "Lay out a .C or .SC file: indents by its { }",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/bdd0581de4e79521aec3a7d3.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/BIN/DBG.PRG",
+   "size": 4620,
+   "sha": "b1595ebf059ecbc455c3a66ad25c08d1af2a6d0fc28f4880266685caf44f7438",
+   "kind": "system",
+   "group": "Programs",
+   "what": "The debugger: stop a program, step it, look at it",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/b1595ebf059ecbc455c3a66a.gz",
    "since": "1980-01-01 00:00"
   },
   {
@@ -1096,27 +1132,27 @@
   },
   {
    "path": "/BIN/CC.PRG",
-   "size": 11838,
-   "sha": "23b8b0db620382068e780a76df5e78571258390606adbeeb5ec61b25372020fc",
+   "size": 12392,
+   "sha": "58c8080c6713ddbbad5940f90fae2e941c4332a972eafbeb50012e644a46c75a",
    "kind": "system",
    "group": "Programs",
    "what": "A tiny C, compiled to 1802 code: NAME.C -> NAME.ASM, then ASM",
    "minmb": 0,
    "protect": false,
-   "obj": "o/23b8b0db620382068e780a76.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/58c8080c6713ddbbad5940f9.gz",
+   "since": "2026-12-17 19:47"
   },
   {
    "path": "/LIB/CC.LIB",
-   "size": 12656,
-   "sha": "0bec059fab9e88ccd05a33c46bbf83bd9af64251e1a23de4b1b52b3d3c8c2f5e",
+   "size": 13104,
+   "sha": "92ddac1ed1dc35eda49857990953844357f5b2e972e37a8b443d1dd7e39a5c1a",
    "kind": "system",
    "group": "Libraries",
    "what": "A tiny C, compiled to 1802 code: NAME.C -> NAME.ASM, then ASM",
    "minmb": 0,
    "protect": false,
-   "obj": "o/0bec059fab9e88ccd05a33c4.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/92ddac1ed1dc35eda4985799.gz",
+   "since": "2026-12-17 19:47"
   },
   {
    "path": "/BIN/AWK2C.PRG",
@@ -1588,39 +1624,39 @@
   },
   {
    "path": "/HELP4.HLP",
-   "size": 13195,
-   "sha": "f9e699e46ac00e8d54b6ba05d3eab2182f2839ab6b4b9fbfb67408610a1a1130",
+   "size": 12705,
+   "sha": "9d22c47d4f6b0fce40bde3a976ba3de41076b19e01c57cabf0c98924baac2ac5",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/f9e699e46ac00e8d54b6ba05.gz",
-   "since": "2026-12-16 08:22"
+   "obj": "o/9d22c47d4f6b0fce40bde3a9.gz",
+   "since": "2026-12-17 19:47"
   },
   {
    "path": "/HELP5.HLP",
-   "size": 12836,
-   "sha": "3e52b2fcdb1a6f88fca63ff51d1cbfb2d8d123d2e978f75cf8b068cf1bde5513",
+   "size": 13050,
+   "sha": "cf77a3f89afbcbc26a6cb616f34ff36efab749fb22bc7a9928d10ebcbdf3df84",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/3e52b2fcdb1a6f88fca63ff5.gz",
-   "since": "2026-12-16 08:22"
+   "obj": "o/cf77a3f89afbcbc26a6cb616.gz",
+   "since": "2026-12-17 19:47"
   },
   {
    "path": "/HELP6.HLP",
-   "size": 1467,
-   "sha": "1a36767d64ea0d3091a2ba2d267ffd490499a9e046ea092f2ca4d272acf081c5",
+   "size": 5671,
+   "sha": "fb67b6f4fd57e9bb774582c0b558151808e9a4bbf19a2585c5b446b4837bb8fd",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/1a36767d64ea0d3091a2ba2d.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/fb67b6f4fd57e9bb774582c0.gz",
+   "since": "2026-12-17 19:47"
   },
   {
    "path": "/MUSIC/BIRTHDAY.MUS",
@@ -1800,6 +1836,18 @@
    "minmb": 0,
    "protect": false,
    "obj": "o/4211c599037192101a3faa77.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/SRC/MENU.C",
+   "size": 1267,
+   "sha": "1f63b1a9c524d47de8b0dc38fb68cc32ba3577a2f1aed479eab830dcc308b3c7",
+   "kind": "system",
+   "group": "Examples",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/1f63b1a9c524d47de8b0dc38.gz",
    "since": "1980-01-01 00:00"
   },
   {
@@ -2044,15 +2092,15 @@
   },
   {
    "path": "/MAN/CC.MAN",
-   "size": 6958,
-   "sha": "3f984d6f41472ea985e174a7fbbe9ddc5498ab8cda5b24b40a96cd0db65a38ec",
+   "size": 7980,
+   "sha": "beb245d0299b48fc21dc21fed29791f09a62b500bcc91226e03e854bb9092142",
    "kind": "system",
    "group": "Manuals",
    "what": "A tiny C, compiled to 1802 code: NAME.C -> NAME.ASM, then ASM",
    "minmb": 0,
    "protect": true,
-   "obj": "o/3f984d6f41472ea985e174a7.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/beb245d0299b48fc21dc21fe.gz",
+   "since": "2026-12-17 19:47"
   },
   {
    "path": "/MAN/CONTACTS.MAN",
@@ -2089,6 +2137,18 @@
    "protect": true,
    "obj": "o/830c97f01495cdb8477e37f9.gz",
    "since": "2026-12-11 22:29"
+  },
+  {
+   "path": "/MAN/IDE.MAN",
+   "size": 9585,
+   "sha": "4b32319a21914cb9672e3a8b1dd4217af71db3314be3c9fae852dc84e2dcef27",
+   "kind": "system",
+   "group": "Manuals",
+   "what": "A screen for coding: edit, build, go to the mistake, run, debug",
+   "minmb": 0,
+   "protect": true,
+   "obj": "o/4b32319a21914cb9672e3a8b.gz",
+   "since": "1980-01-01 00:00"
   },
   {
    "path": "/MAN/LTCALC.MAN",
@@ -2152,15 +2212,15 @@
   },
   {
    "path": "/MAN/NANO.MAN",
-   "size": 6806,
-   "sha": "ff5b3652afa8fd67b46061e37808e803302af0d6bd0b6dd34a502ebca5dd8fa5",
+   "size": 7437,
+   "sha": "a8d5e8d138fd41ca3022c35a3595818bf7f1dfda31dfb9b93a928d6d82c36a98",
    "kind": "system",
    "group": "Manuals",
    "what": "A small full-screen editor (in 1802 code)",
    "minmb": 0,
    "protect": true,
-   "obj": "o/ff5b3652afa8fd67b46061e3.gz",
-   "since": "2026-12-11 08:27"
+   "obj": "o/a8d5e8d138fd41ca3022c35a.gz",
+   "since": "2026-12-17 19:47"
   },
   {
    "path": "/MAN/RCBASIC.MAN",
@@ -3107,7 +3167,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-16 08:22",
+ "made": "2026-12-17 19:47",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",
