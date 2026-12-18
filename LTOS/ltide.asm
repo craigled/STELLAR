@@ -7,6 +7,8 @@
 ;     ^R        run it (IDE.CFG RUN=, else         CC + ASM (.C), SC (.SC), ASM (.ASM)
 ;               by the file: NAME, RCBASIC)  ^J  go to the build's mistake (NANO +line file)
 ;     ^O        the build's whole output     ^A  a new file (its name asked; NANO makes it)
+;     ^S        the order: by name / newest first (kept in /_IDE.DAT); a MAKEFILE is always first
+;     PgUp PgDn Home End  move a page, or to the first / last file; rows 2 and 21 say how many more
 ;     Up Down ^P ^N  choose a file           ^L  draw again      ^X Esc  quit
 ;     ^G        a folder: the ones here (and / ..); Enter: CD there, IDE -r (^X leaves you there)
 ;   A .ASM with a .C of the same name (CC's output) is not listed.
@@ -23,7 +25,7 @@
 ;   IDE started by its own script (-r) empties K_SHHOOK before the next job, as LC does: that script is at its
 ;   end, so the next one starts afresh instead of inside it.
 ;
-; Memory: the code from $3000; the files $6000 (48 x 16); the script $6400; the state $6500 (/_IDE.DAT);
+; Memory: the code from $3000; the files $6000 (48 x 16), their dates $6300 (48 x 4); the script $6400; the state $6500 (/_IDE.DAT);
 ;   IDE.CFG $6600; a line of /_IDE.OUT $6700; the key ring $7A00; the variables $7B00.
         CPU     1802
         INCL    "ltos.inc"
@@ -33,6 +35,7 @@
 FT      EQU     6000H           ; the files: [name (11), size (2), its kind (1), 2 spare] each
 FTSZ    EQU     16
 FTMAX   EQU     48
+FD      EQU     6300H           ; each file's date and time: DDATE DTIME (big-endian, 4), as FT's order
 SB      EQU     6400H           ; the script being written
 ST      EQU     6500H           ; the state (/_IDE.DAT, 128 bytes):
 S_MAG   EQU     ST              ;  'I','D'
@@ -46,7 +49,8 @@ S_CNM   EQU     ST + 117        ;  the chosen file's name (11): found again by i
 S_T0    EQU     ST + 128        ;  the build's start: its second, minute, hour (3)
 S_TV    EQU     ST + 131        ;  1: S_T0 holds a build's start; 2: S_BTM holds the last build's seconds
 S_BTM   EQU     ST + 132        ;  (2) the seconds the last build took (it worked)
-STSZ    EQU     136
+S_ORD   EQU     ST + 136        ;  the order: 0 by name, 1 newest first (the last byte: ^G and IDE keep it)
+STSZ    EQU     137
 CFGB    EQU     6600H           ; IDE.CFG (255 bytes at most)
 LB      EQU     6700H           ; a line of /_IDE.OUT (127 + 0)
 LBMAX   EQU     127
@@ -88,6 +92,8 @@ DBGF    EQU     7B14H           ;  1: ^D's build (CC -g, then IDE -r -b $? -d n)
 DFL     EQU     7B15H           ;  1: -d [n] - DBG next, if the build worked
 DLN     EQU     7B16H           ;  ^D's line, as text (5 + 0); "" main()
 GMODE   EQU     7B1CH           ;  1: the chooser lists folders (^G), 0: functions (^T)
+NMORE   EQU     7B1DH           ;  1: the folder has more files than FT holds
+ORDCH   EQU     7B1EH           ;  1: ^S changed the order (saved at ^X)
 LNT     EQU     7BE8H           ;  ^T: the line's number as 5 digits, a 0 (6)
 BLDF    EQU     7B11H           ;  1: the job is a build
 N11     EQU     7B20H           ;  an 11-byte name
@@ -220,11 +226,20 @@ AR5B:   LDI     0
         STR     RD
         LBR     AR1
 ; ---- back from a job: the state as it was; the build's output read
-AR9:    LOAD    RD, RES
-        LDN     RD
-        LBZ     AR9B
-        SEP     R4
+AR9:    SEP     R4              ; the state kept (IDE alone: only its order - the last byte)
         DW      LDSTATE
+        LOAD    RD, RES
+        LDN     RD
+        LBNZ    AR9B
+        LOAD    RD, ST
+        LDI     STSZ - 1
+        PLO     RC
+AR9Z:   LDI     0
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        LBNZ    AR9Z
 AR9B:   LOAD    RD, BFL
         LDN     RD
         LBZ     AR9C
@@ -265,33 +280,8 @@ AR9M:   LDA     RD
         DEC     RB
         GLO     RB
         LBNZ    AR9M
-AR9L:   LDI     0
-        PLO     R8
-AR9E:   GLO     R8
-        STR     R2
-        LOAD    RD, NF
-        LDN     RD
-        SD
-        LBDF    AR9F
-        SEP     R4
-        DW      FTENT
-        LOAD    RC, N11
-        LDI     11
-        PLO     RB
-AR9G:   LDA     RD
-        STR     R2
-        LDA     RC
-        XOR
-        LBNZ    AR9H
-        DEC     RB
-        GLO     RB
-        LBNZ    AR9G
-        LOAD    RD, S_CUR
-        GLO     R8
-        STR     RD
-        LBR     AR9F
-AR9H:   INC     R8
-        LBR     AR9E
+AR9L:   SEP     R4
+        DW      FINDN
 AR9F:   LOAD    RD, S_CUR       ; the file chosen: still in the list; the top: it on the screen
         LDN     RD
         STR     R2
@@ -377,16 +367,131 @@ LP0:    GLO     RC
         XRI     07H             ; ^G
         LBZ     GFOLD
         GLO     RC
+        XRI     13H             ; ^S
+        LBZ     SORTK
+        GLO     RC
+        XRI     KPGDN
+        LBZ     KYPGD
+        GLO     RC
+        XRI     KPGUP
+        LBZ     KYPGU
+        GLO     RC
+        XRI     KHOME
+        LBZ     KYHOM
+        GLO     RC
+        XRI     KEND
+        LBZ     KYEND
+        GLO     RC
         XRI     18H             ; ^X
         LBZ     QUIT
         GLO     RC
         XRI     1BH             ; Esc
         LBZ     QUIT
         LBR     LOOP
-QUIT:   SEP     R4
+QUIT:   LOAD    RD, ORDCH       ; ^S used: the order kept for next time
+        LDN     RD
+        LBZ     QU1
+        SEP     R4
+        DW      SAVEST
+QU1:    SEP     R4
         DW      TPIN
         DB      1BH,'[0m',1BH,'[2J',1BH,'[H',1BH,'[?25h',0
         SEP     R5
+; SAVEST: the state -> /_IDE.DAT (DF = 1: not saved)
+SAVEST: LOAD    RD, S_MAG
+        LDI     'I'
+        STR     RD
+        INC     RD
+        LDI     'D'
+        STR     RD
+        LOAD    RF, SDATN
+        LOAD    RA, ST
+        LOAD    RC, STSZ
+        LBR     SAVEH
+; ---- ^S: the other order (by name / newest first); the file chosen stays chosen
+SORTK:  LDI     0
+        PLO     R9              ; R9.0 = 1: a file was chosen (its name in N11)
+        SEP     R4
+        DW      CURF
+        LBDF    SK1
+        SEP     R4
+        DW      FTENT
+        LOAD    RC, N11
+        LDI     11
+        PLO     RB
+SK0:    LDA     RD
+        STR     RC
+        INC     RC
+        DEC     RB
+        GLO     RB
+        LBNZ    SK0
+        LDI     1
+        PLO     R9
+SK1:    LOAD    RD, S_ORD
+        LDN     RD
+        XRI     1
+        STR     RD
+        LOAD    RD, ORDCH
+        LDI     1
+        STR     RD
+        SEP     R4
+        DW      SORTF
+        LOAD    RD, S_CUR
+        LDI     0
+        STR     RD
+        LOAD    RD, S_TOP       ; (LOAD leaves its low byte in D)
+        LDI     0
+        STR     RD
+        GLO     R9
+        LBZ     SK2
+        SEP     R4
+        DW      FINDN
+SK2:    SEP     R4
+        DW      TOPFIX
+        LBR     DRAW
+; ---- PgDn PgUp Home End: a page (18) down / up, the first / last file
+KYPGD:  LOAD    RD, NF
+        LDN     RD
+        LBZ     LOOP
+        SMI     1
+        PLO     RC              ; RC.0: the last
+        LOAD    RD, S_CUR
+        LDN     RD
+        ADI     NROW
+        PHI     RC
+        STR     R2
+        GLO     RC
+        SM
+        LBDF    KPG1            ; last >= it
+        GLO     RC
+        PHI     RC
+KPG1:   GHI     RC
+        STR     RD
+        LBR     KPGM
+KYPGU:  LOAD    RD, S_CUR
+        LDN     RD
+        SMI     NROW
+        LBDF    KPU1
+        LDI     0
+KPU1:   STR     RD
+        LBR     KPGM
+KYHOM:  LOAD    RD, S_CUR
+        LDI     0
+        STR     RD
+        LBR     KPGM
+KYEND:  LOAD    RD, NF
+        LDN     RD
+        LBZ     LOOP
+        SMI     1
+        PLO     RC
+        LOAD    RD, S_CUR
+        GLO     RC
+        STR     RD
+KPGM:   SEP     R4
+        DW      TOPFIX
+        SEP     R4
+        DW      DRLIST
+        LBR     LOOP
 
 ; ---- Up / Down: the chosen row moves; the list scrolls when it must
 KYUP:   LOAD    RD, S_CUR
@@ -1247,7 +1352,7 @@ GF9:    LOAD    RD, NFN
         LBR     DRAW
 ; GFGO: CD to the folder chosen, then IDE -r there - nothing of this folder's kept (no file, no build)
 GFGO:   LOAD    RD, ST
-        LDI     STSZ
+        LDI     STSZ - 1        ; (the order kept)
         PLO     RC
 GFG1:   LDI     0
         STR     RD
@@ -1535,13 +1640,19 @@ LI1:    SEP     R4
         LDN     RD
         ANI     10H
         LBNZ    LI1
-        LOAD    RD, NF          ; full: no more
-        LDN     RD
-        XRI     FTMAX
-        LBZ     LI9
         SEP     R4              ; RF -> the entry: its kind (0: not one IDE lists)
         DW      KINDOF
         LBZ     LI1
+        PLO     R9
+        LOAD    RD, NF          ; full: no more (but said: row 21)
+        LDN     RD
+        XRI     FTMAX
+        LBNZ    LI1A
+        LOAD    RD, NMORE
+        LDI     1
+        STR     RD
+        LBR     LI9
+LI1A:   GLO     R9
         PLO     R9
         XRI     K_MKF
         LBNZ    LI2
@@ -1579,12 +1690,34 @@ LI4:    LDI     0FFH
 LI5:    INC     RD
         GLO     R9
         STR     RD
+        LOAD    RD, NF          ; its date and time -> FD
+        LDN     RD
+        SHL
+        SHL
+        PLO     RA
+        LDI     HIGH(FD)
+        PHI     RA
+        LOAD    RF, KS_DDATE
+        LDA     RF
+        STR     RA
+        INC     RA
+        LDN     RF
+        STR     RA
+        INC     RA
+        LOAD    RF, KS_DTIME
+        LDA     RF
+        STR     RA
+        INC     RA
+        LDN     RF
+        STR     RA
         LOAD    RD, NF
         LDN     RD
         ADI     1
         STR     RD
         LBR     LI1
-LI9:    LBR     HIDA
+LI9:    SEP     R4
+        DW      HIDA
+        LBR     SORTF
 ; HIDA: a .ASM with a .C of the same name here is CC's output: left out of the list (FT, NF)
 HIDA:   LDI     0
         PLO     R8              ; R8.0: i
@@ -1656,6 +1789,21 @@ HA5:    LDA     RA
         GHI     RA
         XRI     HIGH(FT + FTMAX * FTSZ)
         LBNZ    HA5
+        LDI     HIGH(FD)        ; and its date: the ones after it down one
+        PHI     RF
+        PHI     RA
+        GLO     R8
+        SHL
+        SHL
+        PLO     RF
+        ADI     4
+        PLO     RA
+HA6:    LDA     RA
+        STR     RF
+        INC     RF
+        GLO     RA
+        XRI     LOW(FD + FTMAX * 4)
+        LBNZ    HA6
         LOAD    RD, NF
         LDN     RD
         SMI     1
@@ -1666,6 +1814,178 @@ HA4:    INC     R9
 HA8:    INC     R8
         LBR     HA1
 HA9:    SEP     R5
+; SORTF: FT (and FD) in order - a MAKEFILE first, then by name (S_ORD 0) or newest first (1, then by name).
+;   An insertion sort of swaps of neighbours: 48 at most.
+SORTF:  LOAD    RD, NF
+        LDN     RD
+        SMI     2
+        LBNF    SO9
+        LDI     1
+        PHI     R8              ; R8.1: i
+SO1:    LOAD    RD, NF
+        GHI     R8
+        STR     R2
+        LDN     RD
+        SM
+        LBZ     SO9             ; i = NF: done
+        GHI     R8
+        PLO     R8              ; R8.0: j
+SO2:    GLO     R8
+        LBZ     SO8
+        DEC     R8              ; j - 1 (R8.0 > 0: R8.1 kept)
+        SEP     R4
+        DW      SGT
+        LBNF    SO8             ; j - 1 before j: in order
+        SEP     R4
+        DW      SSWAP
+        LBR     SO2
+SO8:    GHI     R8
+        ADI     1
+        PHI     R8
+        LBR     SO1
+SO9:    SEP     R5
+; SGT: R8.0 = x -> DF = 1: file x goes after file x + 1. R8 kept.
+SGT:    SEP     R4
+        DW      FTENT
+        SEP     R4
+        DW      FTPAIR          ; RF -> x, RA -> x + 1
+        GLO     RF
+        ADI     13
+        PLO     RC
+        GHI     RF
+        PHI     RC
+        LDN     RC
+        PLO     RB              ; RB.0: x's kind
+        GLO     RA
+        ADI     13
+        PLO     RC
+        GHI     RA
+        PHI     RC
+        LDN     RC
+        PHI     RB              ; RB.1: x + 1's
+        GLO     RB
+        XRI     K_MKF
+        LBZ     SG0             ; a MAKEFILE first
+        GHI     RB
+        XRI     K_MKF
+        LBZ     SG1
+        LOAD    RD, S_ORD
+        LDN     RD
+        LBZ     SGN
+        LDI     HIGH(FD)        ; newest first: the dates (an older one after)
+        PHI     RC
+        PHI     RD
+        GLO     R8
+        SHL
+        SHL
+        PLO     RC
+        ADI     4
+        PLO     RD
+        LDI     4
+        PLO     RB
+SGD:    LDA     RC
+        STR     R2
+        LDA     RD
+        SM                      ; x + 1's - x's: DF = 1 (x + 1 newer) when it differs
+        LBNZ    SGR
+        DEC     RB
+        GLO     RB
+        LBNZ    SGD
+SGN:    LDI     11              ; by name
+        PLO     RB
+SGM:    LDA     RF
+        STR     R2
+        LDA     RA
+        SD                      ; x's - x + 1's: DF = 1 (x after) when it differs
+        LBNZ    SGR
+        DEC     RB
+        GLO     RB
+        LBNZ    SGM
+SG0:    LDI     0
+        SHR
+        SEP     R5
+SG1:    LDI     1
+        SHR
+SGR:    SEP     R5
+; SSWAP: R8.0 = x: files x and x + 1 change places (FT and FD). R8 kept.
+SSWAP:  SEP     R4
+        DW      FTENT
+        SEP     R4
+        DW      FTPAIR
+        LDI     FTSZ
+        PLO     RB
+SW1:    LDN     RF
+        PLO     RC
+        LDN     RA
+        STR     RF
+        GLO     RC
+        STR     RA
+        INC     RF
+        INC     RA
+        DEC     RB
+        GLO     RB
+        LBNZ    SW1
+        LDI     HIGH(FD)
+        PHI     RF
+        PHI     RA
+        GLO     R8
+        SHL
+        SHL
+        PLO     RF
+        ADI     4
+        PLO     RA
+        LDI     4
+        PLO     RB
+SW2:    LDN     RF
+        PLO     RC
+        LDN     RA
+        STR     RF
+        GLO     RC
+        STR     RA
+        INC     RF
+        INC     RA
+        DEC     RB
+        GLO     RB
+        LBNZ    SW2
+        SEP     R5
+; FTPAIR: RD -> an entry: RF = it, RA = the next one (FTSZ on: it can be in the next page)
+FTPAIR: GLO     RD
+        PLO     RF
+        ADI     FTSZ
+        PLO     RA
+        GHI     RD
+        PHI     RF
+        ADCI    0
+        PHI     RA
+        SEP     R5
+; FINDN: the file named in N11 (11 bytes) -> S_CUR (not there: S_CUR as it was)
+FINDN:  LDI     0
+        PLO     R8
+FN1:    GLO     R8
+        STR     R2
+        LOAD    RD, NF
+        LDN     RD
+        SD
+        LBDF    FN9
+        SEP     R4
+        DW      FTENT
+        LOAD    RC, N11
+        LDI     11
+        PLO     RB
+FN2:    LDA     RD
+        STR     R2
+        LDA     RC
+        XOR
+        LBNZ    FN3
+        DEC     RB
+        GLO     RB
+        LBNZ    FN2
+        LOAD    RD, S_CUR
+        GLO     R8
+        STR     RD
+FN9:    SEP     R5
+FN3:    INC     R8
+        LBR     FN1
 ; KINDOF: RF -> an entry's 11-byte name -> D = its kind (Z: none). RF kept.
 KINDOF: GHI     RF
         PHI     RA
@@ -2292,7 +2612,17 @@ DA1:    SEP     R4
         SEP     R4
         DW      TPIN
         DB      '   (MAKEFILE)',0
-DA2:    SEP     R4
+DA2:    LOAD    RD, S_ORD       ; the order
+        LDN     RD
+        LBNZ    DA2N
+        SEP     R4
+        DW      TPIN
+        DB      '   by name',0
+        LBR     DA2E
+DA2N:   SEP     R4
+        DW      TPIN
+        DB      '   newest first',0
+DA2E:   SEP     R4
         DW      TPIN
         DB      ' ',1BH,'[0m',0
         SEP     R4
@@ -2380,7 +2710,8 @@ DA6:    SEP     R4
         DB      1BH,'[7m^F',1BH,'[0m Lay out'
         DB      1BH,'[24;1H'
         DB      1BH,'[7m^A',1BH,'[0m New file  ',1BH,'[7m^T',1BH,'[0m Functions  ',1BH,'[7m^P^N',1BH,'[0m Choose  '
-        DB      1BH,'[7m^G',1BH,'[0m Folder  ',1BH,'[7m^L',1BH,'[0m Draw  ',1BH,'[7m^X',1BH,'[0m Quit',0
+        DB      1BH,'[7m^G',1BH,'[0m Folder  ',1BH,'[7m^S',1BH,'[0m Sort  ',1BH,'[7m^L',1BH,'[0m Draw  '
+        DB      1BH,'[7m^X',1BH,'[0m Quit',0
         SEP     R5
 ; DRWRAP: R8 -> text: up to 38 of it at row R9.1, column 42; R8 past them
 DRWRAP: LDN     R8
@@ -2431,7 +2762,54 @@ DL1:    LOAD    RD, S_TOP
         PHI     R8
         XRI     NROW
         LBNZ    DL1
+; DRMORE: row 2 - how many above the screen; row 21 - how many below (or: the folder has more than FT holds)
+DRMORE: SEP     R4
+        DW      TPIN
+        DB      1BH,'[2;1H',1BH,'[K',0
+        LOAD    RD, S_TOP
+        LDN     RD
+        LBZ     DM2
+        SEP     R4
+        DW      TPIN
+        DB      '  ... ',0
+        LOAD    RD, S_TOP
+        LDN     RD
+        SEP     R4
+        DW      PNUM8
+        SEP     R4
+        DW      TPIN
+        DB      ' more above',0
+DM2:    SEP     R4
+        DW      TPIN
+        DB      1BH,'[21;1H',1BH,'[K',0
+        LOAD    RD, S_TOP
+        LDN     RD
+        ADI     NROW
+        STR     R2
+        LOAD    RD, NF
+        LDN     RD
+        SM                      ; NF - (TOP + 18)
+        LBNF    DM3
+        LBZ     DM3
+        STXD
+        SEP     R4
+        DW      TPIN
+        DB      '  ... ',0
+        IRX
+        LDX
+        SEP     R4
+        DW      PNUM8
+        SEP     R4
+        DW      TPIN
+        DB      ' more below (Down, PgDn)',0
         SEP     R5
+DM3:    LOAD    RD, NMORE
+        LDN     RD
+        LBZ     DM4
+        SEP     R4
+        DW      TPIN
+        DB      '  ... and more: IDE lists 48 files at most',0
+DM4:    SEP     R5
 ; DRROW: file R8.0's row (if it is on the screen): "  NAME.EXT      1234", the chosen one reversed
 ;   (R8.1 kept). None there: the row cleared (left half). No files: a word on row 3.
 DRROW:  GLO     R8              ; on the screen?

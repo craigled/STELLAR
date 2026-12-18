@@ -1072,15 +1072,15 @@
   },
   {
    "path": "/BIN/IDE.PRG",
-   "size": 7651,
-   "sha": "cbd005e569fc1c1175c2636bec7ebbfc8c6498da617037b48772628e77747386",
+   "size": 8470,
+   "sha": "ea9b85f721d9f028e5f514e733bc67e35bab8ec2d9b6e6df472a3000f2a5229d",
    "kind": "system",
    "group": "Programs",
    "what": "A screen for coding: edit, build, go to the mistake, run, debug",
    "minmb": 0,
    "protect": false,
-   "obj": "o/cbd005e569fc1c1175c2636b.gz",
-   "since": "2026-12-18 08:03"
+   "obj": "o/ea9b85f721d9f028e5f514e7.gz",
+   "since": "2026-12-18 10:59"
   },
   {
    "path": "/BIN/CFMT.PRG",
@@ -1636,27 +1636,27 @@
   },
   {
    "path": "/HELP5.HLP",
-   "size": 13136,
-   "sha": "339cb5c96af59433a44b9a6f2bd3b7015b6f41920e0a787d0e45b61825c1f1f3",
+   "size": 12904,
+   "sha": "96cbf97106d4250cbb2c83b652fb174ed9c311b9e45214f33dd6bc192c288e8b",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/339cb5c96af59433a44b9a6f.gz",
-   "since": "2026-12-18 08:03"
+   "obj": "o/96cbf97106d4250cbb2c83b6.gz",
+   "since": "2026-12-18 10:59"
   },
   {
    "path": "/HELP6.HLP",
-   "size": 5671,
-   "sha": "fb67b6f4fd57e9bb774582c0b558151808e9a4bbf19a2585c5b446b4837bb8fd",
+   "size": 6152,
+   "sha": "86052ff94a2f135626f9b3ba9be02a55e25a0e66b99ad7c02fa028ac78fb3a71",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/fb67b6f4fd57e9bb774582c0.gz",
-   "since": "2026-12-17 19:47"
+   "obj": "o/86052ff94a2f135626f9b3ba.gz",
+   "since": "2026-12-18 10:59"
   },
   {
    "path": "/MUSIC/BIRTHDAY.MUS",
@@ -2140,15 +2140,15 @@
   },
   {
    "path": "/MAN/IDE.MAN",
-   "size": 9731,
-   "sha": "fcc05db56b30ae9cd710dc7308a1b426ce538da4e5992df74582d76c45c6bca4",
+   "size": 10390,
+   "sha": "e95adec1cd7d6e5197765e2981840646712758fccb4b6e94f169b0eb3c935d44",
    "kind": "system",
    "group": "Manuals",
    "what": "A screen for coding: edit, build, go to the mistake, run, debug",
    "minmb": 0,
    "protect": true,
-   "obj": "o/fcc05db56b30ae9cd710dc73.gz",
-   "since": "2026-12-18 08:03"
+   "obj": "o/e95adec1cd7d6e5197765e29.gz",
+   "since": "2026-12-18 10:59"
   },
   {
    "path": "/MAN/LTCALC.MAN",
@@ -3167,7 +3167,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-18 08:03",
+ "made": "2026-12-18 10:59",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

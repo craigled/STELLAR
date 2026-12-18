@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=257">
+<link rel="stylesheet" href="css/site.css?v=258">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,10 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">18 Dec</span><div><span class="k">new</span><strong>IDE lists the files in order</strong>.
+      A MAKEFILE comes first, then the files by name. <code>^S</code> lists them newest first instead, and IDE
+      keeps the order you chose for next time. PgUp, PgDn, Home and End move a page or to the ends, and the rows
+      above and below the list say how many more files there are (<code>... 5 more below</code>).</div></li>
     <li><span class="d">18 Dec</span><div><span class="k">fix</span><strong>NANO, LTWRITER and STWRITER on big cards</strong>.
       On a 512 MB card whose first part was full, NANO said <em>The card has no free 128 KB stretch for the
       document</em>. ATTACH only looked in the first 65,536 sectors (32 MB) of the card. Now it uses free space anywhere on a card of
@@ -495,6 +499,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=257"></script>
+<script src="js/nav.js?v=258"></script>
 </body>
 </html>

@@ -29,6 +29,11 @@ Other files (a .PRG, a .TXT) are left out of the list, and so is a
 .ASM that CC made from a .C of the same name (SUMSQ.ASM, next to
 SUMSQ.C): CC writes it again at each build, so it is not for editing.
 
+The MAKEFILE comes first, then the files by name. ^S lists them newest
+first instead (by the date and time each was last saved), and ^S again
+goes back to by name; IDE keeps the order you chose for next time. The
+file chosen stays chosen when the order changes.
+
 ^G goes to another folder without leaving IDE. It lists the folders in
 this one - with / (the root) and .. (the one above) first, when you
 are not in the root:
@@ -48,17 +53,24 @@ in, so a ^G to /PROJ and ^X leaves you at LTOS /PROJ>.
 2. THE SCREEN
 -------------
 
-   IDE  /PROJ
+   IDE  /PROJ   by name
 
   > SUMSQ.C         165 bytes              Build: not yet (^B)
 
   ^E Edit  ^B Build  ^R Run  ^D Debug  ^J Mistake  ^O Output  ^F Lay out
-  ^A New file  ^T Functions  ^P^N Choose  ^G Folder  ^L Draw  ^X Quit
+  ^A New file  ^T Functions  ^P^N Choose  ^G Folder  ^S Sort  ^L Draw  ^X Quit
 
 On the left, the files; > marks the one chosen. Up and Down (or ^P and
-^N) choose another. On the right, how the last build went: not yet,
-worked, or FAILED with the file, line and words of the first mistake.
-The bottom two rows are the keys. Row 22 is for questions and notes.
+^N) choose another; PgUp and PgDn move 18 at a time, Home and End go to
+the first and the last. 18 files fit on the screen: when there are
+more, the row above the list says how many are above it (... 3 more
+above) and the row below says how many are below (... 9 more below).
+IDE lists 48 files at most; a folder with more says so on the row
+below when you reach the end of the list.
+
+On the right, how the last build went: not yet, worked, or FAILED with
+the file, line and words of the first mistake. The bottom two rows are
+the keys. Row 22 is for questions and notes.
 
 
 3. A FIRST PROGRAM, STEP BY STEP

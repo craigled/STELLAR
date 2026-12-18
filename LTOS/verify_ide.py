@@ -10,6 +10,10 @@ card made on the Mac:
  2. A MAKEFILE project (/MK): ^B runs MAKE -o /_IDE.OUT: FAILED at P.C line 2; ^O shows the output (MAKE's
     command, CC's words); IDE.CFG RUN=P: ^R after a good build runs P.
  3. GUESS.SC with a mistake: ^B (SC) FAILED, "GUESS.SC line 2".
+ ...
+ 8. The order (/SORT: a MAKEFILE and 25 .C files, dated over 5 days): by name, the MAKEFILE first, "8 more
+    below"; PgDn: "1 more above", "7 more below"; ^S: newest first, the file chosen still chosen; ^X and IDE
+    again: still newest first; /BIG (50 files): End - "IDE lists 48 files at most".
 
     python3 LTOS/verify_ide.py [-v] [scenario numbers]
 """
@@ -119,7 +123,7 @@ def main():
         if not got['PROJ/HELLO.PRG']: e.append('no HELLO.PRG')
         if e: e.append('/_IDE.SH %r' % got['_IDE.SH'])
         if got['PROJ/NEW.C'] != b'int x;': e.append('NEW.C: %r' % got['PROJ/NEW.C'])
-        if got['_IDE.DAT'] is None or len(got['_IDE.DAT']) != 136: e.append('/_IDE.DAT: %r' % got['_IDE.DAT'])
+        if got['_IDE.DAT'] is None or len(got['_IDE.DAT']) != 137: e.append('/_IDE.DAT: %r' % got['_IDE.DAT'])
         fl, wk = p[:p.find('worked')], p[p.find('worked'):]          # the build's time: only when it worked
         m = re.search(r'Time: +(\d+) seconds?', wk)
         if 'Time:' in fl: e.append('a time shown for the failed build')
@@ -250,6 +254,54 @@ def main():
         if len(secs) == 3 and (max(secs) - min(secs) > 1 or not 3 <= secs[0] <= 600): e.append('times %r' % secs)
         report('the build\'s time (Elf2K seconds): the same from 10:20:00, across midnight and across an hour (%s); '
                'none for a failed build; ^L keeps it' % '/'.join(map(str, secs)), e)
+
+    if chosen(8):
+        import datetime
+        perm = [12, 3, 25, 7, 18, 1, 22, 9, 14, 5, 20, 11, 2, 16, 8, 24, 6, 23, 10, 19, 4, 15, 21, 13, 17]  # F01's rank ...
+        base = datetime.datetime(2026, 12, 1, 9, 0)
+        def put8(m):
+            os.makedirs(os.path.join(m, 'SORT'), exist_ok=True)
+            os.makedirs(os.path.join(m, 'BIG'), exist_ok=True)
+            open(os.path.join(m, 'SORT', 'MAKEFILE'), 'wb').write(b'X: Y\n')
+            for i, r in enumerate(perm):                        # rank r: 5 hours a rank, over 5 days
+                f = os.path.join(m, 'SORT', 'F%02d.C' % (i + 1))
+                open(f, 'wb').write(b'int x;\n')
+                t = (base + datetime.timedelta(hours=5 * r, minutes=2 * i)).timestamp()
+                os.utime(f, (t, t))
+            for i in range(50):
+                open(os.path.join(m, 'BIG', 'B%02d.C' % (i + 1)), 'wb').write(b'int x;\n')
+        img8, _ = P2.mac(img, put8)
+        t, stuck, out = steps(img8, [
+            ('LTOS> ', 'CD SORT\r'), ('/SORT> ', 'IDE\r'),
+            ('Quit', '\x1b[6~'), ('more below', '\x13'),          # PgDn; ^S
+            ('Quit', '\x18'), ('/SORT> ', 'IDE\r'),               # ^X, IDE again: the order kept
+            ('Quit', '\x13'), ('Quit', '\x18'),                   # ^S: by name again
+            ('/SORT> ', 'CD /BIG\r'), ('/BIG> ', 'IDE\r'), ('Quit', '\x1b[F'),   # End
+            ('at most', '\x18'), ('/BIG> ', 'FSCK\r'), ('/BIG> ', '')])
+        p = plain(t)
+        if v: print(p[-9000:])
+        e = []
+        if stuck: e.append('stuck at %r: %r' % (stuck, p[-800:]))
+        names = lambda seg: re.findall(r'(MAKEFILE|F\d\d\.C|B\d\d\.C)\s+\d+ bytes', seg)
+        shots = [m.start() for m in re.finditer(r'IDE  /(SORT|BIG) ', p)]
+        segs = [p[a:(shots[k + 1] if k + 1 < len(shots) else len(p))] for k, a in enumerate(shots)]
+        byname = ['MAKEFILE'] + ['F%02d.C' % i for i in range(1, 26)]
+        newest = ['MAKEFILE'] + ['F%02d.C' % (i + 1) for i in sorted(range(25), key=lambda i: -perm[i])]
+        if len(segs) < 5: e.append('%d screens' % len(segs))
+        else:
+            s0, s1, s2, s3, s4 = segs[:5]
+            if 'by name' not in s0[:60] or names(s0)[:18] != byname[:18]: e.append('by name: %r' % names(s0)[:18])
+            if '8 more below (Down, PgDn)' not in s0: e.append('no "8 more below"')
+            if '1 more above' not in s0 or '7 more below' not in s0: e.append('PgDn: no "1 more above" / "7 more below"')
+            if 'newest first' not in s1[:60] or names(s1)[:18] != newest[:18]: e.append('newest first: %r' % names(s1)[:18])
+            if '> F18.C' not in s1: e.append('F18.C (chosen by PgDn) not still chosen after ^S')
+            if 'newest first' not in s2[:60]: e.append('IDE again: not newest first')
+            if 'by name' not in s3[:60] or names(s3)[:18] != byname[:18]: e.append('^S again: %r' % names(s3)[:18])
+            if '30 more below' not in s4 or 'IDE lists 48 files at most' not in s4: e.append('/BIG: %r' % s4[-400:])
+            if names(s4)[:18] != ['B%02d.C' % i for i in range(1, 19)]: e.append('/BIG order %r' % names(s4)[:18])
+        if 'No problems found.' not in p: e.append('FSCK')
+        report('the order: by name (MAKEFILE first), "N more below/above", PgDn; ^S newest first, the file kept '
+               'chosen, kept for next time; 50 files: "48 at most"; FSCK clean', e)
 
     print('\nIDE: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok

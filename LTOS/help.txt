@@ -1182,8 +1182,10 @@ back as they were: copy one to change it.
 Usage:  IDE [name]           (in the project's folder; name: start on it)
 
 Lists the folder's .C .SC .ASM .BAS .H .MK files and its MAKEFILE (not
-a .ASM that CC makes from a .C of its name), and
-hands each job to the tool that does it, coming back when it ends:
+a .ASM that CC makes from a .C of its name): the MAKEFILE first, then
+by name, or newest first after ^S. Up to 48; rows 2 and 21 say how many
+more are above and below the screen. It hands each job to the tool
+that does it, coming back when it ends:
   ^E Enter  edit the file in NANO          ^A  a new file (NANO makes it)
   ^B        build: MAKE (a MAKEFILE here, or the .MK chosen), else
             CC + ASM (.C), SC (.SC), ASM (.ASM)
@@ -1192,7 +1194,9 @@ hands each job to the tool that does it, coming back when it ends:
   ^D        debug: asks the line to stop at (Enter: main()), builds
             with CC -g, then DBG; when it ends, back to IDE
   ^F        lay the file out (CFMT -w)     ^T  its functions: Enter goes
-  ^P ^N     choose a file (or the arrows)  ^L  draw again   ^X Esc  quit
+  ^P ^N     choose a file (or the arrows; PgUp PgDn Home End too)
+  ^S        the order: by name / newest first (kept for next time)
+  ^L        draw again                     ^X Esc  quit
   ^G        another folder: Enter goes there (^X leaves you in it)
 The build's output is kept in /_IDE.OUT; one that worked shows its
 time under Build: (Time: 25 seconds), by the Elf2K's clock. IDE.CFG
