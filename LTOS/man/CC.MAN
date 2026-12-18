@@ -14,6 +14,7 @@ program from SC, and may be up to 15 KB.
   4. Bytes and text: u8        9. Your own 1802 code: extern
   5. Text in an array         10. Bigger programs, several files
                               11. Running another program: run
+                              12. How much text: 1 KB
 
 
 1. MAKING A PROGRAM
@@ -245,3 +246,66 @@ instead.
 
 Quotes in the line work as at the prompt: run("ECHO \"a > b\"") shows
 a > b, as the > is inside quotes.
+
+
+12. HOW MUCH TEXT: 1 KB
+-----------------------
+
+  MENU.C line 46: too much text and first values (1 KB)
+
+CC keeps all the text in "quotes", and the first values of variables
+(u16 n = 5;), in 1 KB of memory until the end of the program. Each text
+takes 5 bytes more than its characters, so a program of 25 short lines
+has room for about 900 characters. This is CC's own limit, for
+the whole program: files joined into one (section 10) share it. The
+code has its own room, up to 15 KB.
+
+Four ways to fit:
+
+Say it once. A line used in two places goes in a function, and so do
+the spaces at the start of a menu's lines:
+
+  Example 5: TWOMENUS.C
+  ----
+    void item(u16 k) { print("     "); putc(k); print("  "); }
+    void same() {
+        item('2'); print("CONTACTS\r\n");
+        item('3'); print("LTWRITER\r\n");
+    }
+    void main() {
+        print("Programs\r\n");
+        item('1'); print("CAL\r\n");
+        same();
+        print("Manuals\r\n");
+        item('1'); print("RCBASIC\r\n");
+        same();
+    }
+  ----
+  It shows:
+    Programs
+         1  CAL
+         2  CONTACTS
+         3  LTWRITER
+    Manuals
+         1  RCBASIC
+         2  CONTACTS
+         3  LTWRITER
+
+Put it in a file. The text can be any length, and changed in NANO
+without compiling again:
+
+    void show() {                    // MENU.TXT on the screen
+        u16 c;
+        if (!fopen("/MENU.TXT")) { print("No MENU.TXT\r\n"); return; }
+        while (1) {
+            c = fgetc();
+            if (c == 65535) return;
+            putc(c);
+        }
+    }
+
+Make it two programs. run("MENU2") starts the other one, which has its
+own 1 KB (section 11).
+
+Compile it on a Mac or PC. SC/tsn.py, in the STELLAR project on GitHub,
+makes the same code without this limit.

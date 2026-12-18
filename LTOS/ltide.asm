@@ -17,7 +17,8 @@
 ; Coming back (PLANS/LTOS-IDE.md section 2): each job is a script, /_IDE.SH (hidden), that IDE writes and runs
 ;   with K_EXEC "SH /_IDE"; its last line is IDE -r, so IDE comes back as it was when the job ends:
 ;     NANO HELLO.C / IDE -r                 (edit; ^J: NANO +12 HELLO.C)
-;     ECHO IDE build > /_IDE.OUT / CC HELLO >> /_IDE.OUT && ASM HELLO >> /_IDE.OUT / IDE -r -b $?
+;     ECHO IDE build > /_IDE.OUT / echo CC HELLO ... / CC HELLO >> /_IDE.OUT && echo ASM HELLO ... &&
+;       ASM HELLO >> /_IDE.OUT / IDE -r -b $?      (echo, SH's own: the step, on the screen)
 ;     HELLO / IDE -r -k                     (run: -k waits for a key, so the program's output can be read)
 ;   IDE keeps where it was (the file chosen, the last build) in /_IDE.DAT (hidden). -b n: the build ended with
 ;   $? = n - IDE reads /_IDE.OUT and keeps its first mistake, a line "NAME.EXT [line ]n: words" (CC, SC and ASM
@@ -736,38 +737,63 @@ BUMK:   SEP     R4
         DB      ' -o /_IDE.OUT >> /_IDE.OUT',0
         LBR     BU9
 BU2:    GLO     R7
-        XRI     K_C             ; X.C: CC X >> /_IDE.OUT && ASM X >> /_IDE.OUT
+        XRI     K_C             ; X.C: CC X >> /_IDE.OUT && ASM X >> /_IDE.OUT, each step said first (echo)
         LBNZ    BU3
         SEP     R4
         DW      SPI
-        DB      'CC ',0
-        LOAD    RD, DBGF        ; (^D: CC -g)
-        LDN     RD
-        LBZ     BU2A
+        DB      'echo ',0
+        SEP     R4
+        DW      WCC
         SEP     R4
         DW      SPI
-        DB      '-g ',0
-BU2A:   SEP     R4
+        DB      ' ...',0AH,0
+        SEP     R4
+        DW      WCC
+        SEP     R4
+        DW      SPI
+        DB      ' >> /_IDE.OUT && echo ASM ',0
+        SEP     R4
         DW      CURBASE
         SEP     R4
         DW      SPI
-        DB      ' >> /_IDE.OUT && ASM ',0
+        DB      ' ... && ASM ',0
         SEP     R4
         DW      CURBASE
         LBR     BU8
+; WCC: "CC name" (^D: "CC -g name") -> RA
+WCC:    SEP     R4
+        DW      SPI
+        DB      'CC ',0
+        LOAD    RD, DBGF
+        LDN     RD
+        LBZ     CURBASE
+        SEP     R4
+        DW      SPI
+        DB      '-g ',0
+        LBR     CURBASE
 BU3:    GLO     R7
         XRI     K_SC
         LBNZ    BU4
         SEP     R4
         DW      SPI
-        DB      'SC ',0
+        DB      'echo SC ',0
+        SEP     R4
+        DW      CURBASE
+        SEP     R4
+        DW      SPI
+        DB      ' ...',0AH,'SC ',0
         LBR     BU7
 BU4:    GLO     R7
         XRI     K_ASM
         LBNZ    NOBLD
         SEP     R4
         DW      SPI
-        DB      'ASM ',0
+        DB      'echo ASM ',0
+        SEP     R4
+        DW      CURBASE
+        SEP     R4
+        DW      SPI
+        DB      ' ...',0AH,'ASM ',0
 BU7:    SEP     R4
         DW      CURBASE
 BU8:    SEP     R4

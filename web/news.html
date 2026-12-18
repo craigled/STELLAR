@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=259">
+<link rel="stylesheet" href="css/site.css?v=260">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,15 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">18 Dec</span><div><span class="k">new</span><strong>IDE and MAKE show each build step</strong>.
+      When you build in IDE, each step appears on the screen as it starts (<code>CC HELLO ...</code>, then
+      <code>ASM HELLO ...</code>). <code>MAKE -o</code> does the same with its commands.</div></li>
+    <li><span class="d">18 Dec</span><div><span class="k">new</span><strong>CC manual: how much text a program can have</strong>.
+      A CC program has room for 1 KB of text and first values. <code>MAN CC</code> now explains what counts, and how
+      to fit more in.</div></li>
+    <li><span class="d">18 Dec</span><div><span class="k">fix</span><strong>Card tool: Put is much quicker</strong>.
+      It used to list every folder on the card before it sent a file. Now it looks only in the folder the file goes
+      to, and shows how far it has got. A 2 KB file took 8 seconds instead of 109 on an Elf2K with a 32 MB card.</div></li>
     <li><span class="d">18 Dec</span><div><span class="k">new</span><strong>IDE shows the program it made</strong>.
       After a build that worked, <code>Saved:</code> gives the program's file name, and <code>Size:</code> on the
       next row gives its bytes and the memory it uses (<code>395 bytes, $2FFA-$3184</code>). For Tiny Stellar C it
@@ -503,6 +512,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=259"></script>
+<script src="js/nav.js?v=260"></script>
 </body>
 </html>

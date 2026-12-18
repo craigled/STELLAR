@@ -94,8 +94,9 @@ NANO opens the new file. Type this (with totl, the mistake, as it is):
 
 ^O writes it, ^X leaves NANO, and IDE is back. Choose SUMSQ.C.
 
-Build it: press ^B. "IDE: building ..." shows while CC and ASM work,
-then the screen comes back with the mistake:
+Build it: press ^B. "IDE: building ..." shows, and each step as it
+starts (CC SUMSQ ..., then ASM SUMSQ ... once CC has worked). Then the
+screen comes back with the mistake:
 
   Build: FAILED
   SUMSQ.C line 8:  (^J goes there)
@@ -156,7 +157,8 @@ IDE is back. (Section 6 has all of DBG's commands.)
   .MK      MAKE -f NAME.MK
   any file, when the folder has a MAKEFILE: MAKE
 
-Everything the build says goes into /_IDE.OUT. ^O shows it all, then a
+The screen names each step as it starts (with a MAKEFILE, each of its
+commands). Everything the build says goes into /_IDE.OUT. ^O shows it all, then a
 key comes back to IDE. IDE keeps the first mistake it finds there: a
 line such as "SUMSQ.C line 8: totl not defined" (CC, SC and ASM all
 say it that way). ^J opens NANO on that line of that file.

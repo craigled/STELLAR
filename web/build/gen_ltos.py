@@ -20,6 +20,7 @@ import build
 import verify_phase0 as V
 import verify_phase1 as P1
 import verify_phase2 as P2
+import verify_phase3 as P3
 
 SECTORS = 62720                                  # a 32 MB card, like Craig's SanDisk: room for both Bibles (Craig 2026-12-12)
 SAMPLES = os.path.join(WEB, 'samples')
@@ -183,7 +184,9 @@ def add_files(m):
 def main():
     kimg, ksyms = build.kernel()
     mem, syms, boot = build.build(kimg)
-    cf, e2k, st = P1.installed_full(mem, SECTORS)
+    t = __import__('datetime').datetime.now()                         # a clock, so LTOS dates the files it saves (with none:
+    rtc = P3.clock(t.year - 2000, t.month, t.day, t.hour, t.minute, t.second)                         #  1999-12-31)
+    cf, e2k, st = P1.installed_full(mem, SECTORS, rtc=rtc)
     img, _ = P2.mac(V.image(cf, SECTORS), add_files)
     import tempfile, card_layout                                      # the manuals and help read-only (PROTECT)
     with tempfile.NamedTemporaryFile(suffix='.img', delete=False) as f: f.write(img)

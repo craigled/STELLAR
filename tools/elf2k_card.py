@@ -744,6 +744,16 @@ def job_print(b, say):
     say('Sent to %s.%s' % (who, '' if ok else '  ** The printer said: %s' % msg) if ok else '** It was not printed: %s' % (msg or 'the print command failed'))
 
 
+def has_folder(d):
+    """Is this folder on the card? CD there (its prompt names it), then back to the root: no folder is listed."""
+    if d == '/': return True
+    yield from CF.typed('CD ' + d)
+    got = yield from CF.until([b'> '], 10.0)
+    if not CF.IN_FOLDER.search(got): return False
+    yield from CF.to_root(got)
+    return True
+
+
 def job_put(b, say):
     """9: a file from Downloads to a folder on the card."""
     try: ls = [f for f in os.listdir(DOWNLOADS) if not f.startswith('.') and os.path.isfile(os.path.join(DOWNLOADS, f))]
@@ -766,16 +776,18 @@ def job_put(b, say):
     folder = (yield from ask('Into which folder on the card? [%s]: ' % guess, guess)).strip().upper() or guess
     folder = '/' + folder.strip('/') if folder.strip('/') else '/'
     if not (yield from start(say)): return
-    files, dirs = yield from walk_all(say)
-    if folder != '/' and folder not in dirs:
+    path = CF.join(folder, name)                            # only this folder is looked at: reading them all takes minutes
+    say('Looking in %s on the card ...' % folder)
+    if (yield from has_folder(folder)):
+        have = [sz for n, sz, d in CF.parse_dir((yield from CF.cmd('DIR -h ' + path, 20.0))) if n == name and sz is not None]
+        if have and not (yield from yes('%s is on the card already (%d bytes). Replace it?' % (path, have[0]))):
+            say('Nothing sent.'); return
+    else:
         if not (yield from yes('There is no %s on the card. Make it?' % folder, True)): say('Nothing sent.'); return
         for d in CL.parent_chain(folder):
-            if d not in dirs: yield from CF.cmd('MKDIR ' + d)
-    path = (folder.rstrip('/') + '/' + name) if folder != '/' else '/' + name
-    if path in files and not (yield from yes('%s is on the card already (%d bytes). Replace it?' % (path, files[path][0]))):
-        say('Nothing sent.'); return
+            if not (yield from has_folder(d)): yield from CF.cmd('MKDIR ' + d)
     say('Sending %s (%d bytes) to %s ...' % (f, len(data), path))
-    ok = yield from CF.put(path, data, say)
+    ok = yield from CF.put(path, data, say, say)
     if not ok: say('** It was not sent.'); return
     out = yield from CF.cmd('DIR ' + path, 10.0)
     m = re.search(r'\s(\d+)\s+\d{4}-\d\d-\d\d', out)

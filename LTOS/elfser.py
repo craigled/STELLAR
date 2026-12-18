@@ -75,8 +75,9 @@ def xstart(say):
         r = yield ('recv', 1, 2.0)
         if r: return r
     say('** no answer from XFER'); return b''
-def xput(data, say=print):
-    """Mac to card (XFER -R is waiting): -> True when the Elf2K has said the last block is on the card."""
+def xput(data, say=print, every=32):
+    """Mac to card (XFER -R is waiting): -> True when the Elf2K has said the last block is on the card. How far it has
+    got is said every so many blocks."""
     nb = (len(data) + 511) // 512
     if nb > 65534: say('** too big: 32 MB at most'); return False
     r = yield from xstart(say)
@@ -89,7 +90,7 @@ def xput(data, say=print):
             # (45 s: under XFER's ~59 s wait for a block, over the ~30 s finding a free cluster can take on a nearly full card)
             if r in (ACK, CAN): break
         if r != ACK: say('** XFER stopped it' if r == CAN else '** no answer from the Elf2K'); return False
-        if blk % 32 == 0 or blk == nb: say('  %d of %d bytes' % (min(blk * 512, len(data)), len(data)))
+        if blk % every == 0 or blk == nb: say('  %d of %d bytes' % (min(blk * 512, len(data)), len(data)))
     return True
 def xsys(data, say=print):
     """Mac to card (SYSRX is waiting): LTOS-ALL.PAK, block by block. A part's last block is ACKed once its files are

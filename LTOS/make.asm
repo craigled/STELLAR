@@ -1270,19 +1270,20 @@ EM8A:   PLO     R9
         LOAD    RD, QCH
         GLO     R9
         STR     RD
-        LOAD    RF, SECHO
+        LOAD    RD, OFN         ; -o: on the screen too, "command ..." (the file has the rest)
+        LDN     RD
+        LBZ     EM8B
+        SEP     R4
+        DW      WECHO
+        LOAD    RF, SDOTS
         SEP     R4
         DW      WS
-        LOAD    RD, QCH
-        LDN     RD
         SEP     R4
-        DW      WC
+        DW      WQNL
+EM8B:   SEP     R4
+        DW      WECHO
         SEP     R4
-        DW      WCMD
-        LOAD    RD, QCH
-        LDN     RD
-        SEP     R4
-        DW      WC
+        DW      WQ
         SEP     R4
         DW      WOUT
         LDI     0AH
@@ -1332,6 +1333,20 @@ EMNX:   LOAD    RD, EMP
         PLO     RA
         LBR     EM1
 EMX:    SEP     R5
+; WECHO: echo 'command (the quote QCH; not the one after it). WQ: the quote. WQNL: the quote and the line's end
+WECHO:  LOAD    RF, SECHO
+        SEP     R4
+        DW      WS
+        SEP     R4
+        DW      WQ
+        LBR     WCMD
+WQNL:   SEP     R4
+        DW      WQ
+        LDI     0AH
+        LBR     WC
+WQ:     LOAD    RD, QCH
+        LDN     RD
+        LBR     WC
 ; WOUT: -o: " >> file" to the script (none: nothing)
 WOUT:   LOAD    RD, OFN
         LDN     RD
@@ -2172,6 +2187,7 @@ SCRN:   DB      '/_MAKE.SH',0
 RUNL:   DB      'SH /_MAKE',0
 SECHO:  DB      'echo ',0
 SCHK:   DB      '[ $? -eq 0 ] || MAKEFAIL ',0
+SDOTS:  DB      ' ...',0
 SAPP:   DB      ' >> ',0
 SHEADO: DB      'MAKEFAIL() { echo "MAKE: $1 failed - stopped."',0
 SHEADE: DB      '; exit 1; }',0AH,0

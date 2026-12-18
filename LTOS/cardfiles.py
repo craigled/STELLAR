@@ -103,14 +103,15 @@ def pull(path, say):
     return data
 
 
-def put(path, data, say):
+def put(path, data, say, progress=None):
+    """data -> the card as path (replacing it) -> True. progress: told how far it has got, about ten times."""
     yield from typed('XFER -R ' + path)
     got = yield from until([b'Ctrl-C stops.\r\n', b'(Y/N) ', PROMPT], 20.0)
     if got.endswith(b'(Y/N) '):
         yield ('send', b'Y'); yield ('recv', 1, 0.5)
         got = yield from until([b'Ctrl-C stops.\r\n', PROMPT], 20.0)
     if not got.endswith(b'Ctrl-C stops.\r\n'): say('** %s: %r' % (path, got[-80:])); return False
-    ok = yield from E.xput(data, lambda *a: None)
+    ok = yield from E.xput(data, progress or (lambda *a: None), max(8, len(data) // 5120))
     yield from until([PROMPT], 10.0)
     return ok
 

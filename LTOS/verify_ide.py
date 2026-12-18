@@ -138,6 +138,8 @@ def main():
         if got['PROJ/NEW.C'] != b'int x;': e.append('NEW.C: %r' % got['PROJ/NEW.C'])
         if got['_IDE.DAT'] is None or len(got['_IDE.DAT']) != 137: e.append('/_IDE.DAT: %r' % got['_IDE.DAT'])
         e += saved_prg(t, 'HELLO.PRG', got['PROJ/HELLO.PRG'])
+        bld = [x.replace('\r', '') for x in re.findall(r'IDE: building[^\n]*\n(.*?)\.*\x1b', t, re.S)]   # the steps, as they start (less ASM's own dots)
+        if bld != ['CC HELLO ...\n', 'CC HELLO ...\nASM HELLO ...\n']: e.append('the steps shown: %r' % bld)
         fl, wk = p[:p.find('worked')], p[p.find('worked'):]          # the build's time: only when it worked
         m = re.search(r'Time: +(\d+) seconds?', wk)
         if 'Time:' in fl: e.append('a time shown for the failed build')
@@ -161,6 +163,8 @@ def main():
             if w not in p: e.append('%r not shown' % w)
         got = files(out, ['_IDE.OUT', 'MK/P.PRG'])
         e += saved_prg(t, 'P.PRG', got['MK/P.PRG'])
+        bld = [x.replace('\r', '') for x in re.findall(r'IDE: building[^\n]*\n(.*?)\.*\x1b', t, re.S)]
+        if bld != ['CC P ...\n', 'CC P ...\nASM P ...\n']: e.append('the steps shown: %r' % bld)
         o = (got['_IDE.OUT'] or b'').decode('latin-1')
         if 'ASM P' not in o: e.append('/_IDE.OUT: %r' % o)
         report('a MAKEFILE: ^B MAKE -o, FAILED at P.C line 2; ^O the output; ^J, fixed; ^B worked; ^R RUN=P', e)
@@ -210,7 +214,7 @@ def main():
         if stuck: e.append('stuck at %r: %r' % (stuck, p[-800:]))
 
         i = 0
-        for w in ('IDE: building', 'Line 15 (main)', 'stk = 0 0 0 0', 'Line 15 (main)', '5', 'a key to go back',
+        for w in ('IDE: building', 'CC -g G ...', 'ASM G ...', 'Line 15 (main)', 'stk = 0 0 0 0', 'Line 15 (main)', '5', 'a key to go back',
                   'Build: worked', 'Line 10 (main)', 'dbg> q', 'a key to go back', 'the functions in G.C', '/DB> G',
                   '5', '/DB> FSCK', 'No problems found.'):
             j = p.find(w, i)
@@ -337,6 +341,7 @@ def main():
         if got['SCP/GOOD.STL'] != tsc.compile_text(GOOD.decode()): e.append('GOOD.STL is not tsc.py\'s')
         if not re.search(r'\x1b\[6;42HSaved: GOOD\.STL\x1b\[7;42HSize:  \d+ bytes of code, \d+ of data\x1b', t):
             e.append('Saved:/Size: %r' % re.findall(r'Saved[^\r]{0,90}', t))
+        if not re.search(r'IDE: building[^\n]*\nSC GOOD \.\.\.\r?\n\x1b', t): e.append('"SC GOOD ..." not shown')
         if 'No problems found.' not in p: e.append('FSCK')
         report('GOOD.SC: ^B (SC) worked: GOOD.STL is tsc.py\'s byte for byte; its Saved: and Size: rows; FSCK clean', e)
 

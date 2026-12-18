@@ -170,7 +170,7 @@ def main():
            'no ), not a rule, usage - each said, $? 1', e)
     e = []
     k = 4 + len(BAD)
-    chk(k, [''], 1, 'MAKE -o (FAILS)')
+    chk(k, ['TYPE nothere.txt ...'], 1, 'MAKE -o (FAILS)')
     chk(k + 1, [''], 1, 'MAKE -o (MISS)')
     chk(k + 2, ['ECHO fine', 'fine'], 0, 'MAKE -f GOOD > /O3.TXT')
     got = files(['O1.TXT', 'O2.TXT', 'O3.TXT'])
@@ -179,7 +179,7 @@ def main():
     for f, w in want.items():
         g = got[f][0] if got[f] else None
         if g is None or g.replace(b'\r\n', b'\n') != w.replace(b'\r\n', b'\n'): e.append('%s: %r' % (f, g))
-    report('MAKE -o F > F: each command and its output added to F (MAKEFAIL too), $? 1; MAKE\'s own words in F; '
+    report('MAKE -o F > F: each command on the screen, it and its output added to F (MAKEFAIL too), $? 1; MAKE\'s own words in F; '
            'MAKE > F with a script: F closed before SH runs', e)
     rc, _ = P2.fsck_free(V.image(cf, n))
     report('fsck_msdos: the card clean', ['fsck_msdos: %d' % rc] if rc else [])
