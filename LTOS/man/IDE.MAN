@@ -93,7 +93,11 @@ Press ^J. NANO opens SUMSQ.C on line 8. Make totl total, ^O, ^X. Back
 in IDE, press ^B again:
 
   Build: worked
+  Time:  25 seconds
   Saved SUMSQ.PRG: 395 bytes, $2FFA-$3184.
+
+The time is how long the build took, by the Elf2K's clock (none
+without a clock card, and none for a build that failed).
 
 Run it: press ^R. The program's output shows (14), then
 "IDE: a key to go back". Press a key, and IDE is back.

@@ -5,7 +5,8 @@
 //   node websteps.cjs IN.img OUT.img < steps.json   ->  JSON {"text": all the output, "stuck": the step's text or ""}
 // steps: [[wait, keys, secs], ...]: wait - a text the output must show (since the step before's keys) first, then
 // keys (a string; \r Enter, \x1b Esc ...) are typed. secs: how long to wait at most (Elf2K seconds; none: 900).
-// OUT.img: the card afterwards ("" for none).
+// OUT.img: the card afterwards ("" for none). WEBSTEPS_CLOCK=hh:mm:ss: the clock starts there and runs with the
+// Elf2K's cycles (375,000 a second), not the Mac's clock.
 const fs = require('fs'), path = require('path');
 const W = process.env.STELLAR_WEB || path.join(process.env.HOME, 'Projects/STELLAR/web/js/');
 const E = require(W + 'elf2k.js');
@@ -18,6 +19,10 @@ for (let l = 0; l < raw.length / 512; l++) { const s = raw.subarray(l * 512, l *
 let all = '', since = 0;
 const m = new E.Machine({ bios, firmware, sectors: raw.length / 512, card: new Map(map), onOutput: b => { all += String.fromCharCode(b); } });
 const CPS = 375000;
+if (process.env.WEBSTEPS_CLOCK) {                                 // the clock from the Elf2K's own cycles, from hh:mm:ss
+  const [h, mi, se] = process.env.WEBSTEPS_CLOCK.split(':').map(Number), d = new Date(); d.setHours(h, mi, se, 0);
+  const t0 = d.getTime(), now = Date.now; Date.now = () => t0 + Math.floor(m.cpu.cycles * 1000 / CPS);
+}
 let stuck = '';
 for (const [wait, keys, secs] of steps) {
   let t = 0; const lim = (secs || 900) * CPS;

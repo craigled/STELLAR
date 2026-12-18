@@ -13,7 +13,8 @@
 ; read whole into memory, 4 KB at most), then its old clusters freed and its entry moved to T.
 ; The note (big-endian but the entry): +0 'LW' +2 0 +3 L (2) +5 D0 (2) the first data sector +7 NSECT
 ; +8 SPC +9 C1 (2) the first cluster +11 FL1 (2) +13 FL2 (2) the FAT sector in each copy (0: one copy)
-; +15 DLBA (2) the directory sector +17 the 32-byte entry +49 the name: NAME.EXT and a 0.
+; +15 DLBA (2) the directory sector +17 the 32-byte entry +49 the name: NAME.EXT and a 0. +62 D0's third byte,
+; +63 DLBA's (2026-12-17: a big card's document can lie past sector 65,535; the editors take them as 24-bit).
 ; An old file's entry on the card keeps its dates (opening it and leaving is no change); the note's copy is
 ; stamped now, so a ^W save carries the time it was opened.
 ; A file laid out so already (the last open did it, and ^W keeps it so) is not rewritten: nothing on the card is
@@ -265,7 +266,7 @@ SD7:    LDI     0
         LDI     LOW(KS_DIRBUF)
         STR     RD
 ; ---- 3: (after the folder has grown, if it had to - it takes a cluster) a FAT sector that is all free: S (from the end down,
-;      the ones whose run would pass sector 65,535 skipped - a big card), C1 = S x 256, K clusters for ROOMS sectors
+;      anywhere on the card), C1 = S x 256, K clusters for ROOMS sectors
 SF2:    LDI     ROOMS           ; K = ROOMS / SPC rounded up: R9.1
         PLO     R9
         SEP     R4
@@ -303,25 +304,7 @@ SS1:    GLO     RA
         GLO     RA
         SDB                     ; (RC - (S x 256 + K - 1)): a borrow = it runs past the card's clusters
         LBNF    SSN
-        GLO     RA              ; its K clusters end below sector 65,536 (the note's sectors are 16-bit)? A big
-        PHI     RC              ;  card's FAT runs far past that: the search from the end skips down to them
-        LOAD    RD, KCL         ;  (sector of cluster S x 256 + K: 65,536 at most)
-        LDN     RD
-        PLO     RC
-        SEP     R4
-        DW      KS_CL2LBA
-        GHI     R8
-        LBNZ    SSN
-        GLO     R8
-        LBZ     SS1F
-        GLO     R7              ; (exactly 65,536: the run's last sector is 65,535)
-        LBNZ    SSN
-        GHI     R7
-        LBNZ    SSN
-        GLO     R8
-        XRI     1
-        LBNZ    SSN
-SS1F:   GLO     RA              ; that FAT sector (FATSEC: sector RC.1) - all 0?
+SS1F:   GLO     RA              ; (anywhere on the card: the note's sectors have a third byte, +62 +63, 2026-12-17)              ; that FAT sector (FATSEC: sector RC.1) - all 0?
         PHI     RC
         LDI     0
         PLO     RC
@@ -438,7 +421,7 @@ S5:     LOAD    RD, NOTEB       ; 'LW', 0
         LOAD    RC, NOTEB+3
         SEP     R4
         DW      CP2
-        LOAD    RD, C1          ; +5 D0 = the first sector of C1 (the card: at most 65,536 sectors)
+        LOAD    RD, C1          ; +5 D0 = the first sector of C1 (its third byte: +62)
         LDA     RD
         PHI     RC
         LDN     RD
@@ -447,8 +430,9 @@ S5:     LOAD    RD, NOTEB       ; 'LW', 0
         DW      KS_CL2LBA
         GHI     R8
         LBNZ    TOOFAR
+        LOAD    RD, NOTEB+62
         GLO     R8
-        LBNZ    TOOFAR
+        STR     RD
         LOAD    RD, NOTEB+5
         GHI     R7
         STR     RD
@@ -553,6 +537,11 @@ NF3:    GHI     RD              ; (RD kept on the stack: DIRLBA uses it)
         GLO     R7
         STR     RD
         INC     RD
+        GHI     R8              ; (its third byte: +63)
+        LBNZ    TOOFAR
+        LOAD    RF, NOTEB+63
+        GLO     R8
+        STR     RF
         LOAD    RC, NOTEB+49    ; (+17 the entry: put there above)
         LOAD    RD, ANAME       ; +49 the name, NAME.EXT and a 0
         LDI     8
@@ -886,7 +875,7 @@ DIRFULL: SEP    R4
         LBR     FAIL
 TOOFAR: SEP     R4
         DW      K_PIN
-        DB      'The document would be past sector 65535 - too far for Lite-Writer.',0DH,0AH,0
+        DB      'The document would be past sector 16,777,215 - too far.',0DH,0AH,0
         LBR     FAIL
 CARD:   SEP     R4
         DW      K_PIN

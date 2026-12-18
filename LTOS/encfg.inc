@@ -328,12 +328,12 @@ CRP1:   LDN     RA              ; past the digits and the spaces after them
         SMI     10
         BDF     CRP2
         INC     RA
-        BR      CRP1
+        LBR     CRP1
 CRP2:   LDN     RA
         XRI     ' '
         BNZ     CRP3
         INC     RA
-        BR      CRP2
+        LBR     CRP2
 CRP3:   LDN     RA              ; no name after it: +n left as it is
         LBZ     CRP9
         GHI     RA              ; RC = the name; RA back to the digits
@@ -484,10 +484,10 @@ CW2:    LOAD    RD, SAVEN
         LDN     RD
         PLO     RA
 CW3:    LDA     RF
-        BZ      CW3E
+        LBZ     CW3E
         STR     RA
         INC     RA
-        BR      CW3
+        LBR     CW3
 CW3E:   LDI     '/'
         STR     RA
         INC     RA

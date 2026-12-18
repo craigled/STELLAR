@@ -30,7 +30,7 @@ TIDY = b'u16 n;\nu16 sq(u16 x) {\n    return x * x;\n}\nvoid main() {\n    n = s
 PROGS = ('ltide', 'enano', 'cc', 'asm', 'sc', 'make', 'sh', 'echo', 'type', 'fsck', 'cd', 'attach', 'cfmt', 'dbg')
 
 
-def steps(img, st, keep=True):
+def steps(img, st, keep=True, clock=None):
     node = shutil.which('node') or sorted(glob.glob(os.path.expanduser('~/.nvm/versions/node/*/bin/node')))[-1]
     d = tempfile.mkdtemp()
     a, b = os.path.join(d, 'in.img'), os.path.join(d, 'out.img')
@@ -38,7 +38,7 @@ def steps(img, st, keep=True):
     r = subprocess.run([node, os.path.join(HERE, 'websteps.cjs'), a, b if keep else ''],
                        input=json.dumps([[w, k.decode('latin-1') if isinstance(k, bytes) else k] + ([s] if s else [])
                                          for w, k, s in [(x + (None,))[:3] for x in st]]),
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, env=dict(os.environ, **({'WEBSTEPS_CLOCK': clock} if clock else {})))
     if r.returncode: raise SystemExit(r.stderr)
     got = json.loads(r.stdout)
     if got.get('cpu') and '-v' in sys.argv:
@@ -119,8 +119,12 @@ def main():
         if not got['PROJ/HELLO.PRG']: e.append('no HELLO.PRG')
         if e: e.append('/_IDE.SH %r' % got['_IDE.SH'])
         if got['PROJ/NEW.C'] != b'int x;': e.append('NEW.C: %r' % got['PROJ/NEW.C'])
-        if got['_IDE.DAT'] is None or len(got['_IDE.DAT']) != 128: e.append('/_IDE.DAT: %r' % got['_IDE.DAT'])
-        report('IDE HELLO.C: ^B FAILED at HELLO.C line 3, ^J NANO there, fixed; ^B worked; ^R ran it; ^A NEW.C; '
+        if got['_IDE.DAT'] is None or len(got['_IDE.DAT']) != 136: e.append('/_IDE.DAT: %r' % got['_IDE.DAT'])
+        fl, wk = p[:p.find('worked')], p[p.find('worked'):]          # the build's time: only when it worked
+        m = re.search(r'Time: +(\d+) seconds?', wk)
+        if 'Time:' in fl: e.append('a time shown for the failed build')
+        if not m or int(m.group(1)) > 600: e.append('no build time under Build: worked (%r)' % wk[:300])
+        report('IDE HELLO.C: ^B FAILED at HELLO.C line 3 (no time), ^J NANO there, fixed; ^B worked, its time shown; ^R ran it; ^A NEW.C; '
                '^X; FSCK clean', e)
 
     if chosen(2):
@@ -224,6 +228,28 @@ def main():
             i = j + len(w)
         report('^G: the folders (/ .. SUB), Enter: IDE there and the prompt too; .., /, Esc; X.ASM (from X.C) '
                'not listed, Y.ASM listed; FSCK clean', e)
+
+    if chosen(7):
+        e, secs = [], []
+        for clock in ('10:20:00', '23:59:58', '10:59:59'):                # the same build: across midnight, an hour
+            t, stuck, out = steps(img, [('LTOS> ', 'CD PROJ\r'), ('/PROJ> ', 'IDE HELLO.C\r'), ('Quit', '\x02'),
+                                         ('FAILED', ''), ('Quit', '\x18'), ('/PROJ> ', '')], keep=False, clock=clock)
+            p = plain(t)
+            if stuck: e.append('%s: stuck at %r' % (clock, stuck))
+            if 'Time:' in p: e.append('%s: a time for a failed build' % clock)
+        img2, _ = P2.mac(img, lambda m: open(os.path.join(m, 'PROJ', 'HELLO.C'), 'wb').write(HELLO.replace(b'    oops;\n', b'')))
+        for clock in ('10:20:00', '23:59:58', '10:59:59'):
+            t, stuck, out = steps(img2, [('LTOS> ', 'CD PROJ\r'), ('/PROJ> ', 'IDE HELLO.C\r'), ('Quit', '\x02'),
+                                          ('worked', ''), ('Quit', '\x0c'), ('Quit', '\x18'), ('/PROJ> ', '')], keep=False, clock=clock)
+            p = plain(t)
+            m = re.findall(r'Time: +(\d+) seconds?', p)
+            if stuck: e.append('%s: stuck at %r' % (clock, stuck))
+            if len(m) < 2 or len(set(m)) != 1: e.append('%s: %r' % (clock, m))
+            else: secs.append(int(m[0]))
+        if v: print('seconds:', secs)
+        if len(secs) == 3 and (max(secs) - min(secs) > 1 or not 3 <= secs[0] <= 600): e.append('times %r' % secs)
+        report('the build\'s time (Elf2K seconds): the same from 10:20:00, across midnight and across an hour (%s); '
+               'none for a failed build; ^L keeps it' % '/'.join(map(str, secs)), e)
 
     print('\nIDE: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok

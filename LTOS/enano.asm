@@ -2439,7 +2439,13 @@ SLBA:   SEP     R4
         PLO     R7
         SEP     R4
         DW      ADDRB
-        LOAD    R8, 0
+        LDI     LOW(NOTE + 62) ; the third byte: D0's (a big card), the carry added (RD in the note's page)
+        PLO     RD
+        LDN     RD
+        ADCI    0
+        PLO     R8
+        LDI     0
+        PHI     R8
         GHI     R9
         PHI     RF
         GLO     R9
@@ -3170,13 +3176,16 @@ XE1:    LDA     R8
         PHI     R7
         LDN     RD
         PLO     R7
-        LBR     OBWR
+        LDI     LOW(NOTE + 63)  ; its third byte
+        PLO     RD
+        LDN     RD
+        LBR     OBWD
 XFULL:  LDI     4
         SEP     R4
         DW      PB
         DB      V_XERR
         LBR     SCNO
-; OBZERO: OB = 0s. OBWR: OB out to the card's sector R7 (not the file's: the FAT's, the folder's).
+; OBZERO: OB = 0s. OBWR: OB out to the card's sector R7 (not the file's: the FAT's); OBWD: sector D:R7 (the folder's).
 OBZERO: LOAD    R9, OB
         LDI     0
 OZ1:    STR     R9
@@ -3186,9 +3195,12 @@ OZ1:    STR     R9
         LBZ     TP9
         LDI     0
         BR      OZ1
-OBWR:   SEP     R4
+OBWR:   LDI     0
+OBWD:   PLO     R8
+        LDI     0
+        PHI     R8
+        SEP     R4
         DW      RXPOLL
-        LOAD    R8, 0
         LOAD    RF, OB
         LBR     KS_IDEWR
 ; FATW: the FAT sector R7 := C1 -> C1+1 -> ... -> $FFFF over k entries (NOTE + 2), 0 for the rest
@@ -3667,13 +3679,17 @@ WB3:    GHI     RB
         DW      GW
         DB      V_CURC
         BR      WC2
-WC0:    LOAD    R7, 0
+WC0:    LDI     0               ; (R7 = 0, as LOAD R7, 0: 2 bytes less)
+        PHI     R7
+        PLO     R7
 WC2:    SEP     R4
         DW      MOVETO
         LBR     FPOK
 ; CONV: the RB bytes at TS, in place: CR LF, a lone CR, a lone LF: one LF. R9 = their end. LLA = where the
 ;   source was after its last LF (0: none), LLR = the text's end then.
-CONV:   LOAD    R7, 0
+CONV:   LDI     0               ; (R7 = 0, as LOAD R7, 0: 2 bytes less)
+        PHI     R7
+        PLO     R7
         SEP     R4
         DW      PW
         DB      V_LLA
@@ -3726,7 +3742,9 @@ CVO:    LDI     0
         INCL    "binfn.inc"
         INCL    "libfn.inc"
 ; CNTLF: LOFF = the line ends (LF) in the file before WOFF. DF = 1: failed.
-CNTLF:  LOAD    R7, 0
+CNTLF:  LDI     0               ; (R7 = 0, as LOAD R7, 0: 2 bytes less)
+        PHI     R7
+        PLO     R7
         SEP     R4
         DW      PW
         DB      V_LOFF
@@ -3737,7 +3755,9 @@ CNTLF:  LOAD    R7, 0
         BNZ     CL0
         GHI     R7
         LBZ     FPOK
-CL0:    LOAD    R7, 0
+CL0:    LDI     0               ; (R7 = 0, as LOAD R7, 0: 2 bytes less)
+        PHI     R7
+        PLO     R7
         SEP     R4
         DW      IOPEN
         LBDF    FP9

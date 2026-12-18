@@ -43,7 +43,10 @@ S_ERRL  EQU     ST + 5          ;  the mistake's line (text, 6), "" none
 S_ERRF  EQU     ST + 11         ;  its file (text, 40)
 S_ERRM  EQU     ST + 51         ;  its words, or the output's last line (text, 66)
 S_CNM   EQU     ST + 117        ;  the chosen file's name (11): found again by it (a save can move it in the folder)
-STSZ    EQU     128
+S_T0    EQU     ST + 128        ;  the build's start: its second, minute, hour (3)
+S_TV    EQU     ST + 131        ;  1: S_T0 holds a build's start; 2: S_BTM holds the last build's seconds
+S_BTM   EQU     ST + 132        ;  (2) the seconds the last build took (it worked)
+STSZ    EQU     136
 CFGB    EQU     6600H           ; IDE.CFG (255 bytes at most)
 LB      EQU     6700H           ; a line of /_IDE.OUT (127 + 0)
 LBMAX   EQU     127
@@ -92,7 +95,13 @@ NAMEB   EQU     7B30H           ;  IDE name: the name typed (64)
 RUNC    EQU     7B70H           ;  IDE.CFG's RUN= (64)
 TB      EQU     7BB0H           ;  a name as text (16)
 INB     EQU     7BC0H           ;  ^A's name typed (40)
-VEND    EQU     7BEEH
+SEC     EQU     7BEEH           ;  the clock (RTCGET): SEC MIN HOUR DAY MON YY
+MIN     EQU     7BEFH
+HOUR    EQU     7BF0H
+DAY     EQU     7BF1H
+MON     EQU     7BF2H
+YY      EQU     7BF3H
+VEND    EQU     7BF4H
 OT      EQU     6800H           ; ^T: the functions, [the line's number (6), its text (34)] each
 OTSZ    EQU     40
 OTMAX   EQU     18
@@ -221,6 +230,8 @@ AR9B:   LOAD    RD, BFL
         LBZ     AR9C
         SEP     R4
         DW      READOUT
+        SEP     R4
+        DW      BTIME
 AR9C:   LOAD    RD, KWT         ; -k: a key first (the program's output stays to be read)
         LDN     RD
         LBZ     AR9D
@@ -1439,7 +1450,29 @@ GJ0:    LDA     RD
         DEC     RB
         GLO     RB
         LBNZ    GJ0
-GJ1:    LOAD    RF, SDATN
+GJ1:    LOAD    RD, BLDF        ; a build: its start, from the clock (none: no time shown)
+        LDN     RD
+        LBZ     GJ1B
+        LOAD    RD, S_TV
+        LDI     0
+        STR     RD
+        SEP     R4
+        DW      RTCGET
+        LBDF    GJ1B
+        LOAD    RF, SEC
+        LOAD    RD, S_T0
+        LDA     RF
+        STR     RD
+        INC     RD
+        LDA     RF
+        STR     RD
+        INC     RD
+        LDA     RF
+        STR     RD
+        INC     RD
+        LDI     1
+        STR     RD              ; (S_TV)
+GJ1B:   LOAD    RF, SDATN
         LOAD    RA, ST
         LOAD    RC, STSZ
         SEP     R4
@@ -1899,6 +1932,113 @@ RC5:    LDN     RA              ; to the next line
 RC9:    SEP     R5
 
 ; ==== the build's output: /_IDE.OUT's first mistake (if it failed), else its last line
+; BTIME: back from a build that worked - the seconds since its start (S_T0) -> S_BTM, S_TV = 2; else S_TV = 0.
+;   Up to 18 hours (more: 65,535), across midnight too.
+BTIME:  LOAD    RD, S_TV
+        LDN     RD
+        XRI     1
+        LBNZ    BT8
+        LOAD    RD, S_BST
+        LDN     RD
+        XRI     1
+        LBNZ    BT8
+        SEP     R4
+        DW      RTCGET
+        LBDF    BT8
+        LOAD    RF, S_T0
+        LOAD    RD, SEC
+        LDA     RF              ; the seconds: s2 - s1 (below 0: + 60, a minute borrowed)
+        STR     R2
+        LDA     RD
+        SM
+        PLO     RC
+        LDI     0
+        PLO     RB
+        GLO     RC
+        ANI     80H
+        LBZ     BS1
+        GLO     RC
+        ADI     60
+        PLO     RC
+        LDI     1
+        PLO     RB
+BS1:    LDA     RF              ; the minutes: m2 - m1 - borrowed
+        STR     R2
+        LDA     RD
+        SM
+        STR     R2
+        GLO     RB
+        SD
+        PHI     RC
+        LDI     0
+        PLO     RB
+        GHI     RC
+        ANI     80H
+        LBZ     BS2
+        GHI     RC
+        ADI     60
+        PHI     RC
+        LDI     1
+        PLO     RB
+BS2:    LDA     RF              ; the hours: h2 - h1 - borrowed (below 0: + 24, across midnight)
+        STR     R2
+        LDA     RD
+        SM
+        STR     R2
+        GLO     RB
+        SD
+        PLO     RB
+        ANI     80H
+        LBZ     BS3
+        GLO     RB
+        ADI     24
+        PLO     RB
+BS3:    GLO     RB
+        SMI     19
+        LBDF    BTBIG
+        GLO     RC              ; R7 = s + 60 m + 3600 h
+        PLO     R7
+        LDI     0
+        PHI     R7
+BS4:    GHI     RC
+        LBZ     BS5
+        GLO     R7
+        ADI     60
+        PLO     R7
+        GHI     R7
+        ADCI    0
+        PHI     R7
+        GHI     RC
+        SMI     1
+        PHI     RC
+        LBR     BS4
+BS5:    GLO     RB
+        LBZ     BS6
+        GLO     R7
+        ADI     LOW(3600)
+        PLO     R7
+        GHI     R7
+        ADCI    HIGH(3600)
+        PHI     R7
+        DEC     RB
+        LBR     BS5
+BTBIG:  LDI     0FFH
+        PHI     R7
+        PLO     R7
+BS6:    LOAD    RD, S_BTM
+        GHI     R7
+        STR     RD
+        INC     RD
+        GLO     R7
+        STR     RD
+        LOAD    RD, S_TV
+        LDI     2
+        STR     RD
+        SEP     R5
+BT8:    LOAD    RD, S_TV
+        LDI     0
+        STR     RD
+        SEP     R5
 READOUT: LOAD   RD, S_BST       ; worked or failed, by $?
         LDI     1
         STR     RD
@@ -2172,6 +2312,33 @@ DA3:    XRI     1
         SEP     R4
         DW      TPIN
         DB      'worked',0
+        LOAD    RD, S_TV        ; and how long it took
+        LDN     RD
+        XRI     2
+        LBNZ    DA5
+        SEP     R4
+        DW      TPIN
+        DB      1BH,'[4;42H','Time:  ',0
+        LOAD    RD, S_BTM
+        LDA     RD
+        PHI     R7
+        LDN     RD
+        PLO     R7
+        XRI     1
+        STR     R2
+        GHI     R7
+        OR
+        PLO     R9              ; R9.0 = 0: 1 second
+        SEP     R4
+        DW      PNUM
+        SEP     R4
+        DW      TPIN
+        DB      ' second',0
+        GLO     R9
+        LBZ     DA5
+        LDI     's'
+        SEP     R4
+        DW      TXB
         LBR     DA5
 DA4:    SEP     R4
         DW      TPIN
@@ -2527,6 +2694,7 @@ MNORUN: DB      'Nothing to run: IDE.CFG with RUN=command says what ^R runs.',0
 MJOBE:  DB      '/_IDE.SH or /_IDE.DAT could not be written (the card full?).',0
 
         INCL    "getb.inc"
+        INCL    "rtcget.inc"
         INCL    "ttyio.inc"
 PEND:
         END

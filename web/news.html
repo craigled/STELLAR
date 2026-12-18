@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=256">
+<link rel="stylesheet" href="css/site.css?v=257">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,13 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">18 Dec</span><div><span class="k">fix</span><strong>NANO, LTWRITER and STWRITER on big cards</strong>.
+      On a 512 MB card whose first part was full, NANO said <em>The card has no free 128 KB stretch for the
+      document</em>. ATTACH only looked in the first 65,536 sectors (32 MB) of the card. Now it uses free space anywhere on a card of
+      any size, and NANO, LTWRITER and STWRITER read and write a document there.</div></li>
+    <li><span class="d">18 Dec</span><div><span class="k">new</span><strong>IDE shows how long a build took</strong>.
+      When ^B builds a program without a mistake, the time it took shows under Build: (<code>Time:  25 seconds</code>),
+      by the Elf2K's clock.</div></li>
     <li><span class="d">17 Dec</span><div><span class="k">new</span><strong>IDE: a screen for writing programs on the Elf2K</strong>.
       <code>IDE</code> lists a project's .C .SC .ASM .BAS .H and .MK files and gives each job a key: ^E edits in NANO,
       ^B builds (CC and ASM, SC, ASM, or MAKE for a MAKEFILE), ^J opens NANO on the build's first mistake, ^R runs the
@@ -488,6 +495,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=256"></script>
+<script src="js/nav.js?v=257"></script>
 </body>
 </html>

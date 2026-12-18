@@ -1194,10 +1194,11 @@ hands each job to the tool that does it, coming back when it ends:
   ^F        lay the file out (CFMT -w)     ^T  its functions: Enter goes
   ^P ^N     choose a file (or the arrows)  ^L  draw again   ^X Esc  quit
   ^G        another folder: Enter goes there (^X leaves you in it)
-The build's output is kept in /_IDE.OUT. IDE.CFG in the folder, a line
-RUN=command, says what ^R runs (as RUN=RPN for a MAKEFILE's program),
-and what ^D debugs. A MAKEFILE builds as its lines say: give its CC
-lines -g for C lines in DBG.
+The build's output is kept in /_IDE.OUT; one that worked shows its
+time under Build: (Time: 25 seconds), by the Elf2K's clock. IDE.CFG
+in the folder, a line RUN=command, says what ^R runs (as RUN=RPN for
+a MAKEFILE's program), and what ^D debugs. A MAKEFILE builds as its
+lines say: give its CC lines -g for C lines in DBG.
 .C .SC .ASM .H files are edited in NANO's C mode (HELP NANO).
 
   CD /SRC
