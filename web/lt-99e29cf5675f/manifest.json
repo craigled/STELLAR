@@ -1060,27 +1060,27 @@
   },
   {
    "path": "/BIN/MAKE.PRG",
-   "size": 5259,
-   "sha": "2d4247d4c0fcc1922ca6da6ee9721e60738fc4703be32514a76aab94c3cb7005",
+   "size": 5296,
+   "sha": "5f2ba4c3bed7758fee8c1c5fe1af55b87fdfc83753748cf3fb11933599e91e50",
    "kind": "system",
    "group": "Programs",
    "what": "Remake the files that are out of date (by a MAKEFILE)",
    "minmb": 0,
    "protect": false,
-   "obj": "o/2d4247d4c0fcc1922ca6da6e.gz",
-   "since": "2026-12-17 19:47"
+   "obj": "o/5f2ba4c3bed7758fee8c1c5f.gz",
+   "since": "2026-12-18 21:39"
   },
   {
    "path": "/BIN/IDE.PRG",
-   "size": 8637,
-   "sha": "6b5b1a2b78b862464e2124e923192d3b5ba9f696176b45d21e48af6981a68142",
+   "size": 8726,
+   "sha": "dcdae9cd7c3d249381475de5e8aaf9e640603aa5d84847bd1c56f065bef6c6e3",
    "kind": "system",
    "group": "Programs",
    "what": "A screen for coding: edit, build, go to the mistake, run, debug",
    "minmb": 0,
    "protect": false,
-   "obj": "o/6b5b1a2b78b862464e2124e9.gz",
-   "since": "2026-12-18 17:09"
+   "obj": "o/dcdae9cd7c3d249381475de5.gz",
+   "since": "2026-12-18 21:39"
   },
   {
    "path": "/BIN/CFMT.PRG",
@@ -1636,15 +1636,15 @@
   },
   {
    "path": "/HELP5.HLP",
-   "size": 12904,
-   "sha": "96cbf97106d4250cbb2c83b652fb174ed9c311b9e45214f33dd6bc192c288e8b",
+   "size": 13018,
+   "sha": "fac4eba45095455fa8b1af3ac8c07894ea1ab2d90b81489b3a73ce7c4e5213dc",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/96cbf97106d4250cbb2c83b6.gz",
-   "since": "2026-12-18 10:59"
+   "obj": "o/fac4eba45095455fa8b1af3a.gz",
+   "since": "2026-12-18 21:39"
   },
   {
    "path": "/HELP6.HLP",
@@ -2092,15 +2092,15 @@
   },
   {
    "path": "/MAN/CC.MAN",
-   "size": 7980,
-   "sha": "beb245d0299b48fc21dc21fed29791f09a62b500bcc91226e03e854bb9092142",
+   "size": 9847,
+   "sha": "9f7e86226a7d1953c555a8b0c5f538f5cc286bd25e920cc20f03d95c5b63c1ca",
    "kind": "system",
    "group": "Manuals",
    "what": "A tiny C, compiled to 1802 code: NAME.C -> NAME.ASM, then ASM",
    "minmb": 0,
    "protect": true,
-   "obj": "o/beb245d0299b48fc21dc21fe.gz",
-   "since": "2026-12-17 19:47"
+   "obj": "o/9f7e86226a7d1953c555a8b0.gz",
+   "since": "2026-12-18 21:39"
   },
   {
    "path": "/MAN/CONTACTS.MAN",
@@ -2140,15 +2140,15 @@
   },
   {
    "path": "/MAN/IDE.MAN",
-   "size": 10399,
-   "sha": "7af57c3ed86b505f0356f3d037ea980938400396074ce85eb953ad3da9554577",
+   "size": 10542,
+   "sha": "8685c24e69a59916322499b47066ba55d4eb8025aa2dff50d0892e991a92e3d3",
    "kind": "system",
    "group": "Manuals",
    "what": "A screen for coding: edit, build, go to the mistake, run, debug",
    "minmb": 0,
    "protect": true,
-   "obj": "o/7af57c3ed86b505f0356f3d0.gz",
-   "since": "2026-12-18 17:09"
+   "obj": "o/8685c24e69a59916322499b4.gz",
+   "since": "2026-12-18 21:39"
   },
   {
    "path": "/MAN/LTCALC.MAN",
@@ -3167,7 +3167,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-18 17:09",
+ "made": "2026-12-18 21:39",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",
