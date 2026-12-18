@@ -15,6 +15,10 @@ card made on the Mac:
     below"; PgDn: "1 more above", "7 more below"; ^S: newest first, the file chosen still chosen; ^X and IDE
     again: still newest first; /BIG (50 files): End - "IDE lists 48 files at most".
 
+ 9. GOOD.SC (Tiny Stellar C) with no mistake: ^B worked, GOOD.STL is tsc.py's byte for byte, the only new file;
+    "Saved: GOOD.STL", "Size:  n bytes of code, n of data". (1 and 2: the same rows for a .PRG: its real size, its
+    addresses.)
+
     python3 LTOS/verify_ide.py [-v] [scenario numbers]
 """
 import json, os, re, shutil, subprocess, sys, tempfile, glob
@@ -26,6 +30,7 @@ import verify_phase2 as P2
 import build
 
 HELLO = b'void main() {\n    print("hi\\r\\n");\n    oops;\n}\n'
+GOOD = b'u16 n;\nvoid main() {\n    n = 6 * 7;\n    printu(n);\n}\n'
 GUESS = b'void main() {\n    u16 = 3;\n}\n'
 P_BAD = b'void main() {\n    nope;\n    print("P ran\\r\\n");\n}\n'
 MKF = b'P.PRG: P.C\n\tCC P\n\tASM P\n'
@@ -54,6 +59,14 @@ def steps(img, st, keep=True, clock=None):
 
 def plain(t):
     return re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', ' ', t)
+
+
+def saved_prg(t, name, prg):
+    """The rows 6 and 7 of a build that worked: Saved: NAME, Size: the file's bytes and its addresses."""
+    if not prg: return ['no %s' % name]
+    lo, n = prg[0] << 8 | prg[1], prg[2] << 8 | prg[3]
+    want = '\x1b[6;42HSaved: %s\x1b[7;42HSize:  %d bytes, $%04X-$%04X\x1b' % (name, len(prg), lo - 6, lo + n - 1)
+    return [] if want in t else ['not shown: %r; got %r' % (want, re.findall(r'Saved[^\r]{0,90}', t))]
 
 
 def main():
@@ -124,6 +137,7 @@ def main():
         if e: e.append('/_IDE.SH %r' % got['_IDE.SH'])
         if got['PROJ/NEW.C'] != b'int x;': e.append('NEW.C: %r' % got['PROJ/NEW.C'])
         if got['_IDE.DAT'] is None or len(got['_IDE.DAT']) != 137: e.append('/_IDE.DAT: %r' % got['_IDE.DAT'])
+        e += saved_prg(t, 'HELLO.PRG', got['PROJ/HELLO.PRG'])
         fl, wk = p[:p.find('worked')], p[p.find('worked'):]          # the build's time: only when it worked
         m = re.search(r'Time: +(\d+) seconds?', wk)
         if 'Time:' in fl: e.append('a time shown for the failed build')
@@ -146,7 +160,7 @@ def main():
         for w in ('(MAKEFILE)', 'P.C line 2:', 'IDE build', 'P ran', 'worked'):
             if w not in p: e.append('%r not shown' % w)
         got = files(out, ['_IDE.OUT', 'MK/P.PRG'])
-        if not got['MK/P.PRG']: e.append('no P.PRG')
+        e += saved_prg(t, 'P.PRG', got['MK/P.PRG'])
         o = (got['_IDE.OUT'] or b'').decode('latin-1')
         if 'ASM P' not in o: e.append('/_IDE.OUT: %r' % o)
         report('a MAKEFILE: ^B MAKE -o, FAILED at P.C line 2; ^O the output; ^J, fixed; ^B worked; ^R RUN=P', e)
@@ -302,6 +316,29 @@ def main():
         if 'No problems found.' not in p: e.append('FSCK')
         report('the order: by name (MAKEFILE first), "N more below/above", PgDn; ^S newest first, the file kept '
                'chosen, kept for next time; 50 files: "48 at most"; FSCK clean', e)
+
+    if chosen(9):
+        sys.path.insert(0, os.path.join(HERE, '..', 'SC'))
+        import tsc
+        img9, _ = P2.mac(img, lambda m: (os.makedirs(os.path.join(m, 'SCP')),
+                                         open(os.path.join(m, 'SCP', 'GOOD.SC'), 'wb').write(GOOD)))
+        t, stuck, out = steps(img9, [
+            ('LTOS> ', 'CD SCP\r'), ('/SCP> ', 'IDE GOOD.SC\r'), ('Quit', '\x02'), ('worked', ''),
+            ('Quit', '\x18'), ('/SCP> ', 'DIR\r'), ('/SCP> ', 'FSCK\r'), ('/SCP> ', '')])
+        p = plain(t)
+        if v: print(p[-5000:])
+        e = []
+        if stuck: e.append('stuck at %r: %r' % (stuck, p[-800:]))
+        names = []
+        P2.mac(out, lambda m: names.extend(sorted(x for x in os.listdir(os.path.join(m, 'SCP')) if not x.startswith('.'))))
+        got = files(out, ['SCP/GOOD.STL', '_IDE.OUT'])
+        print('    the folder after ^B: %s; SC said %r' % (' '.join(names), got['_IDE.OUT']))
+        if names != ['GOOD.SC', 'GOOD.STL']: e.append('the folder: %r' % names)
+        if got['SCP/GOOD.STL'] != tsc.compile_text(GOOD.decode()): e.append('GOOD.STL is not tsc.py\'s')
+        if not re.search(r'\x1b\[6;42HSaved: GOOD\.STL\x1b\[7;42HSize:  \d+ bytes of code, \d+ of data\x1b', t):
+            e.append('Saved:/Size: %r' % re.findall(r'Saved[^\r]{0,90}', t))
+        if 'No problems found.' not in p: e.append('FSCK')
+        report('GOOD.SC: ^B (SC) worked: GOOD.STL is tsc.py\'s byte for byte; its Saved: and Size: rows; FSCK clean', e)
 
     print('\nIDE: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok

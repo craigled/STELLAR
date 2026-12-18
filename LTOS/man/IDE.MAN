@@ -106,7 +106,8 @@ in IDE, press ^B again:
 
   Build: worked
   Time:  25 seconds
-  Saved SUMSQ.PRG: 395 bytes, $2FFA-$3184.
+  Saved: SUMSQ.PRG
+  Size:  395 bytes, $2FFA-$3184
 
 The time is how long the build took, by the Elf2K's clock (none
 without a clock card, and none for a build that failed).

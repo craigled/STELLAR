@@ -2691,7 +2691,10 @@ DA5:    LOAD    RD, S_ERRF      ; the mistake: its file and line
         SEP     R4
         DW      TPIN
         DB      ':  (^J goes there)',0
-DA5A:   LOAD    R8, S_ERRM      ; its words (or the last line), 38 a row, 2 rows
+DA5A:   SEP     R4              ; it worked, "Saved NAME: n bytes ...": Saved: and Size: rows
+        DW      DRSAVED
+        LBNF    DA6
+        LOAD    R8, S_ERRM      ; its words (or the last line), 38 a row, 2 rows
         LDI     6
         PHI     R9
         SEP     R4
@@ -2712,6 +2715,76 @@ DA6:    SEP     R4
         DB      1BH,'[7m^A',1BH,'[0m New file  ',1BH,'[7m^T',1BH,'[0m Functions  ',1BH,'[7m^P^N',1BH,'[0m Choose  '
         DB      1BH,'[7m^G',1BH,'[0m Folder  ',1BH,'[7m^S',1BH,'[0m Sort  ',1BH,'[7m^L',1BH,'[0m Draw  '
         DB      1BH,'[7m^X',1BH,'[0m Quit',0
+        SEP     R5
+; DRSAVED: the build worked and its last line is "Saved NAME: words." (ASM, SC, CC): row 6 "Saved: NAME", row 7
+;   "Size:  words" (no full stop), DF = 0; else nothing drawn, DF = 1
+DRSAVED: LOAD   RD, S_BST
+        LDN     RD
+        XRI     1
+        LBNZ    DS8
+        LOAD    RF, S_ERRM
+        LOAD    RD, SSAVED
+DS1:    LDN     RD              ; "Saved " ?
+        LBZ     DS2
+        LDA     RD
+        STR     R2
+        LDA     RF
+        XOR
+        LBZ     DS1
+        LBR     DS8
+DS2:    GHI     RF              ; R8 = the name; a ':' after it?
+        PHI     R8
+        GLO     RF
+        PLO     R8
+DS3:    LDA     RF
+        LBZ     DS8
+        XRI     ':'
+        LBNZ    DS3
+        SEP     R4
+        DW      TPIN
+        DB      1BH,'[6;42H','Saved: ',0
+        LDI     31              ; (to column 79)
+        PHI     R7
+DS4:    LDN     R8
+        XRI     ':'
+        LBZ     DS5
+        GHI     R7
+        LBZ     DS4A
+        SMI     1
+        PHI     R7
+        LDN     R8
+        SEP     R4
+        DW      TXB
+DS4A:   INC     R8
+        LBR     DS4
+DS5:    INC     R8              ; past ": "
+        LDN     R8
+        XRI     ' '
+        LBNZ    DS6
+        INC     R8
+DS6:    SEP     R4
+        DW      TPIN
+        DB      1BH,'[7;42H','Size:  ',0
+        LDI     32              ; (to column 80)
+        PHI     R7
+DS7:    LDA     R8
+        LBZ     DS9
+        PLO     R7
+        XRI     '.'             ; the full stop at the end: left out
+        LBNZ    DS7A
+        LDN     R8
+        LBZ     DS9
+DS7A:   GLO     R7
+        SEP     R4
+        DW      TXB
+        GHI     R7
+        SMI     1
+        PHI     R7
+        LBNZ    DS7
+DS9:    ADI     0               ; DF = 0
+        SEP     R5
+DS8:    LDI     1
+        SHR
         SEP     R5
 ; DRWRAP: R8 -> text: up to 38 of it at row R9.1, column 42; R8 past them
 DRWRAP: LDN     R8
@@ -3052,6 +3125,7 @@ OLD:    SEP     R4
 MFNM:   DB      'MAKEFILE   '
 EXTT:   DB      'MK ',K_MK,'C  ',K_C,'SC ',K_SC,'ASM',K_ASM,'BAS',K_BAS,'H  ',K_H,0
 SLINE:  DB      'line ',0
+SSAVED: DB      'Saved ',0
 FNWD:   DB      'void ',0,'u16 ',0,'int ',0,'u8 ',0,0
 SSHN:   DB      '/_IDE.SH',0
 SDATN:  DB      '/_IDE.DAT',0
