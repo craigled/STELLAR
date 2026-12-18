@@ -1072,15 +1072,15 @@
   },
   {
    "path": "/BIN/IDE.PRG",
-   "size": 8470,
-   "sha": "ea9b85f721d9f028e5f514e733bc67e35bab8ec2d9b6e6df472a3000f2a5229d",
+   "size": 8637,
+   "sha": "6b5b1a2b78b862464e2124e923192d3b5ba9f696176b45d21e48af6981a68142",
    "kind": "system",
    "group": "Programs",
    "what": "A screen for coding: edit, build, go to the mistake, run, debug",
    "minmb": 0,
    "protect": false,
-   "obj": "o/ea9b85f721d9f028e5f514e7.gz",
-   "since": "2026-12-18 10:59"
+   "obj": "o/6b5b1a2b78b862464e2124e9.gz",
+   "since": "2026-12-18 17:09"
   },
   {
    "path": "/BIN/CFMT.PRG",
@@ -2140,15 +2140,15 @@
   },
   {
    "path": "/MAN/IDE.MAN",
-   "size": 10390,
-   "sha": "e95adec1cd7d6e5197765e2981840646712758fccb4b6e94f169b0eb3c935d44",
+   "size": 10399,
+   "sha": "7af57c3ed86b505f0356f3d037ea980938400396074ce85eb953ad3da9554577",
    "kind": "system",
    "group": "Manuals",
    "what": "A screen for coding: edit, build, go to the mistake, run, debug",
    "minmb": 0,
    "protect": true,
-   "obj": "o/e95adec1cd7d6e5197765e29.gz",
-   "since": "2026-12-18 10:59"
+   "obj": "o/7af57c3ed86b505f0356f3d0.gz",
+   "since": "2026-12-18 17:09"
   },
   {
    "path": "/MAN/LTCALC.MAN",
@@ -3167,7 +3167,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-18 10:59",
+ "made": "2026-12-18 17:09",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",
