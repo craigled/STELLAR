@@ -1,0 +1,181 @@
+; STD.LIB - 1802 routines for CC programs (how to use them: at this file's end, or MAN CC)
+peek:	LDN	RF
+	PLO	RD
+	LDI	0
+	PHI	RD
+	SEP	R5
+poke:	GLO	RD
+	STR	RF
+	SEP	R5
+len:	LDI	0
+	PHI	RD
+	PLO	RD
+len1:	LDA	RF
+	LBZ	len9
+	INC	RD
+	LBR	len1
+len9:	SEP	R5
+copy:	LDA	RD
+	STR	RF
+	INC	RF
+	LBNZ	copy
+	SEP	R5
+same:	LDN	RD
+	STR	R2
+	LDN	RF
+	XOR
+	LBNZ	same0
+	INC	RD
+	LDA	RF
+	LBNZ	same
+	LDI	1
+	LSKP
+same0:	LDI	0
+	PLO	RD
+	LDI	0
+	PHI	RD
+	SEP	R5
+lshift:	GHI	RD		; over 15: 0
+	LBNZ	shift0
+	GLO	RD
+	ANI	0F0H
+	LBNZ	shift0
+lsh1:	GLO	RD
+	LBZ	shift9
+	DEC	RD
+	GLO	RF
+	SHL
+	PLO	RF
+	GHI	RF
+	SHLC
+	PHI	RF
+	LBR	lsh1
+rshift:	GHI	RD
+	LBNZ	shift0
+	GLO	RD
+	ANI	0F0H
+	LBNZ	shift0
+rsh1:	GLO	RD
+	LBZ	shift9
+	DEC	RD
+	GHI	RF
+	SHR
+	PHI	RF
+	GLO	RF
+	SHRC
+	PLO	RF
+	LBR	rsh1
+shift0:	LDI	0
+	PLO	RF
+	PHI	RF
+shift9:	GHI	RF
+	PHI	RD
+	GLO	RF
+	PLO	RD
+	SEP	R5
+seed:	GLO	RF		; 0 would stay 0: 1802
+	LBNZ	seed1
+	GHI	RF
+	LBNZ	seed1
+	LDI	HIGH(1802)
+	PHI	RF
+	LDI	LOW(1802)
+	PLO	RF
+seed1:	LDI	HIGH(rndx)
+	PHI	RD
+	LDI	LOW(rndx)
+	PLO	RD
+	GHI	RF
+	STR	RD
+	INC	RD
+	GLO	RF
+	STR	RD
+	SEP	R5
+random:	GHI	RF		; RB = n, RF = x
+	PHI	RB
+	GLO	RF
+	PLO	RB
+	LDI	HIGH(rndx)
+	PHI	RD
+	LDI	LOW(rndx)
+	PLO	RD
+	LDA	RD
+	PHI	RF
+	LDN	RD
+	PLO	RF
+	GHI	RF		; x ^= x << 7
+	STR	R2
+	SHR
+	GLO	RF
+	SHRC
+	XOR
+	PHI	RF
+	GLO	RF
+	STR	R2
+	LDI	0
+	SHRC
+	XOR
+	PLO	RF
+	STR	R2		; x ^= x >> 9
+	GHI	RF
+	SHR
+	XOR
+	PLO	RF
+	STR	R2		; x ^= x << 8
+	GHI	RF
+	XOR
+	PHI	RF
+	GLO	RF
+	STR	RD
+	DEC	RD
+	GHI	RF
+	STR	RD
+	LDI	0		; RD = x * n / 65536
+	PLO	RD
+	PHI	RD
+	LDI	16
+	PLO	R8
+rnd1:	GHI	RF
+	SHR
+	PHI	RF
+	GLO	RF
+	SHRC
+	PLO	RF
+	LBNF	rnd2
+	GLO	RB
+	STR	R2
+	GLO	RD
+	ADD
+	PLO	RD
+	GHI	RB
+	STR	R2
+	GHI	RD
+	ADC
+	PHI	RD
+rnd2:	GHI	RD
+	SHRC
+	PHI	RD
+	GLO	RD
+	SHRC
+	PLO	RD
+	DEC	R8
+	GLO	R8
+	LBNZ	rnd1
+	SEP	R5
+rndx:	DW	1802
+;@ the end of what CC copies
+;
+; Put this at the top of a CC program, with a line for each one it uses:
+;
+;   extern "STD.LIB";
+;   extern u16 peek(u16 a);               the byte at the address a
+;   extern void poke(u16 a, u16 v);       v into the byte at a
+;   extern u16 len(u16 t);                how many characters in the text t
+;   extern void copy(u16 to, u16 from);   the text from, and its 0, into to
+;   extern u16 same(u16 a, u16 b);        1 if the two texts are the same
+;   extern u16 lshift(u16 x, u16 n);      x << n, n a variable
+;   extern u16 rshift(u16 x, u16 n);      x >> n (0s come in: not for a minus int)
+;   extern u16 random(u16 n);             0 to n - 1
+;   extern void seed(u16 n);              where random() starts
+;
+; a, t, to and from are addresses: an array's name, "text", or b + 5.

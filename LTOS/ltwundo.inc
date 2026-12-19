@@ -60,6 +60,8 @@ KTABW:  DB      7FH             ; LTWRITER's keys first (the first that matches 
         DW      HINS
         DB      K_WOUT
         DW      HWOUT
+        DB      K_DELL
+        DW      HDELL
         DB      K_BM1
         DW      HBM1
         DB      K_BM1 + 1
@@ -70,7 +72,7 @@ KTABW:  DB      7FH             ; LTWRITER's keys first (the first that matches 
         DW      HBM4
         INCL    "enkeys.inc"
         DB      0
-ALTTW:  DB      'j',K_REFL,'z',K_REDO,'Z',K_STAB,09H,K_STAB,'n',K_RENUM,'p',K_PRNT,'l',K_LAYT,'d',K_DATE,'v',K_VERS,'s',K_SPEL,'m',K_BMS,'i',K_INS,'o',K_WOUT,'1',K_BM1,'2',K_BM1+1,'3',K_BM1+2,'4',K_BM1+3
+ALTTW:  DB      'j',K_REFL,'z',K_REDO,'Z',K_STAB,09H,K_STAB,'n',K_RENUM,'p',K_PRNT,'l',K_LAYT,'d',K_DATE,'v',K_VERS,'s',K_SPEL,'m',K_BMS,'i',K_INS,'o',K_WOUT,'k',K_DELL,'1',K_BM1,'2',K_BM1+1,'3',K_BM1+2,'4',K_BM1+3
         DB      5CH,K_TOP,'/',K_BOT,'a',K_MARK,'A',K_UP,'B',K_DN,'C',K_RT,'D',K_LT,'6',K_COPY,0     ; (as ALTT)
 
 ESCTW:  DB      'Z',K_STAB,'A',K_UP,'B',K_DN,'C',K_RT,'D',K_LT,'H',K_HOME,'F',K_END,0     ; (as ESCT)
@@ -97,7 +99,7 @@ LFC:    DB      0AH
 UBS:    SEP     R4              ; Backspace: the character before the cursor (none at the part's top)
         DW      CUROFF
         GLO     R7
-        LBNZ    UB1
+        BNZ     UB1
         GHI     R7
         LBZ     HBS
 UB1:    SEP     R4
@@ -257,6 +259,8 @@ HVGO:   LOAD    RD, VGO
         LBR     HP4
 HINS:   LDI     60H             ; Alt-I, Alt-O: LTWRITER.OV6
         BR      HIO
+HDELL:  LDI     52H             ; Alt-K: lines deleted by number (LTWRITER.OV5)
+        BR      HIO
 HWOUT:  LDI     61H
 HIO:    PHI     RA
         LOAD    RF, LOOP
@@ -341,7 +345,7 @@ HPR0:   PLO     RB
         SEP     R4
         DW      GB
         DB      V_MOD
-        LBZ     HP1
+        BZ     HP1
         SEP     R4
         DW      SAVE
         LBDF    LOOP
@@ -368,7 +372,7 @@ RKW:    SEP     R4
         XRI     1BH
         LBZ     RKESC
         XRI     1BH
-        LBR     RK1B
+        LBR     RKCAP           ; (enovla.inc)
 ; WHOLE: the file's whole path -> RD ("/DOCS/LETTER.TXT", 0-ended; RD at the 0): its folder (V_MYDIR) named by the
 ;   kernel's WHERE (CWD set to it a moment; then WDIR = it, CWD back), "/", NAMEZ. WHERE's text is at $7180-$71C7 (the key ring, INB).
 WHOLE:  GHI     RD
@@ -427,19 +431,19 @@ WHOLE:  GHI     RD
         GLO     RB
         STR     RC
 WH1:    LDA     RF
-        LBZ     WH2
+        BZ      WH2
         STR     RD
         INC     RD
-        LBR     WH1
+        BR      WH1
 WH2:    LDI     '/'
         STR     RD
         INC     RD
         LOAD    RF, NAMEZ
 WH3:    LDA     RF
         STR     RD
-        LBZ     WH9
+        BZ      WH9
         INC     RD
-        LBR     WH3
+        BR      WH3
 WH9:    SEP     R5
 ; OUTQ: D = what OV1 is to do: the cursor's line an item (ITEMQ)? OVRUN; else the key's own (RF)
 OUTQ:   STXD

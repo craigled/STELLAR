@@ -94,7 +94,7 @@ OV2:    GLO     R7
         PHI     R7
         LDX
         PLO     R7
-        LBDF    OVBAD
+        BDF     OVBAD
         GHI     RF
         ADI     2
         PHI     RF
@@ -110,10 +110,10 @@ OV3:    DEC     RC
         LOAD    RD, OVBASE      ; this LTWRITER's?
         LDA     RD
         XRI     HIGH(PEND)
-        LBNZ    OVBAD
+        BNZ     OVBAD
         LDN     RD
         XRI     LOW(PEND)
-        LBNZ    OVBAD
+        BNZ     OVBAD
         LOAD    RD, OVENT
         LDN     RD
         SEP     R4
@@ -214,7 +214,7 @@ EDAPP:  LOAD    RD, OVCHN       ; a new undo step (or, run again: the same)
         DW      MOVETO
         LOAD    RD, EDK
         LDN     RD
-        LBZ     EA1
+        BZ     EA1
         PHI     RA
         LOAD    RD, UN
         GHI     RA
@@ -241,7 +241,7 @@ EDAPP:  LOAD    RD, OVCHN       ; a new undo step (or, run again: the same)
 EA1:    LOAD    R8, INB         ; the new text: logged ('I'), then in
         SEP     R4
         DW      SLEN
-        LBZ     EA2
+        BZ     EA2
         PHI     RA
         LOAD    RD, UN
         GHI     RA
@@ -270,7 +270,7 @@ EA2:    SEP     R4
         DW      MARK
         LOAD    RD, OVMORE      ; again? (its edit and the next: one undo step)
         LDN     RD
-        LBZ     OVDRAW
+        BZ     OVDRAW
         PLO     RE
         LDI     0
         STR     RD

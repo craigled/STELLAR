@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=260">
+<link rel="stylesheet" href="css/site.css?v=261">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,23 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">19 Dec</span><div><span class="k">new</span><strong>CC has a full manual</strong>.
+      <code>MAN CC</code> now explains the whole language and every built-in command, with 21 short programs to type
+      in, all of CC's messages and what they mean, and a table for people who know standard C. (Every program in it
+      has been compiled and run in the simulator.)</div></li>
+    <li><span class="d">19 Dec</span><div><span class="k">new</span><strong>STD.LIB: ready-made routines for CC programs</strong>.
+      <code>len</code>, <code>copy</code> and <code>same</code> for text, <code>random</code> and <code>seed</code>,
+      shifts by a variable, and <code>peek</code> and <code>poke</code>: nine routines in 1802 code, about 220 bytes
+      in all. Tested in the simulator so far.</div></li>
+    <li><span class="d">19 Dec</span><div><span class="k">new</span><strong>A menu program in C</strong>.
+      <code>/SRC/MENU.C</code>, by Craig, starts nine LTOS programs with keys 1 to 9 and shows their help with A to I.
+      Make it with <code>CC MENU</code> and <code>ASM MENU</code>, or change it to make your own.</div></li>
+    <li><span class="d">19 Dec</span><div><span class="k">new</span><strong>LTWRITER deletes lines by number</strong>.
+      Alt-K (Esc, then K) asks which lines to delete, such as <code>20-119</code>: any number of them, but it can't be
+      undone. After Esc, a
+      capital letter now does the same as a small one. Tested in the simulator so far.</div></li>
+    <li><span class="d">19 Dec</span><div><span class="k">fix</span><strong>The RPN example shows each key once</strong>.
+      <code>/SRC/RPN.MK</code>'s calculator used to show every key twice.</div></li>
     <li><span class="d">18 Dec</span><div><span class="k">new</span><strong>IDE and MAKE show each build step</strong>.
       When you build in IDE, each step appears on the screen as it starts (<code>CC HELLO ...</code>, then
       <code>ASM HELLO ...</code>). <code>MAKE -o</code> does the same with its commands.</div></li>
@@ -512,6 +529,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=260"></script>
+<script src="js/nav.js?v=261"></script>
 </body>
 </html>

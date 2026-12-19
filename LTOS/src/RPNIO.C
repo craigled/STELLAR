@@ -6,7 +6,7 @@ u16 readln() {                                  // a line from the keyboard into
     u16 n = 0;                                  //  rubs out) -> its length
     u16 c;
     while (1) {
-        c = getc();
+        c = key();                              // (0: none yet; getc would show it too)
         if (c == 13) break;
         if (c == 8 || c == 127) {
             if (n != 0) { n--; print("\b \b"); }

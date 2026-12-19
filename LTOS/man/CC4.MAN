@@ -1,0 +1,237 @@
+CC - PART 4: 1802 CODE, MISTAKES, LIMITS, BIGGER PROGRAMS
+=========================================================
+
+
+20. READY-MADE ROUTINES (STD.LIB), AND YOUR OWN 1802 CODE
+---------------------------------------------------------
+
+/LIB/STD.LIB has nine routines in 1802 code. Put this line at the top of
+the program, and under it the lines for the ones you use:
+
+  extern "STD.LIB";
+  extern u16 len(u16 t);              how many characters are in t
+  extern void copy(u16 to, u16 from); the text from, and its 0, into to
+  extern u16 same(u16 a, u16 b);      1 if two texts are the same, else 0
+  extern u16 random(u16 n);           a number from 0 to n - 1
+  extern void seed(u16 n);            where random starts
+  extern u16 lshift(u16 x, u16 n);    x << n, with n a variable
+  extern u16 rshift(u16 x, u16 n);    x >> n, the same
+  extern u16 peek(u16 a);             the byte at the address a
+  extern void poke(u16 a, u16 v);     the byte at a becomes v
+
+t, to, from, a and b are addresses: an array's name alone, or "text", is
+its address. b + 5 is the address of b[5]. So one function works on any
+array.
+
+  To join:    copy(b + len(b), " more");     b must have the room
+  To compare: if (same(b, "yes")) ...        never  if (b == "yes")
+  To start random: seed(rtc(0) * 60 + rtc(1));  once, in main. Without
+              it the numbers are the same each time.
+
+The routines add about 220 bytes to the program, however many you use.
+Nothing is checked: copying 30 letters into u8 b[20] spoils what comes
+after it, and poke can change LTOS itself. Use your own arrays only.
+
+  Example 20: NAMES.C
+  ----
+    extern "STD.LIB";
+    extern u16 len(u16 t);
+    extern void copy(u16 to, u16 from);
+    extern u16 same(u16 a, u16 b);
+    extern u16 peek(u16 a);
+    u8 one[20], two[20];
+    void back(u16 t) {                    // any text, last letter first
+        u16 n;
+        for (n = len(t); n > 0; n--) putc(peek(t + n - 1));
+    }
+    void main() {
+        copy(one, "ELF"); copy(two, one);
+        printu(same(one, two));
+        copy(two + len(two), " 2000");
+        printu(same(one, two)); putc(' ');
+        print(two); putc(' '); back(two); putc(' '); back("abc");
+        print("\r\n");
+    }
+  ----
+  It shows:
+    10 ELF 2000 0002 FLE cba
+
+YOUR OWN ROUTINES go in a file of your own:
+
+  extern "MY.LIB";             copies the file in: /LIB/MY.LIB, or else
+                               MY.LIB here. One file a program.
+  extern u16 f(u16, int);      a routine in it, with the label f:
+
+Up to 3 values go in, in RF, RD and RC. The answer comes back in RD (a
+void routine gives none). It ends with SEP R5. It may use any register
+but R2 to R6 and RE.1. What to write in the file: HELP ASMLANG. To have
+STD.LIB's routines too, start from a copy of it (an update puts STD.LIB
+itself back as it was). CC copies it only as far as a line that starts
+with ;@, so put yours above that.
+
+  Example 21: SWAP.C
+  ----
+    extern "SWAP.LIB";
+    extern u16 swap(u16);
+    void main() { printu(swap(1)); putc(' '); printu(swap(0x1234)); }
+  ----
+  The file SWAP.LIB holds:
+    swap:   GHI     RF          ; RF's two bytes, the other way round
+            PLO     RD
+            GLO     RF
+            PHI     RD
+            SEP     R5
+  It shows:
+    256 13330
+
+
+21. CC'S MESSAGES, ALL OF THEM
+------------------------------
+
+CC stops at the first mistake:  NAME.C line 12: ; expected
+The mistake can be at the end of the line before. Nothing is saved, and
+$? is 1, so a script or MAKE stops too.
+
+  x expected            that is missing just there: ; ) ( ] { or }
+  } expected            at the file's end: a { with no }
+  = expected            a variable alone, or x + 1; as a statement
+  a value expected      a sum stops short: a + ;
+  a name expected       a name is missing, or is a word of the language
+  a constant expected   a number is needed there, or a const
+  x is not a constant   a variable where only a number will do: a size,
+                        << >>, q(), rtc(), or a first value outside
+  x not defined         not made yet, or spelt in another way
+  x defined twice       made twice in one function, or twice outside
+  x is not a variable   you can't change that
+  x is a function: ( expected      it is called x()
+  no function x() (defined before this?)
+                        write it higher up; or it is spelt wrongly. C's
+                        switch, printf and others give this too
+  x() gives no value    it is void, but is used in a sum
+  x() calls itself: no recursion
+  a void function returns no value     return; alone there
+  return: a value expected             return e; there
+  u16, int, u8, void or const expected
+                        a statement outside the functions, or a } too
+                        many above it
+  u16 or int expected   in a function's ( ): each needs its own type
+  over 8 parameters     and only 6 can be used in a call
+  arrays are declared outside functions  (u8 arrays too)
+  an array of 1-2000 expected   a u8 array of 1-16000 expected
+  break / continue outside a loop
+  no main()
+  the expression is too deep    use a variable for a part of the sum
+  print("text") expected        print takes "text" or a u8 array; for
+  print(name): name must be a u8 array     a number, printu or printi
+  fopen("name") expected   run("cmd") expected   the name of a u8 array
+                        expected      they take nothing else
+  fgetc() gives a value: use it        c = fgetc();
+  n out of range: q 0-3, ef 1-4, rtc 0-7
+  a number over 65535   a shift over 15   a name over 15 letters
+  a string over 254 characters         no closing "    no closing '
+  not an escape         a \ and a letter CC does not know
+  not a character       '' has nothing in it
+  not a character of Stellar C         such as # or ? or .
+  a /* with no */       0x with no digits
+  too much text and first values (1 KB)            section 24
+  too many variables    too many names             section 23
+  loops nested too deep (16)
+  one extern file only     an extern takes 3 values at most
+  void, u16 or int expected    the extern file is not in /LIB or here
+
+ASM can stop too, usually because the program is too big or an extern
+has no label in its file.
+
+
+22. IT COMPILES, BUT IS WRONG
+-----------------------------
+
+  A number like 65531 for -5        use printi, not printu
+  A test on a minus number fails    make the variable an int
+  Each key shows twice              getc shows it: no putc, or use key()
+  Lines run down like stairs        \r\n, not \n alone
+  A variable changes by itself      a place past the end of an array
+  Text shows rubbish at its end     no 0 after its last character
+  A function is right only once     u16 n;  in it: set n each time
+  A loop never ends                 i >= 0 with a u16; or i not changed
+  It stops answering                press RESET and start LTOS again
+
+Put in a print to see where it gets to and what a variable holds, or
+use DBG: CC -g NAME, ASM NAME, DBG NAME. s runs a line, p shows the
+variables, b 12 stops at line 12 (HELP DBG).
+
+
+23. THE LIMITS
+--------------
+
+  The finished program     15 KB, with its arrays ($3000 to $6BFF)
+  Text and first values    1 KB in all (section 24)
+  Variables and arrays     512 bytes of their names in all: each takes
+                           its name and 6 more, so about 50
+  Names known at once      about 58 (functions and consts as well)
+  A function               given 6 numbers at most
+  A sum                    6 values held at once: ( ) in ( ) in ( )
+  A name, a text           15 letters, 254 characters
+
+To save room and time: use const for numbers that never change, << and
+>> for times and divided by 2, 4, 8, and one variable again in place of
+two. * / % and printu take much longer than + and -.
+
+
+24. HOW MUCH TEXT: 1 KB
+-----------------------
+
+  MENU.C line 46: too much text and first values (1 KB)
+
+CC keeps all the text in "quotes", and the first values of variables
+(u16 n = 5; outside the functions), in 1 KB of memory. Each text takes 5
+bytes more than its characters: 25 short lines have room for about 900.
+Files joined into one program share it. Four ways to fit:
+
+  Say it once: put a line used twice in a function, and the spaces at
+  the start of a menu's lines in one too:
+      void item(u16 k) { print("     "); putc(k); print("  "); }
+  Keep it in a file, of any length, and show it with fopen and fgetc
+  (section 16). It can be changed without compiling.
+  Make two programs: run("MENU2") starts the other (section 17).
+  Compile on a Mac or PC: SC/tsn.py, in the STELLAR project on GitHub,
+  makes the same code without this limit.
+
+
+25. SEVERAL FILES, AND MAKE
+---------------------------
+
+CC takes one file, and has no #include. Join the parts first, with
+those the others call in front:
+
+  CAT STACK.C INPUT.C MAIN.C > ALL.C
+  CC ALL
+
+MAKE does that, and CC and ASM, and only when a part has changed (MAN
+MAKE). /SRC/RPN.MK makes a calculator from three files that way. Keep
+your own useful functions in such a file, and join it to each program.
+
+
+26. IF YOU KNOW C ALREADY
+-------------------------
+
+This is the same as C: if else while for break continue return, the
+operators and their signs, // and /* */, 'c', "text", const, 0x1F.
+
+  In C                       Here
+  unsigned int, int          u16, int: both 16 bits
+  char s[80]                 u8 s[80], outside functions
+  printf("%d\n", n)          printi(n); print("\r\n");
+  do s while (c);            while (1) { s; if (!c) break; }
+  switch                     if ... else if ... else
+  a ? b : c                  if ... else
+  b = a++;   a = b = 0;      b = a; a++;      a = 0; b = 0;
+  x << n                     lshift(x, n), from STD.LIB (section 20)
+  6 & 3 == 2                 is (6 & 3) == 2 here, not 6 & (3 == 2)
+  #define N 5                const N = 5;
+  #include                   CAT the files together
+  *p  strcpy strcmp strlen   peek poke copy same len (section 20)
+  main(argc, argv)           args(b)
+  static u16 n;              every function's variables are kept
+  struct, float, long, recursion, a function named before it is
+  written                    none of these

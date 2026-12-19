@@ -418,8 +418,22 @@ ASM make it a program of its own - a command, with no AWK needed:
                           runtime is about 3,900 lines)
   SUM SALES.TXT           the same as  AWK -f SUM.AWK SALES.TXT
 
--F c and -v x=val are taken when it is made (the program keeps them);
-the made program takes only the names of the files to read (as AWK's).
+Two options, typed before NAME. Both can be left out:
+  -F c      the character between the fields of a line (F for field).
+            Without it, fields are split at spaces and tabs. -F, is for
+            CSV files (pen,3,120: $1 is pen, $3 is 120); -Ft is a tab.
+  -v x=val  the awk variable x starts with the value val, before BEGIN
+            (v for variable): -v min=100. More than one can be given,
+            each with its own -v. With spaces: -v 'who=Tom Lee'
+
+  With BIG.AWK holding  NR > 1 && $3 > min { print $1 }
+  AWK2C -F, -v min=100 BIG
+  makes a BIG that reads CSV files and prints the first field of each
+  line (not the headings in line 1) whose third is over 100.
+
+The options are built into the program when it is made: to change the
+100, run AWK2C, CC and ASM again. The made program itself takes only
+the names of the files to read:  BIG STOCK.CSV
 Output goes to the screen a page at a time, or to a file with >.
 The C calls AWK's own runtime (AWK2C.LIB), so what it prints is AWK's.
 A program too big for its buffers says so when it starts: make the awk
@@ -956,6 +970,7 @@ ends. ^G shows every key. Alt-x is Esc, then x (or Alt, if sent).
   Alt-J      fill the paragraph  Alt-D   type today's date
   Alt-M n    bookmark 1-4        Alt-1..4 go to a bookmark
   Alt-I      put a file in       Alt-O   write the marked text
+  Alt-K      delete lines, by number: 20-119 (no undo)
   Alt-L      layout (EROFF's dot lines: centre, page, margin, header)
   Alt-P      print (EROFF, then PRINT)   Alt-S  spelling (SPELL)
   Alt-V      a Bible verse typed in (big cards: VERSE)
@@ -963,7 +978,7 @@ Outlines: a line starting 1. a. i. A. I. (or 1) a) ...) or - or * goes on
 with Enter (1. then 2.); Tab, Shift-Tab: a level down, up. Alt-N numbers
 them again; a blank line starts a new list from the number you type.
 Settings: /CFG/LTWRITER.CFG (TAB INDENT LINES WIDTH AUTOSAVE). Templates:
-/CFG/TEMPLATE/NAME.TXT. It needs LTWRITE1-6.OVL and LTWRITEH.OVL in /LIB,
+/CFG/TEMPLATE/NAME.TXT. It needs LTWRITE1-7.OVL and LTWRITEH.OVL in /LIB,
 each in one piece. All of it: LTWRITER.MAN.
 
   LTWRITER /DOCS/LETTER.TXT
@@ -1256,9 +1271,9 @@ shows its C line: "Line 14 (main)".
 @CC A tiny C, compiled to 1802 code: NAME.C -> NAME.ASM, then ASM
 Usage:  CC [-g] name     (no extension: name.C; -g: for DBG's C level)
 
-Compiles a small C of its own (not standard C: HELP SCLANG, and the
-more below) into 1802 code - an LTOS program, not a STELLAR app: 5 to
-20 times as fast as SC's, up to 15 KB with its strings and variables.
+Compiles a small C of its own (MAN CC: all of it, with examples; in
+short, HELP SCLANG and below) into 1802 code - an LTOS program, not a
+STELLAR app: 5 to 20 times as fast as SC's, up to 15 KB with its arrays.
 CC writes NAME.ASM; ASM NAME makes NAME.PRG; type NAME to run it. A
 mistake: shown with its line, nothing saved ($? 1). CC copies its
 runtime from /LIB/CC.LIB. SC/tsn.py on a PC makes the same .ASM. A
@@ -1285,6 +1300,8 @@ More than SC's language holds (so SC does not take these):
   extern "MY.LIB";   1802 code (/LIB/MY.LIB, else that name) copied in
   extern u16 f(u16, int);  a routine in it, its label f: up to 3 values
                      in RF, RD, RC; its answer in RD (void: none)
+  extern "STD.LIB";  ready-made ones: peek poke len copy same lshift rshift
+                     random seed (TYPE /LIB/STD.LIB, or MAN CC)
   f(b)               an array's name alone gives its address
   run("CAL 2027")    ends the program: the line runs as if typed (or
                      run(b), the line in a u8 array; 255 characters at

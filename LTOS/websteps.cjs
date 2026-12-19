@@ -5,6 +5,7 @@
 //   node websteps.cjs IN.img OUT.img < steps.json   ->  JSON {"text": all the output, "stuck": the step's text or ""}
 // steps: [[wait, keys, secs], ...]: wait - a text the output must show (since the step before's keys) first, then
 // keys (a string; \r Enter, \x1b Esc ...) are typed. secs: how long to wait at most (Elf2K seconds; none: 900).
+// A wait of '@0.5': that many seconds pass, then the keys (Esc, a pause, a letter: typed by hand).
 // OUT.img: the card afterwards ("" for none). WEBSTEPS_CLOCK=hh:mm:ss: the clock starts there and runs with the
 // Elf2K's cycles (375,000 a second), not the Mac's clock.
 const fs = require('fs'), path = require('path');
@@ -25,6 +26,9 @@ if (process.env.WEBSTEPS_CLOCK) {                                 // the clock f
 }
 let stuck = '';
 for (const [wait, keys, secs] of steps) {
+  if (/^@[\d.]+$/.test(wait)) {                                  // '@0.5': half a second passes, then the keys
+    m.runCycles(Math.round(CPS * Number(wait.slice(1)))); since = all.length; m.keys(Array.from(keys, ch => ch.charCodeAt(0))); continue;
+  }
   let t = 0; const lim = (secs || 900) * CPS;
   while (all.indexOf(wait, since) < 0 && t < lim) { m.runCycles(5000); t += 5000; }
   const k = all.indexOf(wait, since);

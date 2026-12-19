@@ -180,6 +180,7 @@ K_INS   EQU     9DH             ; LTWRITER: Alt-I (a file put in)
 K_WOUT  EQU     9EH             ; LTWRITER: Alt-O (the marked text written out)
 K_VERS  EQU     9FH             ; LTWRITER: Alt-V (a Bible verse put in)
 K_SPEL  EQU     0A0H            ; LTWRITER: Alt-S (SPELL)
+K_DELL  EQU     0A1H            ; LTWRITER: Alt-K (lines deleted by number)
 V_WID   EQU     0F7H            ; LTWRITER: the right margin (WIDTH=; after V_DNX)
 
         ORG     PRGORG - 6

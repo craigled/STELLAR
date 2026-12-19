@@ -1,0 +1,292 @@
+CC - PART 3: TEXT, FILES, AND THE ELF2K ITSELF
+==============================================
+
+
+13. TEXT IN ARRAYS
+------------------
+
+Text that changes is kept in a u8 array, a character in each place and
+a 0 after the last one. print(b) shows it up to that 0. Make the array
+one longer than the longest text: 20 letters need u8 b[21].
+
+To count, copy, compare and join text, the easy way is STD.LIB (section
+20). They are also short loops, and you may want one that is a little
+different. This program has the usual ones to take:
+
+  Example 11: TEXT.C
+  ----
+    u8 a[40], b[40];
+    u16 lena() { u16 n = 0; while (a[n]) n++; return n; }
+    void copy() {                         // a into b
+        u16 i = 0;
+        while (a[i]) { b[i] = a[i]; i++; }
+        b[i] = 0;
+    }
+    u16 same() {                          // 1 if a and b are the same
+        u16 i = 0;
+        while (a[i] == b[i]) { if (a[i] == 0) return 1; i++; }
+        return 0;
+    }
+    void add(u16 c) {                     // c on the end of a
+        u16 n; n = lena();
+        if (n < 39) { a[n] = c; a[n + 1] = 0; }
+    }
+    void caps() {
+        u16 i;
+        for (i = 0; a[i]; i++)
+            if (a[i] >= 'a' && a[i] <= 'z') a[i] = a[i] - 32;
+    }
+    void main() {
+        add('l'); add('t'); add('o'); add('s');
+        copy(); printu(same());
+        caps(); printu(same()); putc(' ');
+        add('!');
+        print(b); putc(' '); print(a); putc(' '); printu(lena());
+        print("\r\n");
+    }
+  ----
+  It shows:
+    10 ltos LTOS! 5
+
+Reading a line from the keyboard, with Backspace:
+
+  Example 12: ASKNAME.C
+  ----
+    u8 ln[40];
+    u16 readln() {                        // a line into ln -> its length
+        u16 n = 0;
+        u16 c;
+        while (1) {
+            c = key();
+            if (c == 13) break;
+            if (c == 8 || c == 127) {
+                if (n != 0) { n--; print("\b \b"); }
+            } else if (c >= 32 && n < 39) { ln[n] = c; n++; putc(c); }
+        }
+        ln[n] = 0;
+        print("\r\n");
+        return n;
+    }
+    void main() {
+        u16 n;
+        print("Your name? ");
+        n = readln();
+        print("Hello, "); print(ln); print(" (");
+        printu(n); print(" letters)\r\n");
+    }
+  ----
+  Keys: Craig\r
+  It shows:
+    Your name? Craig
+    Hello, Craig (5 letters)
+
+
+14. RANDOM NUMBERS
+------------------
+
+STD.LIB has random(n) (section 20). Two lines of your own do it too, as
+here. seed must start differently each time, or the numbers are always
+the same: take it from the clock, rtc(0) * 60 + rtc(1), or count while
+waiting for a key.
+
+  Example 13: DICE.C
+  ----
+    u16 seed = 1802;
+    u16 random(u16 n) {                   // 0 to n - 1
+        seed = seed * 25173 + 13849;
+        return (seed >> 8) % n;
+    }
+    void main() {
+        u16 i;
+        for (i = 0; i < 10; i++) { printu(random(6) + 1); putc(' '); }
+        print("\r\n");
+    }
+  ----
+  It shows:
+    1 6 5 6 6 3 5 5 3 6
+
+
+15. THE WORDS AFTER ITS NAME: ARGS
+----------------------------------
+
+args(b) puts all that was typed after the program's name into the u8
+array b, and gives how many characters it is (0 if there was nothing).
+It is one piece of text: look for the spaces to split it.
+
+  Example 14: WORDS.C
+  ----
+    u8 a[80];
+    void main() {
+        u16 i, n = 1;
+        if (args(a) == 0) { print("Usage: WORDS some words\r\n"); return; }
+        print("1 ");
+        for (i = 0; a[i]; i++) {
+            if (a[i] == ' ') { n++; print("\r\n"); printu(n); putc(' '); }
+            else putc(a[i]);
+        }
+        print("\r\n");
+    }
+  ----
+  Type: WORDS red green blue
+  It shows:
+    1 red
+    2 green
+    3 blue
+
+
+16. FILES: FOPEN, FGETS, FGETC
+------------------------------
+
+  fopen("/DOCS/A.TXT")   opens the file at its start: 1, or 0 if it is
+  fopen(b)               not there. b: its name, in a u8 array.
+  n = fgets(b);          the next line into b, without its line end; n
+                         is its length. 65535 at the end of the file.
+                         Of a line too long for b, the rest is lost.
+  c = fgetc();           the next byte. 65535 at the end of the file.
+
+Always test fopen. An empty line gives 0, not 65535. One file is open at
+a time: another fopen leaves the first. Nothing needs closing, and fopen
+again starts from the top. fgetc reads any kind of file; it must be used
+(c = fgetc(); and not fgetc(); alone).
+
+  Example 15: LINES.C
+  ----
+    u8 nm[40];
+    u8 ln[256];
+    void main() {
+        u16 n = 0, len, most = 0;
+        if (args(nm) == 0) { print("Usage: LINES name\r\n"); return; }
+        if (!fopen(nm)) {
+            print("There is no "); print(nm); print("\r\n"); return;
+        }
+        while (1) {
+            len = fgets(ln);
+            if (len == 65535) break;
+            n++;
+            if (len > most) most = len;
+        }
+        printu(n); print(" lines, the longest ");
+        printu(most); print(" characters\r\n");
+    }
+  ----
+  The file POEM.TXT holds:
+    Roses are red
+
+    and this line is longer
+  Type: LINES POEM.TXT
+  It shows:
+    3 lines, the longest 23 characters
+
+WRITING a file: there is no command for it. Show what should be in it
+and type > after the program's line. This one copies a file in capitals:
+CAPS SONG.TXT > NEW.TXT makes NEW.TXT (>> adds to the end of one).
+
+  Example 16: CAPS.C
+  ----
+    u8 nm[40];
+    void main() {
+        u16 c;
+        args(nm);
+        if (!fopen(nm)) { print("No such file\r\n"); return; }
+        while (1) {
+            c = fgetc();
+            if (c == 65535) return;
+            if (c >= 'a' && c <= 'z') c = c - 32;
+            putc(c);
+        }
+    }
+  ----
+  The file SONG.TXT holds:
+    Roses are red
+    Violets are blue
+  Type: CAPS SONG.TXT
+  It shows:
+    ROSES ARE RED
+    VIOLETS ARE BLUE
+
+A program that uses fopen, args or run is tied to the LTOS it was
+compiled with. After an LTOS update it may say "Not for this kernel":
+compile it again.
+
+
+17. RUNNING ANOTHER PROGRAM: RUN
+--------------------------------
+
+run("LTWRITER A.TXT") ends this program and runs that line as if it had
+been typed at the prompt: > and scripts work too. run(b) runs the line
+in a u8 array, so a program can build it. 255 characters at most.
+
+It does NOT come back: the new program loads over this one. After it,
+LTOS shows its prompt, or goes on with the script that ran this program.
+To come back to a menu, use a script. /SRC/MENU.C is a menu.
+
+  Example 17: PICK.C
+  ----
+    void main() {
+        u16 k;
+        print("E echo, Q quit? ");
+        k = getc();
+        print("\r\n");
+        if (k == 'E' || k == 'e') run("ECHO started by PICK");
+        print("Nothing run\r\n");
+    }
+  ----
+  Keys: e
+  It shows:
+    E echo, Q quit? e
+    started by PICK
+
+
+18. LIGHTS AND SWITCHES: Q, EF, WAITEF
+--------------------------------------
+
+  q(1);  q(0);     the Q light on, off. q(2) blinks it once, q(3) twice
+  ef(n)            1 if input EFn is on now, else 0. n is 1 to 4;
+                   4 is the INPUT switch:  if (ef(4)) ...
+  waitef(4);       waits until INPUT is pressed and let go
+
+The n here is a number or a const, not a variable.
+
+Turning Q on and off quickly makes a tone on a speaker joined to it. An
+empty loop is the delay: a bigger number gives a lower note.
+
+  Example 18: BEEP.C
+  ----
+    void tone(u16 wait, u16 times) {
+        u16 i;
+        while (times) {
+            q(1); for (i = 0; i < wait; i++) ;
+            q(0); for (i = 0; i < wait; i++) ;
+            times--;
+        }
+    }
+    void main() { tone(3, 300); tone(6, 150); print("beep\r\n"); }
+  ----
+  It shows:
+    beep
+
+
+19. THE CLOCK: RTC
+------------------
+
+  rtc(0) seconds   rtc(1) minutes   rtc(2) hours, 0 to 23
+  rtc(3) the day of the week: 0 Sunday, 1 Monday ... 6 Saturday
+  rtc(4) day       rtc(5) month     rtc(6) year, 2026
+  rtc(7) 1 if there is a clock, 0 if not (then the others mean nothing)
+
+To wait a second, watch rtc(0) until it changes.
+
+  Example 19: NOW.C
+  ----
+    void two(u16 n) { putc('0' + n / 10); putc('0' + n % 10); }
+    void second() { u16 s; s = rtc(0); while (rtc(0) == s) ; }
+    void main() {
+        if (!rtc(7)) { print("There is no clock\r\n"); return; }
+        second();
+        two(rtc(2)); putc(':'); two(rtc(1)); putc(':'); two(rtc(0));
+        print("  "); printu(rtc(4)); putc('/'); printu(rtc(5));
+        putc('/'); printu(rtc(6)); print("\r\n");
+    }
+  ----
+  It shows something like:
+    09:41:07  19/12/2026

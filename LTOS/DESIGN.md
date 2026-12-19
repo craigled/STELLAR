@@ -396,7 +396,7 @@ today). There are two ways to send them:
   with ACKs. A blank card takes about 3 minutes.
 
 Each `.PRG` and `.STL` goes to `/BIN`, or replaces the copy already in a folder in /BIN, so a sorted /BIN stays
-sorted. The programs' parts (`.OVL`, and `CC.LIB`) go to `/LIB` if the card has it, else as a `.PRG`. Music goes to
+sorted. The programs' parts (`.OVL`, `CC.LIB` and `STD.LIB`) go to `/LIB` if the card has it, else as a `.PRG`. Music goes to
 `/MUSIC`, the user manuals (`.MAN`) to `/MAN`, and everything else to the root. NANO, LC and LTPLAN find their parts with `LIBFN` (libfn.inc): `/LIB`
 first, then `/BIN` and its folders; CC looks for `/LIB/CC.LIB`, then `/BIN/CC.LIB`, then `/CC.LIB`.
 

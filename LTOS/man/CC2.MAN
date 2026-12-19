@@ -1,0 +1,283 @@
+CC - PART 2: FUNCTIONS, ARRAYS, AND THE BUILT-IN COMMANDS
+=========================================================
+
+
+7. FUNCTIONS
+------------
+
+A function is a piece of program with a name. Use one for anything done
+in more than one place, or to give a step a clear name.
+
+  void name() { ... }                  does something
+  void name(u16 a, int b) { ... }      is given two numbers
+  u16 name(u16 a) { ... return e; }    gives a number back (or int)
+
+  name();   name(5, -2);   x = name(y) + 1;
+
+  return e;   ends the function, and its value is e
+  return;     ends a void function early (main too: the program ends)
+
+  - A function must be written above the first place it is called.
+  - It gets copies of the numbers: changing a inside it does not change
+    the caller's variable.
+  - It gives back one number at most. For more, leave them in variables
+    made outside the functions.
+  - It can be given 6 numbers at most, fewer inside a long sum. Arrays
+    are not given to functions: they use the array by its name.
+  - It cannot call itself (there is no recursion).
+
+  Example 6: FUNCS.C
+  ----
+    u16 hours, mins;                      // split() leaves these
+    u16 bigger(u16 a, u16 b) {
+        if (a > b) return a;
+        return b;
+    }
+    int size(int n) { if (n < 0) return -n; return n; }
+    void split(u16 m) { hours = m / 60; mins = m % 60; }
+    void main() {
+        printu(bigger(bigger(3, 9), 7)); putc(' ');
+        printi(size(-25)); putc(' ');
+        split(200);
+        printu(hours); putc('h'); printu(mins);
+        print("\r\n");
+    }
+  ----
+  It shows:
+    9 25 3h20
+
+
+8. ARRAYS
+---------
+
+An array is a row of numbers with one name. Arrays are always made
+outside the functions, and start with every number 0.
+
+  u16 t[10];    ten numbers, 0 to 65535 each      1 to 2000 of them
+  int s[10];    ten numbers, -32768 to 32767      1 to 2000
+  u8 b[80];     80 bytes, 0 to 255 each           1 to 16000
+
+  t[0] is the first and t[9] the last of t[10]. The place can be any
+  sum: t[i + 1]. The size must be a number or a const.
+
+NOTHING CHECKS THE PLACE. t[10] = 5; with t[10] changes some other
+variable, and the program goes wrong somewhere else. A value over 255
+put in a u8 array keeps only its low byte (256 becomes 0).
+
+An array can't be filled where it is made (no = {1, 2, 3}): do it at
+the start of main. There are no arrays of arrays: for a board of ROWS
+by COLS use one array, and board[row * COLS + col].
+
+  Example 7: SORTED.C
+  ----
+    const N = 6;
+    int t[N];
+    void showall() {
+        u16 i;
+        for (i = 0; i < N; i++) { printi(t[i]); putc(' '); }
+        print("\r\n");
+    }
+    void sort() {                         // the biggest moves to the end
+        u16 i, last;
+        int x;
+        for (last = N - 1; last > 0; last--)
+            for (i = 0; i < last; i++)
+                if (t[i] > t[i + 1]) {
+                    x = t[i]; t[i] = t[i + 1]; t[i + 1] = x;
+                }
+    }
+    void main() {
+        t[0] = 12; t[1] = -7; t[2] = 300; t[3] = 0; t[4] = -40; t[5] = 5;
+        showall(); sort(); showall();
+    }
+  ----
+  It shows:
+    12 -7 300 0 -40 5
+    -40 -7 0 5 12 300
+
+
+9. ALL THE BUILT-IN COMMANDS
+----------------------------
+
+b is the name of a u8 array, e any sum, n a number (not a variable).
+"Gives" is its value: use it in a sum, a test, or x = ...
+
+  On the screen                                             section
+  print("text")   shows the text                                10
+  print(b)        shows the text in a u8 array                  13
+  printu(e)       shows a number, 0 to 65535                    10
+  printi(e)       shows a number, -32768 to 32767               10
+  putc(e)         shows one character                           10
+
+  From the keyboard
+  getc()          waits for a key, shows it, and gives it       12
+  key()           gives the key waiting, or 0; does not wait    12
+  args(b)         the words after the program's name -> b;
+                  gives how many characters                     15
+
+  Files
+  fopen("name")   opens a file to read; gives 1, or 0 if it
+  fopen(b)        is not there                                  16
+  fgets(b)        its next line -> b; gives the line's length,
+                  or 65535 at the end                           16
+  fgetc()         gives its next byte, or 65535 at the end      16
+
+  The program itself
+  halt()          ends it at once, from any function
+  run("command")  ends it and runs a command line               17
+  run(b)          the same, with the line in a u8 array         17
+
+  The Elf2K
+  q(n)            the Q light: 0 off, 1 on, 2 or 3 blinks       18
+  ef(n)           gives 1 if input EF1-EF4 is on, else 0        18
+  waitef(n)       waits for a press of EF1-EF4                  18
+  rtc(n)          gives the clock's time or date                19
+  extern          ready-made routines (STD.LIB), or your own    20
+
+
+10. SHOWING THINGS: PRINT, PRINTU, PRINTI, PUTC
+-----------------------------------------------
+
+print shows exactly the text between the quotes. It does not go to a
+new line by itself: put \r\n where one should end. Text is on one line
+of the program, up to 254 characters. These stand for characters that
+can't be typed inside quotes (and work in 'x' too):
+
+  \r\n  a new line         \t  a tab         \b  back one place
+  \"    a "                \'  a '           \\  a \
+  \e    Esc (section 11)   \0  the code 0
+
+print takes one thing. For a mix, use several, one after the other:
+  print("Total: "); printu(t); print("\r\n");
+
+putc shows one character from its code: putc('*'); putc(65); shows *A.
+For the digit of a number from 0 to 9: putc('0' + n).
+
+Typed as NAME > FILE.TXT, all of this goes into the file instead of the
+screen. That is how a CC program writes a file (section 16).
+
+  Example 8: SHOWING.C
+  ----
+    void right(u16 n, u16 wide) {         // n at the end of wide places
+        u16 p = 10;
+        while (wide > 1) {
+            if (n < p) putc(' ');
+            if (p < 10000) p = p * 10; else p = 65535;
+            wide--;
+        }
+        printu(n);
+    }
+    void hexdig(u16 d) {
+        if (d < 10) putc('0' + d); else putc('A' + d - 10);
+    }
+    void hex(u16 n) {                     // n as four hex digits
+        hexdig(n >> 12); hexdig(n >> 8 & 15);
+        hexdig(n >> 4 & 15); hexdig(n & 15);
+    }
+    void main() {
+        right(7, 5); right(1802, 5); print("  $"); hex(1802);
+        print("\r\n");
+        printu(65531); putc(' '); printi(65531); print(" \"same\"\r\n");
+    }
+  ----
+  It shows:
+        7 1802  $070A
+    65531 -5 "same"
+
+
+11. THE SCREEN: COLOURS, PLACES
+-------------------------------
+
+There is no command to clear the screen: you send the terminal a code,
+which is Esc (\e), [ and a few characters.
+
+  print("\e[2J\e[H");     clears the screen, cursor to the top left
+  print("\e[K");          clears from the cursor to the line's end
+  print("\e[5;20H");      the cursor to row 5, column 20 (the top left
+                          is 1;1 and the bottom right 24;80)
+  print("\e[7m");         white on black turned round (reverse)
+  print("\e[1m");         bold               print("\e[4m"); underlined
+  print("\e[31m");        red. 32 green 33 yellow 34 blue 35 magenta
+                          36 cyan 37 white (if the terminal has colours)
+  print("\e[0m");         back to ordinary text
+  print("\e[?25l");       hides the cursor   print("\e[?25h"); shows it
+
+Put the ones you use in functions:
+
+  Example 9: SCREEN.C
+  ----
+    void cls() { print("\e[2J\e[H"); }
+    void at(u16 row, u16 col) {
+        print("\e["); printu(row); putc(';'); printu(col); putc('H');
+    }
+    void main() {
+        cls();
+        at(3, 10); print("\e[7m LTOS \e[0m");
+        at(5, 10); print("Row 5, column 10");
+        at(7, 1);
+    }
+  ----
+  It shows:
+    \e[2J\e[H\e[3;10H\e[7m LTOS \e[0m\e[5;10HRow 5, column 10\e[7;1H
+
+(The codes are written out here; on the terminal you see a box and a
+line.)
+
+
+12. KEYS: GETC, KEY
+-------------------
+
+  c = getc();    waits for a key, SHOWS it, and gives its code
+  c = key();     gives the key that is waiting, or 0 if none. It does
+                 not wait, and it does not show the key.
+
+getc is right for "Press a key" and a simple Y/N. When the key should
+not be shown, or you show it yourself, wait with key():
+
+    u16 waitkey() {
+        u16 c;
+        while (1) { c = key(); if (c) return c; }
+    }
+
+  Codes:  Enter 13   Esc 27   Backspace 8 or 127   Tab 9   space 32
+          '0'-'9' 48-57   'A'-'Z' 65-90   'a'-'z' 97-122
+          Ctrl-A to Ctrl-Z 1-26
+  An arrow key sends three: 27, '[' and then A up, B down, C right,
+  D left.
+
+  A small letter as a capital:  if (c >= 'a' && c <= 'z') c = c - 32;
+  A digit's key as its number:  n = c - '0';
+
+A game calls key() each time round its loop, and moves on if it is 0.
+A long job can do the same, to stop early:  if (key() == 27) return;
+
+This program reads a number, with Backspace:
+
+  Example 10: ADDUP.C
+  ----
+    u16 waitkey() { u16 c; while (1) { c = key(); if (c) return c; } }
+    u16 number() {                        // digits, then Enter
+        u16 c, n = 0;
+        while (1) {
+            c = waitkey();
+            if (c == 13) { print("\r\n"); return n; }
+            if ((c == 8 || c == 127) && n > 0) {
+                n = n / 10; print("\b \b");
+            }
+            if (c >= '0' && c <= '9' && n < 6000) {
+                n = n * 10 + c - '0'; putc(c);
+            }
+        }
+    }
+    void main() {
+        u16 a, b;
+        print("First? "); a = number();
+        print("Second? "); b = number();
+        print("Together "); printu(a + b); print("\r\n");
+    }
+  ----
+  Keys: 125\r30\r
+  It shows:
+    First? 125
+    Second? 30
+    Together 155

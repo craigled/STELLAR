@@ -40,8 +40,8 @@ name. Type, then press ^O to write the file and ^X to leave.
 ^ means hold Ctrl: ^O is Ctrl and O together. Alt-J means press Esc,
 then J. If your terminal sends the Alt key (on a Mac: Terminal, Settings,
 Profiles, Keyboard, "Use Option as Meta key"), holding Alt works too. In
-LTWRITER, Esc always waits for the next key, however long you take: Esc
-twice is a plain Esc, which cancels a question or takes a mark away.
+LTWRITER, Esc always waits for the next key, a capital or a small letter.
+Esc twice is a plain Esc, which cancels a question or takes a mark away.
 
 The screen is NANO's: the text, then a status line at the bottom with the
 name, line and column when you stop typing, and LTWRITER's messages.
@@ -63,6 +63,7 @@ line to the next blank line. Its first line's indent is kept.
   Bksp  ^H   delete the character before the cursor
   Del   ^D   delete the character at the cursor
   ^K         cut the line (more ^K: more lines)
+  Alt-K      delete lines, by number (section 4)
   Tab        spaces to the next tab stop (TAB=4)
 
 
@@ -99,6 +100,11 @@ With nothing marked, ^K cuts the cursor's line; ^K again adds the next
 line to it. The cut text (512 bytes at most) stays while you move to
 other parts of the document. Alt-O writes the marked text to a new file
 (section 10).
+
+The mark goes no further than the part in memory (section 11). To delete
+more than 512 bytes, Alt-K asks "Delete lines (first-last): ": type, say,
+20-119 (the status line shows the line numbers) and Enter, then Y. Any
+number of lines go, and ^Z can't bring them back.
 
 
 5. UNDO AND REDO
@@ -272,7 +278,7 @@ With no /CFG folder, nothing is kept and the settings are as above
   Recent documents       5 (LAST= and 4 RECENT=)
   A template             2,047 bytes
 
-LTWRITER needs, in /LIB: LTWRITER.OVL, LTWRITE1.OVL to LTWRITE6.OVL and
+LTWRITER needs, in /LIB: LTWRITER.OVL, LTWRITE1.OVL to LTWRITE7.OVL and
 LTWRITEH.OVL (the ^G keys), and ATTACH.PRG in /BIN. Each .OVL must be in
 one piece on the card, as SYSRX, XFER and the card tool put them.
 
@@ -282,6 +288,7 @@ one piece on the card, as SYSRX, XFER and the card tool put them.
   No LTWRITEH.OVL      ^G's keys aren't in /LIB.
   No room to undo / No room to replace / Too full to renumber this part
       the part is too full: write the file (^O), and try again.
+  Too much to cut or copy (512 bytes at most): mark less, or use Alt-K
   Mark the text first (Alt-A), then Alt-O
   No bookmark there (Alt-M sets one)
   LTWRITER: /_LTW.SH could not be written (the card full?)

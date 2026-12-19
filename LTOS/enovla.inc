@@ -695,10 +695,27 @@ RKNO:   LDI     0
         SEP     R5
 RKESC:  LDI     1BH
         SEP     R5
+        IF      LTW = 0
 ESCT:   DB      'A',K_UP,'B',K_DN,'C',K_RT,'D',K_LT,'H',K_HOME,'F',K_END,0
+        ENDI
 SHFT:   DB      'A',K_SUP,'B',K_SDN,'C',K_SRT,'D',K_SLT,0
 DIGT:   DB      '1',K_HOME,'7',K_HOME,'4',K_END,'8',K_END,'3',K_DEL,'5',K_PGUP,'6',K_PGDN,0
+        IF      LTW
+; RKCAP: the letter after a lone Esc, capital or small -> RKEY's table (the ^G page says Alt-I). Only here: ESC A-D sent at
+;   once is an arrow whose [ was lost.
+RKCAP:  PLO     RC
+        SMI     5BH
+        BDF     RKC1
+        ADI     1BH             ; (DF = 1, D = it - 40H: 40H-5AH)
+        BNF     RKC1
+        ADI     60H
+        SKP
+RKC1:   GLO     RC
+        LBR     RK1B
+        DS      14              ; (free: NANO's two tables are 30 bytes)
+        ELSE
 ALTT:   DB      5CH,K_TOP,'/',K_BOT,'a',K_MARK,'A',K_UP,'B',K_DN,'C',K_RT,'D',K_LT,'6',K_COPY,0
+        ENDI
 
 ; ---- Up / Down: a screen row (the line's next or last row, or the line above / below), column DCOL in it
 HDOWN:  SEP     R4

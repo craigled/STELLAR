@@ -765,7 +765,11 @@ MSZ:    SEP     R4
         BNF     MS9
         SEP     R4
         DW      MSGI
+        IF      LTW
+        DB      'Too much to cut or copy (512 bytes at most)',0
+        ELSE
         DB      'Too much to cut or copy (768 bytes at most)',0
+        ENDI
         LDI     1
         SHR
         SEP     R5

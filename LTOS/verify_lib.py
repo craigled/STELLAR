@@ -29,7 +29,7 @@ def main():
     cf, e2k, st = P1.installed(mem, N)
     sysf = dict(build.samples())
     lib = {n: d for n, d in sysf.items() if n[8:] in (b'OVL', b'LIB')}
-    want = {b'NANO    OVL', b'LC0     OVL', b'LC4     OVL', b'LTPLAN0 OVL', b'LTPLAN3 OVL', b'CC      LIB'}
+    want = {b'NANO    OVL', b'LC0     OVL', b'LC4     OVL', b'LTPLAN0 OVL', b'LTPLAN3 OVL', b'CC      LIB', b'STD     LIB'}
     e = ['not in the bundle: %r' % sorted(want - set(lib))] if want - set(lib) else []
     nm = lambda n: n[:8].decode().strip() + '.' + n[8:].decode().strip()
 

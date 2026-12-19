@@ -19,12 +19,17 @@
   27. Alt-I of a file too big for the part (6,000 bytes, CR LF): put in a piece at a time (LTWRITE7.OVL), CR left
       out, between a document's two lines.
   28. Alt-I of a 5,000-byte file at line 200 of a 300-line document (its part not the first).
+  30. Alt-K, lines deleted by number: 20-119 of 300 60-character lines (several parts); 5 alone, then typing and ^Z
+      (the undo log starts again); 3-999 past the end; all of them; line 5 of 3, 9-4, 0, N at the question and ^C:
+      nothing deleted; a document with CR LF and a last line with no line end. ^K of over 512 bytes marked: said so.
+  31. Esc, a pause, then a capital: the same as the small letter (Alt-I, as ^G writes it): A D I J K L M N O V Z;
+      Alt-/ Alt-\\; ESC A-D sent at once are still the arrows; Esc twice, then a letter: typed.
   29. An empty new file opened and left four times: the root has no more deleted entries than after one open
       (ATTACH counts it as laid out); then opened, typed and saved.
 
     python3 LTOS/verify_ltwriter.py [-v] [scenario numbers]
 """
-import os, re, sys
+import os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import verify_phase0 as V
@@ -105,11 +110,13 @@ def main():
     def chosen(k): return not only or k in only
     def clean(t): return re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', ' ', t)
 
-    def session(files, steps, mb=16, cap=int(os.environ.get("ENCAP", 4_000_000_000)), rtc=None):
+    CARD = {}
+    def session(files, steps, mb=16, cap=int(os.environ.get("ENCAP", 4_000_000_000)), rtc=None, card=False):
         """The card (LTOS, LTWRITER.PRG and .OVL in /BIN) with these files; steps from the LTOS> prompt; then MON.
         -> the end, the screen's text, fsck's code, the files the Mac reads."""
         n = mb * 2048
-        cf, e2k, st = P1.installed_full(mem, n)
+        if n not in CARD: CARD[n] = V.image(P1.installed_full(mem, n)[0], n)          # (installed once: the same card for all)
+        cf = P1.CV.CF(sectors=n); P1.load_image(cf, CARD[n])
         def put(m):
             os.makedirs(os.path.join(m, 'BIN'), exist_ok=True); os.makedirs(os.path.join(m, 'LIB'), exist_ok=True)
             open(os.path.join(m, 'BIN', 'LTWRITER.PRG'), 'wb').write(PRG)
@@ -122,6 +129,7 @@ def main():
         img, _ = P2.mac(V.image(cf, n), put)
         P1.load_image(cf, img)
         b = V.Elf2K(cf, keys=b'', later=list(steps) + [('LTOS> ', b'MON\r')]); b.rtc = rtc or P3.clock()
+        if card: return img
         st = b.boot_rom(cap)
         img = V.image(cf, n)
         rc, _ = P2.fsck_free(img)
@@ -457,6 +465,66 @@ def main():
         check_end(e, st, rc, t)
         if fl.get('E0.TXT') != b'hello there': e.append('E0.TXT %r after typing' % fl.get('E0.TXT'))
         report('an empty file opened again and again: no deleted entries left each time (%d, %d); then typed and saved' % (d1, d4), e)
+
+    if chosen(30):
+        import random
+        r = random.Random(30); words = b'the quick brown fox jumps over a lazy dog and runs home before it rains'.split()
+        def doc(n, w):
+            out = []
+            for i in range(1, n + 1):
+                l = b'L%03d' % i
+                while len(l) < w: l += b' ' + r.choice(words)
+                out.append(l[:w].rstrip() + b'\n')
+            return out
+        big = doc(300, 60); few = doc(12, 20); e = []
+        def one(name, data, steps, want):
+            """steps after the document is open: the last of them leaves the cursor anywhere; then ^O if want changed, ^X"""
+            st, t, rc, fl = session({'D.TXT': data}, [('LTOS> ', b'LTWRITER D.TXT\r'), (' LTWRITER ', b'')] + steps)
+            check_end(e, st, rc, t)
+            got = fl.get('D.TXT')
+            if got != want:
+                k = next((k for k in range(min(len(got), len(want))) if got[k] != want[k]), min(len(got), len(want)))
+                e.append('%s: %d bytes, want %d; differs at %d: %r / %r' % (name, len(got), len(want), k, got[k-20:k+30], want[k-20:k+30]))
+            return t
+        def ask(a, b=b'\x1bk'): return [('', b), ('(first-last): ', a)]
+        DONE = [('Lines deleted', b'\x0f'), ('Wrote ', b''), (' D.TXT', b'\x18')]
+        J = b''.join
+        one('20-119 of 300', J(big), ask(b'20-119\r') + [('Delete lines 20 to 119?', b'y')] + DONE, J(big[:19] + big[119:]))
+        one('250 to 290, from the end', J(big), ask(b'250 to 290\r', b'\x02\x1bk') + [('Delete lines 250 to 290?', b'Y')] + DONE, J(big[:249] + big[290:]))
+        one('3-999', J(big), ask(b'3-999\r') + [('999?', b'y')] + DONE, J(big[:2]))
+        one('1-300, all', J(big), ask(b'1-300\r') + [('300?', b'y')] + DONE, b'')
+        one('5, X typed, Y typed, ^Z', J(few), ask(b'5\r') + [('5 to 5?', b'y'), ('Lines deleted', b'X \x1a\x0f'), ('Wrote ', b''), (' D.TXT', b'\x18')], J(few[:4] + few[5:]))
+        one('twice: 2-3, then 4-5 of what is left', J(few), ask(b'2-3\r') + [('3?', b'y'), ('Lines deleted', b'\x1bk'), ('(first-last): ', b'4-5\r'), ('5?', b'y')] + DONE,
+            J((few[:1] + few[3:])[:3] + (few[:1] + few[3:])[5:]))
+        one('the last line, with no line end', J(few)[:-1], ask(b'11-12\r') + [('12?', b'y')] + DONE, J(few[:10]))
+        t = one('nothing: 50 of 12, 9-4, 0, 70000, N, ^C', J(few), ask(b'50\r') + [('50 to 50?', b'y'), ('Line not found', b'\x1bk'), ('(first-last): ', b'9-4\r'),
+            ('Type them so', b'\x1bk'), ('(first-last): ', b'0\r'), ('Type them so', b'\x1bk'), ('(first-last): ', b'70000\r'), ('Type them so', b'\x1bk'),
+            ('(first-last): ', b'2-3\r'), ('2 to 3?', b'n\x1bk'), ('(first-last): ', b'\x03'), (' D.TXT', b'\x18')], J(few))
+        if 'Save the changes' in t: e.append('nothing deleted, but "Save the changes" asked')
+        st, t, rc, fl = session({'D.TXT': J(big)}, [('LTOS> ', b'LTWRITER D.TXT\r'), (' LTWRITER ', b'\x1ba' + b'\x0e' * 12 + b'\x0b'), ('512 bytes at most', b'\x18')])
+        check_end(e, st, rc, t)
+        if fl.get('D.TXT') != J(big): e.append('^K of too much changed the text')
+        report('Alt-K: 20-119 of 300 lines, from the end, past the end, all, one line, twice, no last line end; 50 of 12, 9-4, 0, '
+               '70000, N, ^C: nothing deleted; ^K over 512 bytes: said so', e)
+
+    if chosen(31):                                      # (the web Elf2K: websteps.cjs can pause between two keys)
+        import glob, json, tempfile
+        node = (sorted(glob.glob(os.path.expanduser('~/.nvm/versions/node/*/bin/node'))) or ['node'])[-1]
+        f = tempfile.NamedTemporaryFile(suffix='.img', delete=False); f.write(session({'C.TXT': b'one\ntwo\nthree\n'}, [], card=True)); f.close()
+        def typed(keys):
+            steps = [['LTOS> ', 'LTWRITER C.TXT\r'], ['Line 1 ', '\x0e'], ['Line 2 ', '']] + [['@0.5', k] for k in keys] + [['@3', '']]
+            r = subprocess.run([node, os.path.join(build.HERE, 'websteps.cjs'), f.name, ''], input=json.dumps(steps), stdout=subprocess.PIPE, universal_newlines=True)
+            t = json.loads(r.stdout)['text']; return clean(t[t.rindex('Line 2 ', 0, t.index('Line 2 ') + 7):])
+        e = []
+        for k, want in [('a', 'Mark'), ('d', ' 20'), ('i', 'Put in: '), ('j', 'one two three'), ('k', '(first-last): '), ('l', 'Layout: '), ('m', 'Bookmark: '),
+                        ('n', 'numbers are right'), ('o', 'Mark the text first'), ('v', 'Verse ('), ('z', 'Nothing to redo')]:
+            small, cap = typed(['\x1b', k]), typed(['\x1b', k.upper()])
+            if want not in small: e.append('Esc %s: no %r: %r' % (k, want, small[-150:]))
+            if cap != small: e.append('Esc %s: not as Esc %s: %r' % (k.upper(), k, cap[-150:]))
+        for keys, want in [(['\x1b', '\\'], 'Line 1 '), (['\x1b', '/'], 'Line 4 '), (['\x1bB'], 'Line 3 '), (['\x1b[A'], 'Line 1 '), (['\x1b', '\x1b', 'Q'], 'Col 2  Modified')]:
+            if want not in typed(keys): e.append('%r: no %r' % (keys, want))
+        os.remove(f.name)
+        report('Esc, a pause, then A D I J K L M N O V Z: as the small letters; Alt-\\ Alt-/; ESC B and ESC [ A at once: arrows; Esc Esc Q: typed', e)
 
     print('\nLTOS + LTWRITER: %s' % ('ALL PASS' if ok else 'FAIL'))
 
