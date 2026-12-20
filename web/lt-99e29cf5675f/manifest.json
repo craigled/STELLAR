@@ -1167,6 +1167,18 @@
    "since": "1980-01-01 00:00"
   },
   {
+   "path": "/LIB/FILE.LIB",
+   "size": 2717,
+   "sha": "718607b05c184fa43bedbeb0fca3312f959260d5827b0cc3223a7f9e53424c51",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "Writing files, for CC programs (MAN CC, section 16)",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/718607b05c184fa43bedbeb0.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
    "path": "/BIN/AWK2C.PRG",
    "size": 9813,
    "sha": "725e5b2a2d998fbfb5a74e12e40043998704438e35a385a640e02b617b733c4b",
@@ -1648,27 +1660,27 @@
   },
   {
    "path": "/HELP5.HLP",
-   "size": 13161,
-   "sha": "0694b146feddc2e7b161af66714bf2983eaa25f2424446b8f4a71fbd85183604",
+   "size": 10687,
+   "sha": "e6bea24114bdacea3c4d16cd6e9f34f9747b50a82ed65bc81b76c3038740e0ab",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/0694b146feddc2e7b161af66.gz",
-   "since": "2026-12-19 12:42"
+   "obj": "o/e6bea24114bdacea3c4d16cd.gz",
+   "since": "2026-12-20 06:58"
   },
   {
    "path": "/HELP6.HLP",
-   "size": 6152,
-   "sha": "86052ff94a2f135626f9b3ba9be02a55e25a0e66b99ad7c02fa028ac78fb3a71",
+   "size": 8766,
+   "sha": "938afe8620d59c119015c5a8f89fe9d686bbcb1cba5aa7ee5acfc78202058366",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/86052ff94a2f135626f9b3ba.gz",
-   "since": "2026-12-18 10:59"
+   "obj": "o/938afe8620d59c119015c5a8.gz",
+   "since": "2026-12-20 06:58"
   },
   {
    "path": "/MUSIC/BIRTHDAY.MUS",
@@ -1872,6 +1884,18 @@
    "minmb": 0,
    "protect": false,
    "obj": "o/680ca371ba26b4208c08fd5e.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/SRC/NOTE.C",
+   "size": 1172,
+   "sha": "19e05a2426ac85e9b8dc463da2d6367d30e8b377e4bb963e8ccf047538082ef1",
+   "kind": "system",
+   "group": "Examples",
+   "what": "Notes kept in a file: an example of FILE.LIB, for CC",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/19e05a2426ac85e9b8dc463d.gz",
    "since": "1980-01-01 00:00"
   },
   {
@@ -2105,50 +2129,50 @@
   {
    "path": "/MAN/CC.MAN",
    "size": 9414,
-   "sha": "83409e449669e9b3e2070e25d56d2223fc9119769d820cf6d40b33da0e5cff88",
+   "sha": "1bd7799fdf56065432750dee159f274ebcc4e0b6ced933fc4144f926ffb23a7a",
    "kind": "system",
    "group": "Manuals",
    "what": "A tiny C, compiled to 1802 code: NAME.C -> NAME.ASM, then ASM",
    "minmb": 0,
    "protect": true,
-   "obj": "o/83409e449669e9b3e2070e25.gz",
-   "since": "2026-12-19 12:42"
+   "obj": "o/1bd7799fdf56065432750dee.gz",
+   "since": "2026-12-20 06:58"
   },
   {
    "path": "/MAN/CC2.MAN",
-   "size": 10050,
-   "sha": "6b0fbcd297d77dc136602d8d3c44ad1cf8b00d0b8b421a5a604508c534d3bc1a",
+   "size": 10225,
+   "sha": "b7288330878df7487467af2e99ffc6f6ed401d53041454846ffdcd935f9f61d0",
    "kind": "system",
    "group": "Manuals",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/6b0fbcd297d77dc136602d8d.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/b7288330878df7487467af2e.gz",
+   "since": "2026-12-20 06:58"
   },
   {
    "path": "/MAN/CC3.MAN",
-   "size": 8717,
-   "sha": "b6485b82599e797c7fc424673b95d28c8579e32da7f00f0b8a97c8596d4ade9b",
+   "size": 10609,
+   "sha": "2ecf3779fbbc43fdc07e638d29cc3ad0ad8e919af5fb45606558a2407b852d13",
    "kind": "system",
    "group": "Manuals",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/b6485b82599e797c7fc42467.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/2ecf3779fbbc43fdc07e638d.gz",
+   "since": "2026-12-20 06:58"
   },
   {
    "path": "/MAN/CC4.MAN",
-   "size": 10408,
-   "sha": "402f9134b30633da4e45105e783dd6665a5e776033d6eb4f03721fa235f59b1d",
+   "size": 10540,
+   "sha": "27ca2521bbcc9d871730321b49d541f9df65f0078faef42a703bcb535d0b8ebc",
    "kind": "system",
    "group": "Manuals",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/402f9134b30633da4e45105e.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/27ca2521bbcc9d871730321b.gz",
+   "since": "2026-12-20 06:58"
   },
   {
    "path": "/MAN/CONTACTS.MAN",
@@ -3215,7 +3239,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-19 12:42",
+ "made": "2026-12-20 06:59",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",
