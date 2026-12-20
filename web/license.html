@@ -25,28 +25,34 @@
     <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3 or any later version</a> (GPL-3.0-or-later).
     They come with no warranty. The full text is in <a href="https://github.com/craigled/STELLAR/blob/main/COPYING">COPYING</a>, and on the LTOS card as <span class="mono">COPYING.TXT</span>.</p>
   <h2>Programs you write</h2>
-  <p>Programs you compile with Stellar C are yours, on any terms you like. The compiler copies some of its library routines into your program, so this exception allows that:</p>
-  <pre style="white-space:pre-wrap; max-width:80ch">Stellar C Compiler Exception
+  <p>Programs you compile with Stellar C, or with CC on LTOS, are yours, on any terms you like. The compilers copy some of their library routines into your program, so this exception allows that:</p>
+  <pre style="white-space:pre-wrap; max-width:80ch">Stellar C and CC Compiler Exception
 
 Copyright (C) 2026 Craig Ledbetter
 
 This is an additional permission under section 7 of the GNU General Public
-License, version 3 (&quot;GPLv3&quot;). It applies to the Stellar C compiler, scc.py,
-and the files it uses.
+License, version 3 (&quot;GPLv3&quot;). It applies to these compilers and the files
+they use:
 
-The compiler is licensed under GPLv3 or any later version. When you compile a
-program, the output (the .lst file and the STELLAR commands, data and native
-code in it) contains your program and may also contain library routines and
-other material copied from the compiler.
+  - the Stellar C compiler, scc.py;
+  - CC, the C compiler of LTOS: CC.PRG (cc.asm), the same compiler for a PC,
+    tsn.py, and the library files CC.LIB, STD.LIB and FILE.LIB.
+
+The compilers are licensed under GPLv3 or any later version. When you compile
+a program, the output contains your program and may also contain library
+routines and other material copied from the compiler and its library files.
+The output of scc.py is the .lst file and the STELLAR commands, data and
+native code in it. The output of CC is the .ASM file, and the .PRG file
+assembled from it.
 
 You may use, copy, change and distribute that output under terms of your own
 choice, as if the copied material were not covered by the GPL. This permission
-covers the output of the compiler only. It does not cover the compiler itself
-or any changed version of it.
+covers the output of the compilers only. It does not cover the compilers
+themselves, their library files or any changed version of them.
 
-If you change the compiler, you may extend this exception to your version, but
-you are not obliged to. If you do not wish to, delete this exception from your
-version.
+If you change a compiler or its library files, you may extend this exception
+to your version, but you are not obliged to. If you do not wish to, delete
+this exception from your version.
 </pre>
   <h2>The documentation</h2>
   <p>The pages of this site, the Stellar C guide and the README are under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0</a> licence (CC BY-SA 4.0).</p>

@@ -218,7 +218,7 @@ Copyright (C) 2026 Craig Ledbetter.
 
 LTOS, the STELLAR firmware, the Stellar C compiler and the programs here are free software: you can use, change and share them under the GNU General Public License, version 3 or any later version (GPL-3.0-or-later). They come with no warranty. The full text is in `COPYING`, and on the card as `LICENSE.TXT`.
 
-**Programs you compile are yours.** The Stellar C compiler copies some of its library routines into your program, so an exception (`COPYING.EXCEPTION`) lets you use what it produces on any terms you like.
+**Programs you compile are yours.** The Stellar C compiler and CC, the C compiler of LTOS, copy some of their library routines into your program, so an exception (`COPYING.EXCEPTION`) lets you use what they produce on any terms you like.
 
 The source of LTOS is in the `LTOS` folder; the Stellar C compiler in `SC` (`scc.py`, with its tests and examples, and `tsc.py`, the Tiny Stellar C that LTOS's SC.PRG matches byte for byte; it uses `Firmware-Math/mini.py`, `Firmware-Math/stellar_ops.py` and `tools/stellar_disasm.py`), and the same compiler for the browser in `web/sc`; CC, the C compiler that runs on the Elf2K, in `LTOS/cc.asm` with its runtime `LTOS/cc.lib`, and the same compiler for a PC in `SC/tsn.py`; the Elf2K card tool in `tools` (see `tools/README.md`); and the programs in `APPLICATIONS` and `web/samples`.
 

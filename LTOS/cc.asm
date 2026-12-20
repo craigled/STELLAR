@@ -1,5 +1,6 @@
 ; Copyright (C) 2026 Craig Ledbetter
 ; SPDX-License-Identifier: GPL-3.0-or-later
+; Its output: see COPYING.EXCEPTION.
 ; cc.asm - CC.PRG: CC name - a tiny C on LTOS, compiled to 1802 code: NAME.C (".C" if no extension is
 ; typed) -> NAME.ASM; then ASM NAME makes NAME.PRG, an LTOS program. The language is SC's (SC/tsc.py) with u8
 ; arrays, print(a u8 array), fopen / fgetc; the .ASM is SC/tsn.py's line for line (that is the reference:

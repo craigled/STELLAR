@@ -1,5 +1,6 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Its output: see COPYING.EXCEPTION.
 """tsn - Tiny Stellar C, native: the language of tsc (SC.PRG), compiled to 1802 code for LTOS instead of
 STELLAR's. It writes a18 source (the language of LTOS's own ASM), so on the Elf2K it would go
 NAME.C -> CC -> NAME.ASM -> ASM -> NAME.PRG (CC.PRG makes this same .ASM); here on the Mac a18 assembles it.
