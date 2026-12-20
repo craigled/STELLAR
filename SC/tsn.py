@@ -682,7 +682,7 @@ def lib_parts():
     return parts
 
 
-EXTDIRS = [os.path.join(HERE, '..', 'LTOS')]       # where an extern file is looked for on the Mac (then the name as given)
+EXTDIRS = [os.path.join(HERE, '..', 'LTOS'), os.path.join(HERE, '..', 'LTOS', 'out')]       # (out: FILE.LIB) where an extern file is looked for on the Mac (then the name as given)
 
 
 def ext_lines(name, line):

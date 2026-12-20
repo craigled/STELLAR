@@ -121,6 +121,8 @@ b is the name of a u8 array, e any sum, n a number (not a variable).
   fgets(b)        its next line -> b; gives the line's length,
                   or 65535 at the end                           16
   fgetc()         gives its next byte, or 65535 at the end      16
+  fcreate fappend fputc fputs fputu fclose
+                  write a file: extern "FILE.LIB"               16
 
   The program itself
   halt()          ends it at once, from any function
@@ -132,7 +134,8 @@ b is the name of a u8 array, e any sum, n a number (not a variable).
   ef(n)           gives 1 if input EF1-EF4 is on, else 0        18
   waitef(n)       waits for a press of EF1-EF4                  18
   rtc(n)          gives the clock's time or date                19
-  extern          ready-made routines (STD.LIB), or your own    20
+  extern          ready-made routines (STD.LIB, FILE.LIB), or
+                  your own                                      20
 
 
 10. SHOWING THINGS: PRINT, PRINTU, PRINTI, PUTC

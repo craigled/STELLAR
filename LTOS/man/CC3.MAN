@@ -134,7 +134,7 @@ It is one piece of text: look for the spaces to split it.
     3 blue
 
 
-16. FILES: FOPEN, FGETS, FGETC
+16. FILES: READING AND WRITING
 ------------------------------
 
   fopen("/DOCS/A.TXT")   opens the file at its start: 1, or 0 if it is
@@ -177,8 +177,8 @@ again starts from the top. fgetc reads any kind of file; it must be used
   It shows:
     3 lines, the longest 23 characters
 
-WRITING a file: there is no command for it. Show what should be in it
-and type > after the program's line. This one copies a file in capitals:
+WRITING a file the simple way: show what should be in it, and type >
+after the program's line. This one copies a file in capitals:
 CAPS SONG.TXT > NEW.TXT makes NEW.TXT (>> adds to the end of one).
 
   Example 16: CAPS.C
@@ -204,7 +204,52 @@ CAPS SONG.TXT > NEW.TXT makes NEW.TXT (>> adds to the end of one).
     ROSES ARE RED
     VIOLETS ARE BLUE
 
-A program that uses fopen, args or run is tied to the LTOS it was
+WRITING a file while the screen is used too: FILE.LIB. Put these at the
+top of the program, with a line for each routine it uses:
+
+  extern "FILE.LIB";
+  extern u16 fcreate(u16 name);   a new file, in place of an old one
+  extern u16 fappend(u16 name);   the same, but adds to an old one's end
+  extern u16 fputc(u16 c);        one byte into the file
+  extern u16 fputs(u16 text);     a text: "text" or a u8 array
+  extern u16 fputu(u16 n);        a number, 0 to 65535
+  extern u16 fclose();            finishes it: 1 if it is on the card
+
+Each gives 1, or 0 if it could not. Test fcreate or fappend, and fclose.
+
+  Example 17: KEEP.C
+  ----
+    extern "FILE.LIB";
+    extern u16 fcreate(u16 name);
+    extern u16 fputs(u16 text);
+    extern u16 fputu(u16 n);
+    extern u16 fclose();
+    u8 ln[80];
+    void main() {
+        if (!fcreate("SCORE.TXT")) { print("Can't write\r\n"); return; }
+        fputs("Best: "); fputu(1802); fputs("\r\n");
+        print("Saving ...\r\n");
+        if (!fclose()) return;
+        fopen("SCORE.TXT"); fgets(ln); print(ln); print("\r\n");
+    }
+  ----
+  It shows:
+    Saving ...
+    Best: 1802
+
+  - One file at a time is written. Another can be read meanwhile, even
+    the old one of the same name: it stays until fclose.
+  - If the card fills up, fputc, fputs, fputu and fclose give 0, LTOS
+    says so and an old file stays as it was. (A new one is left empty.)
+  - A folder or a protected file: 0, and LTOS says why. A wrong name or
+    folder: 0 and nothing is said, so let the program say it.
+  - Without fclose the file is still finished when the program ends.
+  - It can't be used in a program started with > on its line: 0.
+  - STD.LIB's routines (section 20) are in FILE.LIB too, so a program
+    needs only the one. It adds about 550 bytes to the program.
+  - /SRC/NOTE.C keeps notes in a file with it.
+
+A program that uses fopen, args, run or FILE.LIB is tied to the LTOS it was
 compiled with. After an LTOS update it may say "Not for this kernel":
 compile it again.
 
@@ -220,7 +265,7 @@ It does NOT come back: the new program loads over this one. After it,
 LTOS shows its prompt, or goes on with the script that ran this program.
 To come back to a menu, use a script. /SRC/MENU.C is a menu.
 
-  Example 17: PICK.C
+  Example 18: PICK.C
   ----
     void main() {
         u16 k;
@@ -250,7 +295,7 @@ The n here is a number or a const, not a variable.
 Turning Q on and off quickly makes a tone on a speaker joined to it. An
 empty loop is the delay: a bigger number gives a lower note.
 
-  Example 18: BEEP.C
+  Example 19: BEEP.C
   ----
     void tone(u16 wait, u16 times) {
         u16 i;
@@ -276,7 +321,7 @@ empty loop is the delay: a bigger number gives a lower note.
 
 To wait a second, watch rtc(0) until it changes.
 
-  Example 19: NOW.C
+  Example 20: NOW.C
   ----
     void two(u16 n) { putc('0' + n / 10); putc('0' + n % 10); }
     void second() { u16 s; s = rtc(0); while (rtc(0) == s) ; }

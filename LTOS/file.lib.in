@@ -1,0 +1,212 @@
+; FILE.LIB - writing files, for CC programs (how to use it: MAN CC, section 16). STD.LIB comes with it.
+wkMNT	EQU	KS_MNTCHK
+wkPARSE	EQU	KS_PARSE
+wkOPEN	EQU	KS_ROPEN
+wkFLUSH	EQU	KS_RFLUSH
+wkCLOSE	EQU	KS_RCLOSE
+wkNAME	EQU	KS_RNAME
+wkAPP	EQU	KS_RAPP
+wkISF	EQU	KS_RISF
+wkERR	EQU	KS_RERR
+wkPTR	EQU	KS_RPTR
+wkTTYF	EQU	KS_TTYF
+wkOBUF	EQU	KS_OBUF
+wkSTP	EQU	KS_STAMPV
+fappend:	LDI	1		; LTOS's writer (the one for >) opened, its
+	LSKP			;  output flag on, but TTYF on too: print still
+fcreate:	LDI	0		;  shows, and LTOS closes the file at the end
+	STXD
+	GLO	RF
+	STXD
+	GHI	RF
+	STXD
+	LDI	HIGH(032DH)
+	PHI	RD
+	LDI	LOW(032DH)
+	PLO	RD
+	LDA	RD
+	XRI	HIGH(wkSTP)
+	LBNZ	wfold
+	LDN	RD
+	XRI	LOW(wkSTP)
+	LBZ	wf1
+wfold:	SEP	R4
+	DW	0312H
+	DB	'Not for this kernel - compile it again.',0DH,0AH,0
+	SEP	R4
+	DW	0309H
+wf1:	LDI	HIGH(033EH)
+	PHI	RD
+	LDI	LOW(033EH)
+	PLO	RD
+	LDN	RD		; a file being written already?
+	LBNZ	wfno3
+	SEP	R4
+	DW	wkMNT
+	IRX
+	LDXA
+	PHI	RF
+	LDXA
+	PLO	RF
+	LDX
+	PLO	RB
+	LDI	HIGH(wkAPP)
+	PHI	RD
+	LDI	LOW(wkAPP)
+	PLO	RD
+	GLO	RB
+	STR	RD
+	LDI	HIGH(wkNAME)
+	PHI	RD
+	LDI	LOW(wkNAME)
+	PLO	RD
+	SEP	R4
+	DW	wkPARSE
+	LBDF	wfno
+	LDI	HIGH(wkNAME)
+	PHI	RD
+	LDI	LOW(wkNAME)
+	PLO	RD
+	LDI	11		; a * or ? is no name
+	PLO	RB
+wf2:	LDA	RD
+	XRI	'?'
+	LBZ	wfno
+	DEC	RB
+	GLO	RB
+	LBNZ	wf2
+	SEP	R4
+	DW	wkOPEN
+	LBDF	wfno
+	LDI	1
+	PLO	RB
+	LDI	HIGH(wkISF)
+	PHI	RD
+	LDI	LOW(wkISF)
+	PLO	RD
+	GLO	RB
+	STR	RD
+	LDI	HIGH(wkTTYF)
+	PHI	RD
+	LDI	LOW(wkTTYF)
+	PLO	RD
+	GLO	RB
+	STR	RD
+	LDI	HIGH(033EH)
+	PHI	RD
+	LDI	LOW(033EH)
+	PLO	RD
+	GLO	RB
+	STR	RD
+wfyes:	LDI	1
+	LSKP
+wfno:	LDI	0
+	PLO	RD
+	LDI	0
+	PHI	RD
+	SEP	R5
+wfno3:	IRX
+	IRX
+	IRX
+	LBR	wfno
+wfok:	LDI	HIGH(wkTTYF)
+	PHI	RD
+	LDI	LOW(wkTTYF)
+	PLO	RD
+	LDN	RD		; D = 0: our file is open, and all is well
+	XRI	1
+	LBNZ	wfok9
+	LDI	HIGH(033EH)
+	PHI	RD
+	LDI	LOW(033EH)
+	PLO	RD
+	LDN	RD
+	XRI	1
+wfok9:	SEP	R5
+wfok1:	SEP	R4		; -> 1 if it is, else 0
+	DW	wfok
+	LBNZ	wfno
+	LBR	wfyes
+fputc:	SEP	R4
+	DW	wfok
+	LBNZ	wfno
+	GLO	RF
+	STR	R2
+	LDI	HIGH(wkPTR)
+	PHI	RD
+	LDI	LOW(wkPTR)
+	PLO	RD
+	LDA	RD
+	PHI	RF
+	LDN	RD
+	PLO	RF
+	LDN	R2
+	STR	RF
+	INC	RF
+	GLO	RF
+	STR	RD
+	DEC	RD
+	GHI	RF
+	STR	RD
+	XRI	HIGH(wkOBUF+512)
+	LBNZ	wfyes
+	SEP	R4
+	DW	wkFLUSH
+	LBR	wfok1
+fputs:	LDA	RF
+	LBZ	wfok1
+	PLO	RB
+	GLO	RF
+	STXD
+	GHI	RF
+	STXD
+	GLO	RB
+	PLO	RF
+	SEP	R4
+	DW	fputc
+	IRX
+	LDXA
+	PHI	RF
+	LDX
+	PLO	RF
+	GLO	RD
+	LBNZ	fputs
+	SEP	R5
+fputu:	SEP	R4		; TTYF off: the kernel's decimal goes to the file
+	DW	wfok
+	LBNZ	wfno
+	LDI	HIGH(wkTTYF)
+	PHI	RD
+	LDI	LOW(wkTTYF)
+	PLO	RD
+	LDI	0
+	STR	RD
+	GHI	RF
+	PHI	RD
+	GLO	RF
+	PLO	RD
+	SEP	R4
+	DW	0315H
+	LDI	HIGH(wkTTYF)
+	PHI	RD
+	LDI	LOW(wkTTYF)
+	PLO	RD
+	LDI	1
+	STR	RD
+	LBR	wfok1
+fclose:	LDI	HIGH(wkTTYF)
+	PHI	RD
+	LDI	LOW(wkTTYF)
+	PLO	RD
+	LDN	RD
+	LBZ	wfno
+	SEP	R4
+	DW	wkCLOSE
+	LDI	HIGH(wkERR)
+	PHI	RD
+	LDI	LOW(wkERR)
+	PLO	RD
+	LDN	RD
+	LBNZ	wfno
+	LBR	wfyes
+;@+STD.LIB

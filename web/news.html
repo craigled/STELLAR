@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=261">
+<link rel="stylesheet" href="css/site.css?v=262">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,11 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">20 Dec</span><div><span class="k">new</span><strong>CC programs can write files</strong>.
+      With <code>extern "FILE.LIB";</code> a C program made on the Elf2K can make a file, replace one or add to one
+      (<code>fcreate</code>, <code>fappend</code>, <code>fputc</code>, <code>fputs</code>, <code>fputu</code>,
+      <code>fclose</code>) while it still shows things on the screen. <code>/SRC/NOTE.C</code> is an example: it
+      keeps dated notes. <code>MAN CC</code>, section 16, explains it. Tested in the simulator so far.</div></li>
     <li><span class="d">19 Dec</span><div><span class="k">new</span><strong>CC has a full manual</strong>.
       <code>MAN CC</code> now explains the whole language and every built-in command, with 21 short programs to type
       in, all of CC's messages and what they mean, and a table for people who know standard C. (Every program in it
@@ -529,6 +534,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=261"></script>
+<script src="js/nav.js?v=262"></script>
 </body>
 </html>

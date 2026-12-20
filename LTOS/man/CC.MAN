@@ -17,7 +17,7 @@ Part 1 - THE LANGUAGE            Part 2 - THE BUILT-IN COMMANDS
   8. Arrays
 Part 3 - FILES AND HARDWARE      Part 4 - WHEN THINGS GO WRONG
  15. Words after the name: args   21. CC's messages, all of them
- 16. Files: fopen fgets fgetc     22. It compiles, but is wrong
+ 16. Files: reading and writing   22. It compiles, but is wrong
  17. Another program: run         23. The limits
  18. Lights, switches: q ef       24. How much text: 1 KB
      waitef                       25. Several files, and MAKE

@@ -63,6 +63,7 @@ def on_card(card, exs):
     def put(m):
         for d in ('W', 'LIB'): os.makedirs(os.path.join(m, d), exist_ok=True)
         open(m + '/LIB/STD.LIB', 'wb').write(open(os.path.join(HERE, 'std.lib'), 'rb').read())
+        open(m + '/LIB/FILE.LIB', 'wb').write(open(os.path.join(HERE, 'out', 'FILE.LIB'), 'rb').read())
         for e in exs:
             for n, d in [(e.name, e.src.replace('\n', '\r\n'))] + list(e.files.items()):
                 open(os.path.join(m, 'W', n), 'w', newline='').write(d)

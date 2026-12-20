@@ -31,8 +31,9 @@ array.
 The routines add about 220 bytes to the program, however many you use.
 Nothing is checked: copying 30 letters into u8 b[20] spoils what comes
 after it, and poke can change LTOS itself. Use your own arrays only.
+FILE.LIB has these nine too, and writes files: section 16.
 
-  Example 20: NAMES.C
+  Example 21: NAMES.C
   ----
     extern "STD.LIB";
     extern u16 len(u16 t);
@@ -69,7 +70,7 @@ STD.LIB's routines too, start from a copy of it (an update puts STD.LIB
 itself back as it was). CC copies it only as far as a line that starts
 with ;@, so put yours above that.
 
-  Example 21: SWAP.C
+  Example 22: SWAP.C
   ----
     extern "SWAP.LIB";
     extern u16 swap(u16);
@@ -232,6 +233,7 @@ operators and their signs, // and /* */, 'c', "text", const, 0x1F.
   #include                   CAT the files together
   *p  strcpy strcmp strlen   peek poke copy same len (section 20)
   main(argc, argv)           args(b)
+  fopen(name, "w") or "a"    fcreate(name), fappend(name) (section 16)
   static u16 n;              every function's variables are kept
   struct, float, long, recursion, a function named before it is
   written                    none of these

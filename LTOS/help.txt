@@ -1302,11 +1302,13 @@ More than SC's language holds (so SC does not take these):
                      in RF, RD, RC; its answer in RD (void: none)
   extern "STD.LIB";  ready-made ones: peek poke len copy same lshift rshift
                      random seed (TYPE /LIB/STD.LIB, or MAN CC)
+  extern "FILE.LIB"; those, and writing files: fcreate fappend fputc
+                     fputs fputu fclose (MAN CC, 16; /SRC/NOTE.C)
   f(b)               an array's name alone gives its address
   run("CAL 2027")    ends the program: the line runs as if typed (or
                      run(b), the line in a u8 array; 255 characters at
                      most). It does not come back. /SRC/MENU.C
-A program that uses fopen, args or run works with this LTOS's kernel:
+A program with fopen, args, run or FILE.LIB works with this LTOS's kernel:
 after an update it says so - compile it again.
 @REDIR,OUTPUT Sending what a command prints to a file
 Any command's output can go to a file instead of the screen:
