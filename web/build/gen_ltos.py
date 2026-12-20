@@ -69,6 +69,9 @@ Some things to try:
   CC /SRC/MEMV, then ASM /SRC/MEMV   C compiled on the 1802
   ECHO hello > HI.TXT ; TYPE HI.TXT ; FSCK
 Changes you make stay in this browser. "Restore the card" puts every file back.
+
+License: LTOS, STELLAR and the compilers are free software (GPL-3.0-or-later).
+Programs you compile with Stellar C or with CC are yours, on any terms you like.
 '''
 
 LETTER = b'''Dear reader,

@@ -1393,8 +1393,8 @@ General Public License, version 3 or any later version. It comes with
 NO WARRANTY. LICENSE.TXT, in the root of the card, is the full licence:
   TYPE /LICENSE.TXT
 
-Programs you compile with Stellar C are yours, on whatever terms you like:
-see the README.TXT's License section.
+Programs you compile with Stellar C or with CC are yours, on whatever terms
+you like: see the README.TXT's License section.
 @VER LTOS's version and the card
 Usage:  VER
 
