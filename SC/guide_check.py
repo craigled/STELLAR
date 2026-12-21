@@ -10,7 +10,8 @@ Elf2K BIOS's mode, a strict VT100 screen), and what follows it must match:
 
 Info-string options:  input="..."  (keys typed, with \\r \\e \\x1b escapes)   gap=N (type them N 1802
 instructions apart, not all at once)   steps=N   noexit (a
-program that waits for ever: run N steps and compare what is there).
+program that waits for ever: run N steps and compare what is there)   file="NAME:text" (a file attached as LTOS
+attaches one - a model card and ATTACH's note at $7EA0 - for fopen() fgets() fgetc() fname()).
 
     python3 guide_check.py [--show NAME|all] [--write DIR]   (--write: the examples as .sc files)
 """
@@ -69,7 +70,34 @@ def examples(text=None):
     return out
 
 
-def run(src, name, keys=b'', steps=20_000_000, gap=0):
+def attach(c, file):
+    """file = 'NAME:text': the card (the text from sector 3000, in 8-bit mode as LTOS leaves it) and the note."""
+    import cftest_verify as CV
+    nm, _, body = file.partition(':')
+    data = unescape(body)
+    cf = CV.CF(sectors=1 << 16); cf.bit8 = True
+    for k in range(0, max(len(data), 1), 512): cf.disk[3000 + k // 512] = data[k:k + 512].ljust(512, b'\x1a')
+    note = bytearray(96)
+    note[0:2] = b'LW'; note[3:5] = len(data).to_bytes(2, 'big'); note[5:7] = (3000).to_bytes(2, 'big'); note[7] = 128
+    note[49:50 + len(nm)] = nm.encode() + b'\x00'
+    c.M[0x7EA0:0x7F00] = note
+    p3in, out2, p3out = c.io_in[3], c.io_out[2], c.io_out[3]
+    class In:
+        def pop(s, i=0):
+            sel = out2[-1] if out2 else 0x15
+            return cf.read(sel & 0x1F) if sel & 0x90 == 0 else p3in.pop(i)
+        def __bool__(s): return True
+    In.u = p3in.u                                   # (the keys go to the same UART)
+    c.io_in[3] = In()
+    write = p3out.append
+    def out(b):
+        sel = out2[-1] if out2 else 0x15
+        if sel & 0x90 == 0: cf.write(sel & 0x1F, b)
+        else: write(b)
+    p3out.append = out
+
+
+def run(src, name, keys=b'', steps=20_000_000, gap=0, file=None):
     prog = scc.compile_program(src, name)
     if prog.single:
         p = prog.parts[0]
@@ -82,6 +110,7 @@ def run(src, name, keys=b'', steps=20_000_000, gap=0):
     for n, v in BIOS.items(): rtc.r[n] = v
     c.io_in[3] = V.Port3In(c.io_in[3], c.io_out[2], rtc)
     c.io_out[3] = V.Port3Out(c.io_out[2], rtc)
+    if file: attach(c, file)
     if gap:                                    # typed one at a time, gap 1802 instructions apart
         for k in keys: V.run(c, gap); c.io_in[3].u.q.append(k)
     else: c.io_in[3].u.q.extend(keys)
@@ -109,7 +138,7 @@ def main():
             ok &= good; continue
         keys = unescape(opts.get('input', ''))
         steps = int(opts.get('steps', 20_000_000))
-        try: text, vt, r, c = run(src, name, keys, steps, int(opts.get('gap', 0)))
+        try: text, vt, r, c = run(src, name, keys, steps, int(opts.get('gap', 0)), opts.get('file'))
         except scc.Error as e:
             print('%-24s %-8s FAIL: does not compile: %s' % (name, chk or '-', e)); ok = False; continue
         err = next((e for e in (c.M[0x3000 + v * 0x400 + 0x4F] for v in range(4)) if e), 0)   # any VM's
@@ -132,6 +161,7 @@ def main():
                 if a.rstrip() != b.rstrip(): print('     got  %r\n     want %r' % (a, b)); break
         ok &= good
         manifest[name] = {'input': opts.get('input', ''), 'line': line}
+        if opts.get('file'): manifest[name]['file'] = opts['file']
         if write:
             os.makedirs(write, exist_ok=True)
             open(os.path.join(write, name + '.sc'), 'w').write(src + '\n')

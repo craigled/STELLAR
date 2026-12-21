@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=262">
+<link rel="stylesheet" href="css/site.css?v=263">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,12 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">21 Dec</span><div><span class="k">new</span><strong>Stellar C programs can read a file</strong>.
+      Type a file's name after the program's name (<code>SHOWFILE NOTES.TXT</code>) and the program reads it with
+      <code>fopen()</code>, <code>fgets()</code>, <code>fgetc()</code> and <code>fname()</code>: about 40 lines a
+      second on the Elf2K. <a href="stellarc-guide.html">The Stellar C guide</a>, section 17, explains it. One file,
+      read only, chosen when the program starts; the web Simulator has no card, so there <code>fopen()</code> gives 0.
+      Tested in the simulator so far.</div></li>
     <li><span class="d">20 Dec</span><div><span class="k">new</span><strong>CC programs can write files</strong>.
       With <code>extern "FILE.LIB";</code> a C program made on the Elf2K can make a file, replace one or add to one
       (<code>fcreate</code>, <code>fappend</code>, <code>fputc</code>, <code>fputs</code>, <code>fputu</code>,
@@ -535,6 +541,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=262"></script>
+<script src="js/nav.js?v=263"></script>
 </body>
 </html>

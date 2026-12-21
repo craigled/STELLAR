@@ -1846,13 +1846,577 @@ class Compiler:
         return bytes(v & 255 for v in vals) + bytes(size - len(vals))
 
 
+# ====================================================================== reading a file
+# fopen() fgets(b) fgetc() fname(b): the file typed after the program's name (MYPROG NOTES.TXT). LTOS's
+# ATTACH.PRG has put it in one run of sectors and left a note at $7EA0 (see LTOS/attach.asm):
+#   +0 'LW'  +3 the length (2, high first)  +5 D0, its first sector (2)  +49 its name, NAME.EXT and a 0
+#   +62 D0's third byte (a big card). STELLAR.PRG clears 'LW' when no file is typed.
+# Only a program that uses them gets FILES_LIB (Stellar C, with two native blocks: the sector read and the line
+# copy), added after its own text so the listing's line numbers stay right. fgets(b) / fname(b) become
+# _fgets(&b, size) / _fname(&b, size): b must be a u8 array declared outside any function.
+FILE_FUNCS = {'fopen': ('_fopen', 0), 'fgetc': ('_fgetc', 0), 'fgets': ('_fgets', 1), 'fname': ('_fname', 1)}
+FILES_LIB = r'''
+// ---- added by scc: fopen() fgets() fgetc() fname() - the file attached by LTOS (its note at $7EA0)
+u8 _fbuf[512];                          // one sector of the file
+u16 _fst[5];                            // 0: where the next byte is  1: the file's length  2: the sector in _fbuf
+                                        // 3, 4: fgets's line so far - its length, where it began
+u16 _frd() {                            // sector _fst[2] of the file -> _fbuf: 1, or 0 if the card failed
+    u16 ok;
+    ok = 0;
+    native {
+        LDI hi(&_fst)
+        PHI RD
+        LDI lo(&_fst)
+        PLO RD
+        INC RD
+        INC RD
+        INC RD
+        INC RD
+        LDA RD
+        PHI RB
+        LDN RD
+        PLO RB                  ; RB = the sector of the file
+        LDI $7E
+        PHI RD
+        LDI $A6
+        PLO RD
+        SEX RD
+        GLO RB
+        ADD
+        PLO R7
+        DEC RD
+        GHI RB
+        ADC
+        PHI R7                  ; R7 = D0 + RB, the card's sector
+        LDI $DE
+        PLO RD
+        LDI 0
+        ADC
+        PLO R8                  ; R8.0 = its third byte (the note's +62, and the carry)
+        SEX R2
+        LDI 7
+        STR R2
+        OUT 2
+        DEC R2                  ; the status register
+        LDI 0
+        PLO R9
+        PHI R9
+w1:     DEC R9
+        GLO R9
+        LBNZ w1a
+        GHI R9
+        LBZ exit                ; no answer: failed
+w1a:    INP 3
+        PLO RE
+        ANI $80
+        LBNZ w1                 ; busy
+        GLO RE
+        ANI $01
+        LBNZ exit               ; an error
+        GLO RE
+        ANI $40
+        LBZ w1                  ; not ready yet
+        LDI 2
+        STR R2
+        OUT 2
+        DEC R2
+        LDI 1
+        STR R2
+        OUT 3
+        DEC R2                  ; one sector
+        LDI 3
+        STR R2
+        OUT 2
+        DEC R2
+        GLO R7
+        STR R2
+        OUT 3
+        DEC R2
+        LDI 4
+        STR R2
+        OUT 2
+        DEC R2
+        GHI R7
+        STR R2
+        OUT 3
+        DEC R2
+        LDI 5
+        STR R2
+        OUT 2
+        DEC R2
+        GLO R8
+        STR R2
+        OUT 3
+        DEC R2
+        LDI 6
+        STR R2
+        OUT 2
+        DEC R2
+        LDI $E0
+        STR R2
+        OUT 3
+        DEC R2                  ; LBA, the master card
+        LDI 7
+        STR R2
+        OUT 2
+        DEC R2
+        LDI $20
+        STR R2
+        OUT 3
+        DEC R2                  ; READ SECTORS
+        LDI 0
+        PLO R9
+        PHI R9
+w2:     DEC R9
+        GLO R9
+        LBNZ w2a
+        GHI R9
+        LBZ exit
+w2a:    INP 3
+        PLO RE
+        ANI $80
+        LBNZ w2
+        GLO RE
+        ANI $01
+        LBNZ exit
+        GLO RE
+        ANI $08
+        LBZ w2                  ; no data yet
+        LDI 0
+        STR R2
+        OUT 2
+        DEC R2                  ; the data register
+        LDI hi(&_fbuf)
+        PHI R7
+        LDI lo(&_fbuf)
+        PLO R7
+        LDI 2
+        PHI R8
+        LDI 0
+        PLO R8
+        SEX R7
+rd:     INP 3
+        INC R7
+        DEC R8
+        GLO R8
+        LBNZ rd
+        GHI R8
+        LBNZ rd
+        SEX R2
+        LDI hi({ok})
+        PHI RD
+        LDI lo({ok})
+        PLO RD
+        LDI 0
+        STR RD
+        INC RD
+        LDI 1
+        STR RD                  ; ok = 1
+    }
+    return ok;
+}
+u16 _fopen() {                          // 1 if a file was attached, else 0; from its top
+    _fst[0] = 0;
+    _fst[1] = 0;
+    _fst[2] = 65535;
+    if (peek(0x7EA0) != 'L') return 0;
+    if (peek(0x7EA1) != 'W') return 0;
+    if (peek(0x7ED1) == 0) return 0;    // (+49: a new STWRITER document has no name yet)
+    _fst[1] = peek(0x7EA3) * 256 + peek(0x7EA4);
+    return 1;
+}
+u16 _fgetc() {                          // the next byte, or 65535 at the end
+    u16 c;
+    while (1) {
+        c = 0;
+        native {
+            LDI hi(&_fst)
+            PHI RD
+            LDI lo(&_fst)
+            PLO RD
+            LDA RD
+            PHI RF
+            LDA RD
+            PLO RF              ; RF = where the next byte is
+            LDA RD
+            PHI R9
+            LDA RD
+            PLO R9              ; R9 = the length; RD -> _fst[2], the sector in _fbuf
+            SEX R2
+            GLO R9
+            STR R2
+            GLO RF
+            SM
+            GHI R9
+            STR R2
+            GHI RF
+            SMB
+            LBDF end            ; RF >= the length: the end
+            LDA RD
+            LBNZ need           ; no sector in _fbuf
+            LDN RD
+            STR R2
+            GHI RF
+            SHR
+            XOR
+            LBNZ need           ; another sector in _fbuf
+            GHI RF
+            ANI 1
+            PHI R7
+            GLO RF
+            ADI lo(&_fbuf)
+            PLO R7
+            GHI R7
+            ADCI hi(&_fbuf)
+            PHI R7
+            LDN R7
+            PLO RE              ; the byte
+            INC RF
+            LDI hi(&_fst)
+            PHI RD
+            LDI lo(&_fst)
+            PLO RD
+            GHI RF
+            STR RD
+            INC RD
+            GLO RF
+            STR RD
+            LDI hi({c})
+            PHI RD
+            LDI lo({c})
+            PLO RD
+            LDI 0
+            STR RD
+            INC RD
+            GLO RE
+            STR RD
+            LBR exit
+end:        LDI hi({c})
+            PHI RD
+            LDI lo({c})
+            PLO RD
+            LDI $FF
+            STR RD
+            INC RD
+            STR RD              ; 65535
+            LBR exit
+need:       LDI hi({c})
+            PHI RD
+            LDI lo({c})
+            PLO RD
+            LDI $FF
+            STR RD
+            INC RD
+            LDI $FE
+            STR RD              ; 65534: read the sector first
+        }
+        if (c != 65534) return c;
+        _fst[2] = _fst[0] >> 9;
+        if (!_frd()) { _fst[2] = 65535; _fst[1] = 0; return 65535; }
+    }
+    return 0;
+}
+u16 _fgets(u16 a, u16 size) {           // the next line -> a (size bytes), no line end: its length, or 65535
+    u16 r;
+    r = 0;                              // (0: a new line; 1: go on with it after a sector was read)
+    while (1) {
+        native {
+            LDI hi(&_fst)
+            PHI RD
+            LDI lo(&_fst)
+            PLO RD
+            LDA RD
+            PHI RF
+            LDA RD
+            PLO RF              ; RF = where the next byte is
+            LDA RD
+            PHI R9
+            LDA RD
+            PLO R9              ; R9 = the length
+            SEX R2
+            LDI hi({r})
+            PHI R7
+            LDI lo({r})
+            PLO R7
+            LDA R7
+            LBNZ cont
+            LDN R7
+            LBNZ cont
+            INC RD              ; a new line: _fst[3] = 0 (its length so far), _fst[4] = where it starts
+            INC RD
+            LDI 0
+            STR RD
+            INC RD
+            STR RD
+            INC RD
+            GHI RF
+            STR RD
+            INC RD
+            GLO RF
+            STR RD
+cont:       LDI hi(&_fst+6)
+            PHI RD
+            LDI lo(&_fst+6)
+            PLO RD
+            LDA RD
+            PHI RE
+            LDN RD
+            PLO RE              ; RE = n, the line's length so far
+            LDI hi({a})
+            PHI RD
+            LDI lo({a})
+            PLO RD
+            LDA RD
+            PHI RB
+            LDN RD
+            PLO RB
+            GLO RE
+            STR R2
+            GLO RB
+            ADD
+            PLO RB
+            GHI RE
+            STR R2
+            GHI RB
+            ADC
+            PHI RB              ; RB = a + n, where the next character goes
+            LDI hi({size})
+            PHI RD
+            LDI lo({size})
+            PLO RD
+            LDA RD
+            PHI R8
+            LDN RD
+            PLO R8
+            DEC R8
+            GLO RE
+            STR R2
+            GLO R8
+            SM
+            PLO R8
+            GHI RE
+            STR R2
+            GHI R8
+            SMB
+            PHI R8              ; R8 = size - 1 - n, the room left
+sect:       GLO R9
+            STR R2
+            GLO RF
+            SM
+            GHI R9
+            STR R2
+            GHI RF
+            SMB
+            LBDF fin            ; at the end of the file
+            LDI hi(&_fst+4)
+            PHI RD
+            LDI lo(&_fst+4)
+            PLO RD
+            LDA RD
+            LBNZ need           ; no sector in _fbuf
+            LDN RD
+            STR R2
+            GHI RF
+            SHR
+            XOR
+            LBNZ need           ; another sector in _fbuf
+            GHI RF
+            ANI 1
+            PHI R7
+            GLO RF
+            ADI lo(&_fbuf)
+            PLO R7
+            GHI R7
+            ADCI hi(&_fbuf)
+            PHI R7              ; R7 -> the byte in _fbuf
+lp:         GLO R9
+            STR R2
+            GLO RF
+            SM
+            GHI R9
+            STR R2
+            GHI RF
+            SMB
+            LBDF fin
+            LDA R7
+            INC RF
+            STR R2
+            XRI 10
+            LBZ line            ; the line's end
+            GLO R8
+            LBNZ st
+            GHI R8
+            LBZ ns              ; no room: the rest of a long line is lost
+st:         LDN R2
+            STR RB
+            INC RB
+            INC RE
+            DEC R8
+ns:         GLO RF
+            LBNZ lp
+            GHI RF
+            ANI 1
+            LBNZ lp
+            LBR sect            ; into the next sector
+need:       LDI hi(&_fst)       ; the sector to read first: keep where we are; r = 65534
+            PHI RD
+            LDI lo(&_fst)
+            PLO RD
+            GHI RF
+            STR RD
+            INC RD
+            GLO RF
+            STR RD
+            LDI hi(&_fst+6)
+            PHI RD
+            LDI lo(&_fst+6)
+            PLO RD
+            GHI RE
+            STR RD
+            INC RD
+            GLO RE
+            STR RD
+            LDI hi({r})
+            PHI RD
+            LDI lo({r})
+            PLO RD
+            LDI $FF
+            STR RD
+            INC RD
+            LDI $FE
+            STR RD
+            LBR exit
+fin:        LDI hi(&_fst+8)     ; the end: nothing read since the line began? then 65535
+            PHI RD
+            LDI lo(&_fst+8)
+            PLO RD
+            LDA RD
+            STR R2
+            GHI RF
+            XOR
+            LBNZ line
+            LDN RD
+            STR R2
+            GLO RF
+            XOR
+            LBNZ line
+            LDI hi({r})
+            PHI RD
+            LDI lo({r})
+            PLO RD
+            LDI $FF
+            STR RD
+            INC RD
+            STR RD
+            LBR exit
+line:       LDI hi(&_fst)       ; a line: keep where we are, one CR off its end, a 0 after it; r = n
+            PHI RD
+            LDI lo(&_fst)
+            PLO RD
+            GHI RF
+            STR RD
+            INC RD
+            GLO RF
+            STR RD
+            GLO RE
+            LBNZ cr
+            GHI RE
+            LBZ z
+cr:         DEC RB
+            LDN RB
+            XRI 13
+            LBZ crx
+            INC RB
+            LBR z
+crx:        DEC RE
+z:          LDI 0
+            STR RB
+            LDI hi({r})
+            PHI RD
+            LDI lo({r})
+            PLO RD
+            GHI RE
+            STR RD
+            INC RD
+            GLO RE
+            STR RD
+        }
+        if (r != 65534) return r;
+        _fst[2] = _fst[0] >> 9;
+        if (!_frd()) { _fst[2] = 65535; _fst[1] = 0; }      // the card failed: the line ends here
+        r = 1;
+    }
+    return 0;
+}
+u16 _fname(u16 a, u16 size) {           // the attached file's name -> a: its length (0: none)
+    u16 i, c;
+    i = 0;
+    if (peek(0x7EA0) == 'L') {
+        if (peek(0x7EA1) == 'W') {
+            while (i < size - 1) {
+                c = peek(0x7ED1 + i);
+                if (c == 0) break;
+                poke(a + i, c);
+                i++;
+            }
+        }
+    }
+    poke(a + i, 0);
+    return i;
+}
+'''
+
+
+def _file_calls(items):
+    """The file built-ins a program calls (not ones it defines itself)."""
+    own = {it[3] for it in items if it[0] == 'func'}
+    used = set()
+    def look(x):
+        if isinstance(x, tuple):
+            if len(x) == 3 and x[0] == 'call' and x[1] in FILE_FUNCS and x[1] not in own: used.add(x[1])
+            for y in x: look(y)
+        elif isinstance(x, list):
+            for y in x: look(y)
+    look(items)
+    return used
+
+
+def with_files(src):
+    """Parse src; if it uses the file built-ins, parse it again with FILES_LIB after it and turn the calls
+    into the library's. -> (the source compiled, its items)."""
+    items = Parser(lex(src)).program()
+    used = _file_calls(items)
+    if not used: return src, items
+    if any(it[0] in MULTI for it in items):
+        raise Error('%s(): a program with tasks or shared data can\'t read a file (yet)' % sorted(used)[0])
+    full = src.rstrip('\n') + '\n' + FILES_LIB
+    items = Parser(lex(full)).program()
+    u8s = {it[2]: it[3] for it in items if it[0] == 'array' and it[5] == 'u8'}
+    ln = [0]
+    def fix(x):
+        if isinstance(x, list): return [fix(y) for y in x]
+        if not isinstance(x, tuple): return x
+        if len(x) > 1 and isinstance(x[1], int) and x[0] != 'num': ln[0] = x[1]
+        if len(x) == 3 and x[0] == 'call' and x[1] in FILE_FUNCS and x[1] in used:
+            new, nargs = FILE_FUNCS[x[1]]
+            if len(x[2]) != nargs:
+                raise Error('line %d: %s() takes %s' % (ln[0], x[1], 'no arguments' if not nargs else 'one: a u8 array'))
+            if not nargs: return ('call', new, [])
+            b = x[2][0]
+            if b[0] != 'var' or b[1] not in u8s:
+                raise Error('line %d: %s(b): b must be a u8 array declared outside any function' % (ln[0], x[1]))
+            return ('call', new, [('bin', '+', ('addr', b[1], ('num', 0)), ('num', ORG)), u8s[b[1]]])   # absolute, for peek / poke
+        return tuple(fix(y) for y in x)
+    return full, fix(items)
+
+
 def compile_file(path):
     return compile_source(open(path).read(), os.path.splitext(os.path.basename(path))[0])
 
 
 def compile_source(src, name):
     """A one-VM program -> (compiler, emitted rows, labels, data). compile_program takes either kind."""
-    items = Parser(lex(src)).program()
+    src, items = with_files(src)
     if any(it[0] in MULTI for it in items):
         raise Error('the program has tasks or shared data: compile it with compile_program()')
     return compile_items(items, src, name)
@@ -2086,7 +2650,7 @@ def compile_program(src, name):
 
 
 def _compile_program(src, name):
-    items = Parser(lex(src)).program()
+    src, items = with_files(src)
     if not any(it[0] in MULTI for it in items):
         c, em, labels, data = compile_items(items, src, name)
         return Program(name, [Part('main', VM, c, em, labels, data)], True)

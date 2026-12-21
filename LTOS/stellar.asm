@@ -16,7 +16,8 @@
 
 MAXJOBS EQU     MJOBS + 0F0H    ; the jobs must end before the stub's stack (it grows down from $33FF)
 BACKA   EQU     0180H           ; BACK, the way back to LTOS: in the firmware's free bytes $0175-$019F (Craig)
-BACKS   EQU     MAXJOBS         ;  ... kept at $32F0 (between the jobs and NOTEB) until MON's stub copies it
+BACKS   EQU     31E0H           ;  ... kept at $31E0 (after MON's stub, before MR1) until the stub copies it - not
+                                ;  at $32F0 any more: 21 bytes from there ran into NOTEB ($3300) (2026-12-21)
 
         ORG     4000H - 6
         DW      START, PEND - START, START
@@ -35,9 +36,9 @@ VZ:     LDI     0
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    VZ
+        BNZ     VZ              ; (short: the 2 bytes BACK's note-clearing needed)
         GHI     RC
-        LBNZ    VZ
+        BNZ     VZ
         LOAD    RD, ARG0        ; where the arguments start (the kernel's auto-STELLAR: at the command's name)
         GHI     RF
         STR     RD
@@ -1194,7 +1195,11 @@ DEFNM:  DB      'STELLAR BIN'
 STLID:  DB      'STL1'
 ; BACK - run with P = R1 when a STELLAR program ends: interrupts off, then the BIOS's F_BOOT ($FF00, P = R3,
 ; RE.1 = 1: the UART), which loads LTOS again. STELLAR's own stack (R2) is still good.
+; It first spoils ATTACH's note ($7EA0 'LW' -> $A0 'W'): the note is for the run that just ended, and one left
+; there would tell the next program started with no file (Stellar C's fopen()) that it had one. (2026-12-21)
 BACK:   DB      0F8H,01H,0BEH           ; LDI 1 / PHI RE
+        DB      0F8H,07EH,0B3H          ; LDI 7E / PHI R3
+        DB      0F8H,0A0H,0A3H,53H      ; LDI A0 / PLO R3 / STR R3: $7EA0 = $A0, not 'L'
         DB      0F8H,0FFH,0B3H          ; LDI FF / PHI R3
         DB      0F8H,00H,0A3H           ; LDI 0 / PLO R3
         DB      0E2H                    ; SEX R2

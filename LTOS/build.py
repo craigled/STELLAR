@@ -255,6 +255,8 @@ def prg(name):
         assert lo == 0x4000 and syms['PEND'] <= syms['ATTORG'], 'STELLAR.PRG runs into ATTACH.PRG ($%04X)' % syms['ATTORG']
         assert syms['VEND'] <= 0x6C00, 'STELLAR.PRG: its variables past $6C00'  #  ATTACH's note, the kept slots)
         assert syms['VARS'] >= 0x6B00, 'STELLAR.PRG: its variables below $6B00 (ATTACH.PRG may run to $6AFF)'
+        assert 0x3000 + syms['MSTUBN'] <= syms['BACKS'] and syms['BACKS'] + syms['BACKN'] <= syms['MR1'], \
+            'STELLAR.PRG: BACK\'s copy ($%04X) meets MON\'s stub or MR1' % syms['BACKS']
     if name == 'attach':                                        # at ATTORG, clear of STELLAR.PRG's variables
         assert lo == syms['ATTORG'] and syms['PEND'] <= 0x6B00, 'ATTACH.PRG runs into STELLAR.PRG\'s variables'
     if name == 'ltwriter':                                      # as NANO, but the text ends at $5B00: its own code there

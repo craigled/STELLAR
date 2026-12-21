@@ -53,22 +53,32 @@
  },
  "asmdemo": {
   "input": "",
-  "line": 556
+  "line": 562
  },
  "hilo": {
   "input": "50\\r25\\rabc\\r12\\r18\\r21\\r23\\rn\\r",
-  "line": 648
+  "line": 656
  },
  "pipeline": {
   "input": "hello\\r",
-  "line": 720
+  "line": 728
  },
  "together": {
   "input": "",
-  "line": 782
+  "line": 790
  },
  "pausing": {
   "input": "",
-  "line": 809
+  "line": 817
+ },
+ "showfile": {
+  "input": "",
+  "line": 894,
+  "file": "NOTES.TXT:Buy milk\\r\\nCall Lee about the Elf2K\\r\\nFix the clock\\r\\n"
+ },
+ "countbytes": {
+  "input": "",
+  "line": 932,
+  "file": "A.TXT:hello\\r\\n"
  }
 }

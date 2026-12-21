@@ -87,13 +87,20 @@ EXAMPLES = [
 ]
 
 
+def example_src(name):
+    """An example's source in the work repo: NAME.sc, or NAME (from backup).sc - menu.sc was renamed
+    that on 2026-12-16, and it is the one menu.lst is compiled from."""
+    p = os.path.join(WORK, 'SC', 'examples', name + '.sc')
+    return p if os.path.exists(p) else os.path.join(WORK, 'SC', 'examples', name + ' (from backup).sc')
+
+
 def main():
     os.makedirs(os.path.join(OUT, 'examples'), exist_ok=True)
     for rel in SOURCES:
         shutil.copy(os.path.join(WORK, rel), os.path.join(OUT, os.path.basename(rel)))
     manifest = []
     for name, title, inp, speed, blurb in EXAMPLES:
-        shutil.copy(os.path.join(WORK, 'SC', 'examples', name + '.sc'), os.path.join(OUT, 'examples'))
+        shutil.copy(example_src(name), os.path.join(OUT, 'examples', name + '.sc'))
         manifest.append({'name': title, 'file': name + '.sc', 'input': inp, 'speed': speed, 'blurb': blurb})
     json.dump({'files': [os.path.basename(r) for r in SOURCES], 'examples': manifest},
               open(os.path.join(OUT, 'manifest.json'), 'w'), indent=1)
@@ -178,7 +185,7 @@ def build_zip():
     files = [('README.txt', README.encode())]
     files += [(os.path.basename(r), open(os.path.join(WORK, r), 'rb').read()) for r in SOURCES]
     files += [('GUIDE.md', open(os.path.join(WORK, 'SC', 'GUIDE.md'), 'rb').read())]
-    files += [('examples/%s.sc' % e[0], open(os.path.join(WORK, 'SC', 'examples', e[0] + '.sc'), 'rb').read())
+    files += [('examples/%s.sc' % e[0], open(example_src(e[0]), 'rb').read())
               for e in EXAMPLES]
     guide = guide_examples()
     files += [('guide-examples/%s.sc' % n, (src + '\n').encode()) for n, src in guide]

@@ -644,6 +644,8 @@ case 1 twice
 | `getc() inside atomic { }` | a wait inside `atomic`: every other task would stop |
 | `recv() must be a statement of its own` | write `x = recv(c);`, then use `x` |
 | `stop(x): x is not a task` | `stop` / `start` take a task's name (not `main`, not a function) |
+| `fgets(b): b must be a u8 array declared outside any function` | `fgets` and `fname` need a global `u8` array |
+| `fopen(): a program with tasks ... can't read a file (yet)` | the file built-ins work only in a program without tasks |
 
 ---
 
@@ -872,6 +874,93 @@ Good to know:
 
 ---
 
+## 17. Reading a file
+
+A program can read a text file from the card. Type the file's name after the program's name, as you
+would for STWRITER:
+
+    SHOWFILE NOTES.TXT
+
+Before STELLAR starts, LTOS finds the file and tells the program where it is on the card. The
+program then reads it with four built-ins:
+
+| write | does |
+|---|---|
+| `fopen()` | 1 if a file was typed after the program's name, else 0. Reading starts at the file's top |
+| `fgets(b)` | the next line into the `u8` array `b`, without its line end. Gives its length, or **65535** at the end of the file |
+| `fgetc()` | the next byte, or 65535 at the end |
+| `fname(b)` | the file's name into `b` (`NOTES.TXT`); gives its length, 0 if there is no file |
+
+```c example=showfile file="NOTES.TXT:Buy milk\r\nCall Lee about the Elf2K\r\nFix the clock\r\n"
+u8 line[81];                    // a line: up to 80 characters and the 0
+u8 name[13];                    // a file's name: up to 12 and the 0
+
+void main() {
+    u16 n;
+    if (!fopen()) {
+        print("Type a file's name after SHOWFILE\r\n");
+        return;
+    }
+    fname(name);
+    print("-- "); print(name); print(" --\r\n");
+    n = 0;
+    while (fgets(line) != 65535) {
+        n++;
+        printu(n); print(". "); print(line); print("\r\n");
+    }
+}
+```
+
+```output
+-- NOTES.TXT --
+1. Buy milk
+2. Call Lee about the Elf2K
+3. Fix the clock
+```
+
+* **Always test `fopen()`.** With no file typed, it gives 0, `fgets` gives 65535 at once and
+  `fname` gives an empty name.
+* **An empty line gives 0**, not 65535. Only 65535 means the end.
+* **Line ends:** CR LF (a PC's or LTOS's) and LF alone (a Mac's) both work.
+* **A line too long for the array** is cut: the rest of that line is lost, and the next `fgets`
+  starts on the next line.
+* `fopen()` again starts from the top.
+* `b` for `fgets` and `fname` must be a `u8` array declared outside any function.
+
+`fgetc()` reads any file a byte at a time:
+
+```c example=countbytes file="A.TXT:hello\r\n"
+void main() {
+    u16 n;
+    n = 0;
+    if (fopen()) {
+        while (fgetc() != 65535) n++;
+    }
+    printu(n); print(" bytes\r\n");
+}
+```
+
+```output
+7 bytes
+```
+
+**Use `fgets` for text.** On the Elf2K (about 1.8 MHz) it reads about 40 lines a second (a
+640-line, 18 KB file in about 16 seconds). `fgetc` costs a function call for every byte: the same
+file takes about 4 minutes.
+
+**What it can't do**
+
+* **One file, chosen when the program starts.** A program can't open a file by name while it runs:
+  while STELLAR runs, LTOS (which knows the card's folders) is not in memory.
+* **Reading only.** There is no `fputs` yet.
+* **Up to 60,000 bytes**, as for STWRITER.
+* **The first time,** LTOS may move a file into one piece on the card, which takes a few seconds.
+  The file's contents don't change.
+* **Not in a program with tasks** (yet).
+* **The web Simulator** has no card: there `fopen()` always gives 0.
+
+---
+
 ## Quick reference
 
 * Types: `u16`, `i16`, `u8` (and arrays of each); `const`; `patched` arrays.
@@ -880,6 +969,7 @@ Good to know:
 * Operators: `+ - * / %  & | ^ ~  << >>` (by a constant)  `== != < <= > >=  && || !`, unary `-`.
 * Output: `putc print printu printi printw printz printh`; screen: `cls at rev eol cursor`.
 * Input: `getc keyready getline`. Other: `rand delay halt fill copy`.
+* A file (typed after the program's name): `fopen fgets fgetc fname` (section 17).
 * `#version 1.2`: the app's version, in the `.lst` for LTOS's `APPS`.
 * Tasks: `task f()`, `task(N) f()`, `shared`, `chan c[n]`, `send recv ready wait turns`, `stop(t) start(t)`, `atomic { }`.
 * Hardware: `out q ef waitef getin scanin outport inport efsource rtcget rtcset peek poke

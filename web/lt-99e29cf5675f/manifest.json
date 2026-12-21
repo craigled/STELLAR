@@ -208,15 +208,15 @@
   },
   {
    "path": "/BIN/STELLAR.PRG",
-   "size": 3328,
-   "sha": "d7862949f971cd15ec4da6dd206b430dafa1c2b2bcd8833538d8c5c4c907b67c",
+   "size": 3333,
+   "sha": "dfff9e2a0b0169d7ef87af4ade249b54a4f19e2015dd589095ce66cfc7fc02ea",
    "kind": "system",
    "group": "Programs",
    "what": "Start STELLAR, with apps from the card",
    "minmb": 0,
    "protect": false,
-   "obj": "o/d7862949f971cd15ec4da6dd.gz",
-   "since": "2026-12-16 08:22"
+   "obj": "o/dfff9e2a0b0169d7ef87af4a.gz",
+   "since": "2026-12-21 10:48"
   },
   {
    "path": "/BIN/APPS.PRG",
@@ -1672,15 +1672,15 @@
   },
   {
    "path": "/HELP6.HLP",
-   "size": 8766,
-   "sha": "938afe8620d59c119015c5a8f89fe9d686bbcb1cba5aa7ee5acfc78202058366",
+   "size": 8777,
+   "sha": "ce75bf8981af74445fd23547537fd6b77355d9e7da0ad33d8d045b6f331f6718",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/938afe8620d59c119015c5a8.gz",
-   "since": "2026-12-20 06:58"
+   "obj": "o/ce75bf8981af74445fd23547.gz",
+   "since": "2026-12-21 10:48"
   },
   {
    "path": "/MUSIC/BIRTHDAY.MUS",
@@ -3177,15 +3177,15 @@
   },
   {
    "path": "/README.TXT",
-   "size": 18212,
-   "sha": "4bd9e213afe6397ae9413fa6a8cabd328e786cfc8a476ec076fdb381a3fcc538",
+   "size": 18246,
+   "sha": "2301aebe02ed2beb15baa36781828dc7362140b3ca7ab5861c1b269003abe499",
    "kind": "file",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/4bd9e213afe6397ae9413fa6.gz",
-   "since": "2026-12-16 08:22"
+   "obj": "o/2301aebe02ed2beb15baa367.gz",
+   "since": "2026-12-21 10:48"
   },
   {
    "path": "/LICENSE.TXT",
@@ -3239,7 +3239,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-20 06:59",
+ "made": "2026-12-21 10:48",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",
