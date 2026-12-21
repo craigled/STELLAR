@@ -52,7 +52,7 @@
       <code>fopen()</code>, <code>fgets()</code>, <code>fgetc()</code> and <code>fname()</code>: about 40 lines a
       second on the Elf2K. <a href="stellarc-guide.html">The Stellar C guide</a>, section 17, explains it. One file,
       read only, chosen when the program starts; the web Simulator has no card, so there <code>fopen()</code> gives 0.
-      Tested in the simulator so far.</div></li>
+      Run on the real Elf2K with two different cards.</div></li>
     <li><span class="d">20 Dec</span><div><span class="k">new</span><strong>CC programs can write files</strong>.
       With <code>extern "FILE.LIB";</code> a C program made on the Elf2K can make a file, replace one or add to one
       (<code>fcreate</code>, <code>fappend</code>, <code>fputc</code>, <code>fputs</code>, <code>fputu</code>,
