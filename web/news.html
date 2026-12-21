@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=263">
+<link rel="stylesheet" href="css/site.css?v=265">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,12 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">21 Dec</span><div><span class="k">app</span><strong>SAY has a new voice and 33 words</strong>.
+      The words are now made by Kokoro, a free text-to-speech voice (af_heart), and there are 21 more: DONE, BEGIN,
+      END, ERROR, NOT FOUND, TRY AGAIN, ZERO to NINE, WAITING, STOPPED, PLEASE, WAIT, GOODBYE, and OK. They no longer
+      fit in one program, so the digits and four of the older words are in <code>/LIB/SAY1.OVL</code> and
+      <code>SAY2.OVL</code>, read in when one of their words is said. <code>SAY -l</code> lists them all. It is still
+      1-bit sound on Q, so it sounds as rough as an old talking toy. Run on the real Elf2K.</div></li>
     <li><span class="d">21 Dec</span><div><span class="k">fix</span><strong>Arrow keys work through elf2k-term</strong>.
       In LTPLAN the arrows did nothing when the Elf2K was reached from the card tool's C (elf2k-term), though they
       worked in other terminal programs: an arrow is three characters, and sent all at once the Elf2K missed some of
@@ -546,6 +552,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=263"></script>
+<script src="js/nav.js?v=265"></script>
 </body>
 </html>

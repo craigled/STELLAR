@@ -54,6 +54,7 @@ class Run:
         if t == K['K_PIN']:
             while m[c.R[3]]: s.out += chr(m[c.R[3]]); c.R[3] += 1
             c.R[3] += 1
+        elif t == K['K_MAIN']: c.P = 5; s.stack = []; return      # back to the prompt
         elif t == K['K_OUT']: s.out += chr(c.D)
         elif t == K['K_PCRLF']: s.out += '\r\n'
         elif t == K['K_PDEC']: s.out += str(c.R[13])

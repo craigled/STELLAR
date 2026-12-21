@@ -8,7 +8,9 @@
   * 1.79 MHz is the default (no -s); at 3.58 and 3.00: 62 and 50 cycles a bit, the same bits;
   * every phrase, by its name in any case with punctuation (WOULD YOU LIKE TO PLAY A GAME? / red alert!);
   * two in one line, in turn; a word not known: named, passed over, $? 1; a key stops it between words;
-  * SAY -l lists the eleven; SAY alone: the usage, $? 1; -s 0.5: the clock message.
+  * words in SAY1.OVL / SAY2.OVL loaded when needed; no OVL, or another SAY's: said;
+  * OK says OKAY's sound; NO is not NOT FOUND, WAIT not WAITING;
+  * SAY -l lists every name; SAY alone: the usage, $? 1; -s 0.5: the clock message.
 
     python3 LTOS/verify_say.py [-v]
 """
@@ -17,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build
 import verify_play as VP
+import say_gen as G
 
 
 def sounds():
@@ -25,7 +28,13 @@ def sounds():
     out = {}
     for m in re.finditer(r'(?ms)^SND\d+:\s+; (.+?), [\d.]+ s\n(.*?)(?=^SND|\Z)', t):
         out[m.group(1)] = bytes(int(x[:-1], 16) for x in re.findall(r'0[0-9A-F]{2}H', m.group(2)))
+    for m in re.finditer(r'(?m)^; OVL (\d) (.+?), at (\d+), (\d+) bytes$', t):    # the ones in SAY1.OVL, SAY2.OVL
+        d = FILES['/LIB/SAY%s.OVL' % m.group(1)]; a = int(m.group(3))
+        out[m.group(2)] = d[a:a + int(m.group(4))]
     return out
+
+
+FILES = {'/LIB/SAY%d.OVL' % n: open(os.path.join(HERE, 'say%d.ovl' % n), 'rb').read() for n in (1, 2)}
 
 
 def bits(d):
@@ -58,6 +67,7 @@ def readback(r, n_bits, per, first_one):
 def main():
     v = '-v' in sys.argv
     prg = build.prg('say')
+    def run(a, files=FILES, **k): return VP.Run(prg, a, files=files, **k)
     snd = sounds()
     ok = True
     def report(label, e):
@@ -65,9 +75,9 @@ def main():
         print('%s: %s' % (label, 'OK' if not e else 'FAIL')); [print('    ' + x) for x in e[:12]]; ok &= not e
     stat = lambda r: r.mem[0x033F]
 
-    e = [] if len(snd) == 11 else ['saydata.inc: %d phrases' % len(snd)]
+    e = [] if sorted(snd) == sorted(G.PHRASES) else ['saydata.inc: %d phrases' % len(snd)]
     for mhz, per, args in ((1.79, 30, 'HELLO'), (3.58, 62, '-s 3.58 hello'), (3.0, 50, '-s 3.00 Hello.')):
-        r = VP.Run(prg, args, mhz=mhz, max_s=5)
+        r = run(args, mhz=mhz, max_s=5)
         want = bits(snd['HELLO'])
         got, off = readback(r, len(want), per, want.index(1))
         if r.end != 'returned' or stat(r) or r.out: e.append('%s: %s $?=%d %r' % (args, r.end, stat(r), r.out))
@@ -80,39 +90,52 @@ def main():
     e = []
     for name, d in snd.items():
         said = name.lower().replace('game', 'game?').replace('alert', 'alert!')
-        r = VP.Run(prg, '-s 1.79 ' + said, mhz=1.79, max_s=5)
+        r = run('-s 1.79 ' + said, mhz=1.79, max_s=5)
         want = bits(d)
         got, off = readback(r, len(want), 30, want.index(1))
         if r.end != 'returned' or stat(r) or r.out or got != want or off:
             e.append('%s: %s $?=%d %r, %d bits differ, %d off grid' % (said, r.end, stat(r), r.out,
                                                                        sum(a != b for a, b in zip(got, want)), off))
-    report('all eleven phrases, any case, ? and ! ignored', e)
+    report('all %d phrases,' % len(snd) + ' any case, ? and ! ignored', e)
 
     e = []
-    r = VP.Run(prg, '-s 1.79 red alert warning', mhz=1.79, max_s=8)
+    r = run('-s 1.79 red alert warning', mhz=1.79, max_s=8)
     rises = lambda d: sum(1 for a, b in zip([0] + bits(d), bits(d)) if b and not a)
     n = sum(1 for _, q in r.edges if q)
     if stat(r) or r.out or n != rises(snd['RED ALERT']) + rises(snd['WARNING']):
         e.append('RED ALERT WARNING: $?=%d %r, %d rises (want %d)' % (stat(r), r.out, n,
                                                                         rises(snd['RED ALERT']) + rises(snd['WARNING'])))
-    r = VP.Run(prg, '-s 1.79 hello banana yes', mhz=1.79, max_s=8)
+    r = run('-s 1.79 hello banana yes', mhz=1.79, max_s=8)
     n = sum(1 for _, q in r.edges if q)
     if stat(r) != 1 or 'SAY: no word BANANA' not in r.out or n != rises(snd['HELLO']) + rises(snd['YES']):
         e.append('hello banana yes: $?=%d %r, %d rises' % (stat(r), r.out, n))
-    r = VP.Run(prg, '-s 1.79 hello yes no', mhz=1.79, max_s=8, key_at=0.1)
+    r = run('-s 1.79 hello yes no', mhz=1.79, max_s=8, key_at=0.1)
     n = sum(1 for _, q in r.edges if q)
     if n != rises(snd['HELLO']) or r.qend: e.append('a key: %d rises (want HELLO\'s %d)' % (n, rises(snd['HELLO'])))
-    report('two in turn; a word not known named and passed over ($? 1); a key stops it after the word', e)
+    r = run('-s 1.79 one affirmative two', mhz=1.79, max_s=8)
+    n = sum(1 for _, q in r.edges if q); w = rises(snd['ONE']) + rises(snd['AFFIRMATIVE']) + rises(snd['TWO'])
+    if stat(r) or r.out or n != w: e.append('one affirmative two (SAY1, SAY2, SAY1 again): $?=%d %r, %d rises (want %d)' % (stat(r), r.out, n, w))
+    r = run('-s 1.79 hello five', mhz=1.79, max_s=8, files={})
+    if 'no file /LIB/SAY1.OVL' not in r.out or sum(1 for _, q in r.edges if q) != rises(snd['HELLO']):
+        e.append('no SAY1.OVL: %r' % r.out)
+    bad = dict(FILES); bad['/LIB/SAY1.OVL'] = b'\0\0\1' + FILES['/LIB/SAY1.OVL'][3:]
+    r = run('-s 1.79 five', mhz=1.79, max_s=8, files=bad)
+    if 'SAY: /LIB/SAY1.OVL is not this SAY' not in r.out or stat(r) != 1 or r.edges: e.append('another SAY\'s SAY1.OVL: %r $?=%d' % (r.out, stat(r)))
+    for said, want in (('ok', 'OKAY'), ('no', 'NO'), ('not found', 'NOT FOUND'), ('wait', 'WAIT'), ('waiting', 'WAITING')):
+        r = run('-s 1.79 ' + said, mhz=1.79, max_s=5)
+        n = sum(1 for _, q in r.edges if q)
+        if stat(r) or r.out or n != rises(snd[want]): e.append('%s: $?=%d %r, %d rises (%s has %d)' % (said, stat(r), r.out, n, want, rises(snd[want])))
+    report('two in turn; a word not known named and passed over ($? 1); a key stops it after the word; OK, NO/NOT FOUND, WAIT/WAITING; the OVLs loaded, missing, not this SAY\'s', e)
 
     e = []
-    r = VP.Run(prg, '-l', max_s=2)
+    r = run('-l', max_s=2)
     lines = [x.strip() for x in r.out.split('\r\n') if x.strip()]
-    if sorted(lines) != sorted(snd) or stat(r): e.append('-l: %r' % r.out)
-    r = VP.Run(prg, '', max_s=2)
+    if sorted(lines) != sorted(list(snd) + list(G.ALIASES)) or stat(r): e.append('-l: %r' % r.out)
+    r = run('', max_s=2)
     if 'SAY word' not in r.out or stat(r) != 1: e.append('usage: %r %d' % (r.out, stat(r)))
-    r = VP.Run(prg, '-s 0.5 hello', max_s=2)
+    r = run('-s 0.5 hello', max_s=2)
     if 'SAY -s MHz' not in r.out or stat(r) != 1 or r.edges: e.append('-s 0.5: %r' % r.out)
-    report('-l lists the eleven; SAY alone: the usage ($? 1); -s 0.5: the clock message ($? 1)', e)
+    report('-l lists every name; SAY alone: the usage ($? 1); -s 0.5: the clock message ($? 1)', e)
 
     print('\nSAY: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok

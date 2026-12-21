@@ -842,12 +842,14 @@ Usage:  SAY word ...      say them:  SAY HELLO   SAY RED ALERT WARNING
         SAY -s MHz ...    for an Elf2K clocked at MHz (1.00-9.99; 1.79 if
                           not given):  SAY -s 3.58 HELLO
 
-The words: HELLO YES NO OKAY WORKING AFFIRMATIVE THANK YOU WARNING
-RED ALERT FINISHED, and WOULD YOU LIKE TO PLAY A GAME. Any case; ? ! .
-and , are ignored. Several in a line are said in turn. A word it does
-not know is named and passed over ($? 1). A key stops it between words.
-Each was recorded on a Mac and is played 1 bit at a time on Q (7,457
-bits a second at 1.79 MHz), so it sounds rough, as an old talking toy.
+The words: HELLO GOODBYE YES NO OK (or OKAY) PLEASE THANK YOU WAIT
+WAITING WORKING STOPPED BEGIN END DONE FINISHED ERROR NOT FOUND
+TRY AGAIN WARNING RED ALERT AFFIRMATIVE, ZERO ONE TWO ... NINE, and
+WOULD YOU LIKE TO PLAY A GAME. Any case; ? ! . and , are ignored.
+Several in a line are said in turn. A word it does not know is named
+and passed over ($? 1). A key stops it between words. Each was made by
+Kokoro (a text-to-speech voice) and is played 1 bit at a time on Q
+(7,457 bits a second at 1.79 MHz), so it sounds rough, as an old toy.
 In a script:  SAY WORKING  before a long job,  SAY FINISHED  after it.
 @MORSE Send and receive Morse code
 Usage:  MORSE -s name     send the file as Morse: a tone on Q

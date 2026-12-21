@@ -7,7 +7,8 @@
 ; Several in one line are said in turn (SAY RED ALERT WARNING); any case; punctuation is ignored. A word it does not
 ; know is named and passed over ($? 1). A key between words stops it.
 ;
-; The sound: each phrase recorded on a Mac (say_gen.py -> saydata.inc) and made 1-bit - Q on where the wave is above
+; The sound: each phrase recorded (Kokoro's af_heart voice, LTOS/saywords; say_gen.py -> saydata.inc, say1.ovl,
+; say2.ovl) and made 1-bit - Q on where the wave is above
 ; zero - one bit every 14 + 4n machine cycles: n = 4 at 1.79 MHz is 30 cycles, 7,457 bits a second, the rate the
 ; data was made at. SPEAK (at $3000, so its short branches stay in one page) is eight blocks of the same length,
 ; the eighth fetching the next byte in its wait, so every bit is the same length.
@@ -132,6 +133,9 @@ START:  SEX     R2
         LDI     0
         STR     RD
         INC     RD
+        STR     RD
+        LOAD    RD, LOADED      ; no OVL loaded
+        LDI     0
         STR     RD
 OPT:    SEP     R4              ; the options: -s MHz, -l
         DW      K_SKIPSP
@@ -386,6 +390,14 @@ SAY8:   GHI     RD              ; yes: said
 SAY9:   LOAD    RD, SAID
         LDI     1
         STR     RD
+        GHI     RC              ; from an OVL (its number in the length's top 2 bits)? loaded, if it is not
+        ANI     0C0H
+        LBZ     SAY9B
+        SEP     R4
+        DW      OVLOAD
+SAY9B:  GHI     RC
+        ANI     3FH
+        PHI     RC
         LOAD    RD, NN
         LDN     RD
         PLO     R8
@@ -431,6 +443,89 @@ FAIL:   LOAD    RD, K_STAT
         STR     RD
         REQ
         SEP     R5
+
+; ---- OVLOAD: D = an OVL's number x 40H: /LIB/SAYn.OVL loaded at OVLA, unless it is there now; checked (this SAY's:
+;      SAYSUM, then n). RA RC RF kept. No file, or not this SAY's: said, $? 1, and back to the prompt.
+OVLOAD: SHR
+        SHR
+        SHR
+        SHR
+        SHR
+        SHR
+        STR     R2              ; n
+        LOAD    RD, LOADED
+        LDN     RD
+        XOR
+        LBZ     OVL9            ; there now
+        LDN     R2
+        STR     RD              ; LOADED = n
+        LOAD    RD, OVNAME + 8
+        LDN     R2
+        ADI     '0'
+        STR     RD              ; "/LIB/SAYn.OVL"
+        GHI     RA
+        STXD
+        GLO     RA
+        STXD
+        GHI     RC
+        STXD
+        GLO     RC
+        STXD
+        GHI     RF
+        STXD
+        GLO     RF
+        STXD
+        LOAD    RF, OVNAME
+        LOAD    RA, OVLA
+        LOAD    RC, PROGHI - OVLA
+        SEP     R4
+        DW      K_LOADF
+        LOAD    RD, OVLA        ; this SAY's, number n?
+        LDA     RD
+        XRI     HIGH(SAYSUM)
+        LBNZ    OVBAD
+        LDA     RD
+        XRI     LOW(SAYSUM)
+        LBNZ    OVBAD
+        LDN     RD
+        STR     R2
+        LOAD    RD, LOADED
+        LDN     RD
+        XOR
+        LBNZ    OVBAD
+        IRX
+        LDXA
+        PLO     RF
+        LDXA
+        PHI     RF
+        LDXA
+        PLO     RC
+        LDXA
+        PHI     RC
+        LDXA
+        PLO     RA
+        LDX
+        PHI     RA
+OVL9:   SEP     R5
+OVBAD:  LOAD    RD, K_STAT
+        LDI     1
+        STR     RD
+        REQ
+        SEP     R4
+        DW      K_PIN
+        DB      'SAY: ',0
+        LOAD    RF, OVNAME
+OVB1:   LDA     RF
+        LBZ     OVB2
+        SEP     R4
+        DW      K_OUT
+        LBR     OVB1
+OVB2:   SEP     R4
+        DW      K_PIN
+        DB      ' is not this SAY',27H,'s',0DH,0AH,0
+        SEP     R4
+        DW      K_MAIN
+OVNAME: DB      '/LIB/SAY1.OVL',0
 
 ; ---- SAY -l: the words
 LIST:   LOAD    RB, WTAB
@@ -569,7 +664,10 @@ C100:   DS      2               ; the clock in MHz x 100  (C100, NBAD, SAID in t
 NBAD:   DS      1               ; 1: a word not known ($? 1)
 SAID:   DS      1               ; 1: a word said (a gap before the next)
 NN:     DS      1               ; n
+LOADED: DS      1               ; the OVL at OVLA (0: none)
 GAPN:   DS      2
 TBUF:   DS      256             ; the words, upper case
 VEND:
+OVLA:                           ; SAY1.OVL or SAY2.OVL, when one of their words is said (to PROGHI at most)
+PROGHI  EQU     6C00H           ; (KS_PROGHI: a program's room ends here)
         END

@@ -964,14 +964,38 @@
   },
   {
    "path": "/BIN/SAY.PRG",
-   "size": 6931,
-   "sha": "ffbfd4c52b8b025b8d31066a92aac09830d99114fd7e39c3100843dd014489e8",
+   "size": 10626,
+   "sha": "434a8970fddc66c039e790471d2427446819a1cff829188f3e121b7bf8f96e50",
    "kind": "system",
    "group": "Programs",
    "what": "Say words on the speaker (Q)",
    "minmb": 0,
    "protect": false,
-   "obj": "o/ffbfd4c52b8b025b8d31066a.gz",
+   "obj": "o/434a8970fddc66c039e79047.gz",
+   "since": "2026-12-21 21:12"
+  },
+  {
+   "path": "/LIB/SAY1.OVL",
+   "size": 4445,
+   "sha": "d32d5df34652af499f7bd4a1a05890713b88a6aa3bb3c4a80182d35d80b9f5ae",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/d32d5df34652af499f7bd4a1.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/LIB/SAY2.OVL",
+   "size": 2910,
+   "sha": "73184cd3f841a2a78834c2bade66185bfc4fb59aae3d64bb2efc11c6b128d0c4",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/73184cd3f841a2a78834c2ba.gz",
    "since": "1980-01-01 00:00"
   },
   {
@@ -1648,15 +1672,15 @@
   },
   {
    "path": "/HELP4.HLP",
-   "size": 12760,
-   "sha": "fc647ccf7435989d880da8a64b6da7321982fdd22cd681806387a0ab84d3fae4",
+   "size": 12882,
+   "sha": "fcd7a45c399999efdd5270f97209ed2f1f6026990b42562353dfcf820acef0b2",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/fc647ccf7435989d880da8a6.gz",
-   "since": "2026-12-19 12:42"
+   "obj": "o/fcd7a45c399999efdd5270f9.gz",
+   "since": "2026-12-21 21:12"
   },
   {
    "path": "/HELP5.HLP",
@@ -3239,7 +3263,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-21 10:48",
+ "made": "2026-12-21 21:12",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",
