@@ -47,6 +47,11 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">21 Dec</span><div><span class="k">fix</span><strong>Arrow keys work through elf2k-term</strong>.
+      In LTPLAN the arrows did nothing when the Elf2K was reached from the card tool's C (elf2k-term), though they
+      worked in other terminal programs: an arrow is three characters, and sent all at once the Elf2K missed some of
+      them. elf2k-term now sends them a few milliseconds apart. Tested on the real Elf2K;
+      <a href="ltos.html#cardtool">the card tool zip</a> has the new elf2k-term.</div></li>
     <li><span class="d">21 Dec</span><div><span class="k">new</span><strong>Stellar C programs can read a file</strong>.
       Type a file's name after the program's name (<code>SHOWFILE NOTES.TXT</code>) and the program reads it with
       <code>fopen()</code>, <code>fgets()</code>, <code>fgetc()</code> and <code>fname()</code>: about 40 lines a

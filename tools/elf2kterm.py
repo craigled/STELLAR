@@ -292,7 +292,9 @@ def main(argv):
                         k += bytes([0x1B, 0x5B, d[i + 2]]); i += 2
                     else: k.append(c)
                     i += 1
-                E.writeall(fd, bytes(k))
+                if 0x1B in k:                       # an arrow's ESC [ A a byte at a time: back to back, LTPLAN and others miss some
+                    for b in k: E.writeall(fd, bytes([b])); time.sleep(0.005)
+                else: E.writeall(fd, bytes(k))
             if fd in r:
                 try: d = os.read(fd, 4096)
                 except BlockingIOError: d = b''
