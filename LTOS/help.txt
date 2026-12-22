@@ -786,6 +786,26 @@ you have three. Sounds play on Q (a speaker on Q to hear them).
   Arrows or A / D     move left and right
   Up, W or Space      jump
   Esc                 quit
+@ZPLAY Play text adventures (Zork and others)
+Usage:  ZPLAY name        (a .Z3 story file; .Z3 need not be typed)
+
+  CD /GAMES
+  ZPLAY ZORK1         also ZORK2, ZORK3, TRISTAM, HORROR if they are there
+
+Type what you want to do and press Enter. Most games know:
+  LOOK (L)   INVENTORY (I)   EXAMINE LAMP   TAKE ALL   DROP SWORD
+  N S E W U D and NE NW SE SW to walk      WAIT (Z)   AGAIN (G)   SCORE
+  SAVE       keep your place: Enter takes the name shown (ZORK1.SAV)
+  RESTORE    go back to it, now or another day      QUIT    leave
+
+Keys:  Up Down   the lines typed before      [More]   any key goes on
+       Left Right Home End Delete ^U         change the line
+       Esc       leave (it asks first; it does not save)
+
+The top line shows where you are, with the score and moves or the time.
+A story is read from the card as it is played: give it a few seconds.
+Only version 3 stories play (.Z3), not .Z4 .Z5 or .Z8.
+MAN ZPLAY is the whole manual.
 @DESCEND DESCEND, a dungeon crawl
 Usage:  DESCEND        (DESCEND.PRG, in /BIN/GAMES)
 

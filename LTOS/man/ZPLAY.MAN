@@ -1,0 +1,285 @@
+ZPLAY - THE USER MANUAL
+=======================
+
+ZPLAY plays text adventures: games where the computer tells you where you
+are and what you see, and you type what you want to do. It plays the
+story files that Infocom's games came in (version 3, .Z3), Zork I among
+them, and new ones that people still write today.
+
+Contents
+  1. A first look
+  2. Talking to a game
+  3. The screen and the keys
+  4. Saving your place
+  5. Leaving
+  6. The games
+  7. More games
+  8. How long things take
+  9. Files on the card
+ 10. Messages
+ 11. Hints for a first adventure
+ 12. The games' licences
+
+
+1. A FIRST LOOK
+---------------
+
+The games are kept in the folder /GAMES:
+
+  LTOS> CD /GAMES
+  /GAMES> ZPLAY ZORK1
+
+ZPLAY says it is getting the story ready, and after some seconds the game
+begins:
+
+  West of House
+  You are standing in an open field west of a white house, with a
+  boarded front door.
+  There is a small mailbox here.
+
+  >
+
+The > means it is your turn. Type a command and press Enter:
+
+  >open mailbox
+  Opening the small mailbox reveals a leaflet.
+
+  >read leaflet
+  (Taken)
+  "WELCOME TO ZORK!
+
+You need not go to /GAMES first: ZPLAY /GAMES/ZORK1 works from anywhere.
+
+
+2. TALKING TO A GAME
+--------------------
+
+Write short orders: a verb, then a thing. Capitals do not matter.
+
+  take lamp                 open window
+  put egg in case           unlock grate with key
+  take all                  drop all
+
+These work in most games:
+
+  look (l)                  describe the place again
+  examine lamp              look at something closely (newer games
+                            know x lamp too; Zork does not)
+  inventory (i)             what you are carrying
+  n s e w                   walk north, south, east, west
+  ne nw se sw u d           the corners, up and down
+  in, out                   go inside, go outside
+  wait (z)                  let some time pass
+  again (g)                 the last command once more
+  score                     how you are doing
+  verbose                   describe every place in full, every time
+  brief                     in full the first time only (the usual)
+
+You can give several orders on one line, with a full stop between them:
+
+  >take lamp. north. open door
+
+Each game knows its own words, and says so when it does not follow you:
+try another word for the same thing. Only the first six letters of a word
+count.
+
+
+3. THE SCREEN AND THE KEYS
+--------------------------
+
+The top line, in reverse, shows where you are and, on the right, your
+score and how many moves you have made (some games show the time instead).
+The story scrolls under it.
+
+[More] means there is more to read than fits: press any key to go on.
+
+While you type:
+
+  Left, Right               move along the line
+  Home or ^A, End or ^E     to its start, to its end
+  Backspace                 rub out the letter before the cursor
+  Delete or ^D              rub out the letter under the cursor
+  ^U                        rub out the whole line
+  Up, Down                  the lines you typed before: change one and
+                            press Enter, or just press Enter
+  Esc                       leave the game (it asks first)
+
+(^A means hold Ctrl and press A.) You can type the next command while the
+game is still working on the last: up to 32 keys are kept.
+
+
+4. SAVING YOUR PLACE
+--------------------
+
+Save often, and always before you try something dangerous:
+
+  >save
+  Save to file [ZORK1]:
+  Ok.
+
+Enter takes the name in brackets, and your place goes into ZORK1.SAV,
+beside the story. Type another name to keep more than one place:
+
+  >save
+  Save to file [ZORK1]: troll
+
+makes TROLL.SAV. If the file is there already, ZPLAY asks before writing
+over it. Esc at the name: not saved after all.
+
+To go back to that place, now or another day, start the game and type:
+
+  >restore
+  Restore from file [ZORK1]:
+
+A saved game always ends in .SAV, whatever you type, and it belongs to one
+story: a place saved in Zork I will not load into Zork II. A name may have
+a folder in front, as in /SAVES/TROLL, if that folder is there.
+
+
+5. LEAVING
+----------
+
+Type QUIT, and say Y if the game asks whether you are sure. Or press Esc,
+then Y. Neither one saves your place: SAVE first if you want it.
+
+
+6. THE GAMES
+------------
+
+These five may be passed on freely, so they can come with ZPLAY:
+
+  ZORK1     Zork I: The Great Underground Empire (Infocom)
+            The classic. A white house, a trapdoor, a troll, and
+            treasures to bring home.
+  ZORK2     Zork II: The Wizard of Frobozz (Infocom)
+            Deeper in, with a wizard who gets in your way.
+  ZORK3     Zork III: The Dungeon Master (Infocom)
+            The last part, and the final test.
+  TRISTAM   Tristam Island (Hugo Labrande, 2020)
+            You are stuck on a small island in the Atlantic after an
+            accident. A full-length modern game.
+  HORROR    The Library of Horror (Pablo Martinez, Fredrik Ramsberg)
+            A small one: a first day at work in a strange library. Good
+            for learning how these games work.
+
+Not every card has them all: DIR /GAMES shows what is there.
+
+
+7. MORE GAMES
+-------------
+
+Any version 3 story file should play, up to 128 KB. Its name ends in .z3.
+Put it on the card with a name of 8 letters or fewer, ending in .Z3.
+
+Many free ones are in the Interactive Fiction Archive, ifarchive.org, in
+the folder if-archive/games/zcode. Most of them are yours to download and
+play, but not to pass on unless the author says so. Files ending in .z4,
+.z5 or .z8 are for bigger machines, and ZPLAY will say it cannot play
+them.
+
+Infocom's other games are not free: use only a copy you own.
+
+
+8. HOW LONG THINGS TAKE
+-----------------------
+
+A story is far bigger than the Elf2K's memory, so ZPLAY reads it from the
+card a piece at a time as you play. On the simulated Elf2K at 3 MHz:
+
+              to start     most turns     the slowest seen
+  ZORK1        10 s           5 s              9 s
+  ZORK2        10 s           4 s              6 s
+  ZORK3        11 s           4 s              7 s
+  TRISTAM      20 s           3 s             10 s
+  HORROR       10 s           2 s              6 s
+
+A slower clock takes longer. Several orders on one line take that long
+each. Saving takes about 6 seconds, restoring about 2.
+
+
+9. FILES ON THE CARD
+--------------------
+
+  ZORK1.Z3       the story. ZPLAY never changes it.
+  ZORK1.SAV      your saved place, about 13 KB in the Zorks.
+  /_ZWORK.DAT    ZPLAY's work file, about 14 KB. It is made again when it
+                 is needed, so you may delete it when no game is running.
+
+
+10. MESSAGES
+------------
+
+  ZPLAY: no such story file.
+      Look with DIR /GAMES. Is the folder right?
+  ZPLAY: only version 3 stories (.Z3) ...
+      The file is another kind of story, or not a story at all.
+  ZPLAY: too big for a version 3 story.
+      The file is over 128 KB.
+  ZPLAY: the story (or /_ZWORK.DAT) is in too many pieces on the card.
+      COPY it to a new name, or put it on the card again. If that does
+      not help, delete /_ZWORK.DAT.
+  ZPLAY: no room on the card for its work file, /_ZWORK.DAT.
+      Delete something, then EMPTY the trash.
+  That is not a saved game of this story.
+      The .SAV file belongs to another game.
+  That file is protected.
+      It is read-only: use another name, or PROTECT -U on the file.
+  Not for this kernel - install LTOS again.
+      ZPLAY.PRG and the LTOS on this card are of different ages.
+
+
+11. HINTS FOR A FIRST ADVENTURE
+-------------------------------
+
+- Draw a map: a box for each place, a line for each way out.
+- Examine everything, and take what you can carry.
+- Dark places are dangerous. Find a light before you go down.
+- Going north and then south does not always bring you back.
+- If one word does not work, try another.
+- Stuck? Try each thing you carry on the thing in your way. Then leave
+  it, and look somewhere else.
+- Save before you do anything brave.
+
+
+12. THE GAMES' LICENCES
+-----------------------
+
+ZPLAY is part of LTOS (GPL-3.0-or-later). The games are not: they belong
+to the people who wrote them.
+
+Tristam Island is by Hugo Labrande, who has given it to everyone under
+Creative Commons Zero (CC0 1.0). Its cover art is not included.
+  github.com/hlabrand/tristam-island
+
+The Library of Horror is by Pablo Martinez and Fredrik Ramsberg, a demo
+game for PunyInform; the Interactive Fiction Database lists it as public
+domain. PunyInform is copyright (c) 2019 Fredrik Ramsberg and Johan
+Berntsson, under the MIT licence.
+  github.com/johanberntsson/PunyInform
+
+Zork I, II and III are under the MIT licence, which is below. ZORK is a
+trade mark; the licence covers the games, not the name.
+  github.com/historicalsource/zork1  zork2  zork3
+
+MIT License
+
+Copyright (c) 2025 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be included
+in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

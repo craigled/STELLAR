@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // websteps.cjs - keys typed into the web Elf2K (../STELLAR/web/js/elf2k.js, the same firmware) under Node, each when
 // a text has come: for whole-screen programs (IDE), where webrun.cjs's one command a prompt will not do.
-//   node websteps.cjs IN.img OUT.img < steps.json   ->  JSON {"text": all the output, "stuck": the step's text or ""}
+//   node websteps.cjs IN.img OUT.img < steps.json   ->  JSON {"text": all the output, "stuck": the step's text or "", "at": cycles}
 // steps: [[wait, keys, secs], ...]: wait - a text the output must show (since the step before's keys) first, then
 // keys (a string; \r Enter, \x1b Esc ...) are typed. secs: how long to wait at most (Elf2K seconds; none: 900).
 // A wait of '@0.5': that many seconds pass, then the keys (Esc, a pause, a letter: typed by hand).
+// WEBSTEPS_MORE=1: a space is typed at every '[More]'.
 // OUT.img: the card afterwards ("" for none). WEBSTEPS_CLOCK=hh:mm:ss: the clock starts there and runs with the
 // Elf2K's cycles (375,000 a second), not the Mac's clock.
 const fs = require('fs'), path = require('path');
@@ -24,16 +25,20 @@ if (process.env.WEBSTEPS_CLOCK) {                                 // the clock f
   const [h, mi, se] = process.env.WEBSTEPS_CLOCK.split(':').map(Number), d = new Date(); d.setHours(h, mi, se, 0);
   const t0 = d.getTime(), now = Date.now; Date.now = () => t0 + Math.floor(m.cpu.cycles * 1000 / CPS);
 }
-let stuck = '';
+let stuck = ''; const at = [];                                // at: when each step's text had come (cycles)
 for (const [wait, keys, secs] of steps) {
   if (/^@[\d.]+$/.test(wait)) {                                  // '@0.5': half a second passes, then the keys
     m.runCycles(Math.round(CPS * Number(wait.slice(1)))); since = all.length; m.keys(Array.from(keys, ch => ch.charCodeAt(0))); continue;
   }
   let t = 0; const lim = (secs || 900) * CPS;
-  while (all.indexOf(wait, since) < 0 && t < lim) { m.runCycles(5000); t += 5000; }
+  let more = since;                                               // WEBSTEPS_MORE: a space for each '[More]' on the way
+  while (all.indexOf(wait, since) < 0 && t < lim) {
+    m.runCycles(5000); t += 5000;
+    if (process.env.WEBSTEPS_MORE && all.indexOf('[More]', more) >= 0) { more = all.indexOf('[More]', more) + 6; m.keys([32]); }
+  }
   const k = all.indexOf(wait, since);
   if (k < 0) { stuck = wait; break; }
-  since = k + wait.length;
+  since = k + wait.length; at.push(m.cpu.cycles);
   m.keys(Array.from(keys, ch => ch.charCodeAt(0)));
 }
 if (!stuck) m.runCycles(CPS);                                     // a second more, for the last keys' work
@@ -43,4 +48,4 @@ if (outImg) {
   fs.writeFileSync(outImg, out);
 }
 const c = m.cpu;
-process.stdout.write(JSON.stringify({ text: all, stuck, cpu: stuck ? { P: c.P, X: c.X, R: Array.from(c.R), idle: !m.runCycles(10) } : null }));
+process.stdout.write(JSON.stringify({ text: all, stuck, at, cpu: stuck ? { P: c.P, X: c.X, R: Array.from(c.R), idle: !m.runCycles(10) } : null }));

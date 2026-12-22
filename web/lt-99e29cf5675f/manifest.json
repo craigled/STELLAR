@@ -52,27 +52,27 @@
   },
   {
    "path": "/HELP.TXT",
-   "size": 5852,
-   "sha": "73d8aac4ce09e2d0fe83f20fa97a061f92b4524b6e9c257a82c6498cb85300ad",
+   "size": 5905,
+   "sha": "56c007f0eaf887c10dcb77eb254abb1b8ca243ba88a33908757bb3f622767750",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/73d8aac4ce09e2d0fe83f20f.gz",
-   "since": "2026-12-22 08:47"
+   "obj": "o/56c007f0eaf887c10dcb77eb.gz",
+   "since": "2026-12-22 11:27"
   },
   {
    "path": "/ABOUT.TXT",
-   "size": 8750,
-   "sha": "c3bc652a097c8d723d7da7ada319f8ab4f48f1cecb919a8d311beb5936501be8",
+   "size": 8896,
+   "sha": "e88ca445b32e7fa4b84b9697110944ff686661b4d4b6c4e8cdba84ac425efa68",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/c3bc652a097c8d723d7da7ad.gz",
-   "since": "2026-12-16 08:22"
+   "obj": "o/e88ca445b32e7fa4b84b9697.gz",
+   "since": "2026-12-22 11:27"
   },
   {
    "path": "/BIN/DIR.PRG",
@@ -756,6 +756,18 @@
    "minmb": 0,
    "protect": false,
    "obj": "o/1ed4e05ca7977f91953fb9df.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/BIN/GAMES/ZPLAY.PRG",
+   "size": 9051,
+   "sha": "3b8a1dc0f603c8bee1c7e8f5cd82e0b8973ccf10891aaa2c0959b6f91fff2ae1",
+   "kind": "system",
+   "group": "Games",
+   "what": "Play text adventures (Zork and others)",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/3b8a1dc0f603c8bee1c7e8f5.gz",
    "since": "1980-01-01 00:00"
   },
   {
@@ -1714,39 +1726,39 @@
   },
   {
    "path": "/HELP3.HLP",
-   "size": 12833,
-   "sha": "a8da530a17abc4bcf56be060df263197b84c149de987e538cb9dc35ce8e75fb3",
+   "size": 13046,
+   "sha": "2b6bf097ec7625b1e0777a800d20770f08ba6a66e971d17e26619e3b3af180f7",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/a8da530a17abc4bcf56be060.gz",
-   "since": "2026-12-16 08:22"
+   "obj": "o/2b6bf097ec7625b1e0777a80.gz",
+   "since": "2026-12-22 11:27"
   },
   {
    "path": "/HELP4.HLP",
-   "size": 12882,
-   "sha": "fcd7a45c399999efdd5270f97209ed2f1f6026990b42562353dfcf820acef0b2",
+   "size": 12944,
+   "sha": "e5bf158e91003d3f0838a901988797d1e00cef50fc7b409c6db84f47664c83a2",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/fcd7a45c399999efdd5270f9.gz",
-   "since": "2026-12-21 21:12"
+   "obj": "o/e5bf158e91003d3f0838a901.gz",
+   "since": "2026-12-22 11:27"
   },
   {
    "path": "/HELP5.HLP",
-   "size": 11733,
-   "sha": "714bf1fd213683885b639512b612648c029da42e7750c52416c73bc14fb5b581",
+   "size": 12412,
+   "sha": "426f745533e1401e0ba783d8998db486e3877deb7f828739e7deb80e3b4923ae",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/714bf1fd213683885b639512.gz",
-   "since": "2026-12-22 08:47"
+   "obj": "o/426f745533e1401e0ba783d8.gz",
+   "since": "2026-12-22 11:27"
   },
   {
    "path": "/HELP6.HLP",
@@ -2469,6 +2481,18 @@
    "since": "1980-01-01 00:00"
   },
   {
+   "path": "/MAN/ZPLAY.MAN",
+   "size": 10075,
+   "sha": "56ea049cdaf7a7d71879aa15fa9e4dbc1eb2b02a7ce1e20328be22b712795ea8",
+   "kind": "system",
+   "group": "Manuals",
+   "what": "Play text adventures (Zork and others)",
+   "minmb": 0,
+   "protect": true,
+   "obj": "o/56ea049cdaf7a7d71879aa15.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
    "path": "/BIN/VERSE.PRG",
    "size": 4600,
    "sha": "79b5370e050710d98fee342289053d854d0373deaa89928e8720a5018a167032",
@@ -2870,6 +2894,22 @@
    "since": "1980-01-01 00:00"
   },
   {
+   "path": "/GAMES/HORROR.Z3",
+   "size": 35328,
+   "sha": "c3b6dd17927ef9f16d0a6df680718f0c547329743a07cc42955e52f38da6f5c1",
+   "kind": "file",
+   "group": "Games",
+   "what": "The Library of Horror, a small text adventure, for ZPLAY",
+   "minmb": 0,
+   "protect": false,
+   "needs": [
+    "/BIN/GAMES/ZPLAY.PRG",
+    "/MAN/ZPLAY.MAN"
+   ],
+   "obj": "o/c3b6dd17927ef9f16d0a6df6.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
    "path": "/BIN/GAMES/INVADERS.STL",
    "size": 4096,
    "sha": "aa9e98e52639db6cb1478410309931b7483b3bcf800a0052b3ad03eee1dae1a7",
@@ -3230,6 +3270,22 @@
    "since": "1980-01-01 00:00"
   },
   {
+   "path": "/GAMES/TRISTAM.Z3",
+   "size": 125952,
+   "sha": "d178078af04528be0dbc3bb41743ca44d5436b78f10e8ca99e95fddc0a4c2b0f",
+   "kind": "file",
+   "group": "Games",
+   "what": "Tristam Island, a text adventure (Hugo Labrande), for ZPLAY",
+   "minmb": 0,
+   "protect": false,
+   "needs": [
+    "/BIN/GAMES/ZPLAY.PRG",
+    "/MAN/ZPLAY.MAN"
+   ],
+   "obj": "o/d178078af04528be0dbc3bb4.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
    "path": "/BIN/RAW/UPDOWN.BIN",
    "size": 60,
    "sha": "353e74467d06da90775fe89161f5ceccf561fc6a0f4b1abcc695c36d28b0d2d9",
@@ -3275,6 +3331,54 @@
    "minmb": 0,
    "protect": false,
    "obj": "o/acccd0aef50efc77b92ee02f.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/GAMES/ZORK1.Z3",
+   "size": 86838,
+   "sha": "37084966477dff679282de42974b2077156b1bd68fad92a65d4ea94d8eb64d79",
+   "kind": "file",
+   "group": "Games",
+   "what": "Zork I, the text adventure (Infocom), for ZPLAY",
+   "minmb": 0,
+   "protect": false,
+   "needs": [
+    "/BIN/GAMES/ZPLAY.PRG",
+    "/MAN/ZPLAY.MAN"
+   ],
+   "obj": "o/37084966477dff679282de42.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/GAMES/ZORK2.Z3",
+   "size": 92524,
+   "sha": "3ae7d5558943e9721f3e4b273c8a7faec1a03a604e1ae4ee1cde472c21cb24ac",
+   "kind": "file",
+   "group": "Games",
+   "what": "Zork II, the text adventure (Infocom), for ZPLAY",
+   "minmb": 0,
+   "protect": false,
+   "needs": [
+    "/BIN/GAMES/ZPLAY.PRG",
+    "/MAN/ZPLAY.MAN"
+   ],
+   "obj": "o/3ae7d5558943e9721f3e4b27.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/GAMES/ZORK3.Z3",
+   "size": 87984,
+   "sha": "b637a242865d059890184164ce8dec28554cc80901dcbf26c740b2d1ed0d4eb8",
+   "kind": "file",
+   "group": "Games",
+   "what": "Zork III, the text adventure (Infocom), for ZPLAY",
+   "minmb": 0,
+   "protect": false,
+   "needs": [
+    "/BIN/GAMES/ZPLAY.PRG",
+    "/MAN/ZPLAY.MAN"
+   ],
+   "obj": "o/b637a242865d059890184164.gz",
    "since": "1980-01-01 00:00"
   },
   {
@@ -3341,7 +3445,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-22 08:47",
+ "made": "2026-12-22 11:27",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=266">
+<link rel="stylesheet" href="css/site.css?v=267">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,16 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">22 Dec</span><div><span class="k">app</span><strong>ZPLAY: Zork on the 1802</strong>.
+      ZPLAY plays text adventures: it is a Z-machine, the imaginary computer Infocom wrote its games for, in 9 KB of 1802
+      code. A story is far bigger than the Elf2K's memory, so it is read from the card a piece at a time. Five games come
+      with it, all free to pass on: <strong>Zork I, II and III</strong>, <strong>Tristam Island</strong> and
+      <strong>The Library of Horror</strong>. Type <code>CD /GAMES</code>, then <code>ZPLAY ZORK1</code>. SAVE and
+      RESTORE keep your place on the card, and other version 3 stories (<code>.z3</code>) play too.
+      <code>MAN ZPLAY</code> is the manual; <a href="ltos.html">try it in the browser</a>. The games are on the web card
+      and the Emma 02 card, and LT-INSTALL offers them for yours;
+      <a href="license.html#stories">their licences</a>. Tested on the simulated Elf2K so far, where a turn in Zork takes
+      about 5 seconds; not yet on the real one.</div></li>
     <li><span class="d">22 Dec</span><div><span class="k">language</span><strong>Bigger C programs: overlays</strong>.
       A program made with CC can now be in parts, up to 47 KB of code in place of 15. Write <code>overlay 1</code>
       before a function and it goes into a file of its own, <code>NAME1.OVL</code>, read from the card when it is
@@ -559,6 +569,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=266"></script>
+<script src="js/nav.js?v=267"></script>
 </body>
 </html>

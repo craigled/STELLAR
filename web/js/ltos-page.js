@@ -35,6 +35,7 @@
     ['COSMO', 'COSMO KID: a platform game in 1802 code - arrows move, Up or Space jumps, Esc quits (Sound on: Q\u2019s tunes)'],
     ['AT-MAN', 'AT-MAN: a maze game in 1802 code - eat the dots, dodge the Glitches; arrows or W A S D, Esc quits (Sound on: its ticks)'],
     ['DESCEND', 'DESCEND: a dungeon crawl in 1802 code - find the Star Crystal on depth 10; arrows or W A S D move and fight, P a potion, > the stairs (Sound on)'],
+    ['ZPLAY /GAMES/ZORK1', 'Zork I, the whole 1980 text adventure, played by a Z-machine in 1802 code; also ZORK2, ZORK3, TRISTAM and HORROR in /GAMES. SAVE keeps your place on the card, Esc then Y leaves; MAN ZPLAY'],
     ['GALAXIA', 'a game: arrows, SPACE; Esc back to LTOS'],
     ['ORBIT', 'STELLAR ORBIT: Apollo 7 on three VMs (SPACE: the count, ?: help)'],
     ['FREEFALL', 'more games: SNAKE, BOUNCE, INVADERS, BREAKOUT, MAZE'],

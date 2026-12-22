@@ -59,7 +59,7 @@ Some things to try:
   STWRITER DOCS/BOOK.TXT    Lite-Writer 3: a 20 KB file, a part at a time
   LTCALC DOCS/BUDGET        a small spreadsheet (= starts a formula)
   NANO DOCS/BOOK.TXT        a small editor; Shift+arrow selects (^G: keys)
-  GALAXIA           a game (Esc quits)     ORBIT          Apollo 7, three VMs
+  GALAXIA           a game (Esc quits)     ZPLAY /GAMES/ZORK1   Zork I
   EROFF EROFF.RF    a small nroff: plain text made into pages
   SORT -n -r DOCS/SALES.TXT    SORT, UNIQ, WC, GREP ... - HELP has them all
   AWK '{ s += $2 } END { print s }' DOCS/SALES.TXT
@@ -157,6 +157,8 @@ def add_files(m):
         f = name[:8].decode().strip() + '.MAN'
         if os.path.exists(os.path.join(m, f)): os.remove(os.path.join(m, f))
         open(os.path.join(m, 'MAN', f), 'wb').write(d)
+    os.makedirs(os.path.join(m, 'GAMES'), exist_ok=True)              # ZPLAY's stories
+    for p, d in build.stories(): open(os.path.join(m, p.lstrip('/')), 'wb').write(d)
     os.makedirs(os.path.join(m, 'PLANS'), exist_ok=True)              # LTPLAN's example projects
     for f in sorted(os.listdir(os.path.join(LTOS, 'plans'))):
         if f.upper().endswith('.PLN'): shutil.copyfile(os.path.join(LTOS, 'plans', f), os.path.join(m, 'PLANS', f.upper()))

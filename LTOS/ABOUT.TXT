@@ -36,6 +36,7 @@ WHERE THINGS ARE ON THE CARD
 ----------------------------
   /BIN          the commands (DIR, TYPE, COPY ...) and their helpers
   /BIN/GAMES    the games, in 1802 code (.PRG) and for STELLAR (.STL)
+  /GAMES        text adventures for ZPLAY: Zork I, II, III and more
   /BIN/OFFICE   the spreadsheet, word processors, editor, address book
   /BIN/SYSTEM   the file manager and the card's tools
   /BIN/RAW      raw 1802 programs for the bare machine (1802 NAME)
@@ -133,6 +134,7 @@ GAMES IN 1802 CODE (/BIN/GAMES, .PRG)
   DESCEND    a dungeon crawl: find the Star Crystal ten levels down
   AT-MAN     a maze: eat every dot, dodge the Glitches, power cells
   RUNNING    a man on the move, drawn in 1802 code
+  ZPLAY      plays text adventures: CD /GAMES, then ZPLAY ZORK1 (MAN ZPLAY)
 
 
 GAMES AND APPS ON STELLAR (/BIN/GAMES, .STL)

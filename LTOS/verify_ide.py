@@ -47,7 +47,7 @@ TIDY = b'u16 n;\nu16 sq(u16 x) {\n    return x * x;\n}\nvoid main() {\n    n = s
 PROGS = ('ltide', 'enano', 'cc', 'asm', 'sc', 'make', 'sh', 'echo', 'type', 'fsck', 'cd', 'attach', 'cfmt', 'dbg', 'dbgp')
 
 
-def steps(img, st, keep=True, clock=None):
+def steps(img, st, keep=True, clock=None, times=False, **more):    # times: also when each step's text had come (cycles)
     node = shutil.which('node') or sorted(glob.glob(os.path.expanduser('~/.nvm/versions/node/*/bin/node')))[-1]
     d = tempfile.mkdtemp()
     a, b = os.path.join(d, 'in.img'), os.path.join(d, 'out.img')
@@ -55,14 +55,14 @@ def steps(img, st, keep=True, clock=None):
     r = subprocess.run([node, os.path.join(HERE, 'websteps.cjs'), a, b if keep else ''],
                        input=json.dumps([[w, k.decode('latin-1') if isinstance(k, bytes) else k] + ([s] if s else [])
                                          for w, k, s in [(x + (None,))[:3] for x in st]]),
-                       capture_output=True, text=True, env=dict(os.environ, **({'WEBSTEPS_CLOCK': clock} if clock else {})))
+                       capture_output=True, text=True, env=dict(os.environ, **({'WEBSTEPS_CLOCK': clock} if clock else {}), **more))
     if r.returncode: raise SystemExit(r.stderr)
     got = json.loads(r.stdout)
     if got.get('cpu') and '-v' in sys.argv:
         c = got['cpu']; print('stuck: P=%d X=%d idle=%s %s' % (c['P'], c['X'], c['idle'], ' '.join('R%X=%04X' % (i, v) for i, v in enumerate(c['R']))))
     out = open(b, 'rb').read() if keep else None
     shutil.rmtree(d)
-    return got['text'], got['stuck'], out
+    return (got['text'], got['stuck'], out) + ((got['at'],) if times else ())
 
 
 def plain(t):
