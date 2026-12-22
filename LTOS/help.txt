@@ -656,6 +656,28 @@ Usage:  TODO [-b file] [-u] [-t date] [text] | -l [when] | -d n | -r n | -c
                     undone: every task not done yet
   TODO -d 3 / -r 3 / -c      3 done / 3 removed / clear done ones
 Dates: 2026-12-05, 12-05, T, +3. The list: /TODO.TXT, urgent first.
+@NOTE Quick notes, each with its date
+Usage:  NOTE [text]  |  NOTE -l date [date]
+
+  NOTE buy milk            adds a note, with today's date
+  NOTE                     shows them all, numbered
+  NOTE -l 2026-12-20       those of one day
+  NOTE -l 12-01 12-20      from one day to another, both counted
+Dates: 2026-12-20, 12-20 (this year), T (today). None then: $? is 1.
+The notes are in /DOCS/NOTES.TXT, a line each: NANO edits it, and SNAP
+NOTES.TXT keeps a version. Written in C: /SRC/NOTE.C.
+@SNAP Versions of a document: save them, put them back
+Usage:  SNAP name  |  SNAP -l [name]  |  SNAP -r name [n]
+
+  SNAP MYDOC.TXT         saves /DOCS/MYDOC.TXT as its next version
+  SNAP -l MYDOC.TXT      its versions: number, date and time, bytes
+  SNAP -l                every document that has versions
+  SNAP -r MYDOC.TXT 2    puts version 2 back (no number: the latest)
+Only for documents in /DOCS itself; the name alone will do from any
+folder. Before one is put back, SNAP asks, and saves the document there
+now as a new version. The versions are files, 001 to 999, any size:
+  TYPE /DOCS/SNAPS/MYDOC.TXT/001.TXT      looks at one
+  RM /DOCS/SNAPS/MYDOC.TXT/001.TXT        removes one
 @LTPLAN,LTPSYNC A planner: projects, their tasks, and TODO
 Usage:  LTPLAN [NAME] | -n NAME [title] | -l [NAME] | -d NAME n | -c NAME
         -r NAME | -a NAME | -t OLD NEW [date] | -s
@@ -1406,11 +1428,12 @@ Esc stops it early ($? is then 1).
   SLEEP 5
   SLEEP 0.25
 @SPLASH The Stellar LTOS welcome screen
-Usage:  SPLASH        once (about 30 seconds)
+Usage:  SPLASH        once (about 40 seconds)
         SPLASH -l     round and round, until Esc or Ctrl-X
 
 Shows the welcome, then each group of programs in turn (programming,
-office, games, music, system, hobby), the names dropping in one a line.
+office, games, music, system, documentation, hobby), the names dropping
+in one a line.
 Esc, Ctrl-X or Ctrl-C stops it. Timed by the clock card's DS12887, like
 SLEEP (without a clock, a loop timed for 1.79 MHz).
 @GETSTR Read a line typed, into a file or a variable

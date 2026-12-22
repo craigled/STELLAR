@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=268">
+<link rel="stylesheet" href="css/site.css?v=269">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,13 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">22 Dec</span><div><span class="k">app</span><strong>SNAP keeps versions of a document; NOTE shows
+      a day's notes</strong>. <code>SNAP LETTER.TXT</code> saves a document in <code>/DOCS</code> as its next version,
+      <code>SNAP -l LETTER.TXT</code> lists them with their dates, and <code>SNAP -r LETTER.TXT 2</code> puts version 2
+      back, after saving the document as it is now. The versions are plain files in <code>/DOCS/SNAPS</code>.
+      <code>NOTE buy milk</code> keeps a dated note; <code>NOTE -l 2026-12-20</code> now shows one day's notes and
+      <code>NOTE -l 12-01 12-20</code> those of a range of days. The notes are in <code>/DOCS/NOTES.TXT</code>. Both are in
+      <code>/BIN/OFFICE</code>. SPLASH 1.3 adds Zork, the debugger, the IDE, MAKE and a DOCUMENTATION group.</div></li>
     <li><span class="d">22 Dec</span><div><span class="k">better</span><strong>MAN lists the manuals; IDE moves a finished program to /BIN; exit()</strong>.
       <code>MAN</code> alone shows every manual on the card, a line each. When a build in <code>IDE</code> works, it
       offers to move the program to <code>/BIN</code>, so it runs from any folder: press Y, or go on with any other
@@ -574,6 +581,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=268"></script>
+<script src="js/nav.js?v=269"></script>
 </body>
 </html>

@@ -70,6 +70,7 @@ What it can do:
 - **Text tools:** GREP, SORT, UNIQ, WC, HEAD, TAIL, CAT, NL, EROFF (a small nroff) and DEROFF, which takes the formatting back out.
 - **Knowing your files:** FILE tells what a file is from what is in it, and APPS lists the STELLAR apps (or, with -P, the programs) with their sizes and versions.
 - **Time:** CAL shows a calendar as Unix cal does, today marked; SLEEP waits a number of seconds, timed by the clock card.
+- **Versions and notes:** SNAP keeps versions of the documents in /DOCS and puts one back; NOTE keeps quick dated notes and shows those of a day or a range of days.
 - **Welcome screen:** SPLASH shows the Stellar LTOS welcome and each group of programs in turn, timed by the clock card; `SPLASH -l` loops until Esc or Ctrl-X.
 - **awk:** AWK is awk written in 1802 code.
 - **Editors:** NANO, a small editor in the style of GNU nano, written from scratch in 1802 code and not part of the GNU project; LTWRITER, a word processor in 1802 code (word wrap, outlines, spelling, up to 60,000 bytes); Lite-Writer 3 (STWRITER) on STELLAR, for files up to 60 KB.

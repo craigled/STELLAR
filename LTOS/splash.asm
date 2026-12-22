@@ -6,7 +6,7 @@
 ; last one the list is rubbed out and the next group comes. Then MORE ON THE WAY!, 3 s, a clear screen, and back
 ; to LTOS. 1.2 (Craig 2026-12-12): the group shows right of centre (its heading at column 34, names at 36); when its
 ; list is rubbed out the heading goes into a list down the left (column 3, from line 5), so at the end every group's
-; heading is there, beside MORE ON THE WAY!. Esc, Ctrl-C or Ctrl-X skips the rest at once (the screen cleared all the same).
+; heading is there, beside MORE ON THE WAY!. 1.3 (2026-12-22): ZORK, the debugger, IDE, MAKE, Logout, DOCUMENTATION. Esc, Ctrl-C or Ctrl-X skips the rest at once (the screen cleared all the same).
 ; SPLASH -l loops: after the 3 s it starts again from the welcome, until Esc, Ctrl-X or Ctrl-C (Craig 2026-12-11).
 ; The time comes from the DS12887, as SLEEP's does: register A's rate bits set to 64 Hz (the time itself
 ; untouched), its periodic flag (register C bit 6) counted, and A put back at the end. 2 s = 128 flags, 0.3 s =
@@ -26,7 +26,7 @@ LOOPN   EQU     532             ; the stand-in loop: 6 x 532 + 12 + WAIT's and t
         ORG     PRGORG - 6
         DW      PRGORG, PEND - PRGORG, START
         ORG     PRGORG
-        DB      'VER:1.2',0
+        DB      'VER:1.3',0
 START:  LOAD    RD, LOOPF       ; -l: loop until Esc / Ctrl-X / Ctrl-C
         LDI     0
         STR     RD
@@ -347,20 +347,24 @@ SETA:   PLO     RE
 ; The groups, in Craig's words: a heading, its names, an empty name (the group's end); an empty heading ends them.
 GROUPS: DB      'PROGRAMMING',0
         DB      'Tiny C',0,'Stellar C',0,'Stellar Programming Layer',0,'Awk',0,'Raw 1802 Programming',0
-        DB      'Shell Programming',0,'RCBASIC',0,0
+        DB      'Shell Programming',0,'RCBASIC',0,'Debugger',0
+        DB      'Integrated Development Environment (IDE)',0,'MAKE',0,'Many Source Code Examples',0,0
         DB      'OFFICE',0
         DB      'Calendar',0,'Calculators',0,'Contact Management',0,'Eroff/Deroff',0
         DB      'LTWriter Word Processor',0,'LtCalc Spreadsheet',0,'LTPlan Project Planner',0
         DB      'Nano Quick Editor',0,'TODO List Management',0,0
         DB      'GAMES',0
         DB      'At-Man',0,'Breakout',0,'CanonBall',0,'Cosmo',0,'Descend',0,'Eliza',0,'Freefall',0
-        DB      'Invaders',0,'Mazerace',0,'Moonbase',0,'Orbit',0,'Racer',0,'SeaBattle',0,'Snake',0,'and more...',0,0
+        DB      'Invaders',0,'Mazerace',0,'Moonbase',0,'Orbit',0,'Racer',0,'SeaBattle',0,'Snake',0
+        DB      'ZORK and other Z3 Adventures',0,'and more...',0,0
         DB      'MUSIC',0
         DB      '(Using the ABC notes)',0,'Birthday',0,'Chimes',0,'Amazing Grace',0,'Ode to Joy',0,'Twinkle',0
         DB      'and more...',0,0
         DB      'SYSTEM',0
-        DB      'Cron',0,'LTOS File Commander',0,'Login',0,'Password',0,'Fsck',0,'Diskinfo',0
+        DB      'Cron',0,'LTOS File Commander',0,'Login',0,'Password',0,'Logout',0,'Fsck',0,'Diskinfo',0
         DB      'Linux-like Apps',0,0
+        DB      'DOCUMENTATION',0
+        DB      'User Manuals for Programming',0,'How to use LTOS Apps',0,0
         DB      'HOBBY',0
         DB      'Morse Code Send/Recv',0,'Bible Search',0,0
         DB      0

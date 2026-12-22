@@ -5,7 +5,7 @@ LF line ends; nothing inside "...", '...' or comments changed, lines inside /* *
 
  1. The model (cfmt() here) on every /SRC example, and on a messed-up copy of each (indents taken away, tabs, spaces
     at the ends, CR LF): tsn.py makes the same .ASM from the original, the laid-out and the messed-up-then-laid-out
-    text (RPN: its three parts joined, as RPN.MK does); laying out twice changes nothing more.
+    text, but for _OVID (RPN: its three parts joined, as RPN.MK does); laying out twice changes nothing more.
  2. CFMT.PRG on the web Elf2K: CFMT X > X.OUT for each messed-up example, CFMT -w for some: byte for byte the
     model's; CFMT -w then CFMT -w: the same; the mistakes (no file, usage); FSCK clean.
 
@@ -91,7 +91,8 @@ def main():
     import tsn
     srcs = sources()
     e = []
-    comp = lambda b: tsn.compile_text(b.decode('latin-1').replace('\r', ''))
+    # (without _OVID, the number of a program in parts: it is made from every character of the source, spaces too)
+    comp = lambda b: re.sub(r'(?m)^_OVID +EQU.*\n', '', tsn.compile_text(b.decode('latin-1').replace('\r', '')))
     whole = dict(srcs)
     whole['RPN.C'] = srcs['RPNSTK.C'] + srcs['RPNIO.C'] + srcs['RPNMAIN.C']
     for f, d in sorted(whole.items()):

@@ -46,7 +46,8 @@ WHERE THINGS ARE ON THE CARD
   /MUSIC        tunes for PLAY
   /MAN          user manuals: MAN LTPLAN, MAN CC, MAN MAKE ... (DIR /MAN)
   /BIBLE        the verses MEMVERSE picks from
-  /DOCS         CHRISTMS.TXT: Dickens' A Christmas Carol, Stave 1 - try STWRITER or NANO
+  /DOCS         CHRISTMS.TXT: Dickens' A Christmas Carol, Stave 1 - try STWRITER or NANO;
+                NOTE's NOTES.TXT; SNAPS, the versions SNAP keeps
   /TRASH        what DELETE moved there (EMPTY empties it)
 
 A name typed alone is looked for in the folder you are in, then in /BIN
@@ -80,6 +81,8 @@ OFFICE
   NANO       a small full-screen editor in 1802 code
   CONTACTS   an address book
   TODO       a to-do list: due dates, urgent ones first, overdue shown
+  NOTE       quick notes with their dates; shows a day's, or a range's
+  SNAP       versions of a document in /DOCS: saves them, puts one back
   LTPLAN     a planner: projects, tasks, deadlines, a timeline and
              reports; ready tasks go into TODO's list
   CAL        a calendar, as Unix cal lays it out

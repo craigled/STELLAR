@@ -21,13 +21,16 @@ CPS = 1_789_773 // 8                 # machine cycles a second at 1.79 MHz
 TICK = CPS / 64
 GROUPS = [
     ('PROGRAMMING', ['Tiny C', 'Stellar C', 'Stellar Programming Layer', 'Awk', 'Raw 1802 Programming',
-                      'Shell Programming', 'RCBASIC']),
+                      'Shell Programming', 'RCBASIC', 'Debugger', 'Integrated Development Environment (IDE)', 'MAKE',
+                      'Many Source Code Examples']),
     ('OFFICE', ['Calendar', 'Calculators', 'Contact Management', 'Eroff/Deroff', 'LTWriter Word Processor',
                  'LtCalc Spreadsheet', 'LTPlan Project Planner', 'Nano Quick Editor', 'TODO List Management']),
     ('GAMES', ['At-Man', 'Breakout', 'CanonBall', 'Cosmo', 'Descend', 'Eliza', 'Freefall', 'Invaders', 'Mazerace',
-                'Moonbase', 'Orbit', 'Racer', 'SeaBattle', 'Snake', 'and more...']),
+                'Moonbase', 'Orbit', 'Racer', 'SeaBattle', 'Snake',
+                'ZORK and other Z3 Adventures', 'and more...']),
     ('MUSIC', ['(Using the ABC notes)', 'Birthday', 'Chimes', 'Amazing Grace', 'Ode to Joy', 'Twinkle', 'and more...']),
-    ('SYSTEM', ['Cron', 'LTOS File Commander', 'Login', 'Password', 'Fsck', 'Diskinfo', 'Linux-like Apps']),
+    ('SYSTEM', ['Cron', 'LTOS File Commander', 'Login', 'Password', 'Logout', 'Fsck', 'Diskinfo', 'Linux-like Apps']),
+    ('DOCUMENTATION', ['User Manuals for Programming', 'How to use LTOS Apps']),
     ('HOBBY', ['Morse Code Send/Recv', 'Bible Search']),
 ]
 WELCOME = 'Welcome to the 1802 Stellar LTOS System!'
@@ -191,7 +194,7 @@ def main():
         if present:
             g = m = None
             for tm, L, *_ in fr:
-                if L[4][33:].strip() == 'GAMES' and L[19].strip() == 'and more...': g = L
+                if L[4][33:].strip() == 'GAMES' and L[20].strip() == 'and more...': g = L
                 if L[4][33:].strip() == 'MORE ON THE WAY!': m = L
             if g:
                 print('    The GAMES screen, at its fullest:')

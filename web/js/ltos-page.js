@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var V = '263';                                    // the ?v= the card is fetched with
+  var V = '269';                                    // the ?v= the card is fetched with
   var KEY = null;                                   // what saved changes are kept under: this card's fingerprint
   var ELF2K = 170000;                               // 1802 instructions a second on Craig's 3 MHz Elf2K
   var CPS = 375000;                                 // its machine cycles a second (3 MHz / 8)
@@ -23,7 +23,7 @@
     ['DIR /BIN', 'the programs, and the STELLAR apps (.STL)'],
     ['LC', 'LTOS Commander: two folders side by side - Tab the other pane, 3 View, 5 Copy, 9 or Enter Run, E Edit with NANO (it comes back after); 1 every key, Esc quits'],
     ['SH -x TEST', 'each line shown as it runs'],
-    ['SPLASH', 'the Stellar LTOS welcome screen: each group of programs in turn, the names dropping in (about 30 s; SPLASH -l goes round and round until Esc or Ctrl-X)'],
+    ['SPLASH', 'the Stellar LTOS welcome screen: each group of programs in turn, the names dropping in (about 40 s; SPLASH -l goes round and round until Esc or Ctrl-X)'],
     ['CAL', 'a calendar, as Unix cal lays it out: this month, today reversed; CAL 2026 a year; CAL 9 1752 the month with 11 days gone'],
     ['VERSE JOHN 3:16', 'the King James Bible at the prompt: a verse, a range (VERSE PS 23:1-3) or a chapter; VERSE -b IRISH JOHN 3:16 for the Irish Bible'],
     ['SEARCH SHEPHERD', 'every verse with the words you give (SEARCH -b IRISH for the Irish Bible)'],
@@ -50,6 +50,8 @@
     ['TIMER', 'a countdown: answer 0, 0, 10 and B for a big clock (choose Sound to hear the alarm at the end; Esc stops it). Written in C: TYPE /SRC/TIMER.C'],
     ['TODO Buy stamps', 'a to-do list: add a few (TODO -u -t +2 Ring the bank: urgent, due in 2 days), TODO -l lists them, TODO -l week (or today, tomorrow, nextweek, month, overdue, +7, a date or two) what is due then; TODO alone shows the list on the screen (Space ticks one done, A adds, F shows what is due when, Esc saves)'],
     ['LTPLAN', 'a planner: the overview of five example projects with progress bars (Enter opens one; L shows its timeline, R on the overview a report); LTPLAN -c XMAS draws the timeline as text; each project\'s ready tasks go into TODO (Y on the overview syncs), and HELP LTPLAN tells the rest'],
+    ['SNAP LETTER.TXT', 'keeps a version of /DOCS/LETTER.TXT: change it with NANO, then SNAP -l LETTER.TXT lists the versions and SNAP -r LETTER.TXT 1 puts the first back'],
+    ['NOTE buy milk', 'a quick note with its date, kept in /DOCS/NOTES.TXT; NOTE shows them all, NOTE -l T those of today, NOTE -l 12-01 12-20 a range of days'],
     ['MAN', 'the user manuals, a line each; MAN ZPLAY or MAN NANO shows one, a page at a time (Esc leaves it)'],
     ['CONTACTS', 'an address book: it asks NAME, ADDRESS ... NOTE; then CONTACTS london finds it (-e edits, -d deletes)'],
     ['SC PRIMES', 'Tiny Stellar C, compiled on the 1802: PRIMES.SC made into PRIMES.STL; then type PRIMES (TYPE PRIMES.SC: the program)'],

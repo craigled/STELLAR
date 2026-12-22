@@ -60,7 +60,7 @@ def drive(img, cmds, put, start='/W> ', cd='CD /W'):
                        check=True, env=dict(os.environ, WEBSTEPS_CLOCK='10:00:00'))
     j = json.loads(r.stdout); out = open(b, 'rb').read(); got = {}
     def rd(m):
-        for d in ('', 'W/'):
+        for d in ('', 'DOCS/', 'W/'):
             for f in os.listdir(os.path.join(m, d)):
                 p = os.path.join(m, d, f)
                 if os.path.isfile(p): got['/' + d + f] = open(p, 'rb').read()
@@ -88,7 +88,7 @@ def main():
     note = open(os.path.join(HERE, 'src', 'NOTE.C')).read()
 
     def put(m, fill=False):
-        for d in ('BIN', 'LIB', 'W'): os.makedirs(os.path.join(m, d), exist_ok=True)
+        for d in ('BIN', 'LIB', 'DOCS', 'W'): os.makedirs(os.path.join(m, d), exist_ok=True)
         for n, d in sysf.items():
             f = nm(n)
             if f in ('CD.PRG', 'CC.PRG', 'CC1.OVL', 'ASM.PRG', 'SH.PRG', 'ECHO.PRG', 'TYPE.PRG', 'PROTECT.PRG', 'CC.LIB', 'STD.LIB', 'FILE.LIB'):
@@ -136,7 +136,8 @@ def main():
     report('made for another kernel: it says so, nothing made', says('OLD', 'Not for this kernel - compile it again.\n') + ['OLD.TXT made'] * ('/W/OLD.TXT' in got))
     e = [] if 'Saved NOTE.PRG' in t else ['NOTE.C: %r' % (said['CC NOTE'] + said['ASM NOTE'])]
     e += says('NOTE', 'No notes yet. To add one: NOTE buy milk\n') + says('NOTE buy milk', 'Saved.\n')
-    if not re.fullmatch(rb'20\d\d-\d\d-\d\d  buy milk\r\n20\d\d-\d\d-\d\d  "a > b" x\r\n', got.get('/NOTES.TXT', b'')): e.append('NOTES.TXT: %r' % got.get('/NOTES.TXT'))
+    if not re.fullmatch(rb'20\d\d-\d\d-\d\d  buy milk\r\n20\d\d-\d\d-\d\d  "a > b" x\r\n', got.get('/DOCS/NOTES.TXT', b'')): e.append('NOTES.TXT: %r' % got.get('/DOCS/NOTES.TXT'))
+    if got.get('/W/NOTE.PRG') != sysf[b'NOTE    PRG']: e.append('NOTE.PRG made on the card is not the one in the bundle')
     if not re.search(r'NOTE\n1\. \S+  buy milk\n2\. \S+  "a > b" x\n', t): e.append('NOTE shows %r' % t[-300:])
     report('/SRC/NOTE.C made by the card\'s CC and ASM, and run', e)
     full = 'The card is full - %s is as it was.\n'
