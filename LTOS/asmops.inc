@@ -39,6 +39,7 @@ OCEJCT  DB      'E','J','C','T',25,0H
 OCELSE  DB      'E','L','S','E',26,0H
 OCEND   DB      'E','N','D',0,27,0H
 OCENDI  DB      'E','N','D','I',28,0H
+OCENDP  DB      'E','N','D','P',41,0H
 OCEQU   DB      'E','Q','U',0,29,0H
 OCFILL  DB      'F','I','L','L',30,0H
 OCGHI   DB      'G','H','I',0,1,90H
@@ -79,6 +80,7 @@ OCORG   DB      'O','R','G',0,34,0H
 OCORI   DB      'O','R','I',0,4,0F9H
 OCOUT   DB      'O','U','T',0,3,60H
 OCPAGE  DB      'P','A','G','E',35,0H
+OCPART  DB      'P','A','R','T',40,0H
 OCPHI   DB      'P','H','I',0,1,0B0H
 OCPLO   DB      'P','L','O',0,1,0A0H
 OCREQ   DB      'R','E','Q',0,0,7AH

@@ -17,8 +17,13 @@
 ; old file stays until the new one is all there; a mistake gives the clusters back). The code must go up in
 ; address (ORG back over code already made is a mistake).
 ;
-; Memory: the code $3000-$567F; the names $5680-$6BFD (917); the output sector $7700; a string $7900; the
-; expression's frames $7A00; a word $7A80; IFs $7AC0; the line $7B00.
+; Parts (overlays, PLANS/LTOS-OVERLAYS.md): PART n (1-9) .. ENDP - the lines between go to NAMEn.OVL, not the .PRG,
+; at the window's addresses ($5C00-$6BFF); a part may come in several places. One name table for all of it. Pass 2
+; makes the .PRG (the main part), then one more pass each part's file. Too big: said after pass 1, nothing saved.
+;
+; Memory: the code and variables $3000-$567F; the names $5680-$6BFD (917) - the start-up part (the words typed) is
+; there first, and runs once; the output sector $7700; a string $7900; the expression's frames $7A00; a word $7A80;
+; IFs $7AC0; the line $7B00.
         CPU     1802
         INCL    "ltos.inc"
         INCL    "kapi.inc"
@@ -27,12 +32,16 @@
 SYMT    EQU     5680H           ; the names: 6 bytes each - the CRC (its top 6 bits of 8 with 2 flags: 80H
 NSLOT   EQU     917             ;  defined in pass 2 already, 40H SET), its value - to $6BFF (verify_asm checks)
 MAXSYM  EQU     900
+PWIN    EQU     5C00H           ; a program's parts (PART n) are loaded here, to PTOP: 4 KB, one at a time
 OUTB    EQU     7700H           ; the .PRG's next sector
 SBUF    EQU     7900H           ; a string (escapes done)
 ESTK    EQU     7A00H           ; EVAL's frames: 4 bytes (pre, op, u) - 30 deep
 NBUF    EQU     7A80H           ; a word (63 + 0)
 IFSTK   EQU     7AC0H           ; IF's: 1 on, 0FFH off, 0 inside an off one (16)
 LBYT    EQU     7AD0H           ; the listing's first 4 bytes of a line
+PPC     EQU     7AD4H           ; each part's PC (0: the main part's, while in a part), 20
+ON11    EQU     7AE8H           ; the output's name, 11
+FN11    EQU     7AF3H           ; a source's, 11
 LBUF    EQU     7B00H           ; the line (255 + 0)
 TEOL    EQU     0               ; token kinds
 TSEP    EQU     1
@@ -63,125 +72,28 @@ C_NAME  EQU     13
         DW      PRGORG, PEND - PRGORG, START
         ORG     PRGORG
         DB      'VER:1.0',0
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
-        LDA     RD
-        XRI     HIGH(KS_STAMPV)
-        LBNZ    OLD
-        LDN     RD
-        XRI     LOW(KS_STAMPV)
-        LBNZ    OLD
-        SEP     R4
-        DW      KS_MNTCHK
-        LOAD    RD, VARS        ; the variables: 0
-        LOAD    RC, VEND - VARS
-ST0:    LDI     0
-        STR     RD
-        INC     RD
-        DEC     RC
-        GLO     RC
-        LBNZ    ST0
-        GHI     RC
-        LBNZ    ST0
-        LOAD    RD, JMPV
-        LDI     0C0H            ; (LBR)
-        STR     RD
-        LOAD    RD, SYMT        ; the names: none (RAM keeps a run before's)
+; ---- MAIN2: the words are read (the start-up part, under the names); the work
+MAIN2:  LOAD    RD, SYMT        ; the names: none (RAM keeps a run before's)
         LOAD    RC, NSLOT * 6
 ST0A:   LDI     0
         STR     RD
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    ST0A
+        BNZ     ST0A
         GHI     RC
-        LBNZ    ST0A
-; ---- the words typed
-AR1:    SEP     R4
-        DW      K_SKIPSP
-        LDN     RF
-        LBZ     AR9
-        XRI     '-'
-        LBNZ    AR4
-        INC     RF
-        LDA     RF
-        ANI     0DFH
-        XRI     'L'
-        LBNZ    AR2
-        LOAD    RD, LFLAG
-        LDI     1
-        STR     RD
-        LDN     RF
-        LBZ     AR1
-        XRI     ' '
-        LBNZ    USE
-        LBR     AR1
-AR2:    XRI     03H             ; ('L' ^ 'O') -o file
-        LBNZ    USE
-        LDN     RF
-        XRI     ' '
-        LBNZ    USE
-        SEP     R4
-        DW      K_SKIPSP
-        LOAD    RD, OUTT
-        SEP     R4
-        DW      CPARG
-        LBDF    USE
-        LBR     AR1
-AR4:    LOAD    RD, SRCT        ; the source (one)
-        LDN     RD
-        LBNZ    USE
-        SEP     R4
-        DW      CPARG
-        LBDF    USE
-        LBR     AR1
-AR9:    LOAD    RD, SRCT
-        LDN     RD
-        LBZ     USE
-        LOAD    RF, SRCT        ; no extension: .ASM
-        SEP     R4
-        DW      HASEXT
-        LBNF    AR10
-        LOAD    RA, SASM
-        SEP     R4
-        DW      APPEND
-AR10:   LOAD    RD, OUTT        ; no -o: the source's name, .PRG
-        LDN     RD
-        LBNZ    AR12
-        LOAD    RF, SRCT
-        LOAD    RD, OUTT
-AR11:   LDA     RF
-        STR     RD
-        INC     RD
-        LBNZ    AR11
-        LOAD    RF, OUTT        ; its extension off
-        SEP     R4
-        DW      HASEXT          ; (RA -> its '.')
-        LDI     0
-        STR     RA
-        LOAD    RF, OUTT
-        LOAD    RA, SPRG
-        SEP     R4
-        DW      APPEND
-AR12:   LOAD    RF, OUTT        ; a name? (checked now, before the work)
-        LOAD    RD, ON11
-        SEP     R4
-        DW      K_PARSE
-        LBDF    BADOUT
-        LOAD    RD, ON11
-        LDI     11
-        PLO     RC
-AR13:   LDA     RD
-        XRI     '?'
-        LBZ     BADOUT
-        DEC     RC
-        GLO     RC
-        LBNZ    AR13
+        BNZ     ST0A
         LOAD    RD, PASS        ; pass 1
         LDI     1
         STR     RD
         SEP     R4
         DW      RUNPASS
-        LOAD    RD, PASS        ; pass 2: the .PRG made as it goes
+        LOAD    RD, PARTF       ; parts (PART n): do they fit, and the name?
+        LDN     RD
+        BZ      MA2
+        SEP     R4
+        DW      PCHECK
+MA2:    LOAD    RD, PASS        ; pass 2: the .PRG made as it goes
         LDI     2
         STR     RD
         SEP     R4
@@ -196,11 +108,16 @@ AR13:   LDA     RD
         LBNZ    ENDBAD
         SEP     R4
         DW      WFIN
-        LBR     K_MAIN
-ENDBAD: SEP     R4
-        DW      WFREE
-        LOAD    RD, ERRS
+        LOAD    RD, PARTF
+        LDN     RD
+        LBZ     K_MAIN
+; ---- the parts: each NAMEn.OVL by one more pass (OUTP = n: only part n's bytes go out)
+        SEP     R4
+        DW      K_PIN
+        DB      'The main part: ',0
+        LOAD    RD, MAINE       ; how full the main part is, its variables too
         LDA     RD
+        SMI     HIGH(PRGORG)
         PHI     RF
         LDN     RD
         PLO     RD
@@ -210,68 +127,261 @@ ENDBAD: SEP     R4
         DW      K_PDEC
         SEP     R4
         DW      K_PIN
+        DB      ' of 11264 bytes, with its variables.',0DH,0AH,0
+MP1:    LOAD    RD, OUTP        ; the next part
+        LDN     RD
+        ADI     1
+        STR     RD
+        SMI     10
+        LBZ     K_MAIN
+        LDN     RD
+        SEP     R4
+        DW      PPCAT           ; RD -> PPC[n]: nothing in it, no file
+        LDA     RD
+        PHI     RC
+        LDN     RD
+        PLO     RC
+        BNZ     MP2
+        GHI     RC
+        XRI     HIGH(PWIN)
+        BZ      MP1
+MP2:    LOAD    RD, HI          ; LO = the window, HI = where the part ends
+        GHI     RC
+        STR     RD
+        INC     RD
+        GLO     RC
+        STR     RD
+        LOAD    RD, LO
+        LDI     HIGH(PWIN)
+        STR     RD
+        INC     RD
+        LDI     LOW(PWIN)
+        STR     RD
+        LOAD    RD, ESEC        ; the writer's variables: 0
+        LDI     VEND - ESEC
+        PLO     RC
+MP3:    LDI     0
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        BNZ     MP3
+        LOAD    RC, OUTP        ; its name: the digit
+        LDN     RC
+        ADI     '0'
+        STR     R2
+        LOAD    RC, OVP
+        LDA     RC
+        PHI     RD
+        LDN     RC
+        PLO     RD
+        LDN     R2
+        STR     RD
+        INC     RD              ; and .OVL
+        LDI     0
+        STR     RD
+        LOAD    RF, OUTT
+        LOAD    RA, SOVL
+        SEP     R4
+        DW      APPEND
+        SEP     R4
+        DW      WSETUP
+        SEP     R4
+        DW      RUNPASS
+MP4:    LOAD    RD, OUTPC       ; a DS at its end: 0s
+        LDA     RD
+        PHI     RC
+        LDN     RD
+        STR     R2
+        LOAD    RD, HI + 1
+        LDN     RD
+        XOR
+        BNZ     MP5
+        DEC     RD
+        GHI     RC
+        STR     R2
+        LDN     RD
+        XOR
+        BZ      MP6
+MP5:    LDI     0
+        SEP     R4
+        DW      PUTB
+        BR      MP4
+MP6:    SEP     R4
+        DW      WFIN
+        LBR     MP1
+; PCHECK: after pass 1: each part in the window, the main part below it, room in the name for the digit (OVP: its
+;         place in OUTT) - or said, and back to the prompt. MAINE = where the main part ends (its variables; at least HI).
+PCHECK: SEP     R4
+        DW      LDRC, HI
+        SEP     R4
+        DW      MAXRC
+        SEP     R4
+        DW      LDRC, MAINE
+        LDI     0               ; n = 0, the main part: over PWIN?
+        PLO     R9
+        LDI     HIGH(PWIN)
+PC3:    PHI     R9              ; RC, the end of part R9.0, over R9.1's page?
+        STR     R2
+        GHI     RC
+        SM
+        PHI     RC
+        BNF     PC5
+        BNZ     PC4
+        GLO     RC
+        BZ      PC5
+PC4:    LOAD    RD, PCNT        ; too big, by RC
+        GHI     RC
+        STR     RD
+        INC     RD
+        GLO     RC
+        STR     RD
+        INC     RD
+        GLO     R9
+        STR     RD
+        BZ      PC4M
+        SEP     R4
+        DW      K_PIN
+        DB      'Part ',0
+        LOAD    RD, PCNT + 2
+        LDN     RD
+        ADI     '0'
+        SEP     R4
+        DW      K_OUT
+        BR      PC4N
+PC4M:   SEP     R4
+        DW      K_PIN
+        DB      'The main part',0
+PC4N:   SEP     R4
+        DW      K_PIN
+        DB      ' is ',0
+        SEP     R4
+        DW      LDRD, PCNT
+        SEP     R4
+        DW      K_PDEC
+        SEP     R4
+        DW      K_PIN
+        DB      ' bytes too big (room: 11264 main, 4096 a part) - nothing saved.',0DH,0AH,0
+        LBR     FAILST
+PC5:    INC     R9              ; the next part
+        GLO     R9
+        XRI     10
+        LBZ     PC6
+        GLO     R9
+        SEP     R4
+        DW      PPCAT
+        LDA     RD
+        PHI     RC
+        LDN     RD
+        PLO     RC
+        LDI     HIGH(PTOP)
+        LBR     PC3
+PC6:    LOAD    RF, OUTT        ; the name: RA -> its '.', or its end
+        SEP     R4
+        DW      HASEXT
+        BNF     PC8
+        GHI     RF
+        PHI     RA
+        GLO     RF
+        PLO     RA
+PC8:    LOAD    RD, OVP
+        GHI     RA
+        STR     RD
+        INC     RD
+        GLO     RA
+        STR     RD
+        LOAD    RF, OUTT        ; 7 letters at most: RC.0 = the letters after the last '/'
+PC9:    LDI     0
+        PLO     RC
+PC10:   GLO     RF
+        STR     R2
+        GLO     RA
+        XOR
+        BZ      PC11
+        LDA     RF
+        XRI     '/'
+        BZ      PC9
+        INC     RC
+        BR      PC10
+PC11:   GLO     RC
+        SMI     8
+        BNF     PC12
+        SEP     R4
+        DW      K_PIN
+        DB      'ASM: 7 letters at most in the name of a program with parts (NAME1.OVL) - nothing saved.',0DH,0AH,0
+        BR      FAILST
+PC12:   SEP     R5
+; PPCAT: D = n: RD -> PPC[n]
+PPCAT:  SHL
+        ADI     LOW(PPC)
+        PLO     RD
+        LDI     HIGH(PPC)
+        ADCI    0
+        PHI     RD
+        SEP     R5
+ENDBAD: SEP     R4
+        DW      WFREE
+        SEP     R4
+        DW      LDRD, ERRS
+        SEP     R4
+        DW      K_PDEC
+        SEP     R4
+        DW      K_PIN
         DB      ' mistake(s) - nothing saved.',0DH,0AH,0
 FAILST: LOAD    RD, K_STAT
         LDI     1
         STR     RD
         LBR     K_MAIN
-USE:    SEP     R4
-        DW      K_PIN
-        DB      'Usage: ASM [-l] [-o file] name     (name.ASM -> name.PRG)',0DH,0AH,0
-        LBR     FAILST
 BADOUT: SEP     R4
         DW      K_PIN
         DB      'ASM: not a name for the output: ',0
-        LOAD    RF, OUTT
+PNAME:  LOAD    RF, OUTT
         SEP     R4
         DW      PSTR
         SEP     R4
         DW      K_PCRLF
         LBR     FAILST
-OLD:    SEP     R4
-        DW      K_PIN
-        DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
-        SEP     R5
-; CPARG: the word at RF (to a space) -> RD, 0-ended (63 at most: DF = 1); RF past it
-CPARG:  LDI     63
+; LDRC: RC = the word at the address after the call (RD -> its low byte, D = it); LDRD: RD = it. LDRD uses RF.
+LDRC:   LDA     R6
+        PHI     RD
+        LDA     R6
+        PLO     RD
+        LDA     RD
+        PHI     RC
+        LDN     RD
         PLO     RC
-CA1:    LDN     RF
-        LBZ     CA9
-        XRI     ' '
-        LBZ     CA9
-        LDA     RF
-        STR     RD
-        INC     RD
-        DEC     RC
-        GLO     RC
-        LBNZ    CA1
-        LDI     1
-        SHR
         SEP     R5
-CA9:    LDI     0
-        STR     RD
-        SHR
+LDRD:   LDA     R6
+        PHI     RD
+        LDA     R6
+        PLO     RD
+        LDA     RD
+        PHI     RF
+        LDN     RD
+        PLO     RD
+        GHI     RF
+        PHI     RD
         SEP     R5
 ; HASEXT: RF -> a path: DF = 1 if its last part has no '.'; else RA -> that '.'
 HASEXT: LDI     0
         PHI     RA
 CX1:    LDN     RF
-        LBZ     CX9
+        BZ      CX9
         XRI     '/'
-        LBNZ    CX2
+        BNZ     CX2
         LDI     0
         PHI     RA
 CX2:    LDN     RF
         XRI     '.'
-        LBNZ    CX3
+        BNZ     CX3
         GHI     RF
         PHI     RA
         GLO     RF
         PLO     RA
 CX3:    INC     RF
-        LBR     CX1
+        BR      CX1
 CX9:    GHI     RA
-        LBZ     CX8
+        BZ      CX8
         LDI     0
         SHR
         SEP     R5
@@ -280,33 +390,37 @@ CX8:    LDI     1
         SEP     R5
 ; APPEND: the 0-ended text at RA after the one at RF's ... (RF -> the text; RA -> what to add)
 APPEND: LDN     RF
-        LBZ     AP1
+        BZ      AP1
         INC     RF
-        LBR     APPEND
+        BR      APPEND
 AP1:    LDA     RA
         STR     RF
         INC     RF
-        LBNZ    AP1
+        BNZ     AP1
         SEP     R5
 
 ; ==== a pass over the source: RUNPASS
-RUNPASS: LOAD   RD, PC
-        LDI     0
+RUNPASS: LOAD   RD, PC          ; PC (2) IFSP OFF DONE LEVEL CURP, in a row: 0
+        LDI     7
+        PLO     RC
+RPZ:    LDI     0
         STR     RD
         INC     RD
+        DEC     RC
+        GLO     RC
+        BNZ     RPZ
+        LOAD    RD, PPC + 2
+        LDI     9
+        PLO     RC
+RPP:    LDI     HIGH(PWIN)
         STR     RD
-        LOAD    RD, IFSP
-        LDI     0
+        INC     RD
+        LDI     LOW(PWIN)
         STR     RD
-        LOAD    RD, OFF
-        LDI     0
-        STR     RD
-        LOAD    RD, DONE
-        LDI     0
-        STR     RD
-        LOAD    RD, LEVEL
-        LDI     0
-        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        BNZ     RPP
         LOAD    RD, ESP
         LDI     0FCH
         STR     RD
@@ -316,7 +430,7 @@ RUNPASS: LOAD   RD, PC
         LOAD    RD, PASS
         LDN     RD
         XRI     1
-        LBNZ    RP0
+        BNZ     RP0
         LOAD    RD, LO          ; pass 1: the code's lowest and highest addresses
         LDI     0FFH
         STR     RD
@@ -327,7 +441,7 @@ RUNPASS: LOAD   RD, PC
         STR     RD
         INC     RD
         STR     RD
-        LBR     RP0A
+        BR      RP0A
 RP0:    LOAD    RD, LO          ; pass 2: the output from LO
         LOAD    RC, OUTPC
         LDA     RD
@@ -335,23 +449,29 @@ RP0:    LOAD    RD, LO          ; pass 2: the output from LO
         INC     RC
         LDN     RD
         STR     RC
-        LOAD    RD, LFLAG
-        LDN     RD
-        LBNZ    RP0B
-        SEP     R4
-        DW      K_PIN
-        DB      'Pass 2',0
-        LBR     RP0B
 RP0A:   LOAD    RD, LFLAG
         LDN     RD
         LBNZ    RP0B
+        LOAD    RD, OUTP        ; "Pass 1", "Pass 2", then "Part n" for each part
+        LDN     RD
+        BNZ     RP0P
         SEP     R4
         DW      K_PIN
-        DB      'Pass 1',0
+        DB      'Pass ',0
+        LOAD    RD, PASS
+        BR      RP0Q
+RP0P:   SEP     R4
+        DW      K_PIN
+        DB      'Part ',0
+        LOAD    RD, OUTP
+RP0Q:   LDN     RD
+        ADI     '0'
+        SEP     R4
+        DW      K_OUT
 RP0B:   LOAD    RF, SRCT        ; the source
         SEP     R4
         DW      OPENF
-        LBNF    RP0C
+        BNF     RP0C
         SEP     R4
         DW      K_PIN
         DB      0DH,0AH,'ASM: there is no ',0
@@ -366,13 +486,13 @@ RP0C:   LOAD    RF, SRCT
         DW      SETNAME
 RP1:    SEP     R4
         DW      RDLINE
-        LBNF    RP2
+        BNF     RP2
         LOAD    RD, LEVEL       ; the end of a file: an INCL's - back to the one that had it
         LDN     RD
-        LBZ     RP1E
+        BZ      RP1E
         SEP     R4
         DW      POPF
-        LBR     RP1
+        BR      RP1
 RP1E:   LOAD    RD, ERRC        ; the end with no END
         LDI     'N'
         STR     RD
@@ -381,28 +501,28 @@ RP1E:   LOAD    RD, ERRC        ; the end with no END
         STR     RD
         SEP     R4
         DW      LINEERR
-        LBR     RP9
+        BR      RP9
 RP2:    SEP     R4
         DW      ASMLINE
         SEP     R4
         DW      LINEEND
         LOAD    RD, DONE
         LDN     RD
-        LBNZ    RP9
+        BNZ     RP9
         LOAD    RD, LFLAG       ; a dot every 64 lines (not with a listing)
         LDN     RD
-        LBNZ    RP1
+        BNZ     RP1
         LOAD    RD, CUR + C_LINE + 1
         LDN     RD
         ANI     3FH
-        LBNZ    RP1
+        BNZ     RP1
         LDI     '.'
         SEP     R4
         DW      K_TTY
-        LBR     RP1
+        BR      RP1
 RP9:    LOAD    RD, LFLAG
         LDN     RD
-        LBNZ    RP9A
+        BNZ     RP9A
         SEP     R4
         DW      K_PCRLF
 RP9A:   SEP     R5
@@ -412,24 +532,24 @@ RP9A:   SEP     R5
 OPENF:  LOAD    RD, FN11
         SEP     R4
         DW      K_PARSE
-        LBDF    OF9
+        BDF     OF9
         LOAD    RD, FN11
         LDI     11
         PLO     RC
 OF1:    LDA     RD
         XRI     '?'
-        LBZ     OF9
+        BZ      OF9
         DEC     RC
         GLO     RC
-        LBNZ    OF1
+        BNZ     OF1
         LOAD    RD, FN11
         SEP     R4
         DW      KS_FINDN
-        LBDF    OF9
+        BDF     OF9
         LOAD    RD, KS_DATTR
         LDN     RD
         ANI     10H
-        LBNZ    OF9
+        BNZ     OF9
         LDI     0
         SHR
         SEP     R5
@@ -447,7 +567,7 @@ FS1:    LDI     0
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    FS1
+        BNZ     FS1
         SEP     R5
 ; SETNAME: RF -> the file's name as typed: CUR's name (15 at most)
 SETNAME: SEP    R4
@@ -498,9 +618,9 @@ RDLINE: LOAD    RD, CUR + C_OFF ; RA -> the next byte in DATBUF, RC = the bytes 
         LDI     255
         PLO     RB
 RL1:    GHI     RC              ; the sector used up: the next
-        LBNZ    RL2
+        BNZ     RL2
         GLO     RC
-        LBNZ    RL2
+        BNZ     RL2
         GHI     RF              ; (a character read so far; its place in LBUF, and the room left, kept)
         PLO     RE
         LOAD    RF, GOTC
@@ -523,10 +643,10 @@ RL1A:   LDA     RF
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    RL1A
+        BNZ     RL1A
         SEP     R4
         DW      KS_FREAD
-        LBDF    RLEOF
+        BDF     RLEOF
         LOAD    RD, CUR + C_N
         GHI     RC
         STR     RD
@@ -546,37 +666,37 @@ RL1A:   LDA     RF
         PHI     RD
         GLO     RE
         PLO     RD
-        LBR     RL1
+        BR      RL1
 RL2:    LDA     RA
         DEC     RC
         PLO     RE
         GHI     RF              ; (RF.1 = 1: a character read - GOTC at the end)
-        LBNZ    RL2A
+        BNZ     RL2A
         LDI     1
         PHI     RF
 RL2A:   GLO     RE
         XRI     0AH
-        LBZ     RL8
+        BZ      RL8
         GLO     RE
         XRI     09H
-        LBZ     RL3
+        BZ      RL3
         GLO     RE
         SMI     20H
-        LBNF    RL1
+        BNF     RL1
         GLO     RE
         SMI     7FH
-        LBDF    RL1
+        BDF     RL1
 RL3:    GLO     RB
-        LBZ     RLLONG
+        BZ      RLLONG
         GLO     RE
         STR     RD
         INC     RD
         DEC     RB
-        LBR     RL1
+        BR      RL1
 RLLONG: LOAD    RF, LONGF       ; too long: the rest left out
         LDI     1
         STR     RF
-        LBR     RL1
+        BR      RL1
 RLEOF:  LOAD    RD, CUR + C_N   ; nothing left in the file
         LDI     0
         STR     RD
@@ -589,7 +709,7 @@ RLEOF:  LOAD    RD, CUR + C_N   ; nothing left in the file
         STR     RD
         LOAD    RD, GOTC        ; a last line with no LF?
         LDN     RD
-        LBZ     RLE9
+        BZ      RLE9
         LOAD    RD, RLKEEP
         LDA     RD
         PLO     RE
@@ -639,7 +759,7 @@ PO1:    LDA     RA
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    PO1
+        BNZ     PO1
         LOAD    RD, KS_FCLUS
         LOAD    RF, CUR
         LDI     7
@@ -649,13 +769,13 @@ PO2:    LDA     RF
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    PO2
+        BNZ     PO2
         LOAD    RD, CUR + C_N   ; (none read yet: nothing to read again)
         LDA     RD
         STR     R2
         LDN     RD
         OR
-        LBZ     PO9
+        BZ      PO9
         SEP     R4
         DW      KS_FREAD
 PO9:    SEP     R5
@@ -665,7 +785,7 @@ INCAT:  LOAD    RA, INCS
         LDN     RD
         PLO     RB
 IA1:    GLO     RB
-        LBZ     IA9
+        BZ      IA9
         GLO     RA
         ADI     FRSZ
         PLO     RA
@@ -673,31 +793,26 @@ IA1:    GLO     RB
         ADCI    0
         PHI     RA
         DEC     RB
-        LBR     IA1
+        BR      IA1
 IA9:    SEP     R5
 
 ; ==== a line: ASMLINE
-ASMLINE: LOAD   RD, ERRC        ; the line's state: no mistake, no bytes, no label ...
-        LDI     0
+ASMLINE: LOAD   RD, ERRC        ; the line's state: no mistake, no bytes, no label ... (ERRC NBYTES HASLBL SKIPL
+        LDI     0               ;  TOLD FORWD, in a row; a18 clears FORWD every line too)
         STR     RD
-        LOAD    RD, NBYTES
-        LDI     0
+        INC     RD
         STR     RD
-        LOAD    RD, HASLBL
-        LDI     0
+        INC     RD
         STR     RD
-        LOAD    RD, SKIPL
-        LDI     0
+        INC     RD
         STR     RD
-        LOAD    RD, TOLD
-        LDI     0
+        INC     RD
         STR     RD
-        LOAD    RD, FORWD       ; (a18 clears it every line)
-        LDI     0
+        INC     RD
         STR     RD
         LOAD    RD, LONGF       ; too long?
         LDN     RD
-        LBZ     AL0
+        BZ      AL0
         LDI     0
         STR     RD
         LDI     'X'
@@ -751,10 +866,10 @@ AL0:    LOAD    RD, PC          ; the listing shows PC (EQU: its value)
         GLO     RB
         STR     RD
 AL1:    GLO     RB
-        LBZ     AL2X
+        BZ      AL2X
         SEP     R4              ; an operator's word is not a label
         DW      OPWORD
-        LBNF    AL2X
+        BNF     AL2X
         LOAD    RD, NLEN
         LDN     RD
         PLO     RC
@@ -769,20 +884,20 @@ AL1A:   LDA     RA
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    AL1A
+        BNZ     AL1A
         LOAD    RD, HASLBL
         LDI     1
         STR     RD
-        LBR     AL4L
+        BR      AL4L
 AL2:    LDN     RF              ; not a label: to the next space
-        LBZ     AL2Y
+        BZ      AL2Y
         XRI     ' '
-        LBZ     AL2Y
+        BZ      AL2Y
         LDN     RF
         XRI     09H
-        LBZ     AL2Y
+        BZ      AL2Y
         INC     RF
-        LBR     AL2
+        BR      AL2
 AL2Y:   LOAD    RD, LP
         GHI     RF
         STR     RD
@@ -792,7 +907,7 @@ AL2Y:   LOAD    RD, LP
 AL2X:   LDI     'L'
         SEP     R4
         DW      ERR
-        LBR     AL4L
+        BR      AL4L
 AL4:    LOAD    RD, LP
         GHI     RF
         STR     RD
@@ -802,19 +917,19 @@ AL4:    LOAD    RD, LP
 AL4L:   SEP     R4              ; the opcode
         DW      SKIPLP
         LDN     RF
-        LBZ     AL5
+        BZ      AL5
         XRI     ';'
-        LBZ     AL5
+        BZ      AL5
         LDN     RF
         SEP     R4
         DW      ISALPH
-        LBNF    AL6
+        BNF     AL6
         LDI     'S'
         SEP     R4
         DW      ERR
 AL5:    LOAD    RD, OFF         ; none: the label alone
         LDN     RD
-        LBNZ    ALOFF
+        BNZ     ALOFF
         LBR     DOLABEL
 AL6:    SEP     R4
         DW      GETWORD
@@ -826,10 +941,10 @@ AL6:    SEP     R4
         STR     RD
         SEP     R4
         DW      OPFIND          ; RA -> its entry (DF = 1: none)
-        LBNF    AL7
+        BNF     AL7
         LOAD    RD, OFF
         LDN     RD
-        LBNZ    ALOFF
+        BNZ     ALOFF
         LDI     'O'
         SEP     R4
         DW      ERR
@@ -850,16 +965,16 @@ AL7:    INC     RA              ; kind, code
         STR     RD
         LOAD    RD, OFF         ; in an IF that is off: only IF ELSE ENDI
         LDN     RD
-        LBZ     AL8
+        BZ      AL8
         GLO     RB
         XRI     26
-        LBZ     AL8
+        BZ      AL8
         GLO     RB
         XRI     28
-        LBZ     AL8
+        BZ      AL8
         GLO     RB
         XRI     31
-        LBZ     AL8
+        BZ      AL8
 ALOFF:  LOAD    RD, SKIPL
         LDI     1
         STR     RD
@@ -875,17 +990,17 @@ AL8:    GLO     RB
         LOAD    RD, PASS
         LDN     RD
         XRI     1
-        LBNZ    IN1
+        BNZ     IN1
         GLO     RB              ; pass 1: only how many bytes
         SMI     4
-        LBNF    IN0
+        BNF     IN0
         LDI     1
         LSKP
 IN0:    LDI     0
         STR     R2
         GLO     RB
         SMI     6
-        LBNF    IN0A
+        BNF     IN0A
         LDI     2
         STR     R2
 IN0A:   LDN     R2
@@ -896,36 +1011,36 @@ IN0A:   LDN     R2
         STR     RD
         SEP     R5
 IN1:    GLO     RB              ; pass 2: kinds 0-6
-        LBZ     INNONE
+        BZ      INNONE
         XRI     4
-        LBZ     INIMM
+        BZ      INIMM
         GLO     RB
         XRI     5
-        LBZ     INBR
+        BZ      INBR
         GLO     RB
         XRI     6
-        LBZ     INLBR
+        BZ      INLBR
         SEP     R4              ; 1 2 3: a register or a port
         DW      EXPR
         LOAD    RD, RV
         LDA     RD
-        LBNZ    INREGB
+        BNZ     INREGB
         LDN     RD
         PLO     RC
         SMI     16
-        LBDF    INREGB
+        BDF     INREGB
         LOAD    RD, OPK
         LDN     RD
         XRI     1
-        LBZ     INREG2
+        BZ      INREG2
         GLO     RC              ; 2, 3: not 0
-        LBZ     INREGB
+        BZ      INREGB
         LDN     RD
         XRI     3
-        LBNZ    INREG2
+        BNZ     INREG2
         GLO     RC              ; 3: 1-7
         SMI     8
-        LBDF    INREGB
+        BDF     INREGB
 INREG2: LOAD    RD, OPC
         LDN     RD
         STR     R2
@@ -967,7 +1082,7 @@ INBR:   SEP     R4
         STR     R2
         GHI     RC
         XOR
-        LBZ     INBR2
+        BZ      INBR2
         LDI     'B'
         SEP     R4
         DW      ERR
@@ -998,7 +1113,7 @@ BYTEV:  LOAD    RD, RV
         LDN     RD
         LBZ     BV9
         XRI     0FFH
-        LBNZ    BVBAD
+        BNZ     BVBAD
         INC     RD
         LDN     RD
         SMI     80H
@@ -1017,7 +1132,7 @@ ENDCHK: SEP     R4
         DW      LEX
         LOAD    RD, TTYPE
         LDN     RD
-        LBZ     EC9
+        BZ      EC9
         LDI     'T'
         SEP     R4
         DW      ERR
@@ -1040,6 +1155,7 @@ PSEUDO: SMI     0               ; (D = kind - 20) x 2 -> PSTAB
         LBR     JMPV
 PSTAB:  DW      P_DS, P_DB, P_CALL, P_CPU, P_DW, P_NONE, P_ELSE, P_END, P_ENDI, P_EQU
         DW      P_FILL, P_IF, P_INCL, P_LOAD, P_ORG, P_PAGE, P_RETN, P_SET, P_TEXT, P_NONE
+        DW      P_PART, P_ENDP
 P_NONE: SEP     R4              ; EJCT, TITL: nothing (the rest of the line too)
         DW      DOLABEL
         SEP     R5
@@ -1047,7 +1163,7 @@ P_DS:   SEP     R4
         DW      DOLABEL
         SEP     R4
         DW      EXPRNF
-        LBDF    ENDCHK
+        BDF     ENDCHK
         LOAD    RD, PC + 1
         LOAD    RC, RV + 1
         LDN     RC
@@ -1062,11 +1178,77 @@ P_DS:   SEP     R4
         LDN     RD
         ADC
         STR     RD
-        LBR     ENDCHK
-P_ORG:  SEP     R4
+        BR      ENDCHK
+; PART n (1-9): what follows, to ENDP, is part n's - NAMEn.OVL, for the window PWIN; more of it may come later on
+P_PART: LOAD    RD, CURP
+        LDN     RD
+        BNZ     PQBAD
+        SEP     R4
         DW      EXPRNF
-        LBDF    PO1E
+        BDF     ENDCHK
         LOAD    RD, RV
+        LDA     RD
+        BNZ     PPTB
+        LDN     RD
+        BZ      PPTB
+        SMI     10
+        BDF     PPTB
+        LOAD    RC, PARTF
+        LDI     1
+        STR     RC
+        LDN     RD
+        BR      SWPART
+PPTB:   LDI     'V'
+        SEP     R4
+        DW      ERR
+        BR      ENDCHK
+P_ENDP: LOAD    RD, CURP        ; back in the main part
+        LDN     RD
+        BZ      PQBAD
+        LDI     0
+SWPART: PLO     RB              ; to part D: PPC[CURP] = PC, PC = PPC[D]
+        LOAD    RD, CURP
+        LDN     RD
+        SEP     R4
+        DW      PPCAT
+        LOAD    RC, PC
+        LDA     RC
+        STR     RD
+        INC     RD
+        LDN     RC
+        STR     RD
+        LOAD    RD, CURP
+        GLO     RB
+        STR     RD
+        SEP     R4
+        DW      PPCAT
+        LOAD    RC, RV          ; (then as ORG)
+        LDA     RD
+        STR     RC
+        INC     RC
+        LDN     RD
+        STR     RC
+        LBR     PORG1
+PQBAD:  LDI     'Q'
+        LBR     ERR
+P_ORG:  LOAD    RD, CURP        ; (a part has its own place)
+        LDN     RD
+        LBNZ    PQBAD
+        SEP     R4
+        DW      MAINX
+        SEP     R4
+        DW      EXPRNF
+        BDF     PO1E
+        LOAD    RD, RV          ; (buffers up there, past the window: not the main part's end)
+        LDN     RD
+        SMI     HIGH(PTOP)
+        LDI     0
+        SHLC
+        PLO     RE
+        LOAD    RD, FARF
+        GLO     RE
+        STR     RD
+PORG1:  LOAD    RD, RV
         LOAD    RC, PC
         LDA     RD
         STR     RC
@@ -1085,7 +1267,7 @@ PO1E:   SEP     R4
         LBR     ENDCHK
 P_PAGE: LOAD    RD, PC + 1      ; to the next page start
         LDN     RD
-        LBZ     PPG1
+        BZ      PPG1
         LDI     0
         STR     RD
         DEC     RD
@@ -1103,7 +1285,7 @@ P_CPU:  SEP     R4
         LOAD    RD, RV          ; 1802 or 1805 (=070AH, 070DH)
         LDA     RD
         XRI     07H
-        LBNZ    PCPUB
+        BNZ     PCPUB
         LDN     RD
         XRI     0AH
         LBZ     ENDCHK
@@ -1136,10 +1318,10 @@ P_LOAD: SEP     R4              ; LOAD r, value: LDI hi PHI r LDI lo PLO r
         DW      EXPR
         LOAD    RD, RV
         LDA     RD
-        LBNZ    PLDB
+        BNZ     PLDB
         LDN     RD
         SMI     16
-        LBNF    PLD1
+        BNF     PLD1
 PLDB:   LDI     'R'
         SEP     R4
         DW      ERR
@@ -1186,10 +1368,10 @@ PDB1:   SEP     R4
         LOAD    RD, TTYPE
         LDN     RD
         XRI     TSEP
-        LBZ     PDB1            ; (nothing between two ,)
+        BZ      PDB1            ; (nothing between two ,)
         LDN     RD
         XRI     TSTR
-        LBNZ    PDB3
+        BNZ     PDB3
         SEP     R4              ; a string: its characters
         DW      PUTSTR
         SEP     R4
@@ -1197,7 +1379,7 @@ PDB1:   SEP     R4
         LOAD    RD, TTYPE
         LDN     RD
         XRI     TSEP
-        LBZ     PDB1
+        BZ      PDB1
         SEP     R4
         DW      UNLEX
         LBR     ENDCHK
@@ -1212,7 +1394,7 @@ PDB3:   SEP     R4
         LOAD    RD, TTYPE       ; (EXPR stops at a , or the end)
         LDN     RD
         XRI     TSEP
-        LBZ     PDB1
+        BZ      PDB1
         SEP     R5
 P_DW:   SEP     R4              ; DW / WORD
         DW      DOLABEL
@@ -1221,13 +1403,13 @@ PDW1:   SEP     R4
         LOAD    RD, TTYPE
         LDN     RD
         XRI     TSEP
-        LBNZ    PDW2
+        BNZ     PDW2
         LOAD    RD, RV          ; (nothing: 0)
         LDI     0
         STR     RD
         INC     RD
         STR     RD
-        LBR     PDW3
+        BR      PDW3
 PDW2:   SEP     R4
         DW      UNLEX
         SEP     R4
@@ -1237,7 +1419,7 @@ PDW3:   SEP     R4
         LOAD    RD, TTYPE
         LDN     RD
         XRI     TSEP
-        LBZ     PDW1
+        BZ      PDW1
         SEP     R5
 P_TEXT: SEP     R4              ; strings only
         DW      DOLABEL
@@ -1245,9 +1427,9 @@ PTX1:   SEP     R4
         DW      LEX
         LOAD    RD, TTYPE
         LDN     RD
-        LBZ     PTX9
+        BZ      PTX9
         XRI     TSTR
-        LBZ     PTX2
+        BZ      PTX2
         LDI     'S'
         SEP     R4
         DW      ERR
@@ -1259,10 +1441,10 @@ PTX2:   SEP     R4
         LOAD    RD, TTYPE
         LDN     RD
         XRI     TSEP
-        LBZ     PTX1
+        BZ      PTX1
         SEP     R4
         DW      UNLEX
-        LBR     PTX1
+        BR      PTX1
 PTX9:   SEP     R5
 P_FILL: SEP     R4              ; FILL value, count
         DW      DOLABEL
@@ -1278,10 +1460,10 @@ P_FILL: SEP     R4              ; FILL value, count
         DW      EXPR
         LOAD    RD, RV
         LDA     RD
-        LBNZ    PFLB
+        BNZ     PFLB
         LDN     RD
         XRI     0FFH
-        LBNZ    PFL1
+        BNZ     PFL1
 PFLB:   LDI     'V'
         SEP     R4
         DW      ERR
@@ -1295,12 +1477,12 @@ PFL2:   GLO     RB
         SEP     R4
         DW      PUTOBJ          ; (keeps RB)
         DEC     RB
-        LBR     PFL2
+        BR      PFL2
 P_END:  SEP     R4
         DW      DOLABEL
         LOAD    RD, LEVEL       ; in an INCL's file: a mistake
         LDN     RD
-        LBZ     PEN1
+        BZ      PEN1
         LDI     '*'
         SEP     R4
         DW      ERR
@@ -1310,11 +1492,39 @@ PEN1:   LOAD    RD, DONE
         STR     RD
         LOAD    RD, IFSP
         LDN     RD
-        LBZ     PEN9
+        BZ      PEN9
         LDI     'I'
         SEP     R4
         DW      ERR
-PEN9:   SEP     R5
+PEN9:   LOAD    RD, CURP        ; in a part still?
+        LDN     RD
+        LBNZ    PQBAD
+; MAINX: MAINE = PC if that is higher (the main part, its variables too; not after an ORG past the window)
+MAINX:  LOAD    RD, FARF
+        LDN     RD
+        BNZ     MX9
+        LOAD    RD, PC
+        LDA     RD
+        PHI     RC
+        LDN     RD
+        PLO     RC
+MAXRC:  LOAD    RD, MAINE + 1   ; MAINE = RC if RC is higher
+        GLO     RC
+        STR     R2
+        LDN     RD
+        SM
+        DEC     RD
+        GHI     RC
+        STR     R2
+        LDN     RD
+        SMB
+        BDF     MX9
+        GHI     RC
+        STR     RD
+        INC     RD
+        GLO     RC
+        STR     RD
+MX9:    SEP     R5
 P_INCL: SEP     R4              ; INCL "file"
         DW      DOLABEL
         SEP     R4
@@ -1322,7 +1532,7 @@ P_INCL: SEP     R4              ; INCL "file"
         LOAD    RD, TTYPE
         LDN     RD
         XRI     TSTR
-        LBZ     PIN1
+        BZ      PIN1
         LDI     'S'
         SEP     R4
         DW      ERR
@@ -1330,7 +1540,7 @@ P_INCL: SEP     R4              ; INCL "file"
 PIN1:   LOAD    RD, LEVEL
         LDN     RD
         SMI     3
-        LBNF    PIN2
+        BNF     PIN2
         LDI     'Z'
         SEP     R4
         DW      ERR
@@ -1338,7 +1548,7 @@ PIN1:   LOAD    RD, LEVEL
 PIN2:   LOAD    RF, SBUF
         SEP     R4
         DW      OPENF
-        LBNF    PIN3
+        BNF     PIN3
         LDI     'F'
         SEP     R4
         DW      ERR
@@ -1353,7 +1563,7 @@ PIN4:   LDA     RD
         INC     RA
         DEC     RB
         GLO     RB
-        LBNZ    PIN4
+        BNZ     PIN4
         LOAD    RD, LEVEL
         LDN     RD
         ADI     1
@@ -1365,7 +1575,7 @@ PIN4:   LDA     RD
         LBR     SETNAME
 P_EQU:  LOAD    RD, HASLBL      ; NAME EQU value
         LDN     RD
-        LBNZ    PEQ1
+        BNZ     PEQ1
         LDI     'L'
         LBR     ERR
 PEQ1:   SEP     R4
@@ -1383,7 +1593,7 @@ PEQ1:   SEP     R4
         LBR     ENDCHK
 P_SET:  LOAD    RD, HASLBL      ; NAME SET value (again and again)
         LDN     RD
-        LBNZ    PST1
+        BNZ     PST1
         LDI     'L'
         LBR     ERR
 PST1:   SEP     R4
@@ -1399,7 +1609,7 @@ P_IF:   SEP     R4
         ADI     1
         STR     RD
         SMI     16
-        LBNF    PIF1
+        BNF     PIF1
         LDI     'I'
         SEP     R4
         DW      ERR
@@ -1410,7 +1620,7 @@ PIF1:   SEP     R4
         DW      EXPR
         LOAD    RD, FORWD
         LDN     RD
-        LBZ     PIF2
+        BZ      PIF2
         LDI     'P'
         SEP     R4
         DW      ERR
@@ -1421,7 +1631,7 @@ PIF2:   SEP     R4
         DW      IFAT            ; RA -> IFSTK[IFSP]
         LOAD    RD, OFF
         LDN     RD
-        LBZ     PIF3
+        BZ      PIF3
         LDI     0
         STR     RA
         LBR     ENDCHK
@@ -1430,7 +1640,7 @@ PIF3:   LOAD    RD, RV
         STR     R2
         LDN     RD
         OR
-        LBZ     PIF4
+        BZ      PIF4
         LDI     1
         STR     RA
         LBR     ENDCHK
@@ -1444,14 +1654,14 @@ P_ELSE: SEP     R4
         DW      IFLBL
         LOAD    RD, IFSP
         LDN     RD
-        LBZ     PIFBAD
+        BZ      PIFBAD
         SEP     R4
         DW      IFAT
         LDN     RA              ; turned round (0 stays 0)
         SDI     0
         STR     RA
 PEL1:   XRI     1
-        LBZ     PEL2
+        BZ      PEL2
         LDI     1
 PEL2:   PLO     RE
         LOAD    RD, OFF
@@ -1462,20 +1672,20 @@ P_ENDI: SEP     R4
         DW      IFLBL
         LOAD    RD, IFSP
         LDN     RD
-        LBZ     PIFBAD
+        BZ      PIFBAD
         SMI     1
         STR     RD
         SEP     R4
         DW      IFAT
         LDN     RA
-        LBR     PEL1
+        BR      PEL1
 PIFBAD: LDI     'I'
         SEP     R4
         DW      ERR
         LBR     ENDCHK
 IFLBL:  LOAD    RD, HASLBL      ; IF ELSE ENDI take no label
         LDN     RD
-        LBZ     IL9
+        BZ      IL9
         LDI     0
         STR     RD
         LDI     'L'
@@ -1493,7 +1703,7 @@ EXPRNF: SEP     R4
         DW      EXPR
         LOAD    RD, FORWD
         LDN     RD
-        LBZ     ENF9
+        BZ      ENF9
         LDI     'P'
         SEP     R4
         DW      ERR
@@ -1508,12 +1718,12 @@ PUTSTR: LOAD    RD, SLEN
         PLO     RB
         LOAD    RA, SBUF
 PS1:    GLO     RB
-        LBZ     PS9
+        BZ      PS9
         LDA     RA
         SEP     R4
         DW      PUTOBJ          ; (keeps RA, RB)
         DEC     RB
-        LBR     PS1
+        BR      PS1
 PS9:    SEP     R5
 
 ; ---- the names
@@ -1531,7 +1741,7 @@ DOLABEL: LOAD   RD, PC
 DEFSYM: PLO     RE
         LOAD    RD, HASLBL
         LDN     RD
-        LBZ     DS9
+        BZ      DS9
         LOAD    RD, SETF
         GLO     RE
         STR     RD
@@ -1544,14 +1754,14 @@ DS1:    LDA     RA
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    DS1
+        BNZ     DS1
         SEP     R4
         DW      SYMFIND         ; RA -> its entry (DF = 1: an empty one)
-        LBNF    DS4
+        BNF     DS4
         LOAD    RD, PASS
         LDN     RD
         XRI     1
-        LBNZ    DSP             ; (pass 2 and not there: cannot be)
+        BNZ     DSP             ; (pass 2 and not there: cannot be)
         LOAD    RD, NSYM + 1    ; a new one
         LDN     RD
         ADI     1
@@ -1561,12 +1771,12 @@ DS1:    LDA     RA
         ADCI    0
         STR     RD
         SMI     HIGH(MAXSYM)
-        LBNF    DS2
-        LBNZ    DSFULL
+        BNF     DS2
+        BNZ     DSFULL
         INC     RD
         LDN     RD
         SMI     LOW(MAXSYM)
-        LBDF    DSFULL
+        BDF     DSFULL
 DS2:    LOAD    RD, HV + 3      ; the CRC, the flag
         LDN     RD
         ANI     3FH
@@ -1597,14 +1807,14 @@ DS3:    LOAD    RD, RV          ; its value
 DS9:    SEP     R5
 DS4:    LDN     RA              ; there already: SET may change it
         ANI     40H
-        LBZ     DS5
+        BZ      DS5
         LOAD    RD, SETF
         LDN     RD
-        LBZ     DS5
+        BZ      DS5
         LOAD    RD, PASS
         LDN     RD
         XRI     2
-        LBNZ    DS4A
+        BNZ     DS4A
         LDN     RA
         ORI     80H
         STR     RA
@@ -1612,11 +1822,11 @@ DS4A:   INC     RA
         INC     RA
         INC     RA
         INC     RA
-        LBR     DS3
+        BR      DS3
 DS5:    LOAD    RD, PASS
         LDN     RD
         XRI     1
-        LBZ     DS9             ; pass 1: the first stays
+        BZ      DS9             ; pass 1: the first stays
         LDN     RA              ; pass 2: defined now; the same value?
         ORI     80H
         STR     RA
@@ -1629,12 +1839,12 @@ DS5:    LOAD    RD, PASS
         STR     R2
         LDA     RA
         XOR
-        LBNZ    DSM
+        BNZ     DSM
         LDN     RD
         STR     R2
         LDN     RA
         XOR
-        LBZ     DS9
+        BZ      DS9
 DSM:    LDI     'M'
         LBR     ERR
 DSP:    LDI     'P'
@@ -1658,7 +1868,7 @@ SYMFIND: LOAD   RD, HV + 1      ; slot = HV's low 10 bits; x 6
         PLO     RC
         GHI     RA
         SMBI    HIGH(NSLOT)
-        LBNF    SFX
+        BNF     SFX
         PHI     RA
         GLO     RC
         PLO     RA
@@ -1705,7 +1915,7 @@ SF1:    LDN     RA              ; empty?
         DEC     RA
         DEC     RA
         DEC     RA
-        LBZ     SFNO
+        BZ      SFNO
         LOAD    RD, HV + 3      ; the same CRC?
         LDN     RD
         ANI     3FH
@@ -1713,25 +1923,25 @@ SF1:    LDN     RA              ; empty?
         LDA     RA
         ANI     3FH
         XOR
-        LBNZ    SF2
+        BNZ     SF2
         DEC     RD
         LDN     RD
         STR     R2
         LDA     RA
         XOR
-        LBNZ    SF3
+        BNZ     SF3
         DEC     RD
         LDN     RD
         STR     R2
         LDA     RA
         XOR
-        LBNZ    SF4
+        BNZ     SF4
         DEC     RD
         LDN     RD
         STR     R2
         LDN     RA
         XOR
-        LBNZ    SF5
+        BNZ     SF5
         DEC     RA
         DEC     RA
         DEC     RA
@@ -1748,12 +1958,12 @@ SF2:    DEC     RA
         ADCI    0
         PHI     RA
         XRI     HIGH(SYMT + NSLOT * 6)
-        LBNZ    SF1
+        BNZ     SF1
         GLO     RA
         XRI     LOW(SYMT + NSLOT * 6)
-        LBNZ    SF1
+        BNZ     SF1
         LOAD    RA, SYMT
-        LBR     SF1
+        BR      SF1
 SFNO:   LDI     1
         SHR
         SEP     R5
@@ -1857,7 +2067,7 @@ HN9:    LOAD    RD, HV
         STR     R2
         GLO     R7
         OR
-        LBNZ    HN10
+        BNZ     HN10
         LOAD    RD, HV
         LDI     1
         STR     RD
@@ -1880,13 +2090,13 @@ GETWORD: LOAD   RD, NBUF
         PLO     RC
 GW1:    LDN     RF              ; (ISALNUM, here: it runs for every character)
         SMI     40H
-        LBNF    GW2
+        BNF     GW2
         SMI     3FH             ; @ .. ~
         LBNF    GW5
         LBR     GW9
 GW2:    LDN     RF
         SMI     '0'
-        LBNF    GW3
+        BNF     GW3
         SMI     10
         LBNF    GW5
 GW3:    LDN     RF
@@ -1894,7 +2104,7 @@ GW3:    LDN     RF
         LBZ     GW5
         LDN     RF
         SMI     '#'             ; # $ % &
-        LBNF    GW4
+        BNF     GW4
         SMI     4
         LBNF    GW5
 GW4:    LDN     RF
@@ -1905,7 +2115,7 @@ GW4:    LDN     RF
         LBZ     GW5
         LDN     RF
         XRI     '?'
-        LBNZ    GW9
+        BNZ     GW9
 GW5:    LDA     RF
         PLO     RE
         GLO     RC
@@ -1925,34 +2135,34 @@ GW9:    LDI     0
 ; ISALPH: D a name's first character (a18's: @ to ~, ! # $ % & . : ?) -> DF = 0; ISALNUM: or a digit
 ISALNUM: PLO    RE
         SMI     '0'
-        LBNF    IA0
+        BNF     IA0
         SMI     10
-        LBNF    ISY
+        BNF     ISY
 IA0:    GLO     RE
 ISALPH: PLO     RE
         SMI     40H
-        LBNF    IA2
+        BNF     IA2
         GLO     RE
         SMI     7FH
-        LBNF    ISY
-        LBR     ISN
+        BNF     ISY
+        BR      ISN
 IA2:    GLO     RE
         XRI     '!'
-        LBZ     ISY
+        BZ      ISY
         GLO     RE
         SMI     '#'             ; # $ % &
-        LBNF    IA3
+        BNF     IA3
         SMI     4
-        LBNF    ISY
+        BNF     ISY
 IA3:    GLO     RE
         XRI     '.'
-        LBZ     ISY
+        BZ      ISY
         GLO     RE
         XRI     ':'
-        LBZ     ISY
+        BZ      ISY
         GLO     RE
         XRI     '?'
-        LBZ     ISY
+        BZ      ISY
 ISN:    LDI     1
         SHR
         SEP     R5
@@ -1965,11 +2175,11 @@ UPKEY:  LOAD    RA, NBUF
         LDI     4
         PLO     RB
 UK1:    LDA     RA
-        LBZ     UK2
+        BZ      UK2
         SMI     'a'
-        LBNF    UK1A
+        BNF     UK1A
         SMI     26
-        LBDF    UK1A
+        BDF     UK1A
         DEC     RA
         LDA     RA
         SMI     20H
@@ -1980,9 +2190,9 @@ UK1A:   DEC     RA
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    UK1
+        BNZ     UK1
         LDN     RA              ; longer?
-        LBZ     UK3
+        BZ      UK3
         LDI     1
         SHR
         SEP     R5
@@ -1992,20 +2202,20 @@ UK2A:   LDI     0
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    UK2A
+        BNZ     UK2A
 UK3:    LDI     0
         SHR
         SEP     R5
 ; OPFIND: NBUF an opcode? -> RA its entry (DF = 0)
 OPFIND: SEP     R4
         DW      UPKEY
-        LBDF    OFNO
+        BDF     OFNO
         LOAD    RD, KEY
         LDN     RD
         SMI     'A'
-        LBNF    OFNO
+        BNF     OFNO
         SMI     26
-        LBDF    OFNO
+        BDF     OFNO
         LDN     RD
         SMI     'A'
         SHL
@@ -2020,30 +2230,30 @@ OPFIND: SEP     R4
         PLO     RA
         GHI     RC
         PHI     RA
-        LBZ     OFNO
+        BZ      OFNO
 OF2:    LDN     RA              ; still this letter?
         STR     R2
         LOAD    RD, KEY
         LDA     RD
         XOR
-        LBNZ    OFNO
+        BNZ     OFNO
         INC     RA              ; the second (the rest only if it is the same)
         LDN     RA
         DEC     RA
         STR     R2
         LDN     RD
         XOR
-        LBNZ    OF3
+        BNZ     OF3
         SEP     R4
         DW      KEYEQ
-        LBNF    OF9F
+        BNF     OF9F
 OF3:    GLO     RA
         ADI     6
         PLO     RA
         GHI     RA
         ADCI    0
         PHI     RA
-        LBR     OF2
+        BR      OF2
 OF9F:   SEP     R5
 OFNO:   LDI     1
         SHR
@@ -2059,7 +2269,7 @@ KE1:    LDA     RA
         LBNZ    KE8
         DEC     RB
         GLO     RB
-        LBNZ    KE1
+        BNZ     KE1
         DEC     RA
         DEC     RA
         DEC     RA
@@ -2072,7 +2282,7 @@ KE8:    GLO     RB              ; RA back by 5 - RB
 KE8A:   DEC     RA
         DEC     RB
         GLO     RB
-        LBNZ    KE8A
+        BNZ     KE8A
         LDI     1
         SHR
         SEP     R5
@@ -2087,7 +2297,7 @@ OW1:    LDN     RA
         LOAD    RD, KEY
         LDN     RD
         XOR
-        LBNZ    OW2
+        BNZ     OW2
         SEP     R4
         DW      KEYEQ
         LBNF    OF9F
@@ -2097,7 +2307,7 @@ OW2:    GLO     RA
         GHI     RA
         ADCI    0
         PHI     RA
-        LBR     OW1
+        BR      OW1
 OPWT:   DB      '$',0,0,0,40H,'$'
         DB      'AND',0,85H,O_AND
         DB      'EQ',0,0,83H,'='
@@ -2123,12 +2333,12 @@ SKIPLP: LOAD    RD, LP
         PLO     RF
 SK1:    LDN     RF
         XRI     ' '
-        LBZ     SK2
+        BZ      SK2
         LDN     RF
         XRI     09H
-        LBNZ    SK9
+        BNZ     SK9
 SK2:    INC     RF
-        LBR     SK1
+        BR      SK1
 SK9:    GLO     RF
         STR     RD
         DEC     RD
@@ -2144,7 +2354,7 @@ UNLEX:  LOAD    RD, TOLD
         SEP     R5
 LEX:    LOAD    RD, TOLD
         LDN     RD
-        LBZ     LX0
+        BZ      LX0
         LDI     0
         STR     RD
         SEP     R5
@@ -2160,7 +2370,7 @@ LX0:    SEP     R4
         LBNF    LXW
         LDN     RF
         SMI     '0'
-        LBNF    LX2
+        BNF     LX2
         SMI     10
         LBNF    LXN
 LX2:    LDA     RF              ; the others: one character (or two)
@@ -2169,7 +2379,7 @@ LX2:    LDA     RF              ; the others: one character (or two)
         DW      SAVLP
         GLO     RB
         XRI     ','
-        LBNZ    LX3
+        BNZ     LX3
         LDI     TSEP
         LBR     LXT
 LX3:    GLO     RB
@@ -2180,59 +2390,59 @@ LX3:    GLO     RB
         LBZ     LXS
         LOAD    RA, CHOPS       ; ( ) + - * /
 LX4:    LDA     RA
-        LBZ     LX5
+        BZ      LX5
         STR     R2
         GLO     RB
         XOR
-        LBZ     LX4A
+        BZ      LX4A
         INC     RA
-        LBR     LX4
+        BR      LX4
 LX4A:   LDN     RA
-        LBR     SETOP
+        BR      SETOP
 LX5:    GLO     RB              ; < = >
         XRI     '<'
-        LBNZ    LX6
+        BNZ     LX6
         LDN     RF
         XRI     '='
-        LBNZ    LX5A
+        BNZ     LX5A
         LDI     O_LE
-        LBR     LXREL2
+        BR      LXREL2
 LX5A:   LDN     RF
         XRI     '>'
-        LBNZ    LXREL
+        BNZ     LXREL
         LDI     O_NE
-        LBR     LXREL2
+        BR      LXREL2
 LX6:    GLO     RB
         XRI     '='
-        LBNZ    LX7
+        BNZ     LX7
         LDN     RF
         XRI     '<'
-        LBNZ    LX6A
+        BNZ     LX6A
         LDI     O_LE
-        LBR     LXREL2
+        BR      LXREL2
 LX6A:   LDN     RF
         XRI     '>'
-        LBNZ    LXREL
+        BNZ     LXREL
         LDI     O_GE
-        LBR     LXREL2
+        BR      LXREL2
 LX7:    GLO     RB
         XRI     '>'
-        LBNZ    LXBAD
+        BNZ     LXBAD
         LDN     RF
         XRI     '<'
-        LBNZ    LX7A
+        BNZ     LX7A
         LDI     O_NE
-        LBR     LXREL2
+        BR      LXREL2
 LX7A:   LDN     RF
         XRI     '='
-        LBNZ    LXREL
+        BNZ     LXREL
         LDI     O_GE
 LXREL2: PLO     RB              ; a two-character one
         INC     RF
         SEP     R4
         DW      SAVLP
 LXREL:  LDI     83H
-        LBR     SETOP
+        BR      SETOP
 LXBAD:  LDI     'E'             ; a character that means nothing here
         SEP     R4
         DW      XERR
@@ -2276,7 +2486,7 @@ LXW:    SEP     R4
         DW      SAVLP
         SEP     R4
         DW      OPWORD
-        LBDF    LXW2
+        BDF     LXW2
         INC     RA
         INC     RA
         INC     RA
@@ -2286,18 +2496,18 @@ LXW:    SEP     R4
         LDN     RA
         PLO     RB
         GLO     RC
-        LBR     SETOP
+        BR      SETOP
 LXW2:   LOAD    RD, NBUF        ; $ % @: a number
         LDN     RD
         XRI     '$'
-        LBNZ    LXW3
+        BNZ     LXW3
         LDI     16
-        LBR     LXW5
+        BR      LXW5
 LXW3:   LDN     RD
         XRI     '%'
-        LBNZ    LXW4
+        BNZ     LXW4
         LDI     2
-        LBR     LXW5
+        BR      LXW5
 LXW4:   LDN     RD
         XRI     '@'
         LBNZ    LXNM
@@ -2309,7 +2519,7 @@ LXW5:   PLO     RE
         PLO     RB
         LOAD    RA, NBUF + 1
         GLO     RE
-        LBR     MKNUM
+        BR      MKNUM
 LXNM:   LOAD    RD, NLEN        ; a name: its value
         LDN     RD
         PLO     RC
@@ -2317,14 +2527,14 @@ LXNM:   LOAD    RD, NLEN        ; a name: its value
         DW      HASHN
         SEP     R4
         DW      SYMFIND
-        LBDF    LXU
+        BDF     LXU
         LDN     RA              ; (pass 2: not defined yet - forward)
         ANI     80H
-        LBNZ    LXN1
+        BNZ     LXN1
         LOAD    RD, PASS
         LDN     RD
         XRI     2
-        LBNZ    LXN1
+        BNZ     LXN1
         LOAD    RD, FORWD
         LDI     1
         STR     RD
@@ -2338,11 +2548,11 @@ LXN1:   INC     RA
         INC     RD
         LDN     RA
         STR     RD
-        LBR     LXV
+        BR      LXV
 LXU:    LOAD    RD, PASS        ; not there: pass 2 'U'; pass 1 0 (a forward one)
         LDN     RD
         XRI     2
-        LBNZ    LXU1
+        BNZ     LXU1
         LDI     'U'
         SEP     R4
         DW      XERR
@@ -2381,29 +2591,29 @@ LXN:    SEP     R4
         LDN     RA
         ANI     0DFH
         XRI     'B'
-        LBNZ    LXN2
+        BNZ     LXN2
         LDI     2
-        LBR     LXN6
+        BR      LXN6
 LXN2:   LDN     RA
         ANI     0DFH
         XRI     'O'
-        LBZ     LXN3
+        BZ      LXN3
         LDN     RA
         ANI     0DFH
         XRI     'Q'
-        LBNZ    LXN4
+        BNZ     LXN4
 LXN3:   LDI     8
-        LBR     LXN6
+        BR      LXN6
 LXN4:   LDN     RA
         ANI     0DFH
         XRI     'H'
-        LBNZ    LXN5
+        BNZ     LXN5
         LDI     16
-        LBR     LXN6
+        BR      LXN6
 LXN5:   LDN     RA
         ANI     0DFH
         XRI     'D'
-        LBZ     LXN5A
+        BZ      LXN5A
         INC     RB              ; (no letter: all of it)
 LXN5A:  LDI     10
 LXN6:   DEC     RB
@@ -2425,7 +2635,7 @@ MN1:    GLO     RB
         SMI     '0'
         LBNF    MNBAD
         SMI     10
-        LBNF    MN2
+        BNF     MN2
         GLO     RE
         ANI     0DFH
         SMI     'A'
@@ -2441,10 +2651,10 @@ MN2:    ADI     10
         STR     R2
         GLO     RE
         SM
-        LBDF    MNBAD
+        BDF     MNBAD
         LDN     RD              ; R8 x base (shifts; 10: x 8 + x 2) + the digit
         XRI     10
-        LBNZ    MN3
+        BNZ     MN3
         GLO     R8              ; x 2 -> R7
         SHL
         PLO     R8
@@ -2475,7 +2685,7 @@ MN2:    ADI     10
         GHI     R8
         ADC
         PHI     R8
-        LBR     MN4
+        BR      MN4
 MN3:    LDN     RD              ; 2, 8, 16: one shift each time it halves
         SHR
 MN3A:   PLO     R9
@@ -2487,7 +2697,7 @@ MN3A:   PLO     R9
         PHI     R8
         GLO     R9
         SHR
-        LBNZ    MN3A
+        BNZ     MN3A
 MN4:    GLO     RE
         STR     R2
         GLO     R8
@@ -2513,28 +2723,28 @@ LXS:    LOAD    RD, SBUF
         LDI     0
         PLO     RC
 LS1:    LDN     RF
-        LBZ     LSOPEN
+        BZ      LSOPEN
         GLO     RB
         STR     R2
         LDN     RF
         XOR
-        LBZ     LS8
+        BZ      LS8
         LDA     RF
         XRI     5CH
-        LBZ     LSESC
+        BZ      LSESC
         XRI     5CH
 LS2:    STR     RD
         INC     RD
         INC     RC
         GLO     RC
         XRI     0FFH
-        LBNZ    LS1
+        BNZ     LS1
 LSOPEN: LDI     0               ; no closing quote (the 0 first: XERR uses RD)
         STR     RD
         LDI     22H
         SEP     R4
         DW      XERR
-        LBR     LS9A
+        BR      LS9A
 LS8:    INC     RF
 LS9:    LDI     0               ; (a 0 after it: INCL's name)
         STR     RD
@@ -2549,13 +2759,13 @@ LS9A:   SEP     R4
         INC     RD
         STR     RD
         GLO     RC
-        LBZ     LS9B
+        BZ      LS9B
         LOAD    RA, SBUF
         LDA     RA
         STR     RD
         GLO     RC
         XRI     1
-        LBZ     LS9B
+        BZ      LS9B
         LDN     RD
         DEC     RD
         STR     RD
@@ -2568,20 +2778,20 @@ LS9B:   LOAD    RD, TTYPE
         SEP     R5
 LSESC:  LDA     RF              ; \x (R9.0)
         PLO     R9
-        LBNZ    LSE1
+        BNZ     LSE1
         DEC     RF
-        LBR     LSOPEN
+        BR      LSOPEN
 LSE1:   LOAD    RA, ESCT
 LE1:    LDA     RA
-        LBZ     LE2
+        BZ      LE2
         STR     R2
         GLO     R9
         XOR
-        LBZ     LE1A
+        BZ      LE1A
         INC     RA
-        LBR     LE1
+        BR      LE1
 LE1A:   LDN     RA
-        LBR     LS2
+        BR      LS2
 LE2:    GLO     R9              ; three octal digits?
         SMI     '0'
         LBNF    LE4
@@ -2619,11 +2829,11 @@ LE2:    GLO     R9              ; three octal digits?
 LE4:    GLO     R9              ; x and two hex digits?
         ANI     0DFH
         XRI     'X'
-        LBNZ    LE9
+        BNZ     LE9
         LDN     RF
         SEP     R4
         DW      HEXD
-        LBDF    LE9
+        BDF     LE9
         SHL
         SHL
         SHL
@@ -2634,7 +2844,7 @@ LE4:    GLO     R9              ; x and two hex digits?
         DEC     RF
         SEP     R4
         DW      HEXD
-        LBDF    LE9
+        BDF     LE9
         STR     R2
         GHI     R9
         OR
@@ -2654,15 +2864,15 @@ ESCT:   DB      22H,22H,27H,27H,5CH,5CH,'a',07H,'b',08H,'f',0CH,'n',0AH,'r',0DH,
 ; HEXD: D a hex digit -> its value, DF = 0 (M(R2) used)
 HEXD:   PLO     RE
         SMI     '0'
-        LBNF    HDN
+        BNF     HDN
         SMI     10
-        LBNF    HD1
+        BNF     HD1
         GLO     RE
         ANI     0DFH
         SMI     'A'
-        LBNF    HDN
+        BNF     HDN
         SMI     6
-        LBDF    HDN
+        BDF     HDN
         ADI     16
         LSKP
 HD1:    ADI     10
@@ -2684,7 +2894,7 @@ EXPR:   LOAD    RD, XBAD
         DW      EVAL
         LOAD    RD, XBAD
         LDN     RD
-        LBZ     EXR9
+        BZ      EXR9
         LOAD    RD, RV
         LDI     0
         STR     RD
@@ -2704,7 +2914,7 @@ XERR:   PLO     RE
 ERR:    PLO     RE
         LOAD    RD, ERRC
         LDN     RD
-        LBNZ    ER9
+        BNZ     ER9
         GLO     RE
         STR     RD
 ER9:    SEP     R5
@@ -2723,7 +2933,7 @@ EVAL:   PLO     RE
         STR     RD
         PLO     RA
         SMI     120
-        LBNF    EV0
+        BNF     EV0
         LDI     'Z'             ; too deep
         SEP     R4
         DW      XERR
@@ -2743,9 +2953,9 @@ EV1:    SEP     R4
         LDN     RD
         LBZ     EVE
         XRI     TSEP
-        LBZ     EVS
+        BZ      EVS
         XRI     03H             ; (TSEP ^ TOPR)
-        LBZ     EVO
+        BZ      EVO
         LOAD    RD, TV          ; a value or a string: u
 EV2:    SEP     R4
         DW      GETFR
@@ -2756,23 +2966,23 @@ EV2:    SEP     R4
         INC     RA
         LDN     RD
         STR     RA
-        LBR     EVV
+        BR      EVV
 EVS:    SEP     R4              ; , : (only the top one keeps it)
         DW      GETFR
         LDN     RA
         XRI     PSTART
-        LBZ     EVE
+        BZ      EVE
         SEP     R4
         DW      UNLEX
 EVE:    LDI     'E'
         SEP     R4
         DW      XERR
         LOAD    RD, TV
-        LBR     EVR
+        BR      EVR
 EVO:    LOAD    RD, TATTR       ; an operator first: unary only
         LDN     RD
         ANI     40H
-        LBNZ    EVO1
+        BNZ     EVO1
         LDI     'E'
         SEP     R4
         DW      XERR
@@ -2784,15 +2994,15 @@ EVO1:   SEP     R4
         LDN     RD
         STR     RA
         XRI     '$'
-        LBNZ    EVO2
+        BNZ     EVO2
         LOAD    RD, PC          ; $: here
-        LBR     EV2
+        BR      EV2
 EVO2:   LDN     RD
         XRI     '+'
-        LBZ     EVO3
+        BZ      EVO3
         LDN     RD
         XRI     '-'
-        LBZ     EVO3
+        BZ      EVO3
         LOAD    RD, TATTR
         LDN     RD
         ANI     0FH
@@ -2812,35 +3022,35 @@ EVO3:   LDI     0
         PLO     R8
         GLO     RB
         XRI     '-'
-        LBNZ    EVO4
+        BNZ     EVO4
         GLO     R8
         SDI     0
         PLO     R8
         GHI     R8
         SDBI    0
         PHI     R8
-        LBR     EVO9
+        BR      EVO9
 EVO4:   GLO     RB
         XRI     O_NOT
-        LBNZ    EVO5
+        BNZ     EVO5
         GLO     R8
         XRI     0FFH
         PLO     R8
         GHI     R8
         XRI     0FFH
         PHI     R8
-        LBR     EVO9
+        BR      EVO9
 EVO5:   GLO     RB
         XRI     O_HIGH
-        LBNZ    EVO6
+        BNZ     EVO6
         GHI     R8
         PLO     R8
         LDI     0
         PHI     R8
-        LBR     EVO9
+        BR      EVO9
 EVO6:   GLO     RB
         XRI     O_LOW
-        LBNZ    EVO9
+        BNZ     EVO9
         LDI     0
         PHI     R8
 EVO9:   GHI     R8              ; u
@@ -2853,27 +3063,27 @@ EVV:    SEP     R4
         DW      LEX
         LOAD    RD, TTYPE
         LDN     RD
-        LBZ     EVV9
+        BZ      EVV9
         XRI     TSEP
-        LBZ     EVVS
+        BZ      EVVS
         XRI     03H
         LBZ     EVVO
         LDI     'E'             ; a value after a value
         SEP     R4
         DW      XERR
-        LBR     EVV
+        BR      EVV
 EVVS:   SEP     R4
         DW      GETFR
         LDN     RA
         XRI     PSTART
-        LBZ     EVV9
+        BZ      EVV9
         SEP     R4
         DW      UNLEX
 EVV9:   SEP     R4
         DW      GETFR
         LDN     RA
         XRI     PLPREN
-        LBNZ    EVV9A
+        BNZ     EVV9A
         LDI     '('
         SEP     R4
         DW      XERR
@@ -2899,7 +3109,7 @@ EVZ:    LOAD    RD, ESP
 EVVO:   LOAD    RD, TATTR       ; binary?
         LDN     RD
         ANI     80H
-        LBNZ    EVVO1
+        BNZ     EVVO1
         LDI     'E'
         SEP     R4
         DW      XERR
@@ -2913,7 +3123,7 @@ EVVO1:  LDN     RD              ; its precedence >= pre: not this one's
         STR     R2
         GLO     RB
         SM
-        LBNF    EVVO2
+        BNF     EVVO2
         SEP     R4
         DW      UNLEX
         LBR     EVV9A
@@ -2922,7 +3132,7 @@ EVVO2:  INC     RA              ; the operator
         LDN     RD
         STR     RA
         XRI     ')'
-        LBZ     EVV3
+        BZ      EVV3
         GLO     RB              ; v = the rest, as far as it binds tighter
         SEP     R4
         DW      EVAL
@@ -2946,10 +3156,10 @@ EVV4:   LDA     RA
         STR     R2
         GLO     RB
         XOR
-        LBZ     EVV5
+        BZ      EVV5
         INC     RA
         INC     RA
-        LBR     EVV4
+        BR      EVV4
 EVV5:   LOAD    RD, JMPV + 1
         LDA     RA
         STR     RD
@@ -3068,7 +3278,7 @@ BM1:    GLO     R8              ; R8 x 2
         GHI     R7
         SHLC
         PHI     R7
-        LBNF    BM2
+        BNF     BM2
         GLO     R9
         STR     R2
         GLO     R8
@@ -3082,22 +3292,22 @@ BM1:    GLO     R8              ; R8 x 2
 BM2:    DEC     RC
         GLO     RC
         LBNZ    BM1
-        LBR     BSET
+        BR      BSET
 B_DIV:  SEP     R4
         DW      DIV16
-        LBR     BSET
+        BR      BSET
 B_MOD:  SEP     R4
         DW      DIV16
         GHI     R9
         PHI     R8
         GLO     R9
         PLO     R8
-        LBR     BSET
+        BR      BSET
 ; DIV16: R8 / R7 -> R8, the rest R9 (by 0: 'E', 0)
 DIV16:  GHI     R7
-        LBNZ    DV1
+        BNZ     DV1
         GLO     R7
-        LBNZ    DV1
+        BNZ     DV1
         LDI     'E'
         SEP     R4
         DW      XERR
@@ -3133,48 +3343,48 @@ DV2:    GLO     R8              ; R9:R8 x 2
         STR     R2
         GHI     R9
         SMB
-        LBNF    DV3
+        BNF     DV3
         PHI     R9
         GLO     RE
         PLO     R9
         INC     R8
 DV3:    DEC     RC
         GLO     RC
-        LBNZ    DV2
+        BNZ     DV2
         SEP     R5
 ; the comparisons: R8 - R7 (DF = 1: u >= v), the same?
 B_LT:   SEP     R4
         DW      BCMP
-        LBNF    BTRUE
-        LBR     BFALSE
+        BNF     BTRUE
+        BR      BFALSE
 B_GE:   SEP     R4
         DW      BCMP
-        LBDF    BTRUE
-        LBR     BFALSE
+        BDF     BTRUE
+        BR      BFALSE
 B_LE:   SEP     R4
         DW      BCMP
-        LBNF    BTRUE
-        LBZ     BTRUE
-        LBR     BFALSE
+        BNF     BTRUE
+        BZ      BTRUE
+        BR      BFALSE
 B_GT:   SEP     R4
         DW      BCMP
-        LBNF    BFALSE
-        LBZ     BFALSE
-        LBR     BTRUE
+        BNF     BFALSE
+        BZ      BFALSE
+        BR      BTRUE
 B_EQ:   SEP     R4
         DW      BCMP
-        LBZ     BTRUE
-        LBR     BFALSE
+        BZ      BTRUE
+        BR      BFALSE
 B_NE:   SEP     R4
         DW      BCMP
-        LBNZ    BTRUE
+        BNZ     BTRUE
 BFALSE: LDI     0
         LSKP
 BTRUE:  LDI     1
         PLO     R8
         LDI     0
         PHI     R8
-        LBR     BSET
+        BR      BSET
 ; BCMP: DF = 1 if R8 >= R7; D = 0 if they are the same
 BCMP:   GLO     R7
         STR     R2
@@ -3191,9 +3401,9 @@ BCMP:   GLO     R7
         SEP     R5
 B_SHL:  SEP     R4
         DW      BSHN
-        LBDF    BSET
+        BDF     BSET
 BSL1:   GLO     R7
-        LBZ     BSET
+        BZ      BSET
         GLO     R8
         SHL
         PLO     R8
@@ -3201,12 +3411,12 @@ BSL1:   GLO     R7
         SHLC
         PHI     R8
         DEC     R7
-        LBR     BSL1
+        BR      BSL1
 B_SHR:  SEP     R4
         DW      BSHN
-        LBDF    BSET
+        BDF     BSET
 BSR1:   GLO     R7
-        LBZ     BSET
+        BZ      BSET
         GHI     R8
         SHR
         PHI     R8
@@ -3214,13 +3424,13 @@ BSR1:   GLO     R7
         SHRC
         PLO     R8
         DEC     R7
-        LBR     BSR1
+        BR      BSR1
 ; BSHN: v over 15: 'E' (DF = 1, u as it was)
 BSHN:   GHI     R7
-        LBNZ    BSH1
+        BNZ     BSH1
         GLO     R7
         SMI     16
-        LBDF    BSH1
+        BDF     BSH1
         SHR                     ; (DF stays 0: D - 16 borrowed)
         LDI     0
         SHR
@@ -3256,13 +3466,13 @@ PUTOBJ: PLO     RE
         LOAD    RD, PASS
         LDN     RD
         XRI     1
-        LBZ     PB8
+        BZ      PB8
         GLO     RE              ; the listing's first 4
         STR     R2
         LOAD    RD, NBYTES
         LDN     RD
         SMI     4
-        LBDF    PB1
+        BDF     PB1
         LDN     RD
         ADI     LOW(LBYT)
         PLO     RD
@@ -3272,6 +3482,12 @@ PUTOBJ: PLO     RE
         STR     RD
 PB1:    LDN     R2              ; its address: PC + NBYTES
         PHI     R9
+        LOAD    RD, CURP        ; (only the part this pass writes: OUTP, after CURP)
+        LDA     RD
+        STR     R2
+        LDN     RD
+        XOR
+        BNZ     PB8
         LOAD    RD, NBYTES
         LDN     RD
         STR     R2
@@ -3288,32 +3504,32 @@ PB1:    LDN     R2              ; its address: PC + NBYTES
         STR     R2
         GHI     RC
         SM
-        LBNF    PBGO
-        LBNZ    PB3
+        BNF     PBGO
+        BNZ     PB3
         LDN     RD
         STR     R2
         GLO     RC
         SM
-        LBNF    PBGO
+        BNF     PBGO
 PB3:    LOAD    RD, OUTPC       ; a gap: 0s
         LDA     RD
         STR     R2
         GHI     RC
         XOR
-        LBNZ    PB4
+        BNZ     PB4
         LDN     RD
         STR     R2
         GLO     RC
         XOR
-        LBZ     PB5
+        BZ      PB5
 PB4:    LDI     0
         SEP     R4
         DW      PUTB
-        LBR     PB3
+        BR      PB3
 PB5:    GHI     R9
         SEP     R4
         DW      PUTB
-        LBR     PB8
+        BR      PB8
 PBGO:   LDI     'G'
         SEP     R4
         DW      ERR
@@ -3335,9 +3551,9 @@ PUTB:   PLO     RE
         STR     RD
         LOAD    RD, ERRS
         LDA     RD
-        LBNZ    PU9
+        BNZ     PU9
         LDN     RD
-        LBNZ    PU9
+        BNZ     PU9
         LOAD    RD, OUTN
         LDA     RD
         PHI     RF
@@ -3352,7 +3568,7 @@ PUTB:   PLO     RE
         GHI     RF
         STR     RD
         XRI     HIGH(OUTB + 512)
-        LBNZ    PU9
+        BNZ     PU9
         LDI     HIGH(OUTB)
         STR     RD
         GLO     RA              ; (WRBLK uses them)
@@ -3398,6 +3614,9 @@ LINEEND: LOAD   RD, PASS
         LDN     RD
         XRI     1
         LBNZ    LE20
+        LOAD    RD, CURP        ; (a part's: PPC has its end)
+        LDN     RD
+        LBNZ    LEPC
         LOAD    RD, NBYTES      ; pass 1: LO / HI
         LDN     RD
         LBZ     LEPC
@@ -3412,13 +3631,13 @@ LINEEND: LOAD   RD, PASS
         STR     R2
         GHI     RC
         SM
-        LBNF    LE11
-        LBNZ    LE12
+        BNF     LE11
+        BNZ     LE12
         LDN     RD
         STR     R2
         GLO     RC
         SM
-        LBDF    LE12
+        BDF     LE12
 LE11:   LOAD    RD, LO
         GHI     RC
         STR     RD
@@ -3438,24 +3657,27 @@ LE12:   GLO     RB              ; PC + n > HI: HI = it
         STR     R2
         GHI     RC
         SM
-        LBNF    LEPC
-        LBNZ    LE13
+        BNF     LEPC
+        BNZ     LE13
         LDN     RD
         STR     R2
         GLO     RC
         SM
-        LBNF    LEPC
-        LBZ     LEPC
+        BNF     LEPC
+        BZ      LEPC
 LE13:   LOAD    RD, HI
         GHI     RC
         STR     RD
         INC     RD
         GLO     RC
         STR     RD
-        LBR     LEPC
-LE20:   LOAD    RD, LFLAG       ; pass 2: the listing, the mistake
+        BR      LEPC
+LE20:   LOAD    RD, OUTP        ; pass 2: the listing (all of it there: not again for a part), the mistake
         LDN     RD
-        LBZ     LE21
+        BNZ     LEPC
+        LOAD    RD, LFLAG
+        LDN     RD
+        BZ      LE21
         SEP     R4
         DW      LISTL
 LE21:   SEP     R4
@@ -3478,18 +3700,13 @@ LEPC:   LOAD    RD, NBYTES      ; PC + the bytes
 ; LISTL: "AAAA BBBBBBBB  the line" (a line that IF skips: no address)
 LISTL:  LOAD    RD, SKIPL
         LDN     RD
-        LBZ     LI1
+        BZ      LI1
         SEP     R4
         DW      K_PIN
         DB      '               ',0
-        LBR     LI8
-LI1:    LOAD    RD, LSHOW
-        LDA     RD
-        PHI     RF
-        LDN     RD
-        PLO     RD
-        GHI     RF
-        PHI     RD
+        BR      LI8
+LI1:    SEP     R4
+        DW      LDRD, LSHOW
         SEP     R4
         DW      K_PHEX4
         LDI     ' '
@@ -3505,10 +3722,10 @@ LI2:    LOAD    RD, LCNT        ; (kept: the kernel's output keeps only RD, RF)
         STR     R2
         GLO     RB
         SM
-        LBDF    LI3
+        BDF     LI3
         GLO     RB
         SMI     4
-        LBDF    LI3
+        BDF     LI3
         GLO     RB
         ADI     LOW(LBYT)
         PLO     RD
@@ -3517,7 +3734,7 @@ LI2:    LOAD    RD, LCNT        ; (kept: the kernel's output keeps only RD, RF)
         LDN     RD
         SEP     R4
         DW      K_PHEX2
-        LBR     LI4
+        BR      LI4
 LI3:    SEP     R4
         DW      K_PIN
         DB      '  ',0
@@ -3526,7 +3743,7 @@ LI4:    LOAD    RD, LCNT
         ADI     1
         PLO     RB
         XRI     4
-        LBNZ    LI2
+        BNZ     LI2
         SEP     R4
         DW      K_PIN
         DB      '  ',0
@@ -3537,11 +3754,11 @@ LI8:    LOAD    RF, LBUF
 ; LINEERR: the line's mistake, if any: counted; the first 20 shown ("NAME line: what", then the line)
 LINEERR: LOAD   RD, ERRC
         LDN     RD
-        LBZ     LR9
+        BZ      LR9
         LOAD    RD, PASS
         LDN     RD
         XRI     2
-        LBNZ    LR9
+        BNZ     LR9
         LOAD    RD, ERRS + 1
         LDN     RD
         ADI     1
@@ -3550,24 +3767,19 @@ LINEERR: LOAD   RD, ERRC
         LDN     RD
         ADCI    0
         STR     RD
-        LBNZ    LR9
+        BNZ     LR9
         INC     RD
         LDN     RD
         SMI     21
-        LBDF    LR9
+        BDF     LR9
         LOAD    RF, CUR + C_NAME
         SEP     R4
         DW      PSTR
         LDI     ' '
         SEP     R4
         DW      K_OUT
-        LOAD    RD, CUR + C_LINE
-        LDA     RD
-        PHI     RF
-        LDN     RD
-        PLO     RD
-        GHI     RF
-        PHI     RD
+        SEP     R4
+        DW      LDRD, CUR + C_LINE
         SEP     R4
         DW      K_PDEC
         SEP     R4
@@ -3575,15 +3787,15 @@ LINEERR: LOAD   RD, ERRC
         DB      ': ',0
         LOAD    RA, MSGS        ; its words
 LR1:    LDA     RA
-        LBZ     LR3
+        BZ      LR3
         STR     R2
         LOAD    RD, ERRC
         LDN     RD
         XOR
-        LBZ     LR3
+        BZ      LR3
 LR2:    LDA     RA
-        LBNZ    LR2
-        LBR     LR1
+        BNZ     LR2
+        BR      LR1
 LR3:    GHI     RA
         PHI     RF
         GLO     RA
@@ -3594,10 +3806,10 @@ LR3:    GHI     RA
         DW      K_PCRLF
         LOAD    RD, LFLAG       ; the line (the listing shows it)
         LDN     RD
-        LBNZ    LR9
+        BNZ     LR9
         LOAD    RD, LBUF
         LDN     RD
-        LBZ     LR9
+        BZ      LR9
         SEP     R4
         DW      K_PIN
         DB      '    ',0
@@ -3628,14 +3840,15 @@ MSGS:   DB      'E','not a good expression',0
         DB      'Z','too deep (INCL 3, IF 15, ( 29)',0
         DB      'G','code at an address already made (an ORG back)',0
         DB      'N','no END at the end',0
+        DB      'Q','PART / ENDP out of order, or ORG in a PART',0
         DB      'X','the line is too long (255)',0
         DB      0,'?',0
 ; PSTR: RF -> 0-ended text, out
 PSTR:   LDA     RF
-        LBZ     PST9
+        BZ      PST9
         SEP     R4
         DW      K_OUT
-        LBR     PSTR
+        BR      PSTR
 PST9:   SEP     R5
 
 ; ==== the .PRG, a sector at a time (XFER's writer)
@@ -3648,7 +3861,7 @@ WSETUP: LOAD    RF, OUTT
         LOAD    RD, ON11
         SEP     R4
         DW      KS_FINDN
-        LBDF    WS2
+        BDF     WS2
         LOAD    RD, KS_DATTR
         LDN     RD
         ANI     11H             ; a folder, or read-only (PROTECT): not written
@@ -3676,10 +3889,10 @@ WSETUP: LOAD    RF, OUTT
         LOAD    RD, REPL
         LDI     1
         STR     RD
-        LBR     WS3
+        BR      WS3
 WS2:    SEP     R4              ; a new file: a free entry (a folder may grow by a cluster for it)
         DW      KS_DSLOT
-        LBNF    WS2A
+        BNF     WS2A
         SEP     R4
         DW      K_PIN
         DB      'ASM: the directory is full.',0DH,0AH,0
@@ -3693,7 +3906,7 @@ WS2B:   LDA     RC
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    WS2B
+        BNZ     WS2B
 WS3:    LOAD    RD, OUTN        ; the sector empty
         LDI     HIGH(OUTB)
         STR     RD
@@ -3718,11 +3931,8 @@ WRBLK:  LOAD    RD, WSLEFT
         SEP     R4
         DW      KS_FATPUT
         LBDF    WBERR
-        LOAD    RD, WPREV       ; ... and the last one points at it (or it is the first)
-        LDA     RD
-        PHI     RC
-        LDN     RD
-        PLO     RC
+        SEP     R4              ; ... and the last one points at it (or it is the first)
+        DW      LDRC, WPREV
         LOAD    RD, NEWC
         LDA     RD
         PHI     R9
@@ -3738,15 +3948,12 @@ WRBLK:  LOAD    RD, WSLEFT
         INC     RD
         GLO     R9
         STR     RD
-        LBR     WB3
+        BR      WB3
 WB2:    SEP     R4
         DW      KS_FATPUT
-        LBDF    WBERR
-WB3:    LOAD    RD, NEWC        ; WPREV = it; WLBA = its first sector, WSLEFT = its sectors
-        LDA     RD
-        PHI     RC
-        LDN     RD
-        PLO     RC
+        BDF     WBERR
+WB3:    SEP     R4              ; WPREV = it; WLBA = its first sector, WSLEFT = its sectors
+        DW      LDRC, NEWC
         LOAD    RD, WPREV
         GHI     RC
         STR     RD
@@ -3770,7 +3977,7 @@ WB4:    LOAD    RD, WLBA        ; the sector
         LOAD    RF, OUTB
         SEP     R4
         DW      KS_IDEWR
-        LBDF    WBERR
+        BDF     WBERR
         LOAD    RD, WLBA
         SEP     R4
         DW      KS_LD32
@@ -3795,29 +4002,23 @@ WFULL:  SEP     R4
         DW      WFREE
         SEP     R4
         DW      K_PIN
-        DB      0DH,0AH,'ASM: the card is full (or did not answer) - nothing saved.',0DH,0AH,0
-        LBR     FAILST
+        DB      0DH,0AH,'ASM: the card is full (or did not answer) - not saved: ',0
+        LBR     PNAME
 ; WFREE: the clusters taken given back
-WFREE:  LOAD    RD, WFIRST
-        LDA     RD
-        PHI     RC
-        LDN     RD
-        PLO     RC
+WFREE:  SEP     R4
+        DW      LDRC, WFIRST
         GHI     RC
-        LBNZ    WF1
+        BNZ     WF1
         GLO     RC
-        LBZ     WF9
+        BZ      WF9
 WF1:    SEP     R4
         DW      KS_FREECH
         SEP     R4
         DW      KS_FATFLUSH
 WF9:    SEP     R5
 ; WFIN: the last sector, the FAT, the entry (the switch), the old file's clusters; "Saved ..."
-WFIN:   LOAD    RD, LO          ; the size: HI - LO (nothing: said)
-        LDA     RD
-        PHI     RC
-        LDN     RD
-        PLO     RC
+WFIN:   SEP     R4              ; the size: HI - LO (nothing: said)
+        DW      LDRC, LO
         LOAD    RD, HI + 1
         GLO     RC
         STR     R2
@@ -3838,7 +4039,7 @@ WFIN:   LOAD    RD, LO          ; the size: HI - LO (nothing: said)
         GLO     RC
         STR     RD
         GHI     RC
-        LBNZ    WFI1
+        BNZ     WFI1
         GLO     RC
         LBZ     WFNONE
 WFI1:   LOAD    RD, OUTN        ; the last part of a sector: 0s after it, out
@@ -3847,16 +4048,16 @@ WFI1:   LOAD    RD, OUTN        ; the last part of a sector: 0s after it, out
         LDN     RD
         PLO     RF
         GLO     RF
-        LBNZ    WFI2
+        BNZ     WFI2
         GHI     RF
         XRI     HIGH(OUTB)
-        LBZ     WFI3
+        BZ      WFI3
 WFI2:   LDI     0
         STR     RF
         INC     RF
         GHI     RF
         XRI     HIGH(OUTB + 512)
-        LBNZ    WFI2
+        BNZ     WFI2
         SEP     R4
         DW      WRBLK
         LBDF    WFULL
@@ -3867,11 +4068,8 @@ WFI3:   SEP     R4
         LOAD    RD, ON11
         SEP     R4
         DW      K_PARSE
-        LOAD    RD, ESEC
-        LDA     RD
-        PHI     RC
-        LDN     RD
-        PLO     RC
+        SEP     R4
+        DW      LDRC, ESEC
         SEP     R4
         DW      KS_DIRRD
         LBDF    WFULL
@@ -3890,7 +4088,7 @@ WF3:    LDA     RD
         INC     RF
         DEC     RB
         GLO     RB
-        LBNZ    WF3
+        BNZ     WF3
         LDI     20H             ; 11 archive; 12, 13
         STR     RF
         INC     RF
@@ -3936,22 +4134,16 @@ WF3:    LDA     RD
         STR     RF
         INC     RF
         STR     RF
-        LOAD    RD, ESEC
-        LDA     RD
-        PHI     RC
-        LDN     RD
-        PLO     RC
+        SEP     R4
+        DW      LDRC, ESEC
         SEP     R4
         DW      KS_DIRWR
         LBDF    WFULL
         LOAD    RD, REPL        ; the old file's clusters
         LDN     RD
-        LBZ     WF4
-        LOAD    RD, OLDCL
-        LDA     RD
-        PHI     RC
-        LDN     RD
-        PLO     RC
+        BZ      WF4
+        SEP     R4
+        DW      LDRC, OLDCL
         SEP     R4
         DW      KS_FREECH
         SEP     R4
@@ -3965,37 +4157,28 @@ WF4:    SEP     R4
         SEP     R4
         DW      K_PIN
         DB      ': ',0
-        LOAD    RD, SIZE
-        LDA     RD
-        PHI     RF
-        LDN     RD
-        PLO     RD
-        GHI     RF
-        PHI     RD
+        SEP     R4
+        DW      LDRD, SIZE
         SEP     R4
         DW      K_PDEC
+        LOAD    RD, OUTP
+        LDN     RD
+        BZ      WF5
         SEP     R4
         DW      K_PIN
+        DB      ' of 4096',0
+WF5:    SEP     R4
+        DW      K_PIN
         DB      ' bytes, $',0
-        LOAD    RD, LO
-        LDA     RD
-        PHI     RF
-        LDN     RD
-        PLO     RD
-        GHI     RF
-        PHI     RD
+        SEP     R4
+        DW      LDRD, LO
         SEP     R4
         DW      K_PHEX4
         SEP     R4
         DW      K_PIN
         DB      '-$',0
-        LOAD    RD, HI
-        LDA     RD
-        PHI     RF
-        LDN     RD
-        PLO     RD
-        GHI     RF
-        PHI     RD
+        SEP     R4
+        DW      LDRD, HI
         DEC     RD
         SEP     R4
         DW      K_PHEX4
@@ -4008,19 +4191,21 @@ WFNONE: SEP     R4
         DB      'ASM: no code - nothing saved.',0DH,0AH,0
         SEP     R5
 
-SASM:   DB      '.ASM',0
-SPRG:   DB      '.PRG',0
+SOVL:   DB      '.OVL',0
         INCL    "asmops.inc"
-PEND:
 VARS:
 JMPV:   DS      3
 LFLAG:  DS      1
 SRCT:   DS      64
-OUTT:   DS      64
-ON11:   DS      11
-FN11:   DS      11
+OUTT:   DS      66              ; (a part's digit, one more)
 PASS:   DS      1
-PC:     DS      2
+PC:     DS      2               ; (PC to CURP in a row: RUNPASS)
+IFSP:   DS      1
+OFF:    DS      1
+DONE:   DS      1
+LEVEL:  DS      1
+CURP:   DS      1               ; the part this line is in (0: the main part)
+OUTP:   DS      1               ; (after CURP) the part being written
 LO:     DS      2
 HI:     DS      2
 OUTPC:  DS      2
@@ -4028,20 +4213,18 @@ OUTN:   DS      2
 SIZE:   DS      2
 ERRS:   DS      2
 NSYM:   DS      2
-ERRC:   DS      1
+ERRC:   DS      1               ; (ERRC to FORWD in a row: ASMLINE)
 NBYTES: DS      1
 HASLBL: DS      1
 SKIPL:  DS      1
+TOLD:   DS      1
+FORWD:  DS      1
 LONGF:  DS      1
 GOTC:   DS      1
 RLKEEP: DS      2
 LSHOW:  DS      2
 LCNT:   DS      1
 INCLN:  DS      1
-DONE:   DS      1
-OFF:    DS      1
-IFSP:   DS      1
-LEVEL:  DS      1
 LP:     DS      2
 OPK:    DS      1
 OPC:    DS      1
@@ -4051,7 +4234,6 @@ SETF:   DS      1
 LBLH:   DS      4
 HV:     DS      4
 KEY:    DS      4
-TOLD:   DS      1
 TTYPE:  DS      1
 TV:     DS      2
 TATTR:  DS      1
@@ -4059,9 +4241,13 @@ SLEN:   DS      1
 NBASE:  DS      1
 NLEN:   DS      1
 XBAD:   DS      1
-FORWD:  DS      1
 RV:     DS      2
 ESP:    DS      1
+PARTF:  DS      1               ; 1: the source has parts
+OVP:    DS      2               ; the digit's place in OUTT
+MAINE:  DS      2               ; the main part's end
+PCNT:   DS      3
+FARF:   DS      1               ; 1: after an ORG past the window (PTOP up)
 CUR:    DS      FRSZ
 INCS:   DS      FRSZ * 3
 ESEC:   DS      2
@@ -4074,4 +4260,141 @@ NEWC:   DS      2
 WLBA:   DS      4
 WSLEFT: DS      1
 VEND:
+; ==== the start-up part: run once, then the names go over it (MAIN2)
+        ORG     SYMT
+START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+        LDA     RD
+        XRI     HIGH(KS_STAMPV)
+        LBNZ    OLD
+        LDN     RD
+        XRI     LOW(KS_STAMPV)
+        LBNZ    OLD
+        SEP     R4
+        DW      KS_MNTCHK
+        LOAD    RD, VARS        ; the variables: 0
+        LOAD    RC, VEND - VARS
+ST0:    LDI     0
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        BNZ     ST0
+        GHI     RC
+        BNZ     ST0
+        LOAD    RD, JMPV
+        LDI     0C0H            ; (LBR)
+        STR     RD
+; ---- the words typed
+AR1:    SEP     R4
+        DW      K_SKIPSP
+        LDN     RF
+        LBZ     AR9
+        XRI     '-'
+        BNZ     AR4
+        INC     RF
+        LDA     RF
+        ANI     0DFH
+        XRI     'L'
+        BNZ     AR2
+        LOAD    RD, LFLAG
+        LDI     1
+        STR     RD
+        LDN     RF
+        BZ      AR1
+        XRI     ' '
+        LBNZ    USE
+        BR      AR1
+AR2:    XRI     03H             ; ('L' ^ 'O') -o file
+        LBNZ    USE
+        LDN     RF
+        XRI     ' '
+        LBNZ    USE
+        SEP     R4
+        DW      K_SKIPSP
+        LOAD    RD, OUTT
+        SEP     R4
+        DW      CPARG
+        LBDF    USE
+        BR      AR1
+AR4:    LOAD    RD, SRCT        ; the source (one)
+        LDN     RD
+        LBNZ    USE
+        SEP     R4
+        DW      CPARG
+        BDF     USE
+        LBR     AR1
+AR9:    LOAD    RD, SRCT
+        LDN     RD
+        BZ      USE
+        LOAD    RF, SRCT        ; no extension: .ASM
+        SEP     R4
+        DW      HASEXT
+        BNF     AR10
+        LOAD    RA, SASM
+        SEP     R4
+        DW      APPEND
+AR10:   LOAD    RD, OUTT        ; no -o: the source's name, .PRG
+        LDN     RD
+        BNZ     AR12
+        LOAD    RF, SRCT
+        LOAD    RD, OUTT
+AR11:   LDA     RF
+        STR     RD
+        INC     RD
+        BNZ     AR11
+        LOAD    RF, OUTT        ; its extension off
+        SEP     R4
+        DW      HASEXT          ; (RA -> its '.')
+        LDI     0
+        STR     RA
+        LOAD    RF, OUTT
+        LOAD    RA, SPRG
+        SEP     R4
+        DW      APPEND
+AR12:   LOAD    RF, OUTT        ; a name? (checked now, before the work)
+        LOAD    RD, ON11
+        SEP     R4
+        DW      K_PARSE
+        LBDF    BADOUT
+        LOAD    RD, ON11
+        LDI     11
+        PLO     RC
+AR13:   LDA     RD
+        XRI     '?'
+        LBZ     BADOUT
+        DEC     RC
+        GLO     RC
+        BNZ     AR13
+        LBR     MAIN2
+USE:    SEP     R4
+        DW      K_PIN
+        DB      'Usage: ASM [-l] [-o file] name     (name.ASM -> name.PRG)',0DH,0AH,0
+        LBR     FAILST
+OLD:    SEP     R4
+        DW      K_PIN
+        DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
+        SEP     R5
+; CPARG: the word at RF (to a space) -> RD, 0-ended (63 at most: DF = 1); RF past it
+CPARG:  LDI     63
+        PLO     RC
+CA1:    LDN     RF
+        LBZ     CA9
+        XRI     ' '
+        LBZ     CA9
+        LDA     RF
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        LBNZ    CA1
+        LDI     1
+        SHR
+        SEP     R5
+CA9:    LDI     0
+        STR     RD
+        SHR
+        SEP     R5
+SASM:   DB      '.ASM',0
+SPRG:   DB      '.PRG',0
+PEND:
         END

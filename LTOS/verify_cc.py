@@ -45,7 +45,29 @@ BAD = [('E1', 'void main() { u16 x; x = y; }\n', '1: y not defined'),
        ('E26', 'void main() { u16 x; x = run("DIR"); }\n', '1: run() gives no value'),
        ('E27', 'void main() {\n  run(5);\n}\n', '2: run("cmd") expected'),
        ('E28', 'u16 a[3];\nvoid main() { run(a); }\n', '2: run("cmd") expected')]
+BAD += [('O1', 'overlay 0 void f() { }\nvoid main() { }\n', '1: overlay: a part 1-9 expected'),
+        ('O2', 'overlay 10 void f() { }\nvoid main() { }\n', '1: overlay: a part 1-9 expected'),
+        ('O3', 'overlay 257 void f() { }\nvoid main() { }\n', '1: overlay: a part 1-9 expected'),
+        ('O4', 'overlay 1 u16 n;\nvoid main() { }\n', '1: overlay n: a function expected'),
+        ('O5', 'overlay 1 u8 b[4];\nvoid main() { }\n', '1: overlay n: a function expected'),
+        ('O6', 'overlay void f() { }\nvoid main() { }\n', '1: void is not a constant'),
+        ('O7', 'u16 overlay;\nvoid main() { }\n', '1: a name expected')]
 BAD += [('T%d' % i, src, '%d: %s' % (ln, msg)) for i, (src, ln, msg) in enumerate(TV.BAD)]   # (msg: a part of it)
+
+
+# OVT: overlay n - functions in parts, void u16 int, some of one part apart, a const as its number, texts of a part's own
+# (print, fopen, run), a text as a value (the main part's), first values, FILE and FILE.LIB's file beside OVL.LIB
+OVT = '''extern "XTEST.LIB";
+extern u16 xadd(u16 a, u16 b);
+const LAST = 9; u16 n; int t[3]; u8 b[20];
+u16 plain(u16 x) { print("plain"); return x + 1; }
+overlay 1 u16 one(u16 x) { u16 k = 5; print("one"); return plain(x) * k; }
+overlay LAST int nine(int x, u16 y) { t[1] = one("a value"); print(b); if (x < 0) return -x; return xadd(x, y) / 3; }
+overlay 1 void again() { if (!fopen("NONE.TXT")) print("\\t\\"none\\"\\r\\n"); while (n) { n--; if (n == 3) break; } }
+u16 mid() { return 7; }
+overlay 2 void go() { n = fgets(b); run("ECHO gone"); }
+void main() { u16 k = 2; again(); printu(one(k)); printi(nine(-3, 4)); print("main"); if (k == 9) go(); mid(); }
+'''
 
 
 INTT = '''int a, t[4];
@@ -184,6 +206,13 @@ void main() {
 '''
 
 
+# NAMES: 30 variables, 60 functions and 25 consts, 115 names known at once (CC.PRG had room for 58 before its end part
+# went to CC1.OVL; now 123). (The variables' own limit, 512 bytes of their names, is not touched.)
+NAMES = ''.join('u16 v%d;\n' % i for i in range(30)) + ''.join('const K%d = %d;\n' % (i, i) for i in range(25)) + \
+    ''.join('u16 f%d() { return v%d + K%d; }\n' % (i, i % 30, i % 25) for i in range(60)) + \
+    'void main() {\n' + ''.join('    v%d = %d;\n' % (i, i) for i in range(30)) + \
+    '    printu(f0() + f59() + v29); print("\\r\\n");\n}\n'
+
 def programs(only):
     srcs = {n: open(os.path.join(HERE, '..', 'SC', 'native', n + '.C'), encoding='latin-1').read() for n in ('MEMV', 'TIMER')}
     for f in sorted(glob.glob(os.path.join(HERE, 'src', '*.SC'))):
@@ -191,8 +220,11 @@ def programs(only):
     srcs['FGTEST'] = FGTEST
     srcs['INTT'] = INTT
     srcs['EXTT'] = EXTT
+    srcs['OVT'] = OVT
+    srcs['OVEIGHT8'] = OVT
     srcs['RUNT'] = RUNT
     srcs['MENU'] = open(os.path.join(HERE, 'src', 'MENU.C'), encoding='latin-1').read()
+    srcs['NAMES'] = NAMES
     import tsn_verify as NV
     for k, (src, _, _) in NV.TESTS.items():
         srcs['T' + k.upper()[:7]] = src
@@ -210,12 +242,12 @@ def main():
     xd = tempfile.mkdtemp(); open(os.path.join(xd, 'XTEST.LIB'), 'w').write(XTEST); open(os.path.join(xd, 'XTEST2.LIB'), 'w').write(XTEST2); tsn.EXTDIRS.insert(0, xd)
     _, syms = build.assemble('cc')
     e = []
-    if syms['PEND'] > syms['SYMT']: e.append('the code ends at $%04X, past the names at $%04X' % (syms['PEND'], syms['SYMT']))
-    report('CC.PRG fits: $3000-$%04X (%d bytes spare), %d names from $%04X' % (syms['PEND'], syms['SYMT'] - syms['PEND'], (syms['SYMTOP'] - syms['SYMT']) // 24, syms['SYMT']), e)
+    if syms['CORE_END'] > syms['SYMT'] or syms['PEND'] > syms['SYMTOP']: e.append('the main part ends at $%04X, the start-up part at $%04X' % (syms['CORE_END'], syms['PEND']))
+    report('CC.PRG fits: main part $3000-$%04X, start-up part to $%04X (under the names); %d names from $%04X; CC1.OVL %d bytes at $%04X' % (syms['CORE_END'], syms['PEND'], (syms['SYMTOP'] - syms['SYMT']) // 24, syms['SYMT'], len(build.cc_ovl()), syms['ENDWIN']), e)
     srcs = programs(only)
     want = {}
     for k, src in srcs.items():
-        try: want[k] = tsn.compile_text(src, G)
+        try: want[k] = tsn.compile_text(src, G, k)
         except tsc.Error as x: print('%-9s skip (%s)' % (k, x.msg))
     bad = [] if only else BAD
     for name, text, msg in bad:                         # tsn must say each mistake too
@@ -230,10 +262,12 @@ def main():
     def put(m):
         b = os.path.join(m, 'BIN'); os.makedirs(b, exist_ok=True)
         for p in ('CC', 'CD'): open(os.path.join(b, p + '.PRG'), 'wb').write(build.prg(p.lower()))
+        os.makedirs(os.path.join(m, 'LIB'), exist_ok=True); open(os.path.join(m, 'LIB', 'CC1.OVL'), 'wb').write(build.cc_ovl())   # (CC's end part)
         open(os.path.join(b, 'CC.LIB'), 'wb').write(open(os.path.join(HERE, 'cc.lib'), 'rb').read())
         os.makedirs(os.path.join(m, 'LIB'), exist_ok=True)
         open(os.path.join(m, 'LIB', 'XTEST.LIB'), 'w').write(XTEST)
         open(os.path.join(m, 'LIB', 'XTEST2.LIB'), 'w').write(XTEST2)
+        open(os.path.join(m, 'LIB', 'OVL.LIB'), 'wb').write(build.ovl_lib())
         d = os.path.join(m, 'SRC'); os.mkdir(d)
         for k in want: open(os.path.join(d, k + '.C'), 'w', encoding='latin-1').write(srcs[k])
         for x, text, _ in bad: open(os.path.join(d, x + '.C'), 'w').write(text)
@@ -339,6 +373,7 @@ def webchain(cf, n):
     def put(m):
         b = os.path.join(m, 'BIN'); os.makedirs(b, exist_ok=True)
         for p in ('CC', 'ASM'): open(os.path.join(b, p + '.PRG'), 'wb').write(build.prg(p.lower()))
+        os.makedirs(os.path.join(m, 'LIB'), exist_ok=True); open(os.path.join(m, 'LIB', 'CC1.OVL'), 'wb').write(build.cc_ovl())   # (CC's end part)
         open(os.path.join(m, 'CC.LIB'), 'wb').write(open(os.path.join(HERE, 'cc.lib'), 'rb').read())   # (the root: where CC looks after /BIN)
         open(os.path.join(m, 'INTT.C'), 'w').write(INTT)
         open(os.path.join(m, 'EXTT.C'), 'w').write(EXTT)
@@ -363,6 +398,7 @@ def runchain(cf, n):
     def put(m):
         b = os.path.join(m, 'BIN'); os.makedirs(b, exist_ok=True)
         for p in ('CC', 'ASM', 'ECHO', 'CAT', 'FSCK', 'SH'): open(os.path.join(b, p + '.PRG'), 'wb').write(build.prg(p.lower()))
+        os.makedirs(os.path.join(m, 'LIB'), exist_ok=True); open(os.path.join(m, 'LIB', 'CC1.OVL'), 'wb').write(build.cc_ovl())   # (CC's end part)
         open(os.path.join(b, 'F.TXT'), 'w').write('wrong\n')
         open(os.path.join(m, 'CC.LIB'), 'wb').write(open(os.path.join(HERE, 'cc.lib'), 'rb').read())
         open(os.path.join(m, 'RUNT.C'), 'w').write(RUNT)
@@ -394,6 +430,7 @@ def chain():
     def put(m):
         b = os.path.join(m, 'BIN'); os.makedirs(b, exist_ok=True)
         for p in ('CC', 'ASM', 'CD'): open(os.path.join(b, p + '.PRG'), 'wb').write(build.prg(p.lower()))
+        os.makedirs(os.path.join(m, 'LIB'), exist_ok=True); open(os.path.join(m, 'LIB', 'CC1.OVL'), 'wb').write(build.cc_ovl())   # (CC's end part)
         open(os.path.join(m, 'CC.LIB'), 'wb').write(open(os.path.join(HERE, 'cc.lib'), 'rb').read())   # (the root: where CC looks after /BIN)
         os.makedirs(os.path.join(m, 'BIBLE'), exist_ok=True)
         open(os.path.join(m, 'BIBLE', 'MEMVERSE.TXT'), 'wb').write(MVFILE)

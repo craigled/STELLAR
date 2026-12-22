@@ -1,0 +1,122 @@
+CC - PART 5: BIGGER PROGRAMS, IN PARTS
+======================================
+
+
+27. OVERLAY: A PROGRAM IN PARTS
+-------------------------------
+
+An ordinary program has 15 KB for its code and arrays. A bigger one can
+keep some of its functions on the card, and bring them into memory when
+they are called. Write overlay and a number before such a function:
+
+  overlay 1 void help() { ... }       in part 1
+  overlay 2 u16 add(u16 a) { ... }    in part 2
+  void main() { help(); add(5); }     in the main part
+
+  CC BIG       BIG.C   -> BIG.ASM
+  ASM BIG      BIG.ASM -> BIG.PRG (the main part), BIG1.OVL, BIG2.OVL
+  BIG          runs it
+
+That is all: the calls are written as always. There can be nine parts,
+1 to 9. A function with no overlay is in the main part, and so are all
+the variables and arrays. A program with no overlay in it is made just
+as before.
+
+  Example 23: SHAPES.C
+  ----
+    u16 calls;
+    void show(u16 n) { calls++; printu(n); print("\r\n"); }
+    overlay 1 u16 square(u16 a) { return a * a; }
+    overlay 1 void box(u16 a, u16 b) { print("box "); show(a * b); }
+    overlay 2 void cube(u16 a) { print("cube "); show(square(a) * a); }
+    void main() {
+        box(3, 4);
+        cube(5);
+        printu(calls); print(" shown\r\n");
+    }
+  ----
+  It shows:
+    box 12
+    cube 125
+    2 shown
+
+cube() is in part 2 and calls square() in part 1. That works: part 1 is
+read, square() runs, and part 2 is read again before cube() goes on.
+
+/SRC/TOOLBOX.C is a longer one: a menu of number tools in two parts.
+
+
+HOW MUCH FITS
+
+  The main part     11 KB (11,264 bytes), with all variables and arrays
+  Each part         4 KB (4,096 bytes)
+
+ASM says how full each one is:
+
+  Saved BIG.PRG: 6210 bytes, $2FFA-$483B.
+  The main part: 7034 of 11264 bytes, with its variables.
+  Saved BIG1.OVL: 3120 of 4096 bytes, $5C00-$682F.
+  Saved BIG2.OVL: 1875 of 4096 bytes, $5C00-$6352.
+
+As a rough guide, 4 KB is 100 to 150 lines of C. If a part is too big,
+ASM says by how much and saves nothing: give some of its functions
+another number. IDE shows the same sizes after ^B.
+
+CC's own limits (section 23) still count for the whole program: 1 KB of
+text, about 120 names at once. A text in print(), fopen() or run() goes
+with its function into the part when the program is made, but CC still
+has to hold it while it compiles. For much text, keep it in a file, or
+compile on a Mac or PC with SC/tsn.py, which has no such limits.
+
+
+WHAT GOES WHERE
+
+Only one part is in memory at a time. Reading one takes up to 0.15
+seconds, and the first time 0.3 more to find its file. So:
+
+  - Put functions that call each other in the same part.
+  - Give a part one job: the help, the reports, the settings.
+  - Leave small functions that everything uses in the main part.
+  - Leave a loop that must be fast in one part, or in the main part. A
+    loop that calls into two parts in turn reads the card every time.
+
+A part is not read again while it is the one in memory: calling the same
+function a thousand times reads it once. main() may be in a part too.
+A file being read with fopen, or written with FILE.LIB, is not
+disturbed.
+
+
+THE FILES
+
+BIG.PRG and its .OVL files belong together, from the same build. LTOS
+looks for a part beside the program (the folder typed, or the one you
+are in), then in /LIB, in /BIN and its folders, and in the root. For a
+finished program: BIG.PRG in /BIN, its .OVL files in /LIB.
+
+  - The program's name has 7 letters at most: the number takes the 8th.
+  - After a change, copy all the files again, not only the .PRG.
+  - To delete it: DELETE BIG.PRG BIG?.OVL
+  - A MAKEFILE needs nothing new, but its clean: needs -RM BIG?.OVL too.
+  - CC copies the loader in from /LIB/OVL.LIB: about 650 bytes.
+
+
+DBG
+
+CC -g works, for the main part's lines: DBG runs a call into a part as
+one step, and cannot stop inside a part. A function that will not work
+is easier to put right in the main part: take its overlay away while you
+test it, if there is room. The main part must be under 9,000 bytes, with
+its variables, for DBG to show C lines.
+
+
+MESSAGES
+
+  overlay: a part 1-9 expected      CC: a number, or a const, 1 to 9
+  overlay n: a function expected    CC: a variable cannot be in a part
+  Part 2 is 410 bytes too big       ASM: move a function out of it
+  The main part is 96 bytes too big    ASM: move one into a part
+  7 letters at most in the name     ASM: a shorter name
+  BIG1.OVL is missing, or not from this build of the program.
+                                    copy all its files again
+  Not for this kernel - compile it again.
+                                    LTOS was updated: CC and ASM again

@@ -34,9 +34,17 @@ GOOD = b'u16 n;\nvoid main() {\n    n = 6 * 7;\n    printu(n);\n}\n'
 GUESS = b'void main() {\n    u16 = 3;\n}\n'
 P_BAD = b'void main() {\n    nope;\n    print("P ran\\r\\n");\n}\n'
 MKF = b'P.PRG: P.C\n\tCC P\n\tASM P\n'
+PARTC = b'''u16 n;
+overlay 1 u16 sq(u16 x) { return x * x; }
+overlay 3 void say(u16 x) { printu(x); print("p "); }
+void main() {
+    n = sq(3);
+    say(n);
+}
+'''
 MESSY = b'u16 n;\nu16 sq(u16 x) {\nreturn x * x;\n   }\nvoid main() {\n  n = sq(3);\nprintu(n);   \n}\n'
 TIDY = b'u16 n;\nu16 sq(u16 x) {\n    return x * x;\n}\nvoid main() {\n    n = sq(3);\n    printu(n);\n}\n'
-PROGS = ('ltide', 'enano', 'cc', 'asm', 'sc', 'make', 'sh', 'echo', 'type', 'fsck', 'cd', 'attach', 'cfmt', 'dbg')
+PROGS = ('ltide', 'enano', 'cc', 'asm', 'sc', 'make', 'sh', 'echo', 'type', 'fsck', 'cd', 'attach', 'cfmt', 'dbg', 'dbgp')
 
 
 def steps(img, st, keep=True, clock=None):
@@ -93,6 +101,7 @@ def main():
             open(os.path.join(m, 'BIN', nm + '.PRG'), 'wb').write(build.prg(p))
         open(os.path.join(m, 'LIB', 'NANO.OVL'), 'wb').write(build.enano_ovl())
         open(os.path.join(m, 'LIB', 'CC.LIB'), 'wb').write(open(os.path.join(HERE, 'cc.lib'), 'rb').read())
+        open(os.path.join(m, 'LIB', 'CC1.OVL'), 'wb').write(build.cc_ovl())      # (CC's end part)
         for f, d in (('MESSY.C', MESSY), ('HELLO.C', HELLO), ('GUESS.SC', GUESS), ('RPN.MK', b'X: Y\n'), ('OLD.BAS', b'\x01\x02'),
                      ('NOTES.TXT', b'not listed\n')):
             open(os.path.join(m, 'PROJ', f), 'wb').write(d)
@@ -136,7 +145,7 @@ def main():
         if not got['PROJ/HELLO.PRG']: e.append('no HELLO.PRG')
         if e: e.append('/_IDE.SH %r' % got['_IDE.SH'])
         if got['PROJ/NEW.C'] != b'int x;': e.append('NEW.C: %r' % got['PROJ/NEW.C'])
-        if got['_IDE.DAT'] is None or len(got['_IDE.DAT']) != 137: e.append('/_IDE.DAT: %r' % got['_IDE.DAT'])
+        if got['_IDE.DAT'] is None or len(got['_IDE.DAT']) != 197: e.append('/_IDE.DAT: %r' % got['_IDE.DAT'])
         e += saved_prg(t, 'HELLO.PRG', got['PROJ/HELLO.PRG'])
         bld = [x.replace('\r', '') for x in re.findall(r'IDE: building[^\n]*\n(.*?)\.*\x1b', t, re.S)]   # the steps, as they start (less ASM's own dots)
         if bld != ['CC HELLO ...\n', 'CC HELLO ...\nASM HELLO ...\n']: e.append('the steps shown: %r' % bld)
@@ -344,6 +353,33 @@ def main():
         if not re.search(r'IDE: building[^\n]*\nSC GOOD \.\.\.\r?\n\x1b', t): e.append('"SC GOOD ..." not shown')
         if 'No problems found.' not in p: e.append('FSCK')
         report('GOOD.SC: ^B (SC) worked: GOOD.STL is tsc.py\'s byte for byte; its Saved: and Size: rows; FSCK clean', e)
+
+    if chosen(10):
+        def putp(m):
+            os.makedirs(os.path.join(m, 'PRT')); os.makedirs(os.path.join(m, 'LIB'), exist_ok=True)
+            open(os.path.join(m, 'LIB', 'OVL.LIB'), 'wb').write(build.ovl_lib())
+            open(os.path.join(m, 'PRT', 'BG.C'), 'wb').write(PARTC)
+            open(os.path.join(m, 'PRT', 'S.C'), 'wb').write(b'void main() { print("s"); }\n')
+        imga, _ = P2.mac(img, putp)
+        t, stuck, out = steps(imga, [
+            ('LTOS> ', 'CD PRT\r'), ('/PRT> ', 'IDE BG.C\r'), ('Quit', '\x02'), ('worked', ''),
+            ('Quit', '\x0c'), ('Quit', '\x04'), ('Esc: no', '6\r'), ('dbg> ', 'g\r'), ('IDE', ' '),
+            ('Quit', '\x18'), ('/PRT> ', 'IDE S.C\r'), ('Quit', '\x02'), ('worked', ''), ('Quit', '\x18'),
+            ('/PRT> ', 'FSCK\r'), ('/PRT> ', '')])
+        p = plain(t)
+        if v: print(p[-6000:])
+        e = ['stuck at %r: %r' % (stuck, p[-800:])] if stuck else []
+        got = files(out, ['PRT/BG.PRG', 'PRT/BG1.OVL', 'PRT/BG3.OVL', '_IDE.OUT'])
+        sys.path[:0] = [os.path.join(HERE, '..', 'SC')]
+        import tsn, asmparts
+        fs, sy = asmparts.assemble(tsn.compile_text(PARTC.decode(), False, 'BG'))
+        want = '\x1b[9;42HParts: main  %5d of 11264\x1b[10;49H1     %5d of 4096\x1b[11;49H3     %5d of 4096\x1b' % (sy['_BEND'] - 0x3000, len(fs[1]), len(fs[3]))
+        if t.count(want) < 2: e.append('not shown twice (^B, ^L): %r; got %r' % (want, re.findall(r'Parts:[^\r]{0,90}', t)))
+        if not re.search(r'\x1b\[6;42HSaved: BG\.PRG\x1b\[7;42HSize:  \d+ bytes, \$2FFA-', t): e.append('Saved: %r' % re.findall(r'Saved[^\r]{0,60}', t))
+        if 'Line 6 (main)' not in p or '9p' not in p: e.append('^D line 6: %r' % p[p.find('dbg>') - 300:][:600])
+        if 'Parts:' in t[t.rfind('Saved: S.PRG'):]: e.append('Parts: still there for S.C')
+        if 'No problems found.' not in p: e.append('FSCK')
+        report('BG.C, a program in parts: ^B shows how full each part is, ^L too; ^D stops at line 6 (DBGP); then S.C: no parts; FSCK clean', e)
 
     print('\nIDE: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok

@@ -81,6 +81,28 @@ void main() {
 '''
 
 
+# G in parts: sum() is in the main part, called from both; long() makes part 2 long enough ($5C00 + 1,840 = $6330) to
+# go over DBG's own C level, which DBGP has below the parts
+GP_C = '''u16 total;
+u16 sum(u16 a, u16 b) {
+    total = total + 1;
+    return a + b;
+}
+overlay 1 u16 sq(u16 x) {
+    return sum(x * x, 0);
+}
+overlay 2 u16 long(u16 x) {
+''' + '    x = sum(x, 1); x = x * 3 / 3;\n' * 25 + '''    return x;
+}
+void main() {
+    u16 i;
+    i = sq(5);
+    i = long(i);
+    printu(i);
+}
+'''
+
+
 def tprog():
     src = os.path.join(build.OUT, 'dbgt.asm')
     os.makedirs(build.OUT, exist_ok=True)
@@ -109,9 +131,12 @@ def main():
         os.makedirs(os.path.join(m, 'LIB'), exist_ok=True)
         open(os.path.join(m, 'LIB', 'CC.LIB'), 'wb').write(open(os.path.join(HERE, 'cc.lib'), 'rb').read())
         open(os.path.join(m, 'P', 'H.C'), 'wb').write(b'u16 i;\nvoid main() {\n    for (i = 0; i < 3; i = i + 1) {\n        print("hi ");\n    }\n}\n')
-        for p in ('dbg', 'cd', 'fsck', 'cc', 'asm'): open(os.path.join(m, 'BIN', p.upper() + '.PRG'), 'wb').write(build.prg(p))
+        for p in ('dbg', 'dbgp', 'cd', 'fsck', 'cc', 'asm'): open(os.path.join(m, 'BIN', p.upper() + '.PRG'), 'wb').write(build.prg(p))
+        open(os.path.join(m, 'LIB', 'CC1.OVL'), 'wb').write(build.cc_ovl())      # (CC's end part)
         open(os.path.join(m, 'P', 'T.PRG'), 'wb').write(tp)
         open(os.path.join(m, 'P', 'G.C'), 'w').write(G_C)
+        open(os.path.join(m, 'P', 'GP.C'), 'w').write(GP_C)
+        open(os.path.join(m, 'LIB', 'OVL.LIB'), 'wb').write(build.ovl_lib())
         open(os.path.join(m, 'P', 'T.ASM'), 'w').write(T_ASM)
     img, _ = P2.mac(V.image(cf, n), put)
 
@@ -190,6 +215,18 @@ def main():
                     'Line 17 (main)', '5', '/P> ', '5'], e)
         report('the C level (CC -g): Line n (f) at main, s into sq, n over, Enter, p, p name, p f.name, p a[i], '
                'p a u8 array, an int below 0, b n, b, d n, the end; G as before', e)
+    if chosen(7):
+        L = GP_C.split('\n').index('    i = sq(5);') + 1
+        p, e = run([('LTOS> ', 'CD P\r'), ('/P> ', 'CC -g GP\r'), ('/P> ', 'ASM GP\r'), ('/P> ', 'DBG GP\r'),
+                    ('dbg> ', 's\r'), ('dbg> ', 's\r'), ('dbg> ', 'p i\r'), ('dbg> ', 'b 3\r'), ('dbg> ', 'g\r'),
+                    ('dbg> ', 'p\r'), ('dbg> ', 'p total\r'), ('dbg> ', 'p sq\r'), ('dbg> ', 'g\r'), ('dbg> ', 'p a\r'), ('dbg> ', 'd\r'),
+                    ('dbg> ', 'b 5C10\r'), ('dbg> ', 'b $5C10\r'), ('dbg> ', 'b %d\r' % (L + 2)), ('dbg> ', 'g\r'), ('dbg> ', 'p\r'), ('dbg> ', 'g\r'),
+                    ('/P> ', 'GP\r'), ('/P> ', 'DIR *.OVL\r'), ('/P> ', '')])
+        at = lambda n, f='main': 'Line %d (%s)' % (n, f)
+        inorder(p, [at(L - 2), at(L), at(L + 1), 'i = 25', 'Line 3', at(3, 'sum'), 'a = 25', 'b = 1', 'total = 1', 'Not known.',
+                    at(3, 'sum'), 'a = 26', 'Not in it.', at(L + 2), 'i = 50', '50', '/P> ', '50', '/P> '], e)
+        report('a CC -g program in parts: DBG starts DBGP; a call into a part is one step; b in a function the parts call, '
+               'part 2 loaded over $6330; b in a part: no; G as before', e)
     print('\nDBG: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok
 

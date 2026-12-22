@@ -8,14 +8,15 @@ they use:
 
   - the Stellar C compiler, scc.py;
   - CC, the C compiler of LTOS: CC.PRG (cc.asm), the same compiler for a PC,
-    tsn.py, and the library files CC.LIB, STD.LIB and FILE.LIB.
+    tsn.py, and the library files CC.LIB, STD.LIB, FILE.LIB and
+    OVL.LIB.
 
 The compilers are licensed under GPLv3 or any later version. When you compile
 a program, the output contains your program and may also contain library
 routines and other material copied from the compiler and its library files.
 The output of scc.py is the .lst file and the STELLAR commands, data and
-native code in it. The output of CC is the .ASM file, and the .PRG file
-assembled from it.
+native code in it. The output of CC is the .ASM file, and the .PRG file and
+any .OVL files (the parts of a program) assembled from it.
 
 You may use, copy, change and distribute that output under terms of your own
 choice, as if the copied material were not covered by the GPL. This permission

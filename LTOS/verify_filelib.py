@@ -91,9 +91,9 @@ def main():
         for d in ('BIN', 'LIB', 'W'): os.makedirs(os.path.join(m, d), exist_ok=True)
         for n, d in sysf.items():
             f = nm(n)
-            if f in ('CD.PRG', 'CC.PRG', 'ASM.PRG', 'SH.PRG', 'ECHO.PRG', 'TYPE.PRG', 'PROTECT.PRG', 'CC.LIB', 'STD.LIB', 'FILE.LIB'):
+            if f in ('CD.PRG', 'CC.PRG', 'CC1.OVL', 'ASM.PRG', 'SH.PRG', 'ECHO.PRG', 'TYPE.PRG', 'PROTECT.PRG', 'CC.LIB', 'STD.LIB', 'FILE.LIB'):
                 if os.path.exists(os.path.join(m, f)): os.remove(os.path.join(m, f))
-                open(os.path.join(m, 'LIB' if f.endswith('LIB') else 'BIN', f), 'wb').write(d)
+                open(os.path.join(m, 'LIB' if f.endswith(('LIB', 'OVL')) else 'BIN', f), 'wb').write(d)
         w = os.path.join(m, 'W')
         for n, d in prgs.items(): open(os.path.join(w, n + '.PRG'), 'wb').write(d)
         open(os.path.join(w, 'NOTE.C'), 'w').write(note)

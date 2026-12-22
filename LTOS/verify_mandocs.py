@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'SC')); sys.path.insert(0, os.path.j
 import tsc, tsn, tsn_verify as TV
 
 
-LTOS_ONLY = re.compile(r'\b(key|getc|args|fopen|run|rtc|extern)\b')
+LTOS_ONLY = re.compile(r'\b(key|getc|args|fopen|run|rtc|extern|overlay)\b')
 
 
 class Ex:
@@ -58,12 +58,15 @@ def same(e, got):
 
 def on_card(card, exs):
     """Each example made by CC and ASM on the web Elf2K, and run there -> its output lines (or what CC or ASM said)."""
-    import glob, verify_phase2 as P2
+    import glob, build, verify_phase2 as P2
     node = (sorted(glob.glob(os.path.expanduser('~/.nvm/versions/node/*/bin/node'))) or ['node'])[-1]
     def put(m):
         for d in ('W', 'LIB'): os.makedirs(os.path.join(m, d), exist_ok=True)
         open(m + '/LIB/STD.LIB', 'wb').write(open(os.path.join(HERE, 'std.lib'), 'rb').read())
         open(m + '/LIB/FILE.LIB', 'wb').write(open(os.path.join(HERE, 'out', 'FILE.LIB'), 'rb').read())
+        open(m + '/LIB/OVL.LIB', 'wb').write(build.ovl_lib())
+        for p in ('CC', 'ASM'): open(m + '/BIN/%s.PRG' % p, 'wb').write(build.prg(p.lower()))    # (this build's)
+        open(m + '/LIB/CC1.OVL', 'wb').write(build.cc_ovl()); open(m + '/LIB/CC.LIB', 'wb').write(open(os.path.join(HERE, 'cc.lib'), 'rb').read())
         for e in exs:
             for n, d in [(e.name, e.src.replace('\n', '\r\n'))] + list(e.files.items()):
                 open(os.path.join(m, 'W', n), 'w', newline='').write(d)
@@ -95,7 +98,7 @@ def main():
     only = [a.upper() for a in args if not a.startswith('-')]
     ok, n = True, 0
     tmp = tempfile.mkdtemp(); tsn.EXTDIRS.append(tmp)      # (an example's extern file)
-    for man in ('SC.MAN', 'CC.MAN', 'CC2.MAN', 'CC3.MAN', 'CC4.MAN', 'MAKE.MAN'):
+    for man in ('SC.MAN', 'CC.MAN', 'CC2.MAN', 'CC3.MAN', 'CC4.MAN', 'CC5.MAN', 'MAKE.MAN'):
         p = os.path.join(HERE, 'man', man)
         if not os.path.exists(p) or (only and man not in only): continue
         text = open(p).read()
@@ -110,7 +113,7 @@ def main():
                 elif e.name.endswith('.SC'): got = TV.run_stl(tsc.compile_text(e.src), e.keys)[0]
                 else:
                     for f, d in e.files.items(): open(os.path.join(tmp, f), 'w').write(d)
-                    asm = tsn.compile_text(e.src)
+                    asm = tsn.compile_text(e.src, False, e.name.split('.')[0])
                     if LTOS_ONLY.search(e.src): got, said = e.out, 'OK (compiled only: -c runs it)'
                     else:
                         prg, _ = tsn.assemble(asm, os.path.join(tmp, e.name.split('.')[0]))

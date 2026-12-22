@@ -98,6 +98,7 @@ def main():
         for f in glob.glob(os.path.join(HERE, '*.inc')): open(os.path.join(d, os.path.basename(f).upper()), 'wb').write(open(f, 'rb').read())
         for f in glob.glob(os.path.join(HERE, 'out', '*.inc')):
             open(os.path.join(d, 'OUT', os.path.basename(f).upper()), 'wb').write(open(f, 'rb').read())
+        open(os.path.join(d, 'RECVCORE.ASM'), 'wb').write(open(os.path.join(HERE, 'recvcore.asm'), 'rb').read())   # (RECV's INCL)
         for p in progs: open(os.path.join(d, p.upper() + '.ASM'), 'wb').write(open(os.path.join(HERE, p + '.asm'), 'rb').read())
         open(os.path.join(d, 'FEAT.ASM'), 'wb').write(open(FEAT, 'rb').read())
         open(os.path.join(d, 'SUB', 'HI.S'), 'wb').write(open(os.path.join(HERE, 'hello.asm'), 'rb').read())   # (INCL: from this folder, as a18's)

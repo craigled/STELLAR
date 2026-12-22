@@ -52,15 +52,15 @@
   },
   {
    "path": "/HELP.TXT",
-   "size": 5743,
-   "sha": "7ed46d845625965de4f44e203b3fb0ba5d5b0f77bae20b76080503adf2d03340",
+   "size": 5852,
+   "sha": "73d8aac4ce09e2d0fe83f20fa97a061f92b4524b6e9c257a82c6498cb85300ad",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/7ed46d845625965de4f44e20.gz",
-   "since": "2026-12-17 19:47"
+   "obj": "o/73d8aac4ce09e2d0fe83f20f.gz",
+   "since": "2026-12-22 08:47"
   },
   {
    "path": "/ABOUT.TXT",
@@ -1096,15 +1096,15 @@
   },
   {
    "path": "/BIN/IDE.PRG",
-   "size": 8726,
-   "sha": "dcdae9cd7c3d249381475de5e8aaf9e640603aa5d84847bd1c56f065bef6c6e3",
+   "size": 9164,
+   "sha": "4b02cc3a1bbc17424f5219d9af560f705770ae7ca763634275f459c366feca6b",
    "kind": "system",
    "group": "Programs",
    "what": "A screen for coding: edit, build, go to the mistake, run, debug",
    "minmb": 0,
    "protect": false,
-   "obj": "o/dcdae9cd7c3d249381475de5.gz",
-   "since": "2026-12-18 21:39"
+   "obj": "o/4b02cc3a1bbc17424f5219d9.gz",
+   "since": "2026-12-22 08:47"
   },
   {
    "path": "/BIN/CFMT.PRG",
@@ -1120,27 +1120,45 @@
   },
   {
    "path": "/BIN/DBG.PRG",
-   "size": 4620,
-   "sha": "b1595ebf059ecbc455c3a66ad25c08d1af2a6d0fc28f4880266685caf44f7438",
+   "size": 4753,
+   "sha": "dbe07a03dfb0b3222491404b0306ab909eb68783be8080a885e8766ee3c04d43",
    "kind": "system",
    "group": "Programs",
    "what": "The debugger: stop a program, step it, look at it",
    "minmb": 0,
    "protect": false,
-   "obj": "o/b1595ebf059ecbc455c3a66a.gz",
+   "needs": [
+    "/BIN/DBGP.PRG"
+   ],
+   "obj": "o/dbe07a03dfb0b3222491404b.gz",
+   "since": "2026-12-22 08:47"
+  },
+  {
+   "path": "/BIN/DBGP.PRG",
+   "size": 4642,
+   "sha": "1d26d4bd8d42f2f83c55b7ee1566d501c2c9ad43895eed28101a74d63101a6e7",
+   "kind": "system",
+   "group": "Programs",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "needs": [
+    "/BIN/DBG.PRG"
+   ],
+   "obj": "o/1d26d4bd8d42f2f83c55b7ee.gz",
    "since": "1980-01-01 00:00"
   },
   {
    "path": "/BIN/ASM.PRG",
-   "size": 9460,
-   "sha": "1b5682a2b4b8dc48414df3dcac86b95ad056a8b99962be0682da20fb353ee164",
+   "size": 10274,
+   "sha": "cbae1bb0772492e97b9a5b32e96349cf2e57ee876dac642e4663bcd4bb4cd624",
    "kind": "system",
    "group": "Programs",
    "what": "An 1802 assembler (a18's language): NAME.ASM -> NAME.PRG",
    "minmb": 0,
    "protect": false,
-   "obj": "o/1b5682a2b4b8dc48414df3dc.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/cbae1bb0772492e97b9a5b32.gz",
+   "since": "2026-12-22 08:47"
   },
   {
    "path": "/BIN/SC.PRG",
@@ -1156,27 +1174,51 @@
   },
   {
    "path": "/BIN/CC.PRG",
-   "size": 12392,
-   "sha": "58c8080c6713ddbbad5940f90fae2e941c4332a972eafbeb50012e644a46c75a",
+   "size": 12292,
+   "sha": "b9e94a44caeb8eaceda369da112c724c72ca7f7126662f03461a7c6ae46e3ce5",
    "kind": "system",
    "group": "Programs",
    "what": "A tiny C, compiled to 1802 code: NAME.C -> NAME.ASM, then ASM",
    "minmb": 0,
    "protect": false,
-   "obj": "o/58c8080c6713ddbbad5940f9.gz",
-   "since": "2026-12-17 19:47"
+   "needs": [
+    "/LIB/CC1.OVL",
+    "/LIB/CC.LIB"
+   ],
+   "obj": "o/b9e94a44caeb8eaceda369da.gz",
+   "since": "2026-12-22 08:47"
+  },
+  {
+   "path": "/LIB/CC1.OVL",
+   "size": 1814,
+   "sha": "f6c250f8cefa4097901e4f265bb28c166ff272933acdfb5f449161eda513ae8e",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "needs": [
+    "/BIN/CC.PRG",
+    "/LIB/CC.LIB"
+   ],
+   "obj": "o/f6c250f8cefa4097901e4f26.gz",
+   "since": "1980-01-01 00:00"
   },
   {
    "path": "/LIB/CC.LIB",
-   "size": 13104,
-   "sha": "92ddac1ed1dc35eda49857990953844357f5b2e972e37a8b443d1dd7e39a5c1a",
+   "size": 13164,
+   "sha": "1a07a750845b2261fcda611f0745da9ea1f20d9ec905baa35a1800027b03ce3f",
    "kind": "system",
    "group": "Libraries",
    "what": "A tiny C, compiled to 1802 code: NAME.C -> NAME.ASM, then ASM",
    "minmb": 0,
    "protect": false,
-   "obj": "o/92ddac1ed1dc35eda4985799.gz",
-   "since": "2026-12-17 19:47"
+   "needs": [
+    "/BIN/CC.PRG",
+    "/LIB/CC1.OVL"
+   ],
+   "obj": "o/1a07a750845b2261fcda611f.gz",
+   "since": "2026-12-22 08:47"
   },
   {
    "path": "/LIB/STD.LIB",
@@ -1200,6 +1242,18 @@
    "minmb": 0,
    "protect": false,
    "obj": "o/718607b05c184fa43bedbeb0.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/LIB/OVL.LIB",
+   "size": 3097,
+   "sha": "e46f6293dbaa09585c129b29040e7f7e2ee72f5ddbf0bf1035ce2c1f7d0afc16",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "The loader for CC programs in parts (overlays)",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/e46f6293dbaa09585c129b29.gz",
    "since": "1980-01-01 00:00"
   },
   {
@@ -1684,27 +1738,27 @@
   },
   {
    "path": "/HELP5.HLP",
-   "size": 10687,
-   "sha": "e6bea24114bdacea3c4d16cd6e9f34f9747b50a82ed65bc81b76c3038740e0ab",
+   "size": 11733,
+   "sha": "714bf1fd213683885b639512b612648c029da42e7750c52416c73bc14fb5b581",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/e6bea24114bdacea3c4d16cd.gz",
-   "since": "2026-12-20 06:58"
+   "obj": "o/714bf1fd213683885b639512.gz",
+   "since": "2026-12-22 08:47"
   },
   {
    "path": "/HELP6.HLP",
-   "size": 8777,
-   "sha": "ce75bf8981af74445fd23547537fd6b77355d9e7da0ad33d8d045b6f331f6718",
+   "size": 10213,
+   "sha": "a848bf40e3c1aedaf2208294cb727b3a9cdae5aacd3cbc7d1762cac0529dce99",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/ce75bf8981af74445fd23547.gz",
-   "since": "2026-12-21 10:48"
+   "obj": "o/a848bf40e3c1aedaf2208294.gz",
+   "since": "2026-12-22 08:47"
   },
   {
    "path": "/MUSIC/BIRTHDAY.MUS",
@@ -2043,6 +2097,18 @@
    "since": "1980-01-01 00:00"
   },
   {
+   "path": "/SRC/TOOLBOX.C",
+   "size": 2214,
+   "sha": "8d1369337e5a1626f21e9e033cd4db7b2637c267ce9e04456679fc19fdeee752",
+   "kind": "system",
+   "group": "Examples",
+   "what": "Number tools in two parts: an example of overlay n, for CC",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/8d1369337e5a1626f21e9e03.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
    "path": "/BASIC/23MATCHE.BAS",
    "size": 2010,
    "sha": "10c6a62c7690b9866b3f1eec44765397b89d32588914b1ee3db956f98694d2a7",
@@ -2152,15 +2218,15 @@
   },
   {
    "path": "/MAN/CC.MAN",
-   "size": 9414,
-   "sha": "1bd7799fdf56065432750dee159f274ebcc4e0b6ced933fc4144f926ffb23a7a",
+   "size": 9507,
+   "sha": "3907ec8d610888f25a0e19ee6d521c14079ad879344ae19e79ed33c4ed9919b9",
    "kind": "system",
    "group": "Manuals",
    "what": "A tiny C, compiled to 1802 code: NAME.C -> NAME.ASM, then ASM",
    "minmb": 0,
    "protect": true,
-   "obj": "o/1bd7799fdf56065432750dee.gz",
-   "since": "2026-12-20 06:58"
+   "obj": "o/3907ec8d610888f25a0e19ee.gz",
+   "since": "2026-12-22 08:47"
   },
   {
    "path": "/MAN/CC2.MAN",
@@ -2188,15 +2254,27 @@
   },
   {
    "path": "/MAN/CC4.MAN",
-   "size": 10540,
-   "sha": "27ca2521bbcc9d871730321b49d541f9df65f0078faef42a703bcb535d0b8ebc",
+   "size": 10704,
+   "sha": "43273e0a916f016ee7e59047b9cc4d6a9ac9e073d452aea393809a120f1ee9ad",
    "kind": "system",
    "group": "Manuals",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/27ca2521bbcc9d871730321b.gz",
-   "since": "2026-12-20 06:58"
+   "obj": "o/43273e0a916f016ee7e59047.gz",
+   "since": "2026-12-22 08:47"
+  },
+  {
+   "path": "/MAN/CC5.MAN",
+   "size": 4757,
+   "sha": "d1a0943caaaa23b84d8c1fde645146da25f1088d470aa9ac865ec8153401e99c",
+   "kind": "system",
+   "group": "Manuals",
+   "what": "",
+   "minmb": 0,
+   "protect": true,
+   "obj": "o/d1a0943caaaa23b84d8c1fde.gz",
+   "since": "1980-01-01 00:00"
   },
   {
    "path": "/MAN/CONTACTS.MAN",
@@ -2236,15 +2314,15 @@
   },
   {
    "path": "/MAN/IDE.MAN",
-   "size": 10542,
-   "sha": "8685c24e69a59916322499b47066ba55d4eb8025aa2dff50d0892e991a92e3d3",
+   "size": 10809,
+   "sha": "ea9db9fc6289810f233ef7af5047f67bca5a896f4b74eef646025e811932608b",
    "kind": "system",
    "group": "Manuals",
    "what": "A screen for coding: edit, build, go to the mistake, run, debug",
    "minmb": 0,
    "protect": true,
-   "obj": "o/8685c24e69a59916322499b4.gz",
-   "since": "2026-12-18 21:39"
+   "obj": "o/ea9db9fc6289810f233ef7af.gz",
+   "since": "2026-12-22 08:47"
   },
   {
    "path": "/MAN/LTCALC.MAN",
@@ -3263,7 +3341,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-21 21:12",
+ "made": "2026-12-22 08:47",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

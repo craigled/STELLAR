@@ -52,13 +52,21 @@ LBUF    EQU     V + 84          ;  the command typed (32)
 NAMEB   EQU     LBUF            ;  (at the start: the program's name + .PRG)
 VEND    EQU     V + 116
 RORG    EQU     7600H           ; the resident part: $7600 up to V
-CBASE   EQU     6330H           ; the C level's part: CBASE up to $6BFF, for a program that ends below it
+PARTS   EQU     0               ; 1: DBGP.PRG (build.py), for a program in parts made by CC -g: DBG starts it itself
+CBASE   EQU     6330H           ; the C level's part: CBASE up to $6BFF, for a program that ends below it (DBGP: 5330H,
+                                ;  up to $5BFF: the parts are loaded at $5C00)
 
         ORG     PRGORG - 6
         DW      PRGORG, (IMG - PRGORG) + (REND - RORG) + (CEND - CBASE), START
         ORG     PRGORG
 
-START:  LOAD    RD, K_SHHOOK    ; from a script: no (SH's buffers are here)
+START:  LOAD    RD, WORDS       ; (what was typed after DBG)
+        GHI     RF
+        STR     RD
+        INC     RD
+        GLO     RF
+        STR     RD
+        LOAD    RD, K_SHHOOK    ; from a script: no (SH's buffers are here)
         LDN     RD
         LBNZ    NOSCR
         LOAD    RD, STARTL
@@ -161,7 +169,7 @@ CP1A:   LDA     RF
         INC     RD
         BR     CP1
 CP2:    GLO     RC
-        BNZ    CP3
+        LBNZ   CP3
         LOAD    RC, SPRG
 CP2A:   LDA     RC
         STR     RD
@@ -187,6 +195,59 @@ CP3:    LDI     0
         LDN     RD
         SMI     70H
         LBDF    NOTPRG
+        IF      PARTS = 0
+        LOAD    RA, KS_DATBUF + 6   ; CC -g's 'CDBG', and _DBGE with its top bit set: in parts - DBGP's
+        LDI     64
+        PLO     R9
+PT1:    LDA     RA
+        XRI     'C'
+        LBNZ    PT2
+        LDN     RA
+        XRI     'D'
+        LBNZ    PT2
+        INC     RA
+        LDN     RA
+        XRI     'B'
+        LBNZ    PT2
+        INC     RA
+        LDN     RA
+        XRI     'G'
+        LBNZ    PT2
+        INC     RA
+        INC     RA
+        INC     RA
+        LDN     RA
+        ANI     80H
+        LBZ     PT9
+        LOAD    RD, WORDS       ; "DBGP " and the same words
+        LDA     RD
+        PHI     RF
+        LDN     RD
+        PLO     RF
+        LOAD    RD, 7700H
+PT3:    LDA     RF
+        STR     RD
+        INC     RD
+        LBNZ    PT3
+        LOAD    RF, SDBGP
+        LOAD    RD, KS_LINE
+PT4:    LDA     RF
+        STR     RD
+        INC     RD
+        LBNZ    PT4
+        DEC     RD
+        LOAD    RF, 7700H
+PT5:    LDA     RF
+        STR     RD
+        INC     RD
+        LBNZ    PT5
+        LBR     K_EXEC
+SDBGP:  DB      'DBGP ',0
+PT2:    DEC     R9
+        GLO     R9
+        LBNZ    PT1
+PT9:
+        ENDI
         LOAD    RF, IMG         ; the resident part into place, and on there
         LOAD    RD, RORG
         LOAD    RC, REND - RORG
@@ -195,9 +256,9 @@ CP5:    LDA     RF
         INC     RD
         DEC     RC
         GHI     RC
-        BNZ    CP5
+        LBNZ   CP5
         GLO     RC
-        BNZ    CP5
+        LBNZ   CP5
         LOAD    RD, BPS         ; no breakpoints, CONT and LASTC 0
         LDI     32
         PLO     RC
@@ -241,7 +302,7 @@ ST1:    LDI     0
         LOAD    RD, LDHI        ; it ends below CBASE: the C level's part there (CINIT looks for CC -g's 'CDBG')
         LDN     RD
         SMI     HIGH(CBASE)
-        BDF    CP7
+        LBDF    CP7
         LOAD    RF, CIMG
         LOAD    RD, CBASE
         LOAD    RC, CEND - CBASE
@@ -250,9 +311,9 @@ CP6:    LDA     RF
         INC     RD
         DEC     RC
         GHI     RC
-        BNZ    CP6
+        LBNZ   CP6
         GLO     RC
-        BNZ    CP6
+        LBNZ   CP6
         LOAD    RD, HK1 + 1     ; the hooks to it
         LDI     HIGH(CINIT)
         STR     RD
@@ -322,6 +383,7 @@ FAIL:   LOAD    RD, K_STAT
         LBR     K_MAIN
 SPRG:   DB      '.PRG',0
 IDEFB:  DB      0               ; -i
+WORDS:  DW      0
 IMG     EQU     $
 
 ; ==== the resident part ($7600-$7BFF)
@@ -1389,7 +1451,8 @@ REND    EQU     $
 CIMG    EQU     IMG + (REND - RORG)     ; (the C level's part in the file, after the resident part)
 
 ; ==== the C level (CBASE up): a program made by CC -g (or tsn.py -g) has 'CDBG' just after CC.LIB's HEAD, then
-;      DW _DBGV, _BEND. In its code, DB 0C8H / DW n (an LSKP: it skips its own 2 bytes) starts the code of line n.
+;      DW _DBGV, _DBGE (_BEND, + 8000H if the program is in parts: their functions have no lines or names here, and
+;      are not in _DBGV - a call to one is one step). In its code, DB 0C8H / DW n (an LSKP: it skips its own 2 bytes) starts the code of line n.
 ;      _DBGV: the program's names: DB 'name',0,kind / DW label, n - kind 1 a u16 or int (n 1), 2 a u16 array,
 ;      3 a u8 array (n: how many), 4 a function (n: D_name, where its code ends; there, its own names, the same
 ;      way, to a 0). Every function is code only, from F_name to D_name: OPLEN steps through it.
@@ -1429,6 +1492,7 @@ CI2A:   LDA     RA
         BNZ     CI2A
         LOAD    RD, CBEND       ; _BEND <= CBASE?
         LDA     RD
+        ANI     7FH             ; (top bit: the program is in parts)
         SMI     HIGH(CBASE)
         BNF     CI4
         BNZ     CI5
@@ -1986,7 +2050,7 @@ PA2:    SEP     R4
         PHI     RA
         LDN     RF
         PLO     RA
-        BR      PA2
+        LBR      PA2
 ; PVAL: the record's value: a number; an array's first 8 numbers; a u8 array as text (to its 0, 60 at most)
 PVAL:   LOAD    RF, RLAB
         LDA     RF

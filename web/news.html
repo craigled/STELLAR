@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=265">
+<link rel="stylesheet" href="css/site.css?v=266">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,13 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">22 Dec</span><div><span class="k">language</span><strong>Bigger C programs: overlays</strong>.
+      A program made with CC can now be in parts, up to 47 KB of code in place of 15. Write <code>overlay 1</code>
+      before a function and it goes into a file of its own, <code>NAME1.OVL</code>, read from the card when it is
+      called; the calls are written as always. There can be nine parts of 4 KB each. ASM and IDE show how full each one
+      is, and DBG steps through the main part. <code>MAN CC5</code> explains it, and <code>/SRC/TOOLBOX.C</code> is an
+      example. CC also holds about 120 names at once now, where it held about 58. Tested on the simulated Elf2K so far,
+      not yet on the real one.</div></li>
     <li><span class="d">21 Dec</span><div><span class="k">app</span><strong>SAY has a new voice and 33 words</strong>.
       The words are now made by Kokoro, a free text-to-speech voice (af_heart), and there are 21 more: DONE, BEGIN,
       END, ERROR, NOT FOUND, TRY AGAIN, ZERO to NINE, WAITING, STOPPED, PLEASE, WAIT, GOODBYE, and OK. They no longer
@@ -552,6 +559,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=265"></script>
+<script src="js/nav.js?v=266"></script>
 </body>
 </html>

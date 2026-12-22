@@ -1108,6 +1108,7 @@ line, and nothing saved ($? 1). An LTOS program starts with its header:
   -l       a listing (address, bytes, the line): ASM -l X > X.LST
   -o file  another name for the .PRG
 900 names at most (out/ksyms.inc alone has 665). HELP ASMLANG: the lines.
+Parts of a big program (PART 1 .. ENDP) go to NAME1.OVL ...: HELP ASMPART
 
   ASM HELLO               HELLO.ASM -> HELLO.PRG
 @ASMLANG What ASM's lines hold (a18's)
@@ -1122,6 +1123,18 @@ code already made (a18 allows it).
 
   START:  LDI     HIGH(MSG)
           PHI     RF
+@ASMPART PART n / ENDP: a program in parts (overlays)
+  PART 1                  (1 to 9) these lines go to NAME1.OVL, not to
+  ...                     NAME.PRG, at the addresses $5C00-$6BFF
+  ENDP                    back in the main part
+A part can come in several places; ASM joins them. All parts share the
+same 4 KB, so only one is in memory at a time: the program must load it
+before it calls it (ASM only makes the files). Names work across parts.
+ORG cannot be used in a part. The name: 7 letters at most.
+
+The main part ends below $5C00, its variables too: 11,264 bytes. ASM says
+how full each one is; too big, it says by how much and saves nothing:
+  Saved BIG1.OVL: 3120 of 4096 bytes, $5C00-$682F.
 # System
 @RCBASIC,BASIC Rc/Basic L2: a BASIC interpreter (Mike Riley's)
 Usage:  RCBASIC
@@ -1218,7 +1231,8 @@ that does it, coming back when it ends:
   ^G        another folder: Enter goes there (^X leaves you in it)
 The screen names each step as it starts (CC HELLO ...); the build's
 output is kept in /_IDE.OUT. One that worked shows its
-time under Build: (Time: 25 seconds), by the Elf2K's clock. IDE.CFG
+time under Build: (Time: 25 seconds), by the Elf2K's clock; for a
+program in parts, how full each part is too (HELP CCPARTS). IDE.CFG
 in the folder, a line RUN=command, says what ^R runs (as RUN=RPN for
 a MAKEFILE's program), and what ^D debugs. A MAKEFILE builds as its
 lines say: give its CC lines -g for C lines in DBG.
@@ -1264,6 +1278,9 @@ shows its C line: "Line 14 (main)".
   p          the variables here (the function's, or the program's)
   p name     one of them: p i, p f.i (f's), p t (an array's first
              8; a u8 array as text), p t[3]. An int below 0: (-5)
+A program in parts (overlay n, CC -g): the main part's lines only, and
+a call into a part is one step. DBG starts DBGP for it. The main part,
+its variables too: up to 9,000 bytes, else no C level.
 
   ASM -l T > T.LST
   DBG T
@@ -1278,8 +1295,9 @@ short, HELP SCLANG and below) into 1802 code - an LTOS program, not a
 STELLAR app: 5 to 20 times as fast as SC's, up to 15 KB with its arrays.
 CC writes NAME.ASM; ASM NAME makes NAME.PRG; type NAME to run it. A
 mistake: shown with its line, nothing saved ($? 1). CC copies its
-runtime from /LIB/CC.LIB. SC/tsn.py on a PC makes the same .ASM. A
-.SC file compiles too: CC NAME.SC.
+runtime from /LIB/CC.LIB, and reads its own last part, /LIB/CC1.OVL,
+at the end. SC/tsn.py on a PC makes the same .ASM. A .SC file
+compiles too: CC NAME.SC.
 
   CC MEMV                 MEMV.C -> MEMV.ASM    (about 1 min)
   ASM MEMV                MEMV.ASM -> MEMV.PRG  (about 1 1/2 min)
@@ -1312,6 +1330,29 @@ More than SC's language holds (so SC does not take these):
                      most). It does not come back. /SRC/MENU.C
 A program with fopen, args, run or FILE.LIB works with this LTOS's kernel:
 after an update it says so - compile it again.
+  overlay 1 void f() { }  f goes in part 1 of a big program: HELP CCPARTS
+@CCPARTS overlay n: a big C program in parts
+  overlay 1 void help() { ... }      in part 1 (1 to 9): NAME1.OVL
+  overlay 2 u16 add(u16 a) { ... }   in part 2: NAME2.OVL
+  void main() { help(); add(5); }    in the main part: NAME.PRG
+
+Write overlay n before a function to put it in part n; everything else
+stays in the main part. Calls are written as always: a part is read from
+the card when one of its functions is called, and any function can call
+any other. main() can be in a part too. A program with no overlay is
+made just as before.
+  The main part, its variables and arrays too: 11 KB. Each part: 4 KB.
+  One part is in memory at a time; reading one takes up to 0.15 s. So
+  functions that call each other often belong in the same part, and
+  small ones used everywhere in the main part.
+  A text in print(), fopen() or run() goes with its function. Any other
+  text, and every variable, is in the main part.
+CC NAME, then ASM NAME: it says how full each part is. The name: 7
+letters at most. Keep NAME.PRG and its .OVL files together, or put the
+.OVL files in /LIB. CC needs /LIB/OVL.LIB for such a program.
+MAN CC, section 27, says more; /SRC/TOOLBOX.C is an example.
+To delete it all: DELETE NAME.PRG NAME?.OVL (a MAKEFILE's clean: needs
+-RM NAME?.OVL too). DBG steps over the parts: HELP DBG.
 @REDIR,OUTPUT Sending what a command prints to a file
 Any command's output can go to a file instead of the screen:
 

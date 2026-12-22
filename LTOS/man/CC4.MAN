@@ -138,10 +138,11 @@ $? is 1, so a script or MAKE stops too.
   too many variables    too many names             section 23
   loops nested too deep (16)
   one extern file only     an extern takes 3 values at most
+  overlay: a part 1-9 expected   overlay n: a function expected     27
   void, u16 or int expected    the extern file is not in /LIB or here
 
-ASM can stop too, usually because the program is too big or an extern
-has no label in its file.
+ASM can stop too, usually because the program is too big (section 27
+helps) or an extern has no label in its file.
 
 
 22. IT COMPILES, BUT IS WRONG
@@ -165,11 +166,12 @@ variables, b 12 stops at line 12 (HELP DBG).
 23. THE LIMITS
 --------------
 
-  The finished program     15 KB, with its arrays ($3000 to $6BFF)
+  The finished program     15 KB, with its arrays ($3000 to $6BFF); in
+                           parts, up to 47 KB: overlay, section 27
   Text and first values    1 KB in all (section 24)
   Variables and arrays     512 bytes of their names in all: each takes
                            its name and 6 more, so about 50
-  Names known at once      about 58 (functions and consts as well)
+  Names known at once      about 120 (functions and consts as well)
   A function               given 6 numbers at most
   A sum                    6 values held at once: ( ) in ( ) in ( )
   A name, a text           15 letters, 254 characters

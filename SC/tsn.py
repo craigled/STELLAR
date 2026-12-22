@@ -7,7 +7,7 @@ NAME.C -> CC -> NAME.ASM -> ASM -> NAME.PRG (CC.PRG makes this same .ASM); here 
 A .SC file (Tiny Stellar C, SC.PRG's) compiles too: CC's language is that, and u8 arrays, fopen, fgetc, fgets, key().
 
     python3 SC/tsn.py prog.c             -> prog.ASM beside it (and prog.PRG, with -p: a18 runs)
-    -g: for DBG - a line marker (DB 0C8H, DW line: an LSKP) where each line's code starts, each function's names
+    -g: for DBG (not in the parts: it steps over them) - a line marker (DB 0C8H, DW line: an LSKP) where each line's code starts, each function's names
         after its code (D_name), the program's names at _DBGV, found from 'CDBG' just after HEAD
 
 The same front end as tsc (its Lexer; the same names, rules and mistakes), a new back end:
@@ -22,6 +22,8 @@ The same front end as tsc (its Lexer; the same names, rules and mistakes), a new
     halt() and the end of main() go back to LTOS (K_MAIN);
     run("cmd") ends the program, running cmd as if typed (K_EXEC: no coming back);
     * / % are runtime routines (shift and add).
+overlay n (1-9) before a function: it goes in part n of the program, NAMEn.OVL, not in the .PRG (OVL.LIB loads it when
+it is called: PLANS/LTOS-OVERLAYS.md). Its print / fopen / run texts go with it; a text used as a value stays in the .PRG.
 The program loads at $3000 (an LTOS .PRG: the 6-byte header before it); its code, strings and variables
 must end below $6C00 (LTOS's buffers).
 """
@@ -33,7 +35,7 @@ from tsc import Lexer as TscLexer, Error, KEYW, BUILTINS as TSC_BUILTINS
 
 class Lexer(TscLexer):
     def name(s):                                # (u8 is a word of the language too: not a name)
-        if s.kind == 'id' and s.val in ('u8', 'int', 'extern'): s.err('a name expected')
+        if s.kind == 'id' and s.val in ('u8', 'int', 'extern', 'overlay'): s.err('a name expected')
         return TscLexer.name(s)
 
 
@@ -57,7 +59,15 @@ def T(k): return 'R%X' % (6 + k)               # working register k (1..6) -> R7
 
 
 class Native:
-    def __init__(s, src, g=False):
+    def __init__(s, src, g=False, name='PROG'):
+        s.ov = 0                                # overlay n: the part of the function being made (0: the main part)
+        s.ovs = []                              # the parts there are
+        s.ovf = set()                           # the functions in parts
+        s.home = {}                             # a text's label -> its part, if not the main one
+        s.pname = name.upper()                  # the program's file name (NAME1.OVL: OVL.LIB looks for it)
+        a = b = 0                               # a number for this source (in each part: one of another build is noticed)
+        for c in src.replace('\r\n', '\n').replace('\r', '\n'): a = a + ord(c) & 255; b = b + a & 255
+        s.sum = b << 8 | a
         s.lx = Lexer(src)
         s.g = g                                 # -g: DBG's line markers and names (see marker, dbgrec)
         s.asize = {}                            # an array's label -> its bytes (for -g's table)
@@ -81,7 +91,7 @@ class Native:
 
     def marker(s):
         """-g: a line's start: LSKP + the line (run, it skips its own 2 bytes; CC makes no other LSKP)."""
-        if s.g: s.code.append((None, 'DB', '0C8H', 1)); s.code.append((None, 'DW', '%d' % s.lx.line, 2))
+        if s.g and not s.ov: s.code.append((None, 'DB', '0C8H', 1)); s.code.append((None, 'DW', '%d' % s.lx.line, 2))
 
     def dbgrec(s, e):
         """-g: a name's record for DBG: DB 'name',0,kind (1 u16/int, 2 an array, 3 a u8 array, 4 a function) and
@@ -359,8 +369,10 @@ class Native:
         s.saveregs(k0); s.call(e[2]); s.restregs(k0)
         if want: r = s.push(); s.op('GHI', 'RD'); s.op('PHI', r); s.op('GLO', 'RD'); s.op('PLO', r); s.sg[s.k] = e[4]
 
-    def string(s, text):
+    def string(s, text, here=False):
+        """here: only this function uses it (print, fopen, run): in its part. Else in the main part: another part may get it."""
         s.nstr += 1; lab = 'S%d' % s.nstr
+        if here and s.ov: s.home[lab] = s.ov
         s.data.append((lab, 'DB', ','.join(str(c) for c in text) + ',0' if text else '0', len(text) + 1)); return lab
 
     def builtin(s, n, want):
@@ -372,7 +384,7 @@ class Native:
                 if not e or e[1] != 'b': s.err('print(name): name must be a u8 array')
                 lab = e[2]; lx.next(); lx.need(')')
             elif lx.kind != 'str': s.err('print("text") expected')
-            else: lab = s.string(lx.val); lx.next(); lx.need(')')
+            else: lab = s.string(lx.val, True); lx.next(); lx.need(')')
             s.used.add('PUTS'); s.saveregs(s.k); s.ldi16('RF', lab); s.call('_PUTS'); s.restregs(s.k); return
         if n in ('printu', 'putc', 'printi'):
             if want: s.err('%s() gives no value' % n)
@@ -406,7 +418,7 @@ class Native:
             e = s.find(lx.val) if lx.kind == 'id' else None
             if e and e[1] == 'b': lab = e[2]; lx.next(); lx.need(')')
             elif lx.kind != 'str': s.err('fopen("name") expected')
-            else: lab = s.string(lx.val); lx.next(); lx.need(')')
+            else: lab = s.string(lx.val, True); lx.next(); lx.need(')')
             s.used.add('FILE'); s.saveregs(s.k); s.ldi16('RF', lab); s.call('_FOPEN'); s.restregs(s.k)
             r = s.push(); s.op('GLO', 'RD'); s.op('PLO', r); s.op('LDI', '0'); s.op('PHI', r)
             if not want: s.k -= 1
@@ -416,7 +428,7 @@ class Native:
             e = s.find(lx.val) if lx.kind == 'id' else None
             if e and e[1] == 'b': lab = e[2]; lx.next(); lx.need(')')
             elif lx.kind != 'str': s.err('run("cmd") expected')
-            else: lab = s.string(lx.val); lx.next(); lx.need(')')
+            else: lab = s.string(lx.val, True); lx.next(); lx.need(')')
             s.used.add('FILE'); s.used.add('ARGS'); s.saveregs(s.k); s.ldi16('RF', lab); s.call('_RUN'); s.restregs(s.k)
             return
         if n in ('fgets', 'args'):              # fgets(b): a line into the u8 array b -> its length, 65535 at the end
@@ -550,6 +562,17 @@ class Native:
                 n = lx.name(); lx.need('='); s.add(n, 'c', s.cexpr()); lx.need(';'); continue
             if lx.take('void'): s.function(lx.name(), False); continue
             if lx.take('extern'): s.extern(); continue
+            if lx.take('overlay'):
+                s.ov = s.cexpr()
+                if not 1 <= s.ov <= 9: s.err('overlay: a part 1-9 expected')
+                if lx.take('void'): s.function(lx.name(), False)
+                else:
+                    ty = s.taketype()
+                    if not ty: s.err('overlay n: a function expected')
+                    n = lx.name()
+                    if not lx.is_('('): s.err('overlay n: a function expected')
+                    s.function(n, True, ty == 'int')
+                s.ov = 0; continue
             if lx.take('u8'):
                 while True:
                     n = lx.name(); lx.need('[')
@@ -619,15 +642,20 @@ class Native:
         s.nglob = len(s.syms); s.fn = e
         for (p, psg), lab in zip(params, labs): s.add(p, 'v', lab, 0, psg)
         if not lx.is_('{'): s.err('{ expected')
-        s.label('F_' + n)
+        if s.ov:
+            s.op('PART', '%d' % s.ov); s.ovf.add(n)
+            if s.ov not in s.ovs: s.ovs.append(s.ov); s.op('DB', '%d' % s.ov); s.op('DW', '_OVID')
+        s.label(('P_' if s.ov else 'F_') + n)
         s.marker()
         s.stmt()
         s.op('SEP', 'R5')
-        if s.g:                                 # its parameters' and variables' records (never run: after SEP R5)
+        if s.g and not s.ov:                    # its parameters' and variables' records (never run: after SEP R5)
             s.label('D_' + n)
             for x in s.syms[s.nglob:]:
                 if x[1] == 'v': s.code += [(None, None, l, 0) for l in s.dbgrec(x)]
             s.op('DB', '0')
+        if s.ov:                                # its stub, in the main part: what the others call
+            s.op('ENDP'); s.label('F_' + n); s.call('_OVCALL'); s.op('DB', '%d' % s.ov); s.op('DW', 'P_' + n); s.op('SEP', 'R5')
         del s.syms[s.nglob:]; s.fn = None
 
     # ---- the runtime: only what the program uses, from LTOS/cc.lib (CC.PRG's CC.LIB: the same text)
@@ -643,7 +671,7 @@ class Native:
         if need & {'DIV', 'MOD'}: need.add('DM')
         if 'INT' in need: need |= {'PRINTU', 'DM'}       # (_PRINTI ends in _PRINTU; _SDIV / _SMOD use _DM)
         lines = list(lib['HEAD'])
-        if s.g: lines += ["        DB      'CDBG'", '        DW      _DBGV,_BEND']
+        if s.g: lines += ["        DB      'CDBG'", '        DW      _DBGV,_DBGE']
         for lab, op, arg, _ in s.code:
             if op is None and lab is None: lines.append(arg)
             elif op is None: lines.append('%s:' % lab)
@@ -655,19 +683,31 @@ class Native:
                 ks = ksyms(); lines += ['%-9s EQU     0%04XH' % (n, ks[n]) for n in s.KS]
                 s.bss += [('_FCNT', 2), ('_FPTR', 2), ('_FEOF', 1), ('_FN11', 11)]
         if s.extfile is not None: lines += ext_lines(s.extfile, s.lx.line)
-        for lab, kind, text, _ in s.data:
-            parts = text.split(',')
-            step = 16 if kind == 'DB' else 8
-            for i in range(0, len(parts), step):
-                lines.append('%-7s %s      %s' % ((lab + ':') if i == 0 else '', kind, ','.join(parts[i:i + step])))
+        if s.ovs:                               # parts: what calls and loads them, their files' name
+            lines += ext_lines('OVL.LIB', s.lx.line)
+            lines += ["_OVN:   DB      '%sOVL'" % (s.pname + '1').ljust(8)[:8], '_OVNL   EQU     %d' % len(s.pname)]
+        def data(part):
+            for lab, kind, text, _ in s.data:
+                if s.home.get(lab, 0) != part: continue
+                parts = text.split(',')
+                step = 16 if kind == 'DB' else 8
+                for i in range(0, len(parts), step):
+                    lines.append('%-7s %s      %s' % ((lab + ':') if i == 0 else '', kind, ','.join(parts[i:i + step])))
+        data(0)
         if s.g:                                 # the program's names, for DBG
             lines.append('_DBGV:')
             for e in s.syms:
-                if e[1] in 'vabf' and not (e[1] == 'f' and not e[2].startswith('F_')): lines += s.dbgrec(e)
+                if e[1] in 'vabf' and not (e[1] == 'f' and (not e[2].startswith('F_') or e[0] in s.ovf)): lines += s.dbgrec(e)
             lines.append('        DB      0')
+        for p in sorted(set(s.home.values())):  # the parts' own texts
+            lines.append('        PART    %d' % p); data(p); lines.append('        ENDP')
         lines.append('_BSS:')
         for lab, n in s.bss: lines.append('%-7s DS      %d' % (lab + ':', n))
-        lines += ['_BEND:', '        END']
+        if s.ovs: lines.append('_OVV:   DS      36')
+        lines.append('_BEND:')
+        if s.g: lines.append('_DBGE   EQU     _BEND' + ('+8000H' if s.ovs else ''))    # (the top bit: in parts, for DBG)
+        if s.ovs: lines.append('_OVID   EQU     %d+_BSS' % s.sum)
+        lines.append('        END')
         return '\n'.join(lines) + '\n'
 
 
@@ -708,8 +748,8 @@ def ext_lines(name, line):
     return out
 
 
-def compile_text(src, g=False):
-    return Native(src, g).program()
+def compile_text(src, g=False, name='PROG'):
+    return Native(src, g, name).program()
 
 
 A18 = os.path.join(HERE, '..', 'Firmware-Math', 'scratchpad', 'a18')
@@ -742,11 +782,20 @@ def main():
     a = [x for x in sys.argv[1:] if not x.startswith('-')]
     if not a: print(__doc__); return 1
     src = open(a[0], encoding='latin-1').read()
-    try: text = compile_text(src, '-g' in sys.argv)
+    try: text = compile_text(src, '-g' in sys.argv, os.path.splitext(os.path.basename(a[0]))[0])
     except Error as e: print('%s %s' % (a[0], e)); return 1
     base = os.path.splitext(a[0])[0]
     open(base + '.ASM', 'w').write(text)
-    if '-p' in sys.argv:
+    if '-p' in sys.argv and '\n        PART ' in text:       # in parts: NAME.PRG, NAME1.OVL ...
+        sys.path.insert(0, os.path.join(HERE, '..', 'LTOS'))
+        import asmparts
+        if len(os.path.basename(base)) > 7: raise SystemExit('7 letters at most in the name of a program with parts (NAME1.OVL)')
+        files, syms = asmparts.assemble(text)
+        if syms['_BEND'] > asmparts.WIN: raise SystemExit('The main part is %d bytes too big' % (syms['_BEND'] - asmparts.WIN))
+        for k, d in files.items():
+            f = base + ('%d.OVL' % k if k else '.PRG'); open(f, 'wb').write(d); print('%s: %d bytes' % (f, len(d)))
+        print('the main part: %d of %d bytes, with its variables' % (syms['_BEND'] - PRGORG, asmparts.WIN - PRGORG))
+    elif '-p' in sys.argv:
         prg, syms = assemble(text, base)
         open(base + '.PRG', 'wb').write(prg)
         print('%s -> %s.PRG: %d bytes (code and strings), to $%04X with the variables' % (a[0], base, len(prg) - 6, syms['_BEND']))

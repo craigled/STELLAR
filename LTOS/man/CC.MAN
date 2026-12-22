@@ -4,7 +4,7 @@ CC - PROGRAMMING IN LTOS C
 CC compiles a small C of its own (NAME.C) into 1802 code, and ASM makes
 that an LTOS program (NAME.PRG) that you run by typing its name. This
 manual explains the whole language, with programs to type in. It is in
-four parts; PgDn goes on from one to the next, / finds a word in all.
+five parts; PgDn goes on from one to the next, / finds a word in all.
 
 Part 1 - THE LANGUAGE            Part 2 - THE BUILT-IN COMMANDS
   1. Making a program              9. All of them, at a glance
@@ -22,7 +22,8 @@ Part 3 - FILES AND HARDWARE      Part 4 - WHEN THINGS GO WRONG
  18. Lights, switches: q ef       24. How much text: 1 KB
      waitef                       25. Several files, and MAKE
  19. The clock: rtc               26. If you know C already
- 20. Ready-made: STD.LIB; extern
+ 20. Ready-made: STD.LIB; extern  Part 5 - BIGGER PROGRAMS
+                                  27. overlay: a program in parts
 
 
 1. MAKING A PROGRAM

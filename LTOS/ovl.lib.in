@@ -1,0 +1,295 @@
+; OVL.LIB - a program's parts (overlay n): a call into one, and reading it.
+; The program has: _OVN its first part's file as 11 bytes, _OVNL where the digit is in it, _OVID a number for this
+; build, _OVV 36 bytes at 0. A part, at 5C00H: DB n / DW _OVID, then its functions. A function f in part n is
+; reached by a stub in the main part:  F_f: SEP R4 / DW _OVCALL / DB n / DW P_f / SEP R5
+; _OVV: 0 the part in memory, 1 RD kept, 3 its file's cluster, 5 sector in it, 6 where to, 7 sectors to go,
+;       8 a part still in use, 9 + 0..: 2 cluster, 1 sectors for part 1, part 2 ... part 9
+_OVCALL:	LDA	R6	; the part
+	PLO	R7
+	LOAD	RF, _OVJ + 1	; its function -> the call at _OVJ
+	LDA	R6
+	STR	RF
+	INC	RF
+	LDA	R6
+	STR	RF
+	INC	R2		; called from a part? it goes back in after
+	INC	R2
+	LDN	R2
+	DEC	R2
+	DEC	R2
+	SMI	5CH
+	LDI	0
+	LBNF	_OVC1
+	LOAD	RF, _OVV
+	LDN	RF
+_OVC1:	STXD			; (0: none)
+	GLO	R7
+	SEP	R4
+	DW	_OVLD
+_OVJ:	SEP	R4
+	DW	0
+	IRX
+	LDX
+	LBZ	_OVC9
+	PLO	R7
+	LOAD	RF, _OVV + 1	; the value kept
+	GHI	RD
+	STR	RF
+	INC	RF
+	GLO	RD
+	STR	RF
+	GLO	R7
+	SEP	R4
+	DW	_OVLD
+	LOAD	RF, _OVV + 1
+	LDA	RF
+	PHI	RD
+	LDN	RF
+	PLO	RD
+_OVC9:	SEP	R5
+; _OVLD: part D in, unless it is there. Read straight to 5C00H: a file the program has open is not touched.
+_OVLD:	STR	R2
+	LOAD	RF, _OVV
+	LDN	RF
+	XOR
+	LBZ	_OVC9
+	LDN	R2
+	STR	RF
+	SEP	R4
+	DW	_OVAT
+	LDN	RA		; its sectors: known, so found before
+	LBNZ	_OVL1
+	SEP	R4
+	DW	_OVFI
+_OVL1:	LDN	RA
+	PLO	RE
+	DEC	RA
+	DEC	RA
+	LOAD	RF, _OVV + 3
+	LDA	RA
+	STR	RF
+	INC	RF
+	LDN	RA
+	STR	RF
+	INC	RF
+	LDI	0
+	STR	RF
+	INC	RF
+	LDI	5CH
+	STR	RF
+	INC	RF
+	GLO	RE
+	STR	RF
+_OVL2:	LOAD	RF, _OVV + 3	; a sector
+	LDA	RF
+	PHI	RC
+	LDN	RF
+	PLO	RC
+	SEP	R4
+	DW	KS_CL2LBA
+	LOAD	RF, _OVV + 5
+	LDI	0
+	PHI	RC
+	LDA	RF
+	PLO	RC
+	LDN	RF
+	STXD
+	SEP	R4
+	DW	KS_ADD16
+	IRX
+	LDX
+	PHI	RF
+	LDI	0
+	PLO	RF
+	SEP	R4
+	DW	KS_IDERD
+	LBDF	_OVBAD
+	LOAD	RF, _OVV + 7
+	LDN	RF
+	SMI	1
+	STR	RF
+	LBZ	_OVL8
+	DEC	RF
+	LDN	RF
+	ADI	2
+	STR	RF
+	DEC	RF
+	LDN	RF
+	ADI	1
+	STR	RF
+	STR	R2
+	LOAD	RD, KS_SPC	; the cluster's last? the next one
+	LDN	RD
+	XOR
+	LBNZ	_OVL2
+	STR	RF
+	DEC	RF
+	LDN	RF
+	PLO	RC
+	DEC	RF
+	LDN	RF
+	PHI	RC
+	SEP	R4
+	DW	KS_FATNEXT
+	LBDF	_OVBAD
+	LOAD	RF, _OVV + 3
+	GHI	RC
+	STR	RF
+	INC	RF
+	GLO	RC
+	STR	RF
+	LBR	_OVL2
+_OVL8:	LOAD	RF, _OVV	; this part, of this build?
+	LDN	RF
+	STR	R2
+	LOAD	RD, 5C00H
+	LDA	RD
+	XOR
+	LBNZ	_OVBAD
+	LDA	RD
+	XRI	HIGH(_OVID)
+	LBNZ	_OVBAD
+	LDN	RD
+	XRI	LOW(_OVID)
+	LBNZ	_OVBAD
+	SEP	R5
+_OVAT:	LOAD	RF, _OVV	; RA -> the part's sectors; D, M(R2) = the part
+	LDN	RF
+	STR	R2
+	SHL
+	ADD
+	ADI	LOW(_OVV + 8)
+	PLO	RA
+	LDI	HIGH(_OVV + 8)
+	ADCI	0
+	PHI	RA
+	LDN	R2
+	SEP	R5
+; _OVFI: its file looked for: the folder typed (or here), /LIB, /BIN and its folders, the root
+_OVFI:	LOAD	RD, 032DH	; this kernel's addresses?
+	LDA	RD
+	XRI	HIGH(KS_STAMPV)
+	LBNZ	_OVOLD
+	LDN	RD
+	XRI	LOW(KS_STAMPV)
+	LBZ	_OVF1
+_OVOLD:	SEP	R4
+	DW	0312H
+	DB	'Not for this kernel - compile it again.',0DH,0AH,0
+	LBR	_OVX
+_OVF1:	SEP	R4
+	DW	KS_MNTCHK
+	SEP	R4
+	DW	_OVAT
+	ADI	'0'
+	STR	R2
+	LOAD	RD, _OVN + _OVNL
+	LDN	R2
+	STR	RD
+	LOAD	RD, KS_UKW	; the word typed: its folder
+	LDA	RD
+	PHI	RF
+	LDN	RD
+	PLO	RF
+	SEP	R4
+	DW	_OVPF
+	LBNF	_OVF2
+	LOAD	RD, KS_CWD	; (not a name: here)
+	LOAD	RC, KS_WDIR
+	LDA	RD
+	STR	RC
+	INC	RC
+	LDN	RD
+	STR	RC
+_OVF2:	SEP	R4
+	DW	_OVFN
+	LBNF	_OVF8
+	LOAD	RF, _OVLIB
+	SEP	R4
+	DW	_OVPF
+	XRI	3		; (3: a folder that is there)
+	LBNZ	_OVF3
+	SEP	R4
+	DW	_OVFN
+	LBNF	_OVF8
+_OVF3:	LOAD	RD, _OVN
+	LOAD	RC, KS_FNAME
+	LDI	11
+	PLO	RB
+_OVF4:	LDA	RD
+	STR	RC
+	INC	RC
+	DEC	RB
+	GLO	RB
+	LBNZ	_OVF4
+	LOAD	RD, KS_UKM
+	LDI	1
+	STR	RD
+	SEP	R4
+	DW	KS_BINWALK
+	LBNF	_OVF8
+	LOAD	RD, KS_WDIR
+	LDI	0
+	STR	RD
+	INC	RD
+	STR	RD
+	SEP	R4
+	DW	_OVFN
+	LBDF	_OVBAD
+_OVF8:	SEP	R4
+	DW	_OVAT
+	LOAD	RD, KS_DSIZE	; 1 to 4096 bytes: its sectors
+	LDA	RD
+	STR	R2
+	LDA	RD
+	OR
+	LBNZ	_OVBAD
+	LDA	RD
+	PHI	RC
+	LDN	RD
+	ADI	0FFH		; (DF = 1: a part of 256)
+	GHI	RC
+	ADCI	1
+	SHR
+	LBZ	_OVBAD
+	STR	RA
+	SMI	9
+	LBDF	_OVBAD
+	DEC	RA
+	LOAD	RD, KS_DCLUS + 1
+	LDN	RD
+	STR	RA
+	DEC	RA
+	DEC	RD
+	LDN	RD
+	STR	RA
+	INC	RA
+	INC	RA
+	SEP	R5
+_OVPF:	LOAD	RD, KS_FNAME	; the path at RF: KS_WDIR = its folder
+	LBR	032AH
+_OVFN:	LOAD	RD, _OVN
+	LBR	KS_FINDN
+_OVBAD:	SEP	R4
+	DW	0312H
+	DB	0DH,0AH,0
+	LOAD	RF, _OVN
+	LDI	8		; (output keeps RD and RF)
+	PLO	RD
+_OVB1:	LDA	RF
+	XRI	' '
+	LBZ	_OVB2
+	XRI	' '
+	SEP	R4
+	DW	0FF03H
+_OVB2:	DEC	RD
+	GLO	RD
+	LBNZ	_OVB1
+	SEP	R4
+	DW	0312H
+	DB	'.OVL is missing, or not from this build of the program.',0DH,0AH,0
+_OVX:	LOAD	RD, 033FH	; $? = 1
+	LDI	1
+	STR	RD
+	LBR	0309H
+_OVLIB:	DB	'/LIB/',0

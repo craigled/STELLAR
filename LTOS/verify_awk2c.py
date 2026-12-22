@@ -115,7 +115,7 @@ def main():
     if not quick:
         for n, t in awk2clib.files(): files['LIB/' + n] = t
         files['LIB/CC.LIB'] = open(os.path.join(HERE, 'cc.lib'), 'rb').read()
-        files['BIN/CC.PRG'] = build.prg('cc'); files['BIN/ASM.PRG'] = build.prg('asm')
+        files['BIN/CC.PRG'] = build.prg('cc'); files['BIN/ASM.PRG'] = build.prg('asm'); files['LIB/CC1.OVL'] = build.cc_ovl()
         files['BIN/AWK2C.PRG'] = a2c
         files['CHAIN.AWK'] = EX[0][1]
         rcmds += ['AWK2C CHAIN', 'CC CHAIN', 'ASM CHAIN', 'CHAIN T.TXT']

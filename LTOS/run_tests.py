@@ -12,7 +12,7 @@ import os, sys, time, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ALL = ['diskinfo', 'phase1', 'phase2', 'phase3', 'phase4', 'phase5', 'lw3', 'enano', 'dir', 'help', 'hex', 'cfprogs', 'tools', 'awk', 'eroff', 'uniqsort', 'diff', 'apps',
-       'update', 'recv', 'xfer', 'edit', 'redir', 'cards', 'sh', 'sh3', 'sh4', 'input', 'trash', 'running', 'memverse', 'hide', 'ltcalc', 'sed', 'sysrx', 'squeeze', 'play', 'say', 'tomus', 'nl', 'morse', 'eartest', 'cal', 'sleep', 'deroff', 'file', 'make', 'asm', 'sc', 'contacts', 'cardfiles', 'fmtdate', 'binsub', 'bigcard', 'cron', '1802', 'raw', 'tree', 'cosmo', 'atman', 'dotbotc', 'descend', 'scex', 'lc', 'rcbasic', 'cc', 'ide', 'cfmt', 'dbg', 'timer', 'todo', 'ltplan', 'protect', 'lib', 'runfit', 'tr', 'primegen', 'man', 'hexedit', 'mandocs', 'std', 'filelib']
+       'update', 'recv', 'xfer', 'edit', 'redir', 'cards', 'sh', 'sh3', 'sh4', 'input', 'trash', 'running', 'memverse', 'hide', 'ltcalc', 'sed', 'sysrx', 'squeeze', 'play', 'say', 'tomus', 'nl', 'morse', 'eartest', 'cal', 'sleep', 'deroff', 'file', 'make', 'asm', 'sc', 'contacts', 'cardfiles', 'fmtdate', 'binsub', 'bigcard', 'cron', '1802', 'raw', 'tree', 'cosmo', 'atman', 'dotbotc', 'descend', 'scex', 'lc', 'rcbasic', 'cc', 'ide', 'cfmt', 'dbg', 'timer', 'todo', 'ltplan', 'protect', 'lib', 'runfit', 'tr', 'primegen', 'man', 'hexedit', 'mandocs', 'std', 'filelib', 'asmparts', 'ovl']
 OWNBUILD = ('update',)
 
 

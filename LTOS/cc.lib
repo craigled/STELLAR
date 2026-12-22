@@ -950,3 +950,5 @@ void, u16 or int expected
 an extern takes 3 values at most
 the extern file is not in /LIB or here
 run("cmd") expected
+overlay: a part 1-9 expected
+overlay n: a function expected

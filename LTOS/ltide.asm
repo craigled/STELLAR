@@ -38,7 +38,7 @@ FTSZ    EQU     16
 FTMAX   EQU     48
 FD      EQU     6300H           ; each file's date and time: DDATE DTIME (big-endian, 4), as FT's order
 SB      EQU     6400H           ; the script being written
-ST      EQU     6500H           ; the state (/_IDE.DAT, 128 bytes):
+ST      EQU     6500H           ; the state (/_IDE.DAT):
 S_MAG   EQU     ST              ;  'I','D'
 S_CUR   EQU     ST + 2          ;  the file chosen
 S_TOP   EQU     ST + 3          ;  the list's top row
@@ -50,8 +50,9 @@ S_CNM   EQU     ST + 117        ;  the chosen file's name (11): found again by i
 S_T0    EQU     ST + 128        ;  the build's start: its second, minute, hour (3)
 S_TV    EQU     ST + 131        ;  1: S_T0 holds a build's start; 2: S_BTM holds the last build's seconds
 S_BTM   EQU     ST + 132        ;  (2) the seconds the last build took (it worked)
-S_ORD   EQU     ST + 136        ;  the order: 0 by name, 1 newest first (the last byte: ^G and IDE keep it)
-STSZ    EQU     137
+S_ORD   EQU     ST + 196        ;  the order: 0 by name, 1 newest first (the last byte: ^G and IDE keep it)
+S_PTS   EQU     ST + 136        ;  a program in parts: how full each is, as text (6 each): the main part, part 1 ... 9
+STSZ    EQU     197
 CFGB    EQU     6600H           ; IDE.CFG (255 bytes at most)
 LB      EQU     6700H           ; a line of /_IDE.OUT (127 + 0)
 LBMAX   EQU     127
@@ -2404,6 +2405,8 @@ RO0:    LOAD    RD, S_ERRL      ; nothing yet (LOAD leaves its low byte in D: 0 
         LOAD    RD, S_ERRM
         LDI     0
         STR     RD
+        SEP     R4
+        DW      PTCLR
         LOAD    RF, SOUTN
         LOAD    RD, N11
         SEP     R4
@@ -2426,6 +2429,9 @@ RO1:    SEP     R4              ; a line -> LB (LBN)
         LOAD    RD, LBN         ; empty: passed over
         LDN     RD
         LBZ     RO1
+        SEP     R4              ; a part's size: kept in S_PTS
+        DW      PARTLN
+        LBNF    RO1
         LOAD    RD, GOTE        ; a mistake kept already: nothing more
         LDN     RD
         LBNZ    RO1
@@ -2451,6 +2457,210 @@ RO6:    LDA     RF
         STR     RD
         LBR     RO1
 RO9:    SEP     R5
+; PTCLR: S_PTS empty
+PTCLR:  LOAD    RD, S_PTS
+        LDI     60
+        PLO     RC
+PTC1:   LDI     0
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        LBNZ    PTC1
+        SEP     R5
+; PARTLN: LB ASM's "The main part: n of 11264 ..." or (after one) "Saved NAMEd.OVL: n of 4096 ..."? n -> S_PTS, DF = 0
+PARTLN: LOAD    RF, LB
+        LOAD    RD, SMPART
+        SEP     R4
+        DW      HEADIS
+        LBDF    PL1
+        SEP     R4
+        DW      PTCLR
+        LOAD    RD, S_PTS
+        LBR     PL4
+PL1:    LOAD    RD, S_PTS
+        LDN     RD
+        LBZ     PLNO
+        LOAD    RF, LB          ; ("Part 1....", ASM at work: not the last line's words)
+        LOAD    RD, SPART
+        SEP     R4
+        DW      HEADIS
+        LBNF    PL9
+        LOAD    RF, LB
+        LOAD    RD, SSAVED
+        SEP     R4
+        DW      HEADIS
+        LBDF    PLNO
+PL2:    LDA     RF              ; to its '.', the digit before it
+        LBZ     PLNO
+        XRI     '.'
+        LBNZ    PL2
+        DEC     RF
+        DEC     RF
+        LDA     RF
+        INC     RF
+        SMI     '1'
+        LBNF    PLNO
+        SMI     9
+        LBDF    PLNO
+        ADI     10              ; (1-9)
+        STR     R2              ; RD = S_PTS + 6 x it
+        SHL
+        ADD
+        SHL
+        ADI     LOW(S_PTS)
+        PLO     RB
+        LDI     HIGH(S_PTS)
+        PHI     RB
+        LOAD    RD, SPOVL
+        SEP     R4
+        DW      HEADIS
+        LBDF    PLNO
+        GHI     RB
+        PHI     RD
+        GLO     RB
+        PLO     RD
+PL4:    LDI     5               ; the digits
+        PLO     RC
+PL5:    LDN     RF
+        SMI     '0'
+        LBNF    PL6
+        SMI     10
+        LBDF    PL6
+        LDA     RF
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        LBNZ    PL5
+PL6:    LDI     0
+        STR     RD
+PL9:    ADI     0               ; DF = 0
+        SEP     R5
+PLNO:   LDI     1
+        SHR
+        SEP     R5
+; HEADIS: the text at RF starts with the one at RD? DF = 0, RF past it; else DF = 1
+HEADIS: LDN     RD
+        LBZ     HI9
+        LDA     RD
+        STR     R2
+        LDA     RF
+        XOR
+        LBZ     HEADIS
+        LBR     PLNO
+HI9:    ADI     0
+        SEP     R5
+SMPART: DB      'The main part: ',0
+SPART:  DB      'Part ',0
+SPOVL:  DB      'OVL: ',0
+; DRPARTS: the build worked, a program in parts: rows 9 up, "Parts: main  9120 of 11264", "       1     3120 of 4096"
+DRPARTS: LOAD   RD, S_BST
+        LDN     RD
+        XRI     1
+        LBNZ    DP9
+        LOAD    R8, S_PTS
+        LDN     R8
+        LBZ     DP9
+        SEP     R4
+        DW      TPIN
+        DB      1BH,'[9;42H','Parts: main  ',0
+        LDI     HIGH(11264)
+        SEP     R4
+        DW      DPN
+        LDI     10              ; R9: the row, the column
+        PHI     R9
+        LDI     '1'
+        PHI     R7              ; the part
+DP1:    LOAD    R8, S_PTS       ; its size, if there is one
+        GHI     R7
+        SMI     '0'
+        STR     R2
+        SHL
+        ADD
+        SHL
+        STR     R2
+        GLO     R8
+        ADD
+        PLO     R8
+        LDN     R8
+        LBZ     DP2
+        GHI     R7
+        STXD
+        GHI     R9
+        STXD
+        GLO     R8
+        STXD
+        LDI     49
+        PLO     R9
+        SEP     R4
+        DW      GOTO
+        IRX
+        LDXA
+        PLO     R8
+        LDXA
+        PHI     R9
+        LDX
+        PHI     R7
+        LDI     HIGH(S_PTS)
+        PHI     R8
+        GHI     R7
+        SEP     R4
+        DW      TXB
+        SEP     R4
+        DW      TPIN
+        DB      '     ',0
+        GHI     R7
+        STXD
+        GHI     R9
+        STXD
+        LDI     0
+        SEP     R4
+        DW      DPN
+        IRX
+        LDXA
+        ADI     1
+        PHI     R9
+        LDX
+        PHI     R7
+DP2:    GHI     R7
+        ADI     1
+        PHI     R7
+        XRI     '9' + 1
+        LBNZ    DP1
+DP9:    SEP     R5
+; DPN: the size at R8, right in 5 columns, " of 11264" (D not 0) or " of 4096"
+DPN:    STXD
+        GHI     R8
+        PHI     RF
+        GLO     R8
+        PLO     RF
+        LDI     5
+        PLO     R7
+DPN1:   LDA     RF
+        LBZ     DPN2
+        DEC     R7
+        LBR     DPN1
+DPN2:   GLO     R7
+        LBZ     DPN3
+        DEC     R7
+        LDI     ' '
+        SEP     R4
+        DW      TXB
+        LBR     DPN2
+DPN3:   SEP     R4
+        DW      TSTR
+        IRX
+        LDX
+        LBZ     DPN4
+        SEP     R4
+        DW      TPIN
+        DB      ' of 11264',0
+        SEP     R5
+DPN4:   SEP     R4
+        DW      TPIN
+        DB      ' of 4096',0
+        SEP     R5
 ; ISERR: LB "NAME.EXT [line ]n: words"? DF = 1: no; DF = 0: S_ERRF S_ERRL S_ERRM set, GOTE = 1
 ISERR:  LOAD    RF, LB
         LDI     0
@@ -2730,6 +2940,8 @@ DA5A:   SEP     R4              ; it worked, "Saved NAME: n bytes ...": Saved: a
         SEP     R4
         DW      DRWRAP
 DA6:    SEP     R4
+        DW      DRPARTS
+        SEP     R4
         DW      DRMSG
         SEP     R4
         DW      TPIN

@@ -179,6 +179,27 @@ def lc_ovl():
     return parts
 
 
+def cc_ovl():
+    """CC1.OVL (ccend.asm): CC's end - CC.LIB's parts, the extern file, the strings and variables, the last sector -
+    read by CC.PRG (MAIN2) into ENDWIN, over the code that compiles, once the program is compiled. Assembled with
+    CC.PRG's names (out/ccsyms.inc: its main part's labels and its variables, from cc.asm's listing). -> bytes"""
+    mem, syms = assemble('cc')
+    skip = set()
+    for f in ('ltos.inc', 'kapi.inc', 'cc.inc'):
+        skip |= set(re.findall(r'^([A-Z_][A-Z0-9_]*)\s+EQU\b', open(os.path.join(HERE, f)).read(), re.M))
+    keep = lambda n, v: n == 'SYMT' or (0x3000 <= v <= syms['CORE_END'] or syms['VARS'] <= v <= syms['VEND'])
+    lines = ['%-10s EQU     0%04XH' % (n, v) for n, v in sorted(syms.items())
+             if keep(n, v) and n not in skip and not n.startswith('KS_')]
+    open(os.path.join(OUT, 'ccsyms.inc'), 'w').write("; out/ccsyms.inc - CC.PRG's names for CC1.OVL (build.py cc_ovl)\n" + '\n'.join(lines) + '\n')
+    m, sy = assemble('ccend')
+    used = set(re.findall(r'\b([A-Z_][A-Z0-9_]*)\b', open(os.path.join(HERE, 'ccend.asm'), encoding='latin-1').read() +
+                         open(os.path.join(HERE, 'cclib.inc'), encoding='latin-1').read()))
+    inwin = sorted(n for n in used if n in syms and keep(n, syms[n]) and syms['ENDWIN'] <= syms[n] < sy['OVEND'] and n not in sy)
+    assert not inwin, 'CC1.OVL uses CC.PRG routines that it is read over: %s' % ', '.join(inwin)
+    assert sy['OVEND'] <= syms['CORE_END'], 'CC1.OVL runs past CC.PRG\'s main part ($%04X)' % sy['OVEND']
+    return bytes(m.get(a, 0) for a in range(syms['ENDWIN'], sy['OVEND']))
+
+
 def say_ovl(n):
     """SAYn.OVL (say_gen.py makes it with saydata.inc): checked to fit between SAY's OVLA and $6C00."""
     d = open(os.path.join(HERE, 'say%d.ovl' % n), 'rb').read()
@@ -220,6 +241,17 @@ def file_lib():
     return t.encode('latin-1')
 
 
+def ovl_lib():
+    """/LIB/OVL.LIB (ovl.lib.in: a program's parts, for CC's overlay): this kernel's addresses put in, its comments (but
+    the first line) left out -> out/OVL.LIB"""
+    ks = dict(re.findall(r'^(KS_\w+)\s+EQU\s+(\w+)', open(os.path.join(OUT, 'ksyms.inc')).read(), re.M))
+    head, *rest = open(os.path.join(HERE, 'ovl.lib.in')).read().split('\n')
+    t = '\n'.join([head] + [re.sub(r'\s*;.*', '', l) for l in rest if not l.startswith(';')])
+    t = re.sub(r'\bKS_\w+', lambda m: ks[m.group()], t)
+    with open(os.path.join(OUT, 'OVL.LIB'), 'w') as f: f.write(t)
+    return t.encode('latin-1')
+
+
 def prg(name):
     """A program (its 6-byte header just before its load address: $3000, $4000 for STELLAR, $6800 for SAVE, DUMP and MON) -> the
     .PRG file's bytes."""
@@ -235,6 +267,12 @@ def prg(name):
         assert t.count('AWK2C   EQU     0') == 1
         os.makedirs(OUT, exist_ok=True)
         open(src, 'w', encoding='latin-1').write(t.replace('AWK2C   EQU     0', 'AWK2C   EQU     1'))
+    if name == 'dbgp':                                          # DBGP.PRG: dbg.asm, its C level below the parts' window
+        src = os.path.join(OUT, 'dbgp.asm')
+        t = open(os.path.join(HERE, 'dbg.asm'), encoding='latin-1').read()
+        for a, b in (('PARTS   EQU     0', 'PARTS   EQU     1'), ('CBASE   EQU     6330H', 'CBASE   EQU     5330H')):
+            assert t.count(a) == 1; t = t.replace(a, b)
+        open(src, 'w', encoding='latin-1').write(t)
     if name == 'ltwriter':                                      # LTWRITER.PRG: enano.asm with LTW = 1 (ltwc.inc its own code)
         src = ltwriter_src()
     mem, syms = assemble(name, src)
@@ -284,9 +322,10 @@ def prg(name):
         assert syms['CODEB'] == 0x3400 and syms['RESEND'] <= syms['ATTORG'], 'NANO.PRG runs into ATTACH.PRG ($%04X)' % syms['RESEND']
         assert syms['PEND'] <= syms['CFGP'], 'NANO.PRG: its start-up code runs into its NANO.CFG bytes ($%04X)' % syms['PEND']
         assert syms['NOTE'] + syms['V_VEND'] <= syms['NAMEZ'], 'NANO.PRG: its variables run into NAMEZ'
-    if name == 'cc':                                            # CC: its code below its names, its variables in LINE
-        assert syms['PEND'] <= syms['SYMT'], 'CC.PRG runs into its names ($%04X)' % syms['PEND']
-        assert syms['VARS'] == 0x7000 and syms['VEND'] <= 0x7100, 'CC.PRG: its variables are not in $7000-$70FF'
+    if name == 'cc':                                            # CC: its main part below its names (its start-up part under them), its variables in LINE
+        assert syms['CORE_END'] <= syms['SYMT'] and syms['PEND'] <= syms['SYMTOP'], 'CC.PRG: its start-up part runs past $%04X ($%04X)' % (syms['SYMTOP'], syms['PEND'])
+        assert syms['VARS'] == 0x7000 and syms['OVDST'] + 2 <= 0x7100 and syms['SUM'] >= 0x7110 and syms['VEND'] <= 0x7180, \
+            'CC.PRG: its variables are not in $7000-$70FF and $7110-$717F (between the kernel\'s NUMBUF and PWDB)'
     if name == 'man':                                           # its code below the text it shows (TXT)
         assert syms['PEND'] <= syms['TXT'], 'MAN.PRG runs into its text ($%04X)' % syms['PEND']
     if name == 'hexedit':                                       # its code below the file (BUF)
@@ -300,10 +339,10 @@ def prg(name):
     if name == 'stlrx':                                         # its code in $7700-$7BFF, its variables $7C00 up
         assert lo == 0x7700 and syms['PEND'] <= 0x7C00, 'STLRX.PRG is not in $7700-$7BFF'
         assert 0x7C00 <= syms['NTXT'] and syms['STLVEND'] <= 0x7D00, 'STLRX.PRG\'s variables must sit at $7C00-$7CFF'
-    if name == 'dbg':                                           # its first part at $3000, then its resident part,
+    if name in ('dbg', 'dbgp'):                                         # its first part at $3000, then its resident part,
         assert syms['RORG'] == 0x7600 and syms['REND'] <= syms['V'], 'DBG: its resident part runs into its variables ($%04X)' % syms['REND']
         assert syms['VEND'] <= 0x7D40 and syms['SX'] >> 8 == syms['SAVE'] >> 8, 'DBG: its variables'  #  copied to $7600 up
-        assert syms['CEND'] <= 0x6C00 and syms['CIMG'] + syms['CEND'] - syms['CBASE'] <= syms['CBASE'], 'DBG: its C part'  # (and its C part, for CBASE up)
+        assert syms['CEND'] <= syms['CBASE'] + 0x8D0 and syms['CIMG'] + syms['CEND'] - syms['CBASE'] <= syms['CBASE'], 'DBG: its C part'  # (and its C part, for CBASE up)
         return (bytes(mem.get(a, 0) for a in range(0x2FFA, syms['IMG'])) + bytes(mem.get(a, 0) for a in range(0x7600, syms['REND']))
                 + bytes(mem.get(a, 0) for a in range(syms['CBASE'], syms['CEND'])))
     hdr = min(a for a in mem if a >= 0x2FFA)
@@ -517,7 +556,7 @@ def samples():
             (b'ECHO    PRG', prg('echo')), (b'CAT     PRG', prg('cat')), (b'HEAD    PRG', prg('head')), (b'TAIL    PRG', prg('tail')), (b'TOUCH   PRG', prg('touch')), (b'SH      PRG', prg('sh')), (b'EROFF   PRG', prg('eroff')), (b'PWD     PRG', prg('pwd')), (b'SORT    PRG', prg('sort')), (b'UNIQ    PRG', prg('uniq')), (b'DIFF    PRG', prg('diff')), (b'TR      PRG', prg('tr')), (b'PRIMEGENPRG', prg('primegen')), (b'MAN     PRG', prg('man')), (b'HEXEDIT PRG', prg('hexedit')),
             (b'ATTACH  PRG', prg('attach')), (b'HELP    PRG', prg('help')), (b'NANO    PRG', prg('enano')), (b'NANO    OVL', enano_ovl()),
             (b'GETSTR  PRG', prg('getstr')), (b'FETCH   PRG', prg('fetch')), (b'POS     PRG', prg('pos')),
-            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SAWK    PRG', sawk_prg()), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PROTECT PRG', prg('protect')), (b'PRINT   PRG', prg('print')), (b'PUT     PRG', prg('put')), (b'GET     PRG', prg('get')), (b'BACKUP  PRG', prg('backup')), (b'SYNC    PRG', prg('sync')), (b'CPU     PRG', prg('cpu')), (b'PLAY    PRG', prg('play')), (b'SAY     PRG', prg('say')), (b'SAY1    OVL', say_ovl(1)), (b'SAY2    OVL', say_ovl(2)), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'IDE     PRG', prg('ltide')), (b'CFMT    PRG', prg('cfmt')), (b'DBG     PRG', prg('dbg')), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'STD     LIB', open(os.path.join(HERE, 'std.lib'), 'rb').read()), (b'FILE    LIB', file_lib()), (b'AWK2C   PRG', prg('awk2c'))] + awk2c_lib() + [ (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + [(b'SPLASH  PRG', prg('splash'))] + ltwriter_files() + help_dats()
+            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SAWK    PRG', sawk_prg()), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PROTECT PRG', prg('protect')), (b'PRINT   PRG', prg('print')), (b'PUT     PRG', prg('put')), (b'GET     PRG', prg('get')), (b'BACKUP  PRG', prg('backup')), (b'SYNC    PRG', prg('sync')), (b'CPU     PRG', prg('cpu')), (b'PLAY    PRG', prg('play')), (b'SAY     PRG', prg('say')), (b'SAY1    OVL', say_ovl(1)), (b'SAY2    OVL', say_ovl(2)), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'IDE     PRG', prg('ltide')), (b'CFMT    PRG', prg('cfmt')), (b'DBG     PRG', prg('dbg')), (b'DBGP    PRG', prg('dbgp')), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC1     OVL', cc_ovl()), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'STD     LIB', open(os.path.join(HERE, 'std.lib'), 'rb').read()), (b'FILE    LIB', file_lib()), (b'OVL     LIB', ovl_lib()), (b'AWK2C   PRG', prg('awk2c'))] + awk2c_lib() + [ (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + [(b'SPLASH  PRG', prg('splash'))] + ltwriter_files() + help_dats()
 
 
 def stl_of(lst):

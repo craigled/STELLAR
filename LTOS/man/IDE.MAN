@@ -111,7 +111,8 @@ in IDE, press ^B again:
   Size:  395 bytes, $2FFA-$3184
 
 The time is how long the build took, by the Elf2K's clock (none
-without a clock card, and none for a build that failed).
+without a clock card, and none for a build that failed). A program in
+parts (overlay n: HELP CCPARTS) shows how full each part is too.
 
 Run it: press ^R. The program's output shows (14), then
 "IDE: a key to go back". Press a key, and IDE is back.
@@ -221,6 +222,10 @@ and IDE is back as it was.
 DBG works at the C level for a program that ends below $6300 (SUMSQ
 ends at $31D2: one 25 times as long would still do). A bigger program
 still runs in DBG, at the 1802's level only: HELP DBG.
+
+In a program in parts (overlay n), DBG shows the main part's lines
+only: a call into a part is one step. Its main part must be under
+9,000 bytes, with its variables, for the C level.
 
 After return, n goes on to the caller's next line, not back to the
 line that called.
