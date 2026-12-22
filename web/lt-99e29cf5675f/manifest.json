@@ -52,27 +52,27 @@
   },
   {
    "path": "/HELP.TXT",
-   "size": 5908,
-   "sha": "8deab02bfc5ed13190df713efb85e09ad7642af3c939017ac5c60629739d8f57",
+   "size": 6017,
+   "sha": "5c3342368c6bd84f42eb21d0c30907ecfaa3a710992a7bffed3e99d7f471640c",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/8deab02bfc5ed13190df713e.gz",
-   "since": "2026-12-22 18:11"
+   "obj": "o/5c3342368c6bd84f42eb21d0.gz",
+   "since": "2026-12-22 20:01"
   },
   {
    "path": "/ABOUT.TXT",
-   "size": 8896,
-   "sha": "e88ca445b32e7fa4b84b9697110944ff686661b4d4b6c4e8cdba84ac425efa68",
+   "size": 9108,
+   "sha": "893efd731c14e01ce6a0469a0b01bc22a0e487889d1d6fac39879e5e0826267d",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/e88ca445b32e7fa4b84b9697.gz",
-   "since": "2026-12-22 11:27"
+   "obj": "o/893efd731c14e01ce6a0469a.gz",
+   "since": "2026-12-22 20:01"
   },
   {
    "path": "/BIN/DIR.PRG",
@@ -1558,15 +1558,39 @@
   },
   {
    "path": "/BIN/SYSTEM/SPLASH.PRG",
-   "size": 1393,
-   "sha": "e6c2b0d159f29ca50487afe600aad8a3e5264be5f3b7d37288a9c70a7763616d",
+   "size": 1575,
+   "sha": "a45038eeb245bf6efaae282404d7fd4950ecbb9f7f87091d45fb38e41f32b798",
    "kind": "system",
    "group": "System",
    "what": "The Stellar LTOS welcome screen",
    "minmb": 0,
    "protect": false,
-   "obj": "o/e6c2b0d159f29ca50487afe6.gz",
-   "since": "2026-12-12 16:11"
+   "obj": "o/a45038eeb245bf6efaae2824.gz",
+   "since": "2026-12-22 20:01"
+  },
+  {
+   "path": "/BIN/OFFICE/SNAP.PRG",
+   "size": 3769,
+   "sha": "fd464c2ba62d776cddd3244af0580552ca00a3e86b7c1137f6a42ce977de0632",
+   "kind": "system",
+   "group": "Office",
+   "what": "Versions of a document: save them, put them back",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/fd464c2ba62d776cddd3244a.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/BIN/OFFICE/NOTE.PRG",
+   "size": 4313,
+   "sha": "71e4c3b7494ad284801b14e3405125d909e6f1077900b63cadb6589fdef2fa12",
+   "kind": "system",
+   "group": "Office",
+   "what": "Quick notes, each with its date",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/71e4c3b7494ad284801b14e3.gz",
+   "since": "1980-01-01 00:00"
   },
   {
    "path": "/BIN/OFFICE/LTWRITER.PRG",
@@ -1726,51 +1750,51 @@
   },
   {
    "path": "/HELP3.HLP",
-   "size": 13046,
-   "sha": "2b6bf097ec7625b1e0777a800d20770f08ba6a66e971d17e26619e3b3af180f7",
+   "size": 12557,
+   "sha": "131fc7b209aeef21879376ac92f61bb6cf95cc8da12798b1f871370a4fb3dab3",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/2b6bf097ec7625b1e0777a80.gz",
-   "since": "2026-12-22 11:27"
+   "obj": "o/131fc7b209aeef21879376ac.gz",
+   "since": "2026-12-22 20:01"
   },
   {
    "path": "/HELP4.HLP",
-   "size": 12944,
-   "sha": "e5bf158e91003d3f0838a901988797d1e00cef50fc7b409c6db84f47664c83a2",
+   "size": 13050,
+   "sha": "7613b6153e7664ecaa9b32259f20f0b648e6156508149355a80027b689514a18",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/e5bf158e91003d3f0838a901.gz",
-   "since": "2026-12-22 11:27"
+   "obj": "o/7613b6153e7664ecaa9b3225.gz",
+   "since": "2026-12-22 20:01"
   },
   {
    "path": "/HELP5.HLP",
-   "size": 12547,
-   "sha": "d23ab97935b6b72dbd8308bc937319dd879bf8100ab7392d798b137f9cf04a7f",
+   "size": 12308,
+   "sha": "e36f7fab6441e4547945323c5d6f7afbdaf19400581e756abe5349a2f347c458",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/d23ab97935b6b72dbd8308bc.gz",
-   "since": "2026-12-22 18:11"
+   "obj": "o/e36f7fab6441e4547945323c.gz",
+   "since": "2026-12-22 20:01"
   },
   {
    "path": "/HELP6.HLP",
-   "size": 10290,
-   "sha": "134da0420a1a4fec81b81fd1d68841a43c9663460b2760878c8c0035f6ea90dd",
+   "size": 12118,
+   "sha": "754fcc58298fdc524c34f864cc21c680f45c9a90a3a13c71fb94d841a91e95c1",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/134da0420a1a4fec81b81fd1.gz",
-   "since": "2026-12-22 18:11"
+   "obj": "o/754fcc58298fdc524c34f864.gz",
+   "since": "2026-12-22 20:01"
   },
   {
    "path": "/MUSIC/BIRTHDAY.MUS",
@@ -1978,15 +2002,15 @@
   },
   {
    "path": "/SRC/NOTE.C",
-   "size": 1172,
-   "sha": "19e05a2426ac85e9b8dc463da2d6367d30e8b377e4bb963e8ccf047538082ef1",
+   "size": 3137,
+   "sha": "c2f72af225676ac0f47f63be9eb1234207ffd818f7e99ca83d41d4e27a508d99",
    "kind": "system",
    "group": "Examples",
    "what": "Notes kept in a file: an example of FILE.LIB, for CC",
    "minmb": 0,
    "protect": false,
-   "obj": "o/19e05a2426ac85e9b8dc463d.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/c2f72af225676ac0f47f63be.gz",
+   "since": "2026-12-22 20:01"
   },
   {
    "path": "/SRC/OXO.SC",
@@ -3445,7 +3469,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-22 18:11",
+ "made": "2026-12-22 20:01",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",
