@@ -52,15 +52,15 @@
   },
   {
    "path": "/HELP.TXT",
-   "size": 5905,
-   "sha": "56c007f0eaf887c10dcb77eb254abb1b8ca243ba88a33908757bb3f622767750",
+   "size": 5908,
+   "sha": "8deab02bfc5ed13190df713efb85e09ad7642af3c939017ac5c60629739d8f57",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/56c007f0eaf887c10dcb77eb.gz",
-   "since": "2026-12-22 11:27"
+   "obj": "o/8deab02bfc5ed13190df713e.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/ABOUT.TXT",
@@ -616,15 +616,15 @@
   },
   {
    "path": "/BIN/MAN.PRG",
-   "size": 2908,
-   "sha": "86d2b694f51670d3c4850ca1c96f843e699937eb2a511451cf0f4cabb35c352b",
+   "size": 4070,
+   "sha": "6fb23300efe3136a894ebc0eb55a0e21182c7794e64978a83a5c67cb9cf5fcbc",
    "kind": "system",
    "group": "Programs",
-   "what": "A manual from /MAN, in pages (else the HELP page)",
+   "what": "The manuals in /MAN: a list, or one of them in pages",
    "minmb": 0,
    "protect": false,
-   "obj": "o/86d2b694f51670d3c4850ca1.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/6fb23300efe3136a894ebc0e.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/BIN/HEXEDIT.PRG",
@@ -1108,15 +1108,15 @@
   },
   {
    "path": "/BIN/IDE.PRG",
-   "size": 9164,
-   "sha": "4b02cc3a1bbc17424f5219d9af560f705770ae7ca763634275f459c366feca6b",
+   "size": 10076,
+   "sha": "929d2e4cdab13eefc28bb10c47197d1bc9c82dd30a59235e1b16733751c7c77b",
    "kind": "system",
    "group": "Programs",
    "what": "A screen for coding: edit, build, go to the mistake, run, debug",
    "minmb": 0,
    "protect": false,
-   "obj": "o/4b02cc3a1bbc17424f5219d9.gz",
-   "since": "2026-12-22 08:47"
+   "obj": "o/929d2e4cdab13eefc28bb10c.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/BIN/CFMT.PRG",
@@ -1234,15 +1234,15 @@
   },
   {
    "path": "/LIB/STD.LIB",
-   "size": 2507,
-   "sha": "c453ee6042a88bbc9adab5b7db7e145e30b3fe6a7c5a76fd0394549f6658dc5f",
+   "size": 2733,
+   "sha": "e0191ac91cda732385ddea647ffeabb932539e030ed9c5f498751c780a8b2bcf",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/c453ee6042a88bbc9adab5b7.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/e0191ac91cda732385ddea64.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/LIB/FILE.LIB",
@@ -1714,15 +1714,15 @@
   },
   {
    "path": "/HELP2.HLP",
-   "size": 12838,
-   "sha": "b616261730047d0daa722a0e4c99e90f30145a314ca8cb6af6f7f0b4a0ba4634",
+   "size": 12905,
+   "sha": "b26a5472ad34f6f56d04000988d786572742ff80a78625d0194c3b7bfed98d51",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/b616261730047d0daa722a0e.gz",
-   "since": "2026-12-19 12:42"
+   "obj": "o/b26a5472ad34f6f56d040009.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/HELP3.HLP",
@@ -1750,27 +1750,27 @@
   },
   {
    "path": "/HELP5.HLP",
-   "size": 12412,
-   "sha": "426f745533e1401e0ba783d8998db486e3877deb7f828739e7deb80e3b4923ae",
+   "size": 12547,
+   "sha": "d23ab97935b6b72dbd8308bc937319dd879bf8100ab7392d798b137f9cf04a7f",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/426f745533e1401e0ba783d8.gz",
-   "since": "2026-12-22 11:27"
+   "obj": "o/d23ab97935b6b72dbd8308bc.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/HELP6.HLP",
-   "size": 10213,
-   "sha": "a848bf40e3c1aedaf2208294cb727b3a9cdae5aacd3cbc7d1762cac0529dce99",
+   "size": 10290,
+   "sha": "134da0420a1a4fec81b81fd1d68841a43c9663460b2760878c8c0035f6ea90dd",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/a848bf40e3c1aedaf2208294.gz",
-   "since": "2026-12-22 08:47"
+   "obj": "o/134da0420a1a4fec81b81fd1.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/MUSIC/BIRTHDAY.MUS",
@@ -2242,15 +2242,15 @@
   },
   {
    "path": "/MAN/CC2.MAN",
-   "size": 10225,
-   "sha": "b7288330878df7487467af2e99ffc6f6ed401d53041454846ffdcd935f9f61d0",
+   "size": 10358,
+   "sha": "6bbab770f6cd42fd16510d964c3f1541e058997d348bd5d250653a6d8a123df0",
    "kind": "system",
    "group": "Manuals",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/b7288330878df7487467af2e.gz",
-   "since": "2026-12-20 06:58"
+   "obj": "o/6bbab770f6cd42fd16510d96.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/MAN/CC3.MAN",
@@ -2266,15 +2266,15 @@
   },
   {
    "path": "/MAN/CC4.MAN",
-   "size": 10704,
-   "sha": "43273e0a916f016ee7e59047b9cc4d6a9ac9e073d452aea393809a120f1ee9ad",
+   "size": 11335,
+   "sha": "5f984b9f02f86689a04649f312ab18f5974f3b570480daaea4d377dc10beae0c",
    "kind": "system",
    "group": "Manuals",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/43273e0a916f016ee7e59047.gz",
-   "since": "2026-12-22 08:47"
+   "obj": "o/5f984b9f02f86689a04649f3.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/MAN/CC5.MAN",
@@ -2290,75 +2290,75 @@
   },
   {
    "path": "/MAN/CONTACTS.MAN",
-   "size": 5730,
-   "sha": "40533cffb944763324b67770959858be5b301edd9d0ceadf123a19b3b9073dd1",
+   "size": 5734,
+   "sha": "5fc442919df89e41892740bf89148ecf14d2168aef4f51d36729aa8a629d8550",
    "kind": "system",
    "group": "Manuals",
    "what": "An address book",
    "minmb": 0,
    "protect": true,
-   "obj": "o/40533cffb944763324b67770.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/5fc442919df89e41892740bf.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/MAN/DEROFF.MAN",
-   "size": 2917,
-   "sha": "02166c02e15c8d8c0eec86d697cc094db23fc0c63713dffff5ffee7c0f80ec94",
+   "size": 2949,
+   "sha": "dc13245ff625e239b6c79ac580d9614d1927fb063084ac1e81f13602463bdf34",
    "kind": "system",
    "group": "Manuals",
    "what": "Take the formatting out of an EROFF / nroff file",
    "minmb": 0,
    "protect": true,
-   "obj": "o/02166c02e15c8d8c0eec86d6.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/dc13245ff625e239b6c79ac5.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/MAN/EROFF.MAN",
-   "size": 7643,
-   "sha": "830c97f01495cdb8477e37f901358adcb3070f9ce35205afb2f9ca87f299804d",
+   "size": 7661,
+   "sha": "98cb44a4d6acf0dc164e261d4342f9b05ca95bdb34c666d5f57904a923402535",
    "kind": "system",
    "group": "Manuals",
    "what": "Format text into pages (a small nroff, with -ms's best bits)",
    "minmb": 0,
    "protect": true,
-   "obj": "o/830c97f01495cdb8477e37f9.gz",
-   "since": "2026-12-11 22:29"
+   "obj": "o/98cb44a4d6acf0dc164e261d.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/MAN/IDE.MAN",
-   "size": 10809,
-   "sha": "ea9db9fc6289810f233ef7af5047f67bca5a896f4b74eef646025e811932608b",
+   "size": 11825,
+   "sha": "5c00ac9558ca73857d4f0e83785444953778dba118e5f55bb5b417e3257cb991",
    "kind": "system",
    "group": "Manuals",
    "what": "A screen for coding: edit, build, go to the mistake, run, debug",
    "minmb": 0,
    "protect": true,
-   "obj": "o/ea9db9fc6289810f233ef7af.gz",
-   "since": "2026-12-22 08:47"
+   "obj": "o/5c00ac9558ca73857d4f0e83.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/MAN/LTCALC.MAN",
-   "size": 7159,
-   "sha": "ab81471065499c3db75a5adeda18fd0999a6041a68434e4dd5e4dcbbec4e4fd0",
+   "size": 7167,
+   "sha": "f0d7c802b7956af67cd98adfb1152df4af2f647062c332a0d5a33beabb15a77d",
    "kind": "system",
    "group": "Manuals",
    "what": "A small spreadsheet",
    "minmb": 0,
    "protect": true,
-   "obj": "o/ab81471065499c3db75a5ade.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/f0d7c802b7956af67cd98adf.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/MAN/LTPLAN.MAN",
-   "size": 7478,
-   "sha": "501440f469c729d766eb9e068c19373eee6f3320e26931a17b068b0d21765afc",
+   "size": 7482,
+   "sha": "096d63f3c0702eabcf5983565b0f1274c621a00070d0da6948239575f856fcf7",
    "kind": "system",
    "group": "Manuals",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/501440f469c729d766eb9e06.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/096d63f3c0702eabcf598356.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/MAN/LTPLAN2.MAN",
@@ -2374,15 +2374,15 @@
   },
   {
    "path": "/MAN/LTWRITER.MAN",
-   "size": 12216,
-   "sha": "a7f4e613bc6c925eb5e883a3e9d05af5edfaf2fc1dff754d983d7a2a8b47be2f",
+   "size": 12222,
+   "sha": "8e69bd02b042c98a3a4debe44d4415111b009526c7b480d665c5dccaba48237f",
    "kind": "system",
    "group": "Manuals",
    "what": "The word processor (in 1802 code), with outlines",
    "minmb": 0,
    "protect": true,
-   "obj": "o/a7f4e613bc6c925eb5e883a3.gz",
-   "since": "2026-12-19 12:42"
+   "obj": "o/8e69bd02b042c98a3a4debe4.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/MAN/MAKE.MAN",
@@ -2399,26 +2399,26 @@
   {
    "path": "/MAN/NANO.MAN",
    "size": 7437,
-   "sha": "a8d5e8d138fd41ca3022c35a3595818bf7f1dfda31dfb9b93a928d6d82c36a98",
+   "sha": "d7d780de39af16f9c17be1c5aec16ec29def9dbf2022258d72e715bef718817b",
    "kind": "system",
    "group": "Manuals",
    "what": "A small full-screen editor (in 1802 code)",
    "minmb": 0,
    "protect": true,
-   "obj": "o/a8d5e8d138fd41ca3022c35a.gz",
-   "since": "2026-12-17 19:47"
+   "obj": "o/d7d780de39af16f9c17be1c5.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/MAN/RCBASIC.MAN",
-   "size": 8118,
-   "sha": "76295a097f03583c3c500d727e5662c752a5e92b64c8c519540ca4a0b0bfede9",
+   "size": 8146,
+   "sha": "2f753c0f7c4e3a208455bb8440865a49197c229aa906e673c1c9af8cc2ed5079",
    "kind": "system",
    "group": "Manuals",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/76295a097f03583c3c500d72.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/2f753c0f7c4e3a208455bb84.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/MAN/RCBASIC2.MAN",
@@ -2458,39 +2458,39 @@
   },
   {
    "path": "/MAN/STWRITER.MAN",
-   "size": 5646,
-   "sha": "4652d6188b0f19f01dc25b1b6e012a7d5622ae24a0d673aaa84321253d8ee0fc",
+   "size": 5670,
+   "sha": "017d95bdea853edfd1b5b9121c3a278a0a151fceff6ef302548157e1e231062c",
    "kind": "system",
    "group": "Manuals",
    "what": "Lite-Writer 3, for documents longer than memory",
    "minmb": 0,
    "protect": true,
-   "obj": "o/4652d6188b0f19f01dc25b1b.gz",
-   "since": "2026-12-16 08:22"
+   "obj": "o/017d95bdea853edfd1b5b912.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/MAN/TODO.MAN",
    "size": 6003,
-   "sha": "95d93dbf77b21f1796939795e16bba021fafc70a79a3b024bcae323d97315363",
+   "sha": "daca2fb32082d961bbffe9a6ea8f5eeef415cc5ba5cabb563a4b06f72716e99b",
    "kind": "system",
    "group": "Manuals",
    "what": "A to-do list",
    "minmb": 0,
    "protect": true,
-   "obj": "o/95d93dbf77b21f1796939795.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/daca2fb32082d961bbffe9a6.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/MAN/ZPLAY.MAN",
-   "size": 10075,
-   "sha": "56ea049cdaf7a7d71879aa15fa9e4dbc1eb2b02a7ce1e20328be22b712795ea8",
+   "size": 10204,
+   "sha": "0368f013aa3799c9ad879604708ff742b1d2c1f637069ffaef94de0495969331",
    "kind": "system",
    "group": "Manuals",
    "what": "Play text adventures (Zork and others)",
    "minmb": 0,
    "protect": true,
-   "obj": "o/56ea049cdaf7a7d71879aa15.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/0368f013aa3799c9ad879604.gz",
+   "since": "2026-12-22 18:11"
   },
   {
    "path": "/BIN/VERSE.PRG",
@@ -3445,7 +3445,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-22 11:27",
+ "made": "2026-12-22 18:11",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

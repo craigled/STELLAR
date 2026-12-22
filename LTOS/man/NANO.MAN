@@ -1,4 +1,4 @@
-NANO - THE USER MANUAL
+NANO - THE TEXT EDITOR
 ======================
 
 NANO is a small full-screen text editor in 1802 code, in the style of the

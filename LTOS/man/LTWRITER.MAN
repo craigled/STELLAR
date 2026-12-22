@@ -1,5 +1,5 @@
-LTWRITER - THE USER MANUAL
-==========================
+LTWRITER - THE WORD PROCESSOR
+=============================
 
 LTWRITER is the LTOS word processor, in 1802 code. It is for documents:
 letters, sermon notes, outlines, articles and chapters, up to 60,000

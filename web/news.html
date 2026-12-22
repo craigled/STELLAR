@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=267">
+<link rel="stylesheet" href="css/site.css?v=268">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,11 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">22 Dec</span><div><span class="k">better</span><strong>MAN lists the manuals; IDE moves a finished program to /BIN; exit()</strong>.
+      <code>MAN</code> alone shows every manual on the card, a line each. When a build in <code>IDE</code> works, it
+      offers to move the program to <code>/BIN</code>, so it runs from any folder: press Y, or go on with any other
+      key. A program made with CC can end with <code>exit(n)</code> (in <code>STD.LIB</code>), and a script sees n as
+      <code>$?</code>. All tested on the real Elf2K.</div></li>
     <li><span class="d">22 Dec</span><div><span class="k">app</span><strong>ZPLAY: Zork on the 1802</strong>.
       ZPLAY plays text adventures: it is a Z-machine, the imaginary computer Infocom wrote its games for, in 9 KB of 1802
       code. A story is far bigger than the Elf2K's memory, so it is read from the card a piece at a time. Five games come
@@ -55,15 +60,15 @@
       RESTORE keep your place on the card, and other version 3 stories (<code>.z3</code>) play too.
       <code>MAN ZPLAY</code> is the manual; <a href="ltos.html">try it in the browser</a>. The games are on the web card
       and the Emma 02 card, and LT-INSTALL offers them for yours;
-      <a href="license.html#stories">their licences</a>. Tested on the simulated Elf2K so far, where a turn in Zork takes
-      about 5 seconds; not yet on the real one.</div></li>
+      <a href="license.html#stories">their licences</a>. All five play on the real Elf2K, where most turns in Zork take
+      about 7 seconds.</div></li>
     <li><span class="d">22 Dec</span><div><span class="k">language</span><strong>Bigger C programs: overlays</strong>.
       A program made with CC can now be in parts, up to 47 KB of code in place of 15. Write <code>overlay 1</code>
       before a function and it goes into a file of its own, <code>NAME1.OVL</code>, read from the card when it is
       called; the calls are written as always. There can be nine parts of 4 KB each. ASM and IDE show how full each one
       is, and DBG steps through the main part. <code>MAN CC5</code> explains it, and <code>/SRC/TOOLBOX.C</code> is an
-      example. CC also holds about 120 names at once now, where it held about 58. Tested on the simulated Elf2K so far,
-      not yet on the real one.</div></li>
+      example. CC also holds about 120 names at once now, where it held about 58. Tested on the real Elf2K, where CC
+      and ASM take about six minutes to build <code>TOOLBOX.C</code>.</div></li>
     <li><span class="d">21 Dec</span><div><span class="k">app</span><strong>SAY has a new voice and 33 words</strong>.
       The words are now made by Kokoro, a free text-to-speech voice (af_heart), and there are 21 more: DONE, BEGIN,
       END, ERROR, NOT FOUND, TRY AGAIN, ZERO to NINE, WAITING, STOPPED, PLEASE, WAIT, GOODBYE, and OK. They no longer
@@ -569,6 +574,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=267"></script>
+<script src="js/nav.js?v=268"></script>
 </body>
 </html>

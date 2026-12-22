@@ -7,6 +7,13 @@ peek:	LDN	RF
 poke:	GLO	RD
 	STR	RF
 	SEP	R5
+exit:	LDI	03H		; $? (K_STAT, $033F) = RF's low byte, then the prompt, as halt()
+	PHI	RD
+	LDI	3FH
+	PLO	RD
+	GLO	RF
+	STR	RD
+	LBR	K_MAIN
 len:	LDI	0
 	PHI	RD
 	PLO	RD
@@ -170,6 +177,7 @@ rndx:	DW	1802
 ;   extern "STD.LIB";
 ;   extern u16 peek(u16 a);               the byte at the address a
 ;   extern void poke(u16 a, u16 v);       v into the byte at a
+;   extern void exit(u16 n);              ends the program; $? is n (0 all right, 1-255 not)
 ;   extern u16 len(u16 t);                how many characters in the text t
 ;   extern void copy(u16 to, u16 from);   the text from, and its 0, into to
 ;   extern u16 same(u16 a, u16 b);        1 if the two texts are the same

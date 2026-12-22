@@ -1,13 +1,15 @@
 ; Copyright (C) 2026 Craig Ledbetter
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; man.asm - MAN.PRG: MAN name - a manual from /MAN on the whole screen, from any folder.
+; man.asm - MAN.PRG: MAN - the manuals in /MAN, a line each (its name, its title, its parts), as HELP lists commands.
+;   MAN name - a manual from /MAN on the whole screen, from any folder.
 ;   /MAN/NAME.MAN, and its parts NAME2.MAN, NAME3.MAN ... (LTPLAN, RCBASIC) one after the other: Down or PgDn at a
 ;   part's end goes on to the next, Up or PgUp at its top back to the one before. A command with no manual: its
 ;   HELP page (from /HELP.HLP .. /HELP6.HLP) in the same viewer. Neither: "No manual or help page for NAME".
 ;     Up Down (j k, Enter)   a line        PgUp PgDn (b, Space)  a screen      Home End (g G)  the top, the end
 ;     /  find (any case; Enter alone: the last again)   n  the next one   Esc (q)  quit
 ;   MAN name > FILE: the text to the file (or the screen, no pages) instead.
-;   Memory: the code $3000-$3BFF, the text $3C00-$6BFF (12,287 bytes), the key ring $7A00, the
+;   Memory: the code $3000-$3BFF, the text $3C00-$6BFF (12,287 bytes; MAN alone has no text: its code, MLIST, is loaded
+;   there, and the names' table is at $5000), the key ring $7A00, the
 ;   variables $7B00 (both free to programs). The screen: the UART directly, as TODO and NANO (keys that come while
 ;   it draws are kept, and a draw stops when one comes). verify_man.py runs it on the simulated Elf2K.
         CPU     1802
@@ -50,7 +52,13 @@ HST     EQU     7B74H           ;  HELPLD: the record's part (0 its type, 1 a he
 HMAT    EQU     7B75H           ;  1: this record is NAME's
 HDST    EQU     7B76H           ;  where its next byte goes (2)
 NBP     EQU     7B78H           ;  the names' next byte (2)
-NBUF    EQU     7B80H           ;  a record's names (64)
+TABE    EQU     7B7AH           ;  MAN alone: the names' table's end (2)
+CURP    EQU     7B7CH           ;   the one being shown (2)
+LINES   EQU     7B7EH           ;   the lines on this screen
+NPM     EQU     7B7FH           ;   its parts
+NBUF    EQU     7B80H           ;  a record's names (64); MAN alone: a manual's first line
+TAB     EQU     5000H           ; MAN alone: the names, 8 bytes each, in order
+TABTOP  EQU     6B00H           ;  (864 at most)
 VEND    EQU     7BC0H
 
         ORG     PRGORG - 6
@@ -102,7 +110,7 @@ NM1:    LDN     RF
         INC     RC
         LBR     NM1
 NM3:    GLO     RC
-        LBZ     USE
+        LBZ     MLIST           ; MAN alone: the list
         LOAD    RD, NLEN
         GLO     RC
         STR     RD
@@ -1124,5 +1132,431 @@ NQ9:    SMI     0
         SEP     R5
 
         INCL    "ttyio.inc"
+CEND:
+
+; ==== MAN alone: the manuals in /MAN, in order: "  NAME        its title  (n parts)" - this code lies where a manual's
+;   text goes (none is shown by it)
+        ORG     TXT
+MLIST:  LOAD    RD, NAME        ; /MAN itself: a path into it (/MAN/X.MAN) sets WDIR
+        LDI     'X'
+        STR     RD
+        LDI     1
+        SEP     R4
+        DW      BPATH
+        LOAD    RD, FN11
+        SEP     R4
+        DW      K_PARSE
+        LBDF    MLNONE
+        LOAD    RD, TABE
+        LDI     HIGH(TAB)
+        STR     RD
+        INC     RD
+        LDI     LOW(TAB)
+        STR     RD
+        LOAD    RD, KS_PAT      ; ????????.MAN
+        LDI     8
+        PLO     RC
+MX1:    LDI     '?'
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        LBNZ    MX1
+        LDI     'M'
+        STR     RD
+        INC     RD
+        LDI     'A'
+        STR     RD
+        INC     RD
+        LDI     'N'
+        STR     RD
+        SEP     R4
+        DW      KS_DOPEN
+MX2:    SEP     R4
+        DW      KS_DNEXT        ; RF -> the next one's entry
+        LBDF    MX8
+        LOAD    RD, KS_DATTR    ; not a folder, not hidden
+        LDN     RD
+        ANI     1EH
+        LBNZ    MX2
+        LOAD    RD, TABE        ; RA = the table's end: its name there ...
+        LDA     RD
+        PHI     RA
+        LDN     RD
+        PLO     RA
+        GHI     RA
+        XRI     HIGH(TABTOP)
+        LBZ     MX8
+        LDI     8
+        PLO     RC
+MX3:    LDA     RF
+        STR     RA
+        INC     RA
+        DEC     RC
+        GLO     RC
+        LBNZ    MX3
+        GLO     RA
+        STR     RD
+        DEC     RD
+        GHI     RA
+        STR     RD
+; ... then up past the names after it
+        LDI     8               ; (RA: back to it)
+        PLO     RC
+MX4:    DEC     RA
+        DEC     RC
+        GLO     RC
+        LBNZ    MX4
+MX5:    GLO     RA              ; the first: done
+        XRI     LOW(TAB)
+        LBNZ    MX5A
+        GHI     RA
+        XRI     HIGH(TAB)
+        LBZ     MX2
+MX5A:   GLO     RA              ; RC = the name before it, RD = it
+        PLO     RD
+        SMI     8
+        PLO     RC
+        GHI     RA
+        PHI     RD
+        SMBI    0
+        PHI     RC
+        LDI     8
+        PLO     RB
+MX6:    LDA     RC
+        STR     R2
+        LDA     RD
+        SM                      ; its byte - the one before's
+        LBNZ    MX6A
+        DEC     RB
+        GLO     RB
+        LBNZ    MX6
+        LBR     MX2
+MX6A:   LBDF    MX2             ; in order
+        GLO     RA              ; not: the two change places
+        PLO     RD
+        SMI     8
+        PLO     RC
+        PLO     RA
+        GHI     RA
+        PHI     RD
+        SMBI    0
+        PHI     RC
+        PHI     RA
+        LDI     8
+        PLO     RB
+MX7:    LDN     RC
+        PLO     RE
+        LDN     RD
+        STR     RC
+        GLO     RE
+        STR     RD
+        INC     RC
+        INC     RD
+        DEC     RB
+        GLO     RB
+        LBNZ    MX7
+        LBR     MX5
+MX8:    LOAD    RD, CURP        ; shown from the first
+        LDI     HIGH(TAB)
+        STR     RD
+        INC     RD
+        LDI     LOW(TAB)
+        STR     RD
+        SEP     R4
+        DW      MLEND
+        LBDF    MLNONE
+        SEP     R4
+        DW      K_PIN
+        DB      'The manuals (MAN name shows one):',0
+        SEP     R4
+        DW      MNEWL
+MP1:    SEP     R4
+        DW      MLEND
+        LBDF    MP9
+        LOAD    R8, NAME        ; NAME = it, without its spaces; NLEN
+        LDI     8
+        PLO     RC
+MP2:    LDA     RA
+        XRI     ' '
+        LBZ     MP3
+        XRI     ' '
+        STR     R8
+        INC     R8
+        DEC     RC
+        GLO     RC
+        LBNZ    MP2
+MP3:    LDI     0
+        STR     R8
+        LOAD    RD, NLEN
+        GLO     R8              ; (NAME is page-aligned)
+        STR     RD
+        LOAD    RD, CURP        ; CURP: the next one
+        INC     RD
+        LDN     RD
+        ADI     8
+        STR     RD
+        DEC     RD
+        LDN     RD
+        ADCI    0
+        STR     RD
+        GLO     R8              ; part 2-9 of one that is here: shown with it, not by itself
+        SMI     2
+        LBNF    MP5
+        DEC     R8
+        LDN     R8
+        SMI     '2'
+        LBNF    MP5
+        SMI     8
+        LBDF    MP5
+        LDN     R8
+        STXD
+        LDI     0
+        STR     R8
+        SEP     R4
+        DW      MFIND
+        LOAD    RD, NLEN        ; (LOAD keeps DF)
+        LDN     RD
+        PLO     R8
+        LDI     HIGH(NAME)
+        PHI     R8
+        DEC     R8
+        IRX
+        LDX
+        STR     R8
+        LBNF    MP1
+MP5:    LOAD    RD, NPM         ; its parts: NAME2 .. NAME9, while they are there (a name of 8: none)
+        LDI     1
+        STR     RD
+        LOAD    RD, NLEN
+        LDN     RD
+        PLO     R8
+        XRI     8
+        LBZ     MP7
+MP6:    LOAD    RD, NPM
+        LDN     RD
+        XRI     9
+        LBZ     MP6A
+        SEP     R4
+        DW      MEND
+        LOAD    RD, NPM
+        LDN     RD
+        ADI     '1'
+        STR     R8
+        INC     R8
+        LDI     0
+        STR     R8
+        SEP     R4
+        DW      MFIND
+        LBDF    MP6A
+        LOAD    RD, NPM
+        LDN     RD
+        ADI     1
+        STR     RD
+        LBR     MP6
+MP6A:   SEP     R4              ; (NAME as it was)
+        DW      MEND
+        LDI     0
+        STR     R8
+MP7:    SEP     R4              ; its first line -> NBUF
+        DW      MTITLE
+        LDI     ' '             ; "  NAME", to column 14
+        SEP     R4
+        DW      F_TYPE
+        LDI     ' '
+        SEP     R4
+        DW      F_TYPE
+        LOAD    RF, NAME
+        SEP     R4
+        DW      KSTR
+        LOAD    RD, NLEN
+        LDN     RD
+        PLO     RB
+MP8:    LDI     ' '
+        SEP     R4
+        DW      F_TYPE
+        INC     RB
+        GLO     RB
+        XRI     12
+        LBNZ    MP8
+        LOAD    RF, NBUF        ; its title: what comes after "NAME - " (no " - ": all of the line)
+MT1:    LDA     RF
+        LBZ     MT2
+        XRI     ' '
+        LBNZ    MT1
+        LDN     RF
+        XRI     '-'
+        LBNZ    MT1
+        INC     RF
+        LDN     RF
+        XRI     ' '
+        LBNZ    MT1
+        INC     RF
+        LBR     MT3
+MT2:    LOAD    RF, NBUF
+MT3:    SEP     R4
+        DW      KSTR
+        LOAD    RD, NPM
+        LDN     RD
+        XRI     1
+        LBZ     MT4
+        SEP     R4
+        DW      K_PIN
+        DB      '  (',0
+        LOAD    RD, NPM
+        LDN     RD
+        ADI     '0'
+        SEP     R4
+        DW      F_TYPE
+        SEP     R4
+        DW      K_PIN
+        DB      ' parts)',0
+MT4:    SEP     R4
+        DW      MNEWL
+        LBR     MP1
+MP9:    SEP     R4
+        DW      K_PIN
+        DB      'A command with no manual: MAN name shows its HELP page.',0
+        SEP     R4
+        DW      K_PCRLF
+        SEP     R5
+MLNONE: SEP     R4
+        DW      K_PIN
+        DB      'There are no manuals in /MAN.',0DH,0AH,0
+        LBR     USE
+; MLEND: RA = CURP; DF = 1 if it is the table's end
+MLEND:  LOAD    RD, CURP
+        LDA     RD
+        PHI     RA
+        LDN     RD
+        PLO     RA
+        LOAD    RD, TABE + 1
+        GLO     RA
+        SEX     RD
+        XOR
+        DEC     RD
+        SEX     R2
+        LBNZ    AE0
+        GHI     RA
+        SEX     RD
+        XOR
+        SEX     R2
+        LBNZ    AE0
+        SMI     0
+        SEP     R5
+; MEND: R8 = the end of NAME (its NLEN letters)
+MEND:   LOAD    RD, NLEN
+        LDN     RD
+        PLO     R8
+        LDI     HIGH(NAME)
+        PHI     R8
+        SEP     R5
+; MFIND: NAME in the table? DF = 0: yes. (RA RB RC RD used)
+MFIND:  LOAD    RA, TAB
+MF1:    LOAD    RD, TABE + 1    ; the end: no
+        GLO     RA
+        STR     R2
+        LDN     RD
+        XOR
+        LBNZ    MF2
+        DEC     RD
+        GHI     RA
+        STR     R2
+        LDN     RD
+        XOR
+        LBZ     FF9
+MF2:    LOAD    RC, NAME        ; RB.0: letters left, RB.1: one differs
+        LDI     8
+        PLO     RB
+        LDI     0
+        PHI     RB
+MF3:    LDN     RC              ; (past NAME's end: spaces)
+        LBNZ    MF4
+        LDI     ' '
+        LBR     MF4A
+MF4:    INC     RC
+MF4A:   STR     R2
+        LDA     RA
+        XOR
+        LBZ     MF5
+        LDI     1
+        PHI     RB
+MF5:    DEC     RB
+        GLO     RB
+        LBNZ    MF3
+        GHI     RB
+        LBNZ    MF1
+        ADI     0               ; DF = 0
+        SEP     R5
+; MTITLE: the first line of /MAN/NAME.MAN -> NBUF (52 letters at most; "" if it cannot be read)
+MTITLE: LOAD    RD, NBUF
+        LDI     0
+        STR     RD
+        LDI     1
+        SEP     R4
+        DW      BPATH
+        SEP     R4
+        DW      FINDF
+        LBDF    MTT9
+        SEP     R4
+        DW      KS_FOPEN
+        SEP     R4
+        DW      KS_FREAD        ; RC = its bytes in DATBUF
+        LBDF    MTT9
+        LOAD    RF, KS_DATBUF
+        LOAD    RD, NBUF
+        LDI     62
+        PLO     RB
+MTT1:   GHI     RC
+        LBNZ    MTT2
+        GLO     RC
+        LBZ     MTT8
+MTT2:   DEC     RC
+        LDA     RF
+        STR     R2
+        SMI     ' '             ; the line's end
+        LBNF    MTT8
+        LDN     R2
+        STR     RD
+        INC     RD
+        DEC     RB
+        GLO     RB
+        LBNZ    MTT1
+MTT8:   LDI     0
+        STR     RD
+MTT9:   SEP     R5
+; MNEWL: a new line; after 22 on the screen, a key (Q, Ctrl-C, Esc: back to the prompt), as HELP's
+MNEWL:  SEP     R4
+        DW      K_PCRLF
+        LOAD    RD, OUTF        ; to a file: no pages
+        LDN     RD
+        LBNZ    MTT9
+        LOAD    RD, LINES
+        LDN     RD
+        ADI     1
+        STR     RD
+        XRI     22
+        LBNZ    MTT9
+        STR     RD
+        SEP     R4
+        DW      K_PIN
+        DB      '-- more: a key goes on, Q stops --',0
+        SEP     R4
+        DW      F_READ
+        PLO     RB
+        SEP     R4
+        DW      K_PIN
+        DB      0DH,'                                  ',0DH,0
+        GLO     RB
+        ANI     0DFH
+        XRI     'Q'
+        LBZ     K_MAIN
+        GLO     RB
+        XRI     03H
+        LBZ     K_MAIN
+        GLO     RB
+        XRI     1BH
+        LBZ     K_MAIN
+        SEP     R5
 PEND:
         END

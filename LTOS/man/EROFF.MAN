@@ -1,5 +1,5 @@
-EROFF - THE USER MANUAL
-=======================
+EROFF - LAYING TEXT OUT IN PAGES
+================================
 
 EROFF lays text out in pages. You write plain text with a few commands on
 lines of their own; EROFF fills the words into lines of an even width,

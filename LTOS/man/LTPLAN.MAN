@@ -1,5 +1,5 @@
-LTPLAN - THE USER MANUAL
-========================
+LTPLAN - A PROJECT PLANNER
+==========================
 
 LTPLAN is a project planner for LTOS. It keeps your projects, each with its
 own tasks, dates and status, and it works hand in hand with TODO: the tasks

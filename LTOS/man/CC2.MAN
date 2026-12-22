@@ -126,6 +126,8 @@ b is the name of a u8 array, e any sum, n a number (not a variable).
 
   The program itself
   halt()          ends it at once, from any function
+  exit(n)         the same, with a status for scripts and MAKE:
+                  extern "STD.LIB"                              20
   run("command")  ends it and runs a command line               17
   run(b)          the same, with the line in a u8 array         17
 

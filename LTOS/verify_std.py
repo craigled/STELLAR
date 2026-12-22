@@ -11,7 +11,7 @@ import tsn, tsn_verify as TV
 DECL = '''extern "STD.LIB";
 extern u16 peek(u16 a); extern void poke(u16 a, u16 v); extern u16 len(u16 t); extern void copy(u16 to, u16 from);
 extern u16 same(u16 a, u16 b); extern u16 lshift(u16 x, u16 n); extern u16 rshift(u16 x, u16 n);
-extern u16 random(u16 n); extern void seed(u16 n);
+extern u16 random(u16 n); extern void seed(u16 n); extern void exit(u16 n);
 '''
 
 CHECKS = '''u8 a[300], b[20]; u16 bad;
@@ -45,6 +45,12 @@ def main():
         x ^= x << 7 & 0xFFFF; x ^= x >> 9; x ^= x << 8 & 0xFFFF; w.append(x * 6 >> 16)
     n = collections.Counter(v)
     report('random(6), 3,000 times: as worked out, each 0-5 about 500', v == w and set(n) == set(range(6)) and min(n.values()) > 430, n)
+    for n in (0, 3, 255):                                           # exit(n): from a function, nothing after it; $? = n
+        cpu = []
+        prg, _ = tsn.assemble(tsn.compile_text(DECL + 'void f(u16 n) { putc(97); exit(n); putc(98); } void main() { f(%d); putc(99); }' % n),
+                              os.path.join(tempfile.mkdtemp(), 'EX'))
+        got = TV.run_native(prg, b'', cap=400_000, grab=cpu.append, pokes=[(0x033F, b'\x55')])[0], cpu[0].M[0x033F]
+        report('exit(%d)' % n, got == ('a', n), got)
     print('\nSTD.LIB: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok
 

@@ -19,6 +19,12 @@ card made on the Mac:
     "Saved: GOOD.STL", "Size:  n bytes of code, n of data". (1 and 2: the same rows for a .PRG: its real size, its
     addresses.)
 
+11. After ^B worked, "Move X.PRG to /BIN ...? (Y/N)": Y moves it ("is in /BIN now") and it runs from another folder;
+    built again: "/BIN has a X.PRG already": N leaves both, Y replaces it; after a failed build and ^D: not asked.
+    STD.LIB's exit(n), CC and ASM on the card: $? in a script is n, nothing after it runs.
+12. The same for an .STL, a program in parts (its .OVL files to /LIB, old ones replaced, it runs from the root), one
+    whose /BIN copy is protected (said, not asked), and in /BIN itself (not asked).
+
     python3 LTOS/verify_ide.py [-v] [scenario numbers]
 """
 import json, os, re, shutil, subprocess, sys, tempfile, glob
@@ -44,7 +50,7 @@ void main() {
 '''
 MESSY = b'u16 n;\nu16 sq(u16 x) {\nreturn x * x;\n   }\nvoid main() {\n  n = sq(3);\nprintu(n);   \n}\n'
 TIDY = b'u16 n;\nu16 sq(u16 x) {\n    return x * x;\n}\nvoid main() {\n    n = sq(3);\n    printu(n);\n}\n'
-PROGS = ('ltide', 'enano', 'cc', 'asm', 'sc', 'make', 'sh', 'echo', 'type', 'fsck', 'cd', 'attach', 'cfmt', 'dbg', 'dbgp')
+PROGS = ('ltide', 'enano', 'cc', 'asm', 'sc', 'make', 'sh', 'echo', 'type', 'fsck', 'cd', 'attach', 'cfmt', 'dbg', 'dbgp', 'mv', 'rm', 'protect')
 
 
 def steps(img, st, keep=True, clock=None, times=False, **more):    # times: also when each step's text had come (cycles)
@@ -380,6 +386,82 @@ def main():
         if 'Parts:' in t[t.rfind('Saved: S.PRG'):]: e.append('Parts: still there for S.C')
         if 'No problems found.' not in p: e.append('FSCK')
         report('BG.C, a program in parts: ^B shows how full each part is, ^L too; ^D stops at line 6 (DBGP); then S.C: no parts; FSCK clean', e)
+
+    if chosen(11):
+        X1 = b'extern "STD.LIB"; extern void exit(u16 n);\nvoid f() { print("one\\r\\n"); exit(3); print("never\\r\\n"); }\nvoid main() { f(); }\n'
+        X2 = b'void main() {\n    print("two\\r\\n");\n}\n'
+        def putb(m):
+            os.makedirs(os.path.join(m, 'MVE'))
+            open(os.path.join(m, 'LIB', 'STD.LIB'), 'wb').write(open(os.path.join(HERE, 'std.lib'), 'rb').read())
+            for f, d in (('X.C', X1), ('BAD.C', HELLO), ('NEW.TXT', X2), ('T.SH', b'X\necho status $?\nX || echo failed\n')):
+                open(os.path.join(m, 'MVE', f), 'wb').write(d)
+        imgb, _ = P2.mac(img, putb)
+        t, stuck, out = steps(imgb, [
+            ('LTOS> ', 'CD MVE\r'), ('/MVE> ', 'IDE BAD.C\r'), ('Quit', '\x02'), ('FAILED', ''), ('Quit', '\x18'),
+            ('/MVE> ', 'IDE X.C\r'), ('Quit', '\x02'), ('worked', ''), ('Quit', 'y'),
+            ('X.PRG is in /BIN now', ''), ('Quit', '\x18'), ('/MVE> ', 'T\r'), ('/MVE> ', '')])
+        p = plain(t)
+        if v: print(p[-5000:])
+        e = ['stuck at %r: %r' % (stuck, p[-800:])] if stuck else []
+        if '(Y/N)' in p[:p.find('IDE X.C')]: e.append('asked after a failed build')
+        if 'Move X.PRG to /BIN, to run it from any folder? (Y/N)' not in p: e.append('not asked')
+        g1 = files(out, ['MVE/X.PRG', 'BIN/X.PRG', '_IDE.SH'])
+        if g1['MVE/X.PRG'] or not g1['BIN/X.PRG']: e.append('X.PRG not moved: %r' % g1['_IDE.SH'])
+        r = p[p.rfind('/MVE> T'):].replace('\r', '')
+        if 'one\nstatus 3\none\nfailed\n' not in r or 'never' in r: e.append('exit(3): %r' % r)
+        imgc, _ = P2.mac(out, lambda m: open(os.path.join(m, 'MVE', 'X.C'), 'wb').write(X2))
+        t, stuck, out = steps(imgc, [
+            ('LTOS> ', 'CD MVE\r'), ('/MVE> ', 'IDE X.C\r'), ('Quit', '\x04'), ('Esc: no', '2\r'), ('dbg> ', 'g\r'),
+            ('a key to go back', ' '), ('Quit', '\x02'), ('worked', ''), ('Quit', 'n'), ('@3', '\x18'), ('/MVE> ', '')])
+        p = plain(t)
+        if v: print(p[-5000:])
+        if stuck: e.append('stuck at %r: %r' % (stuck, p[-800:]))
+        ask = '/BIN has a X.PRG already. Replace it with this one? (Y/N)'
+        if p.count(ask) != 1 or p.find(ask) < p.find('a key to go back'): e.append('asked %d times (^D, ^B), want once, after ^B' % p.count(ask))
+        g2 = files(out, ['MVE/X.PRG', 'BIN/X.PRG'])
+        if g2['BIN/X.PRG'] != g1['BIN/X.PRG'] or not g2['MVE/X.PRG']: e.append('N: something moved')
+        t, stuck, out = steps(out, [
+            ('LTOS> ', 'CD MVE\r'), ('/MVE> ', 'IDE X.C\r'), ('Quit', '\x02'), ('worked', ''), ('Quit', 'Y'),
+            ('X.PRG is in /BIN now', ''), ('Quit', '\x12'), ('a key to go back', ' '), ('Quit', '\x18'),
+            ('/MVE> ', 'CD /\r'), ('LTOS> ', 'X\r'), ('LTOS> ', 'FSCK\r'), ('LTOS> ', '')])
+        p = plain(t)
+        if v: print(p[-5000:])
+        if stuck: e.append('stuck at %r: %r' % (stuck, p[-800:]))
+        g3 = files(out, ['MVE/X.PRG', 'BIN/X.PRG'])
+        if g3['MVE/X.PRG'] or g3['BIN/X.PRG'] != g2['MVE/X.PRG']: e.append('Y: not replaced')
+        if p.count('two') < 2 or 'No problems found.' not in p: e.append('^R, X at the root or FSCK: %r' % p[-900:])
+        report('^B worked: "Move X.PRG to /BIN?" Y: moved, runs elsewhere; built again: N leaves both, Y replaces; not asked after '
+               'FAILED or ^D; exit(3): $? is 3; FSCK clean', e)
+
+    if chosen(12):
+        def putd(m):
+            os.makedirs(os.path.join(m, 'MW'))
+            open(os.path.join(m, 'LIB', 'OVL.LIB'), 'wb').write(build.ovl_lib())
+            for f, d in (('MW/BG.C', PARTC), ('MW/GOOD.SC', GOOD), ('MW/P.C', b'void main() { print("p"); }\n'), ('BIN/IN.C', b'void main() { }\n'),
+                         ('LIB/BG1.OVL', b'old'), ('BIN/P.PRG', b'keep')):
+                open(os.path.join(m, f), 'wb').write(d)
+        imgd, _ = P2.mac(img, putd)
+        t, stuck, out = steps(imgd, [
+            ('LTOS> ', 'PROTECT /BIN/P.PRG\r'), ('LTOS> ', 'CD MW\r'),
+            ('/MW> ', 'IDE GOOD.SC\r'), ('Quit', '\x02'), ('worked', ''), ('Quit', 'y'), ('GOOD.STL is in /BIN now', ''), ('Quit', '\x18'),
+            ('/MW> ', 'IDE BG.C\r'), ('Quit', '\x02'), ('worked', ''), ('Quit', 'y'), ('BG.PRG is in /BIN now', ''), ('Quit', '\x18'),
+            ('/MW> ', 'IDE P.C\r'), ('Quit', '\x02'), ('worked', ''), ('Quit', 'y'), ('@3', '\x18'),
+            ('/MW> ', 'CD /BIN\r'), ('/BIN> ', 'IDE IN.C\r'), ('Quit', '\x02'), ('worked', ''), ('Quit', 'y'), ('@3', '\x18'),
+            ('/BIN> ', 'CD /\r'), ('LTOS> ', 'BG\r'), ('LTOS> ', 'FSCK\r'), ('LTOS> ', '')])
+        p = plain(t)
+        if v: print(p[-7000:])
+        e = ['stuck at %r: %r' % (stuck, p[-800:])] if stuck else []
+        g = files(out, ['MW/GOOD.STL', 'BIN/GOOD.STL', 'MW/BG.PRG', 'BIN/BG.PRG', 'MW/BG1.OVL', 'MW/BG3.OVL', 'LIB/BG1.OVL', 'LIB/BG3.OVL',
+                        'MW/P.PRG', 'BIN/P.PRG', 'BIN/IN.PRG'])
+        for k in ('MW/GOOD.STL', 'MW/BG.PRG', 'MW/BG1.OVL', 'MW/BG3.OVL'):
+            if g[k] is not None: e.append('%s still there' % k)
+        for k in ('BIN/GOOD.STL', 'BIN/BG.PRG', 'LIB/BG1.OVL', 'LIB/BG3.OVL', 'MW/P.PRG', 'BIN/IN.PRG'):
+            if not g[k] or g[k] == b'old': e.append('%s: %r' % (k, g[k]))
+        if g['BIN/P.PRG'] != b'keep': e.append('the protected /BIN/P.PRG changed')
+        if '/BIN has a P.PRG already, and it is protected: this one stays here.' not in p: e.append('protected: not said')
+        if p.count('(Y/N)') != 2: e.append('asked %d times, want 2' % p.count('(Y/N)'))
+        if '9p' not in p[p.rfind('LTOS> BG'):] or 'No problems found.' not in p: e.append('BG at the root, FSCK: %r' % p[-700:])
+        report('GOOD.STL and BG.PRG with its parts (/LIB) moved, BG runs from the root; a protected one said, in /BIN not asked; FSCK clean', e)
 
     print('\nIDE: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok

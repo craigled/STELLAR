@@ -1,5 +1,5 @@
-DEROFF - THE USER MANUAL
-========================
+DEROFF - PLAIN TEXT OUT OF AN EROFF FILE
+========================================
 
 DEROFF takes the formatting out of an EROFF or nroff file and leaves the
 plain text: the words alone, without the requests and codes. It works as

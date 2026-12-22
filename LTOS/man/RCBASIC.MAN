@@ -1,5 +1,5 @@
-RCBASIC - THE USER MANUAL
-=========================
+RCBASIC - RC/BASIC, A BASIC INTERPRETER
+=======================================
 
 RCBASIC is Mike Riley's Rc/Basic Level II (2006), a BASIC interpreter in
 1802 code, made to run under LTOS. You type a program a line at a time,

@@ -5,7 +5,7 @@ CC - PART 4: 1802 CODE, MISTAKES, LIMITS, BIGGER PROGRAMS
 20. READY-MADE ROUTINES (STD.LIB), AND YOUR OWN 1802 CODE
 ---------------------------------------------------------
 
-/LIB/STD.LIB has nine routines in 1802 code. Put this line at the top of
+/LIB/STD.LIB has ten routines in 1802 code. Put this line at the top of
 the program, and under it the lines for the ones you use:
 
   extern "STD.LIB";
@@ -18,6 +18,7 @@ the program, and under it the lines for the ones you use:
   extern u16 rshift(u16 x, u16 n);    x >> n, the same
   extern u16 peek(u16 a);             the byte at the address a
   extern void poke(u16 a, u16 v);     the byte at a becomes v
+  extern void exit(u16 n);            ends the program, with status n
 
 t, to, from, a and b are addresses: an array's name alone, or "text", is
 its address. b + 5 is the address of b[5]. So one function works on any
@@ -28,10 +29,10 @@ array.
   To start random: seed(rtc(0) * 60 + rtc(1));  once, in main. Without
               it the numbers are the same each time.
 
-The routines add about 220 bytes to the program, however many you use.
+The routines add about 230 bytes to the program, however many you use.
 Nothing is checked: copying 30 letters into u8 b[20] spoils what comes
 after it, and poke can change LTOS itself. Use your own arrays only.
-FILE.LIB has these nine too, and writes files: section 16.
+FILE.LIB has these ten too, and writes files: section 16.
 
   Example 21: NAMES.C
   ----
@@ -56,6 +57,20 @@ FILE.LIB has these nine too, and writes files: section 16.
   ----
   It shows:
     10 ELF 2000 0002 FLE cba
+
+SAYING HOW IT WENT: exit(n) ends the program at once, from any function,
+as halt() does, and leaves n, 0 to 255, as its status. 0 means all
+right; anything else means it failed. halt() and main's end leave 0.
+
+    if (!fopen(nm)) { print("No such file\r\n"); exit(1); }
+
+A script reads the status as $?, and if, && and || test it. MAKE stops
+when a program it runs gives one that is not 0:
+
+    LINES POEM.TXT || echo it failed
+    if LINES POEM.TXT; then echo good; else echo status $?; fi
+
+A file FILE.LIB is writing: fclose() it before exit().
 
 YOUR OWN ROUTINES go in a file of your own:
 

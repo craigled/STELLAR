@@ -172,6 +172,28 @@ line 9 looks right, look at the end of line 8.
 it is inside. ^T lists the file's functions with their lines; choose
 one and Enter opens NANO there. Both are for .C .SC and .H files.
 
+MOVING IT TO /BIN. When ^B has worked, IDE asks on the row above the
+keys:
+
+  Move SUMSQ.PRG to /BIN, to run it from any folder? (Y/N)
+
+Y moves it there, and IDE says so. N leaves it here, and so does any
+other key, which also does its own job: ^R runs the program at once.
+^B asks again the next time. It is the same for an .STL. If /BIN has
+one of that name already, IDE asks whether to replace it, and Y deletes
+the old one:
+
+  /BIN has a SUMSQ.PRG already. Replace it with this one? (Y/N)
+
+Look twice at that one: a program of yours called SORT.PRG would take
+the place of LTOS's own SORT. IDE does not offer to replace a protected
+one (HELP PROTECT); it says so. Good to know:
+
+  - It asks after ^B only, not after ^D, and not in /BIN itself.
+  - A program in parts (CC5.MAN) takes its .OVL files to /LIB.
+  - With a MAKEFILE, it is the last program the build saved. MAKE finds
+    it gone from the folder, and so makes it again at the next ^B.
+
 
 5. RUNNING
 ----------
@@ -272,7 +294,7 @@ Leave them. They are made again for each job.
   Up Down ^P ^N   choose a file
   ^E Enter        edit it in NANO (.C .SC .ASM .H in C mode)
   ^A              a new file: its name asked, NANO makes it
-  ^B              build
+  ^B              build (if it works: Y moves the program to /BIN)
   ^J              NANO at the build's first mistake
   ^O              the build's whole output
   ^R              run

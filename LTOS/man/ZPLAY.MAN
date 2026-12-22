@@ -1,5 +1,5 @@
-ZPLAY - THE USER MANUAL
-=======================
+ZPLAY - PLAYING TEXT ADVENTURES
+===============================
 
 ZPLAY plays text adventures: games where the computer tells you where you
 are and what you see, and you type what you want to do. It plays the
@@ -184,17 +184,19 @@ Infocom's other games are not free: use only a copy you own.
 -----------------------
 
 A story is far bigger than the Elf2K's memory, so ZPLAY reads it from the
-card a piece at a time as you play. On the simulated Elf2K at 3 MHz:
+card a piece at a time as you play. On an Elf2K at 1.79 MHz, in each
+game's first few moves:
 
               to start     most turns     the slowest seen
-  ZORK1        10 s           5 s              9 s
-  ZORK2        10 s           4 s              6 s
-  ZORK3        11 s           4 s              7 s
-  TRISTAM      20 s           3 s             10 s
-  HORROR       10 s           2 s              6 s
+  ZORK1        17 s          7 s             10 s
+  ZORK2        17 s          6 s              7 s
+  ZORK3        19 s          6 s              8 s
+  TRISTAM      34 s          4 to 9 s        16 s
+  HORROR       18 s          6 s              9 s
 
-A slower clock takes longer. Several orders on one line take that long
-each. Saving takes about 6 seconds, restoring about 2.
+A few turns later on take longer, up to about 15 seconds in Zork. At
+3 MHz everything takes a little over half as long. Several orders on one
+line take that long each. Saving takes about 10 seconds, restoring about 3.
 
 
 9. FILES ON THE CARD

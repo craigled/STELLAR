@@ -319,15 +319,17 @@ Shows the primes from 2 (or from) to "to", 10 to a line, then how many.
   PRIMEGEN 100
   PRIMEGEN -c 65535            6542 primes (about 15 seconds)
   PRIMEGEN -1 1000 2000 > P.TXT
-@MAN A manual from /MAN, in pages (else the HELP page)
-Usage:  MAN name
+@MAN The manuals in /MAN: a list, or one of them in pages
+Usage:  MAN [name]
 
-Shows /MAN/NAME.MAN (and NAME2.MAN ... when it is in parts) from any
-folder; with no manual, the HELP page for name. DIR /MAN lists them.
+MAN alone lists the manuals, a line each. MAN name shows
+/MAN/NAME.MAN (and NAME2.MAN ... when it is in parts) from any
+folder; with no manual, the HELP page for name.
   Up Down PgUp PgDn (Space b)  move      Home End (g G)  top, end
   /  find (any case)   n  the next one   Esc q  quit
 With > it writes the manual out instead: MAN CC > CC.TXT
 
+  MAN             what there is
   MAN CC          programming in LTOS C
   MAN MAKE        building programs with MAKEFILEs
 @HEXEDIT Change a file's bytes, in hex
@@ -1252,7 +1254,9 @@ that does it, coming back when it ends:
 The screen names each step as it starts (CC HELLO ...); the build's
 output is kept in /_IDE.OUT. One that worked shows its
 time under Build: (Time: 25 seconds), by the Elf2K's clock; for a
-program in parts, how full each part is too (HELP CCPARTS). IDE.CFG
+program in parts, how full each part is too (HELP CCPARTS). Then it
+asks whether to move the .PRG or .STL to /BIN: Y does it (a program in
+parts: its .OVL files to /LIB), any other key does not. IDE.CFG
 in the folder, a line RUN=command, says what ^R runs (as RUN=RPN for
 a MAKEFILE's program), and what ^D debugs. A MAKEFILE builds as its
 lines say: give its CC lines -g for C lines in DBG.
@@ -1341,7 +1345,8 @@ More than SC's language holds (so SC does not take these):
   extern u16 f(u16, int);  a routine in it, its label f: up to 3 values
                      in RF, RD, RC; its answer in RD (void: none)
   extern "STD.LIB";  ready-made ones: peek poke len copy same lshift rshift
-                     random seed (TYPE /LIB/STD.LIB, or MAN CC)
+                     random seed (TYPE /LIB/STD.LIB, or MAN CC), and
+                     exit(n): ends the program with n as its status, $?
   extern "FILE.LIB"; those, and writing files: fcreate fappend fputc
                      fputs fputu fclose (MAN CC, 16; /SRC/NOTE.C)
   f(b)               an array's name alone gives its address

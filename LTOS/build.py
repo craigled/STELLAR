@@ -327,7 +327,8 @@ def prg(name):
         assert syms['VARS'] == 0x7000 and syms['OVDST'] + 2 <= 0x7100 and syms['SUM'] >= 0x7110 and syms['VEND'] <= 0x7180, \
             'CC.PRG: its variables are not in $7000-$70FF and $7110-$717F (between the kernel\'s NUMBUF and PWDB)'
     if name == 'man':                                           # its code below the text it shows (TXT)
-        assert syms['PEND'] <= syms['TXT'], 'MAN.PRG runs into its text ($%04X)' % syms['PEND']
+        assert syms['CEND'] <= syms['TXT'], 'MAN.PRG runs into its text ($%04X)' % syms['CEND']
+        assert syms['MLIST'] == syms['TXT'] and syms['PEND'] <= syms['TAB'], 'MAN.PRG: MAN alone runs into its table ($%04X)' % syms['PEND']
     if name == 'hexedit':                                       # its code below the file (BUF)
         assert syms['PEND'] <= syms['BUF'], 'HEXEDIT.PRG runs into the file ($%04X)' % syms['PEND']
     if name == 'tr':                                            # its code below its tables (MAP)

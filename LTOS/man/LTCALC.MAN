@@ -1,5 +1,5 @@
-LTCALC - THE USER MANUAL
-========================
+LTCALC - A SMALL SPREADSHEET
+============================
 
 LTCALC is a small spreadsheet in 1802 code. A sheet has 8 columns, A to H,
 and 32 rows: 256 cells. A cell holds a number, a piece of text, or a

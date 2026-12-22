@@ -1,5 +1,5 @@
-CONTACTS - THE USER MANUAL
-==========================
+CONTACTS - YOUR ADDRESS BOOK
+============================
 
 CONTACTS is an address book. It keeps names, addresses, telephone numbers,
 e-mail addresses and birthdays in a plain text file on the card, and finds

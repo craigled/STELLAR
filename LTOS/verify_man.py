@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """MAN in the simulator: a manual, one in parts and a HELP page written to files (> name) and checked against the
 files they come from; the viewer on the screen (its status line, PgDn, End, a find, a find in the next part, a find
-that fails, Esc), from another folder; a name with no manual or help page; MAN alone.
+that fails, Esc), from another folder; a name with no manual or help page; MAN alone: every manual in /MAN, in order, with its title and its number of parts, on
+the screen (a page at a time) and in a file.
 
     python3 LTOS/verify_man.py [-v]
 """
@@ -28,6 +29,19 @@ def help_page(name):
             return (r[2] + '\n\n' + ''.join(l + '\n' for l in r[3])).encode()
 
 
+def the_list(mans):
+    """What MAN alone shows: a line for each manual (NAME2.MAN ... with NAME.MAN)."""
+    names = sorted(f[:-4] for f in mans)
+    out = ['The manuals (MAN name shows one):']
+    for n in names:
+        if n[-1] in '23456789' and n[:-1] in names: continue
+        k = 1
+        while k < 9 and n + str(k + 1) in names: k += 1
+        first = mans[n + '.MAN'].decode().replace('\r', '').split('\n')[0][:62]
+        out.append('  %-12s%s%s' % (n, first.split(' - ', 1)[-1], '  (%d parts)' % k if k > 1 else ''))
+    return out + ['A command with no manual: MAN name shows its HELP page.']
+
+
 def main():
     ok = True
     kimg, ksyms = build.kernel()
@@ -50,7 +64,7 @@ def main():
     k = next(i for i, l in enumerate(nano) if b'CUT, COPY' in l.upper() and i > 0)
     L = lambda i: ' line %d of %d' % (i, n)
     steps = [('LTOS> ', b'MAN ltwriter > O1.OUT\r'), ('LTOS> ', b'MAN LTPLAN > O2.OUT\r'), ('LTOS> ', b'MAN uniq > O3.OUT\r'),
-             ('LTOS> ', b'MAN LTPSYNC > O4.OUT\r'), ('LTOS> ', b'MAN NOSUCH\r'), ('LTOS> ', b'MAN\r'),
+             ('LTOS> ', b'MAN LTPSYNC > O4.OUT\r'), ('LTOS> ', b'MAN NOSUCH\r'), ('LTOS> ', b'MAN\r'), ('LTOS> ', b'MAN > O5.OUT\r'),
              ('LTOS> ', b'CD DOCS\r'), ('LTOS /DOCS> ', b'MAN NANO\r'),
              (L(1), b' '), (L(23), b'\x1b[F'), (L(n - 22), b'/zzqqxx\r'),
              ('   Not found  ', b'\x1b[H'), (L(1), b'/cut, copy\r'), (L(k + 1), b'q'),
@@ -71,7 +85,13 @@ def main():
             i = next((j for j in range(min(len(g), len(want))) if g[j] != want[j]), min(len(g), len(want)))
             e.append('%s: %d bytes, want %d; first difference at %d: %r / %r' % (k, len(g), len(want), i, g[i:i + 40], want[i:i + 40]))
     if 'No manual or help page for NOSUCH' not in P2.session_out(t, 'MAN NOSUCH\r'): e.append('MAN NOSUCH: %r' % P2.session_out(t, 'MAN NOSUCH\r'))
-    if 'MAN name - ' not in P2.session_out(t, 'MAN\r'): e.append('MAN alone: %r' % P2.session_out(t, 'MAN\r'))
+    want = the_list(MANS)
+    s = [l.rstrip() for l in P2.session_out(t, 'MAN\r').replace('\r', '').split('\n') if l.strip()]
+    if s != want: e.append('MAN alone: %r, want %r' % (s, want))
+    s = (got.get('O5') or b'').decode('latin-1').replace('\r', '').split('\n')[:-1]
+    if s != want: e.append('MAN > O5.OUT: %r' % s)
+    if any(len(l) > 79 for l in want): e.append('a line over 79')
+    print('\n'.join('    ' + l for l in want))
     nano = text_of(MANS['NANO.MAN']).split(b'\n')[:-1]
     n = len(nano)
     want_end = ' line %d of %d' % (n - 22, n)

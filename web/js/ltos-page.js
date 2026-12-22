@@ -50,7 +50,7 @@
     ['TIMER', 'a countdown: answer 0, 0, 10 and B for a big clock (choose Sound to hear the alarm at the end; Esc stops it). Written in C: TYPE /SRC/TIMER.C'],
     ['TODO Buy stamps', 'a to-do list: add a few (TODO -u -t +2 Ring the bank: urgent, due in 2 days), TODO -l lists them, TODO -l week (or today, tomorrow, nextweek, month, overdue, +7, a date or two) what is due then; TODO alone shows the list on the screen (Space ticks one done, A adds, F shows what is due when, Esc saves)'],
     ['LTPLAN', 'a planner: the overview of five example projects with progress bars (Enter opens one; L shows its timeline, R on the overview a report); LTPLAN -c XMAS draws the timeline as text; each project\'s ready tasks go into TODO (Y on the overview syncs), and HELP LTPLAN tells the rest'],
-    ['DIR /MAN', 'the user manuals: LTPLAN, TODO, CONTACTS, NANO, LTCALC, STWRITER, EROFF, DEROFF; TYPE /MAN/NANO.MAN reads one a screen at a time (Q stops)'],
+    ['MAN', 'the user manuals, a line each; MAN ZPLAY or MAN NANO shows one, a page at a time (Esc leaves it)'],
     ['CONTACTS', 'an address book: it asks NAME, ADDRESS ... NOTE; then CONTACTS london finds it (-e edits, -d deletes)'],
     ['SC PRIMES', 'Tiny Stellar C, compiled on the 1802: PRIMES.SC made into PRIMES.STL; then type PRIMES (TYPE PRIMES.SC: the program)'],
     ['CC /SRC/MEMV', 'CC: C compiled into 1802 code on the 1802 itself - /SRC/MEMV.C made into MEMV.ASM; then ASM /SRC/MEMV makes the program and /SRC/MEMV runs it: a verse at random (at Elf2K speed the two take about 2 1/2 minutes; HELP CC; TYPE /SRC/MEMV.C: the program)'],

@@ -11,6 +11,8 @@
 ;     PgUp PgDn Home End  move a page, or to the first / last file; rows 2 and 21 say how many more
 ;     Up Down ^P ^N  choose a file           ^L  draw again      ^X Esc  quit
 ;     ^G        a folder: the ones here (and / ..); Enter: CD there, IDE -r (^X leaves you there)
+;   A ^B that worked asks on row 22 if the .PRG or .STL (and a big program's .OVL files) is to move to /BIN (ASKMV):
+;     Y does it (a job: MV, then IDE -r -m, which says how it went); any other key: no, and it does its own job.
 ;   A .ASM with a .C of the same name (CC's output) is not listed.
 ;   (The source is ltide.asm: ide.asm is LTOS's CompactFlash driver.)
 ;
@@ -98,6 +100,7 @@ NMORE   EQU     7B1DH           ;  1: the folder has more files than FT holds
 ORDCH   EQU     7B1EH           ;  1: ^S changed the order (saved at ^X)
 LNT     EQU     7BE8H           ;  ^T: the line's number as 5 digits, a 0 (6)
 BLDF    EQU     7B11H           ;  1: the job is a build
+ASKF    EQU     7B1FH           ;  row 22 asks "move to /BIN?": 1 it is new there, 2 /BIN has one (0: not asked)
 N11     EQU     7B20H           ;  an 11-byte name
 NAMEB   EQU     7B30H           ;  IDE name: the name typed (64)
 RUNC    EQU     7B70H           ;  IDE.CFG's RUN= (64)
@@ -109,10 +112,14 @@ HOUR    EQU     7BF0H
 DAY     EQU     7BF1H
 MON     EQU     7BF2H
 YY      EQU     7BF3H
-VEND    EQU     7BF4H
+MVF     EQU     7BF4H           ;  1: -m (back from the move)
+VEND    EQU     7BF5H
 OT      EQU     6800H           ; ^T: the functions, [the line's number (6), its text (34)] each
 OTSZ    EQU     40
 OTMAX   EQU     18
+MBUF    EQU     6800H           ; (the same place, ^T not in use:) ASKMV's question (80)
+BNAM    EQU     6880H           ;  the program built, NAME.PRG or NAME.STL (13)
+BPTH    EQU     6890H           ;  /BIN/ and it (18)
 
         ORG     PRGORG - 6
         DW      PRGORG, PEND - PRGORG, START
@@ -178,7 +185,11 @@ AR3:    XRI     'K' XOR 'B'
         GLO     RC
         STR     RD
         LBR     AR6
-AR3D:   XRI     'B' XOR 'D'     ; -d [n]: the debug build's end - DBG -i [-b n] next, if it worked
+AR3D:   XRI     'B' XOR 'M'     ; -m: back from the move to /BIN
+        LBNZ    AR3M
+        LOAD    RD, MVF
+        LBR     AR4
+AR3M:   XRI     'M' XOR 'D'     ; -d [n]: the debug build's end - DBG -i [-b n] next, if it worked
         LBNZ    USE
         LOAD    RD, DFL
         LDI     1
@@ -298,7 +309,11 @@ AR9J:   SEP     R4
         DW      TOPFIX
         LOAD    RD, DFL         ; -d: the build worked - DBG
         LDN     RD
-        LBZ     DRAW
+        LBNZ    AR9G
+        SEP     R4              ; ^B worked: move it to /BIN?  -m: moved?
+        DW      ASKMV
+        LBR     DRAW
+AR9G:
         LOAD    RD, S_BST
         LDN     RD
         XRI     1
@@ -320,7 +335,17 @@ LOOP:   SEP     R4
         SEP     R4
         DW      TPIN
         DB      1BH,'[22;1H',1BH,'[K',0
-LP0:    GLO     RC
+LP0:    LOAD    RD, ASKF        ; "move to /BIN?" was asked: Y; any other key, its own job
+        LDN     RD
+        LBZ     LP1
+        PLO     RB
+        LDI     0
+        STR     RD
+        GLO     RC
+        ANI     0DFH
+        XRI     'Y'
+        LBZ     MOVEB
+LP1:    GLO     RC
         XRI     KUP
         LBZ     KYUP
         GLO     RC
@@ -816,6 +841,244 @@ BU9A:   LDI     0AH
         STR     RA
         INC     RA
         LBR     GOJOB
+; ---- Y after a build: the program to /BIN - [RM /BIN/X.PRG] / the parts, if any: for N in 1 2; do RM /LIB/X$N.OVL >
+;   NUL; MV X$N.OVL /LIB; done / MV X.PRG /BIN / IDE -r -m      (RB.0: ASKF, 2 = /BIN has one)
+MOVEB:  LOAD    RA, SB
+        GLO     RB
+        XRI     2
+        LBNZ    MB1
+        SEP     R4
+        DW      SPI
+        DB      'RM ',0
+        LOAD    RF, BPTH
+        SEP     R4
+        DW      SPUT
+        LDI     0AH
+        STR     RA
+        INC     RA
+MB1:    LOAD    RD, S_PTS       ; in parts?
+        LDN     RD
+        LBZ     MB5
+        SEP     R4
+        DW      SPI
+        DB      'for N in',0
+        LOAD    RD, S_PTS + 6
+        LDI     '1'
+        PLO     RC
+MB2:    LDN     RD
+        LBZ     MB3
+        LDI     ' '
+        STR     RA
+        INC     RA
+        GLO     RC
+        STR     RA
+        INC     RA
+MB3:    GLO     RD              ; (S_PTS is inside one page)
+        ADI     6
+        PLO     RD
+        INC     RC
+        GLO     RC
+        XRI     '9' + 1
+        LBNZ    MB2
+        SEP     R4
+        DW      SPI
+        DB      '; do RM /LIB/',0
+        SEP     R4
+        DW      BSTEM
+        SEP     R4
+        DW      SPI
+        DB      '$N.OVL > NUL; MV ',0
+        SEP     R4
+        DW      BSTEM
+        SEP     R4
+        DW      SPI
+        DB      '$N.OVL /LIB; done',0AH,0
+MB5:    SEP     R4
+        DW      SPI
+        DB      'MV ',0
+        LOAD    RF, BNAM
+        SEP     R4
+        DW      SPUT
+        SEP     R4
+        DW      SPI
+        DB      ' /BIN',0AH,'IDE -r -m',0AH,0
+        LBR     GOJOB
+; BSTEM: BNAM up to its '.' -> RA
+BSTEM:  LOAD    RF, BNAM
+BST1:   LDA     RF
+        XRI     '.'
+        LBZ     SP9
+        XRI     '.'
+        STR     RA
+        INC     RA
+        LBR     BST1
+; ASKMV: back from ^B, and it worked: the question for row 22 (MSGP, ASKF), if the program is a .PRG or .STL in this
+;   folder and this is not /BIN.  Back from the move (-m): how it went, on row 22.
+ASKMV:  LOAD    RD, MVF
+        LDN     RD
+        LBNZ    AM1
+        LOAD    RD, BFL
+        LDN     RD
+        LBZ     AM9
+        LOAD    RD, S_BST
+        LDN     RD
+        XRI     1
+        LBNZ    AM9
+AM1:    LOAD    RF, S_ERRM      ; "Saved NAME.PRG: ..." -> BNAM (a path: not asked)
+        LOAD    RD, SSAVED
+        SEP     R4
+        DW      HEADIS
+        LBDF    AM9
+        LOAD    RA, BNAM
+        LDI     13
+        PLO     RB
+AM2:    LDA     RF
+        LBZ     AM9
+        XRI     ':'
+        LBZ     AM3
+        XRI     ':' XOR '/'
+        LBZ     AM9
+        XRI     '/'
+        STR     RA
+        INC     RA
+        DEC     RB
+        GLO     RB
+        LBNZ    AM2
+AM9:    SEP     R5
+AM3:    STR     RA              ; (D = 0)
+        LOAD    RF, BNAM
+        SEP     R4
+        DW      AMFIND
+        PLO     RB
+        LOAD    RD, MVF
+        LDN     RD
+        LBZ     AM4
+        LOAD    RA, MBUF        ; -m: gone from here = moved
+        LOAD    RF, BNAM
+        SEP     R4
+        DW      SPUT
+        GLO     RB
+        LBZ     AM3A
+        SEP     R4
+        DW      SPI
+        DB      ' could not be moved: it is still in this folder.',0
+        LBR     AM8
+AM3A:   SEP     R4
+        DW      SPI
+        DB      ' is in /BIN now: it runs from any folder.',0
+        LBR     AM8
+AM4:    GLO     RB              ; not here: not asked
+        XRI     1
+        LBNZ    AM9
+        LOAD    RD, N11 + 8     ; a .PRG or a .STL
+        LDN     RD
+        XRI     'P'
+        LBZ     AM5
+        XRI     'P' XOR 'S'
+        LBNZ    AM9
+AM5:    LOAD    RA, BPTH
+        SEP     R4
+        DW      SPI
+        DB      '/BIN/',0
+        LOAD    RF, BNAM
+        SEP     R4
+        DW      SPUT
+        LDI     0
+        STR     RA
+        LOAD    RD, S_PTS       ; in parts: /LIB must be there for them
+        LDN     RD
+        LBZ     AM6
+        LOAD    RF, SLIBX
+        LOAD    RD, N11
+        SEP     R4
+        DW      K_PARSE
+        LBDF    AM9
+AM6:    LOAD    RF, BPTH
+        SEP     R4
+        DW      AMFIND
+        PLO     RB
+        XRI     0FFH            ; no /BIN
+        LBZ     AM9
+        LOAD    RD, KS_WDIR     ; this folder is /BIN
+        LOAD    RC, KS_CWD
+        LDA     RD
+        STR     R2
+        LDA     RC
+        XOR
+        LBNZ    AM7
+        LDN     RD
+        STR     R2
+        LDN     RC
+        XOR
+        LBZ     AM9
+AM7:    LOAD    RA, MBUF
+        GLO     RB
+        LBZ     AM7N
+        XRI     1
+        LBNZ    AM7P
+        SEP     R4              ; there: replace it?
+        DW      SPI
+        DB      '/BIN has a ',0
+        LOAD    RF, BNAM
+        SEP     R4
+        DW      SPUT
+        SEP     R4
+        DW      SPI
+        DB      ' already. Replace it with this one? (Y/N)',0
+        LDI     2
+        LBR     AM7A
+AM7P:   SEP     R4              ; there, and protected (or a folder): not asked, said
+        DW      SPI
+        DB      '/BIN has a ',0
+        LOAD    RF, BNAM
+        SEP     R4
+        DW      SPUT
+        SEP     R4
+        DW      SPI
+        DB      ' already, and it is protected: this one stays here.',0
+        LBR     AM8
+AM7N:   SEP     R4
+        DW      SPI
+        DB      'Move ',0
+        LOAD    RF, BNAM
+        SEP     R4
+        DW      SPUT
+        SEP     R4
+        DW      SPI
+        DB      ' to /BIN, to run it from any folder? (Y/N)',0
+        LDI     1
+AM7A:   PLO     RC
+        LOAD    RD, ASKF
+        GLO     RC
+        STR     RD
+AM8:    LDI     0
+        STR     RA
+        LOAD    RD, MSGP
+        LDI     HIGH(MBUF)
+        STR     RD
+        INC     RD
+        LDI     LOW(MBUF)
+        STR     RD
+        SEP     R5
+; AMFIND: RF -> a name or path: D = 0 not there, 1 a file, 2 protected or a folder, $FF no such folder (WDIR: its folder)
+AMFIND: LOAD    RD, N11
+        SEP     R4
+        DW      K_PARSE
+        LDI     0FFH
+        LBDF    AF9
+        LOAD    RD, N11
+        SEP     R4
+        DW      KS_FINDN
+        LDI     0
+        LBDF    AF9
+        LOAD    RD, KS_DATTR
+        LDN     RD
+        ANI     11H
+        LBZ     AF1
+        LDI     2
+        SEP     R5
+AF1:    LDI     1
+AF9:    SEP     R5
 ; ---- ^D: debug - the line to stop at asked; a build with CC -g (a MAKEFILE: MAKE, as its lines say), then
 ;   IDE -r -b $? -d n: if it worked, IDE starts DBG -i [-b n] name (DBG ends with IDE -r -k)
 DEBUG:  LOAD    RD, HASMF
@@ -3367,6 +3630,7 @@ SSAVED: DB      'Saved ',0
 FNWD:   DB      'void ',0,'u16 ',0,'int ',0,'u8 ',0,0
 SSHN:   DB      '/_IDE.SH',0
 SDATN:  DB      '/_IDE.DAT',0
+SLIBX:  DB      '/LIB/X',0
 SOUTN:  DB      '/_IDE.OUT',0
 SCFGN:  DB      'IDE.CFG',0
 SRUN:   DB      'SH /_IDE',0

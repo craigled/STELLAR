@@ -1,4 +1,4 @@
-TODO - THE USER MANUAL
+TODO - YOUR TO-DO LIST
 ======================
 
 TODO keeps a to-do list on the card: the things you have to do, when they

@@ -1,5 +1,5 @@
-STWRITER - THE USER MANUAL
-==========================
+STWRITER - A WORD PROCESSOR IN STELLAR
+======================================
 
 STWRITER is Lite-Writer 3, a word processor for documents longer than
 memory: letters, articles, chapters, up to 60,000 bytes. It is written in
