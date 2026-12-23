@@ -15,19 +15,33 @@
 ;   ($6C00-$6FFF) are where NANO.OVL and the cut buffer go, so its calls are made first.
 ;   Its bytes in the text's room, $5800 up (free at the start; NANO.OVL comes in at $5000 later).
         IF      LTW
+CFGX    EQU     40H             ; (its start-up code is longer: the next seven 64 bytes up)
 CFGP    EQU     6000H           ; LTWRITER: the file as read (767 bytes at most: RECENT= lines), a 0 after it
         ELSE
+CFGX    EQU     0
 CFGP    EQU     5800H           ; the file as read (255 bytes at most), a 0 after it
         ENDI
-CFGLP   EQU     5900H           ; LAST='s path, 0-ended ("": none)
-SAVEN   EQU     5A00H           ; the name as given (to 255 characters), 0-ended
-CFGB    EQU     5B00H           ; the file CFGWR writes (LAST=, the folder's path, /, the name, LF, the rest)
-CFG11   EQU     5F80H           ; NANO    CFG
-CFGW    EQU     5F90H           ; WDIR, kept
-CFGR    EQU     5F92H           ; RF, kept
-CMOFF   EQU     5F94H           ; (NANO) 1: CMODE=0 read
+CFGLP   EQU     CFGX + 5900H           ; LAST='s path, 0-ended ("": none)
+SAVEN   EQU     CFGX + 5A00H           ; the name as given (to 255 characters), 0-ended
+CFGB    EQU     CFGX + 5B00H           ; the file CFGWR writes (LAST=, the folder's path, /, the name, LF, the rest)
+CFG11   EQU     CFGX + 5F80H           ; NANO    CFG
+CFGW    EQU     CFGX + 5F90H           ; WDIR, kept
+CFGR    EQU     CFGX + 5F92H           ; RF, kept
+CMOFF   EQU     CFGX + 5F94H           ; (NANO) 1: CMODE=0 read
 RESEND:                         ; NANO.PRG's code that stays ends here; the rest is for the start alone (ATTACH.PRG,
                                 ;  at $4D00, and then the text are put over it)
+OLD:    SEP     R4
+        DW      K_PIN
+        DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
+        LBR     K_MAIN
+BADNM:  SEP     R4
+        DW      K_PIN
+        DB      'Not a file name.',0DH,0AH,0
+        LBR     K_MAIN
+NOATT:  SEP     R4
+        DW      K_PIN
+        DB      'No ATTACH.PRG on the card.',0DH,0AH,0
+        LBR     K_MAIN
 ; CFGKP: WDIR -> CFGW.  CFGEND: WDIR back from CFGW.
 CFGKP:  LOAD    RD, KS_WDIR
         LOAD    RC, CFGW
@@ -605,7 +619,7 @@ CMS3:   DEC     RC
         GLO     RC
         BNZ     CMS2
         GLO     RB
-        BNZ     CMS1
+        LBNZ    CMS1
         LOAD    RD, HENTER
         LDI     0C0H
         STR     RD

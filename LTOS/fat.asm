@@ -145,7 +145,10 @@ DBF:    GLO     RD
         SEP     R5
 
 ; ---- MOUNT
-MOUNT:  LOAD    RD, MOUNTED
+MOUNT:  LOAD    RD, DCW         ; DIRLBA's remembered place: none
+        LDI     0FFH
+        STR     RD
+        LOAD    RD, MOUNTED
         LDI     0
         STR     RD
         LOAD    RD, WDIR        ; WDIR, CWD: in this order - the root
@@ -207,12 +210,12 @@ MOUNT:  LOAD    RD, MOUNTED
         PHI     RC              ; RC.1 = the shift
 MS1:    GLO     RC
         SHR
-        LBDF    MS2             ; the 1 bit: the rest must be 0
+        BDF     MS2             ; the 1 bit: the rest must be 0
         PLO     RC
         GHI     RC
         ADI     1
         PHI     RC
-        LBR     MS1
+        BR      MS1
 MS2:    LBNZ    MNTE1           ; more than one bit set
         LOAD    RD, SHIFT
         GHI     RC
@@ -254,7 +257,7 @@ MS3:    SEP     R4
         DW      ADD16
         DEC     RB
         GLO     RB
-        LBNZ    MS3
+        BNZ     MS3
         LOAD    RD, ROOTLBA
         SEP     R4
         DW      ST32
@@ -273,7 +276,7 @@ MS4:    GHI     RC
         PLO     RC
         DEC     RB
         GLO     RB
-        LBNZ    MS4
+        BNZ     MS4
         LOAD    RD, ROOTSECS    ; ROOTSECS = that
         GHI     RC
         STR     RD
@@ -300,7 +303,7 @@ MS4:    GHI     RC
         STR     R2              ; ... 0: the 32-bit one at +32
         GHI     RC
         OR
-        LBNZ    MS5
+        BNZ     MS5
         LOAD    RD, 32
         SEP     R4
         DW      DBF
@@ -331,11 +334,11 @@ MS5:    LOAD    RD, PSTART      ; clusters = (size - (DATALBA - PSTART)) >> SHIF
         LDN     RD
         PLO     RB
 MS6:    GLO     RB
-        LBZ     MS7
+        BZ      MS7
         SEP     R4
         DW      SHR32
         DEC     RB
-        LBR     MS6
+        BR      MS6
 MS7:    LOAD    RD, NCLUS       ; NCLUS = the clusters (FAT16: fits 16 bits)
         GHI     R7
         STR     RD
@@ -380,11 +383,11 @@ CL2LBA: GLO     RC              ; R8:R7 = RC - 2 (clusters are numbered from 2)
         LDN     RD
         PLO     RB
 CL1:    GLO     RB
-        LBZ     CL2
+        BZ      CL2
         SEP     R4
         DW      SHL32
         DEC     RB
-        LBR     CL1
+        BR      CL1
 CL2:    LOAD    RD, DATALBA     ; + DATALBA
         SEP     R4
         DW      ADDM32
@@ -393,7 +396,7 @@ CL2:    LOAD    RD, DATALBA     ; + DATALBA
 ; ---- FATNEXT: RC = a cluster -> RC = the next (FAT entry RC: sector RC.1 of the FAT, word RC.0)
 FATNEXT: SEP    R4              ; FAT sector RC.1 in FATBUF (fatw.asm: a changed one is written back first)
         DW      FATSEC
-        LBDF    FNERR
+        BDF     FNERR
         SEP     R4              ; RF = FATBUF + 2 x RC.0
         DW      FATPTR
         LDA     RF
@@ -432,7 +435,7 @@ DNEXT:  LOAD    RD, DDONE       ; the end was found already
         LBNZ    DNEND
         LOAD    RD, DLEFT
         LDN     RD
-        LBNZ    DN2
+        BNZ     DN2
         LOAD    RD, DSEC        ; the next sector of the directory (WDIR: the root, or a folder's chain)
         LDA     RD
         PHI     RC
@@ -492,7 +495,7 @@ DN2:    LOAD    RD, DLEFT       ; take the entry at DPTR; DPTR += 32
         LBNZ    DNX             ; the volume label
         LDN     RD
         ANI     06H
-        LBZ     DNOK
+        BZ      DNOK
         LOAD    RC, DNALL       ; hidden or system: only for FINDN
         LDN     RC
         LBZ     DNX
@@ -505,7 +508,7 @@ DNOK:   LOAD    RD, PAT         ; the pattern: 11 bytes, '?' matches anything
         PLO     RB
 DN3:    LDA     RD
         XRI     '?'
-        LBZ     DN4
+        BZ      DN4
         DEC     RD
         LDA     RD
         STR     R2
@@ -515,7 +518,7 @@ DN3:    LDA     RD
 DN4:    INC     RC
         DEC     RB
         GLO     RB
-        LBNZ    DN3
+        BNZ     DN3
         LOAD    RD, LFNON       ; a match: RLFN = whether a long name came just before it (LFNSEC, LFNPTR)
         LDN     RD
         PLO     RB
@@ -626,17 +629,18 @@ FOPEN:  LOAD    RD, DCLUS
         SEP     R4
         DW      ST32
         SEP     R5
-FREAD:  LOAD    RD, FREM        ; (FREAD: see the header - RC = the bytes of this sector that are the file's)
+FREAD:  LOAD    RF, DATBUF
+FREADX:  LOAD    RD, FREM        ; (FREAD: see the header - RC = the bytes of this sector that are the file's)
         SEP     R4
         DW      LD32
         GHI     R8
-        LBNZ    FR1
+        BNZ     FR1
         GLO     R8
-        LBNZ    FR1
+        BNZ     FR1
         GHI     R7
-        LBNZ    FR1
+        BNZ     FR1
         GLO     R7
-        LBNZ    FR1
+        BNZ     FR1
         LDI     1               ; nothing left
         SHR
         SEP     R5
@@ -663,10 +667,10 @@ FR1:    LOAD    RD, FCLUS       ; a sane cluster?
         PHI     RC
         SEP     R4
         DW      ADD16
-        LOAD    RF, DATBUF      ; the sector FCLUS / FSEC points at -> DATBUF
+                                ; the sector FCLUS / FSEC points at -> DATBUF
         SEP     R4
         DW      IDERD
-        LBDF    FRBAD
+        BDF     FRBAD
         LOAD    RD, FSEC        ; the next sector: of this cluster, or the next cluster's first
         LDN     RD
         ADI     1
@@ -677,7 +681,7 @@ FR1:    LOAD    RD, FCLUS       ; a sane cluster?
         GLO     RB
         XOR
         SEX     R2
-        LBNZ    FR2
+        BNZ     FR2
         LOAD    RD, FSEC        ; yes: sector 0 of the next cluster in the chain
         LDI     0
         STR     RD
@@ -699,14 +703,14 @@ FR2:    LOAD    RD, FREM        ; RC = min(512, FREM); FREM -= RC
         DW      LD32
         LOAD    RC, 512         ; less than 512 left: RC = what is left
         GHI     R8
-        LBNZ    FR3
+        BNZ     FR3
         GLO     R8
-        LBNZ    FR3
+        BNZ     FR3
         GLO     R7
         SMI     LOW(512)
         GHI     R7
         SMBI    HIGH(512)
-        LBDF    FR3
+        BDF     FR3
         GHI     R7
         PHI     RC
         GLO     R7
@@ -776,7 +780,7 @@ PPATH:  SEP     R4              ; (PARSE's work; PARSE keeps RA round it)
         STR     R9
         LDN     RF
         XRI     '/'
-        LBNZ    PZ1
+        BNZ     PZ1
         INC     RF              ; '/': from the root
         LOAD    RC, WDIR
         LDI     0
@@ -797,7 +801,7 @@ PZ1:    LOAD    RC, PPRD
         LBZ     PZE
         SEP     R4
         DW      DOTS            ; '.' or '..'?
-        LBNF    PZ2
+        BNF     PZ2
         SEP     R4
         DW      PNAME
         LBDF    PZBAD
@@ -848,21 +852,21 @@ DOTS:   GHI     RF              ; RC = RF; RB.0 = the dots counted
         PLO     RB
 DT1:    LDN     RC
         XRI     '.'
-        LBNZ    DT2
+        BNZ     DT2
         INC     RC
         INC     RB
-        LBR     DT1
+        BR      DT1
 DT2:    GLO     RB              ; 1 or 2 dots ...
-        LBZ     DTNO
+        BZ      DTNO
         SMI     3
-        LBDF    DTNO
+        BDF     DTNO
         LDN     RC              ; ... then the end, a space or '/'
-        LBZ     DT3
+        BZ      DT3
         XRI     ' '
-        LBZ     DT3
+        BZ      DT3
         LDN     RC
         XRI     '/'
-        LBNZ    DTNO
+        BNZ     DTNO
 DT3:    GHI     RC              ; RF past the dots
         PHI     RF
         GLO     RC
@@ -878,7 +882,7 @@ DT4:    LDI     ' '
         INC     R9
         DEC     RC
         GLO     RC
-        LBNZ    DT4
+        BNZ     DT4
         GHI     RD              ; ... then a '.' for each dot ('.' or '..', as on the card)
         PHI     R9
         GLO     RD
@@ -888,7 +892,7 @@ DT5:    LDI     '.'
         INC     R9
         DEC     RB
         GLO     RB
-        LBNZ    DT5
+        BNZ     DT5
         LDI     0
         SHR
         SEP     R5
@@ -899,40 +903,40 @@ DTNO:   LDI     1
 ;         stays the root). DF = 1: there is none (or it is a file).
 FOLDIN: LDN     RD
         XRI     '.'
-        LBNZ    FO5
+        BNZ     FO5
         INC     RD
         LDN     RD
         DEC     RD
         XRI     '.'
-        LBNZ    FOOK            ; '.'
+        BNZ     FOOK            ; '.'
         LOAD    RC, WDIR        ; '..'
         LDA     RC
         STR     R2
         LDN     RC
         OR
-        LBZ     FOOK
+        BZ      FOOK
         LOAD    RC, 0           ; a folder's first sector: '..' is its second entry
         SEP     R4
         DW      DIRRD
-        LBDF    FONO
+        BDF     FONO
         LOAD    RF, DIRBUF+32
         LDA     RF
         XRI     '.'
-        LBNZ    FONO
+        BNZ     FONO
         LDN     RF
         XRI     '.'
-        LBNZ    FONO
+        BNZ     FONO
         LOAD    RF, DIRBUF+32+26
         SEP     R4
         DW      GETLE16         ; RC = the parent (0: the root)
-        LBR     FOSET
+        BR      FOSET
 FO5:    SEP     R4
         DW      FINDN
-        LBDF    FONO
+        BDF     FONO
         LOAD    RD, DATTR
         LDN     RD
         ANI     10H
-        LBZ     FONO
+        BZ      FONO
         LOAD    RD, DCLUS
         LDA     RD
         PHI     RC
@@ -964,7 +968,7 @@ PA0:    LDI     ' '
         INC     RC
         DEC     RB
         GLO     RB
-        LBNZ    PA0
+        BNZ     PA0
         GHI     RD              ; the name: up to 8, from RD
         PHI     RC
         GLO     RD
@@ -975,12 +979,12 @@ PA0:    LDI     ' '
         PLO     RB
         SEP     R4
         DW      PAPART
-        LBDF    PABAD
+        BDF     PABAD
         GHI     RB
-        LBZ     PABAD           ; no name at all
+        BZ      PABAD           ; no name at all
         LDN     RF
         XRI     '.'
-        LBNZ    PAEND
+        BNZ     PAEND
         INC     RF              ; the extension: up to 3, from RD + 8
         GLO     RD
         ADI     8
@@ -992,14 +996,14 @@ PA0:    LDI     ' '
         PLO     RB
         SEP     R4
         DW      PAPART
-        LBDF    PABAD
+        BDF     PABAD
 PAEND:  LDN     RF              ; it must end at a space, '/' (a path goes on) or the end of the line
-        LBZ     PAOK
+        BZ      PAOK
         XRI     ' '
-        LBZ     PAOK
+        BZ      PAOK
         LDN     RF
         XRI     '/'
-        LBNZ    PABAD
+        BNZ     PABAD
 PAOK:   LDI     0
         SHR
         SEP     R5
@@ -1009,48 +1013,48 @@ PABAD:  LDI     1
 ; PAPART: up to RB.0 characters from RF to RC; stops at '.', space or 0; '*' fills the rest of the part
 ; with '?'. RB.1 counts the characters taken. DF = 1: a character a name cannot have, or too many.
 PAPART: LDN     RF
-        LBZ     PPOK
+        BZ      PPOK
         XRI     ' '
-        LBZ     PPOK
+        BZ      PPOK
         LDN     RF
         XRI     '.'
-        LBZ     PPOK
+        BZ      PPOK
         LDN     RF
         XRI     '/'             ; (a path's next part)
-        LBZ     PPOK
+        BZ      PPOK
         LDN     RF
         XRI     '*'
-        LBNZ    PP3
+        BNZ     PP3
         INC     RF              ; '*': the rest of the part is '?'
         GHI     RB
         ADI     1
         PHI     RB
 PP2:    GLO     RB
-        LBZ     PPOK
+        BZ      PPOK
         LDI     '?'
         STR     RC
         INC     RC
         DEC     RB
-        LBR     PP2
+        BR      PP2
 PP3:    GLO     RB
-        LBZ     PPBAD           ; too long
+        BZ      PPBAD           ; too long
         LDN     RF
         SEP     R4
         DW      UPCH
         PLO     RA
         SMI     '!'
-        LBNF    PPBAD           ; control characters and space
+        BNF     PPBAD           ; control characters and space
         GLO     RA
         SMI     7FH
-        LBDF    PPBAD
+        BDF     PPBAD
         LOAD    R9, BADCH       ; and the ones FAT names cannot have
 PP4:    LDA     R9
-        LBZ     PP5
+        BZ      PP5
         STR     R2
         GLO     RA
         XOR
-        LBNZ    PP4
-        LBR     PPBAD
+        BNZ     PP4
+        BR      PPBAD
 PP5:    GLO     RA              ; the character into the name; RB.0 = room left, RB.1 = taken
         STR     RC
         INC     RC
@@ -1059,7 +1063,7 @@ PP5:    GLO     RA              ; the character into the name; RB.0 = room left,
         GHI     RB
         ADI     1
         PHI     RB
-        LBR     PAPART
+        BR      PAPART
 PPOK:   LDI     0
         SHR
         SEP     R5

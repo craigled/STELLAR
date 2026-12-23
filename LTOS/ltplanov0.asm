@@ -179,7 +179,7 @@ VD5:    SEP     R4
         XRI     PMAX
         LBNZ    VD1
 VKEY:   SEP     R4
-        DW      RKEY
+        DW      RKEYV
         LOAD    RD, MSGON
         LDN     RD
         LBZ     VK1
@@ -271,7 +271,7 @@ VSTAT:  SEP     R4              ; S: its status (STATGO saves it, then this agai
         SEP     R4
         DW      SHOWMSG
         SEP     R4
-        DW      RKEY
+        DW      RKEYV
         SEP     R4
         DW      CLRMSG
         LOAD    RD, KEY

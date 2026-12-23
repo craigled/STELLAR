@@ -98,6 +98,8 @@ THE SYSTEM
   FSCK       checks the card's folders and chains
   DISKINFO   all about the card: model, format, space, files
   CRON       runs the jobs in /CRON.TAB at the times they give
+  PASSWD     a password LTOS asks for when it starts, if you want one;
+             LOGOUT asks for it now (MAN LOGIN)
   SQUEEZE    tidies the root folder (deleted entries taken out)
   VER        the kernel's version and build date
 

@@ -36,39 +36,40 @@ HIGHLO  EQU     7700H           ; and $7700-$7BFF (after HIST; $7C00 up: STLRX's
 HIGHHI  EQU     7C00H
 
         ORG     0300H
-KSTART: LBR     COLD            ; $0300
+KSTART:                         ; (;L: shortbr.py leaves these long - the addresses are fixed)
+        LBR     COLD            ;L $0300
         DB      'LTOS'          ; $0303: the signature the boot sector checks
         DB      0, 5            ; $0307: version 0.5
 ; $0309: the kernel's calls for programs (kapi.inc) - these addresses stay put in later versions.
 ; SEP R4 / DW K_xxx, like any BIOS call.
-        LBR     MAIN            ; $0309 K_MAIN    back to the LTOS> prompt (from any depth)
-        LBR     KLOADF          ; $030C K_LOADF   RF -> a file name, RA = where, RC = the most bytes:
+        LBR     MAIN            ;L $0309 K_MAIN    back to the LTOS> prompt (from any depth)
+        LBR     KLOADF          ;L $030C K_LOADF   RF -> a file name, RA = where, RC = the most bytes:
                                 ;                 RC = the bytes loaded, RF past the name (trouble: said, K_MAIN)
-        LBR     KSAVEF          ; $030F K_SAVEF   RF -> a file name, RA = the data, RC = its bytes: saved
+        LBR     KSAVEF          ;L $030F K_SAVEF   RF -> a file name, RA = the data, RC = its bytes: saved
                                 ;                 (asks before replacing); ends the command - never returns
-        LBR     PIN             ; $0312 K_PIN     the text after the call
-        LBR     PDEC            ; $0315 K_PDEC    RD in decimal
-        LBR     PHEX4           ; $0318 K_PHEX4   RD in hex
-        LBR     PHEX2           ; $031B K_PHEX2   D in hex
-        LBR     PCRLF           ; $031E K_PCRLF   a new line
-        LBR     SKIPSP          ; $0321 K_SKIPSP  RF past spaces
-        LBR     HEXARG          ; $0324 K_HEXARG  RF -> a hex number -> RD (DF = 1: none)
-        LBR     YESNO           ; $0327 K_YESNO   a key: DF = 1 if Y
-        LBR     PARSE           ; $032A K_PARSE   RF -> a path -> 11 bytes at RD, WDIR its folder (DF = 1: not
+        LBR     PIN             ;L $0312 K_PIN     the text after the call
+        LBR     PDEC            ;L $0315 K_PDEC    RD in decimal
+        LBR     PHEX4           ;L $0318 K_PHEX4   RD in hex
+        LBR     PHEX2           ;L $031B K_PHEX2   D in hex
+        LBR     PCRLF           ;L $031E K_PCRLF   a new line
+        LBR     SKIPSP          ;L $0321 K_SKIPSP  RF past spaces
+        LBR     HEXARG          ;L $0324 K_HEXARG  RF -> a hex number -> RD (DF = 1: none)
+        LBR     YESNO           ;L $0327 K_YESNO   a key: DF = 1 if Y
+        LBR     PARSE           ;L $032A K_PARSE   RF -> a path -> 11 bytes at RD, WDIR its folder (DF = 1: not
                                 ;                 a name - D = 1 bad, 2 no such folder, 3 a folder)
 KSTAMP: DW      0               ; $032D this kernel's build stamp (build.py): the system programs on the card
                                 ;  (VER.PRG, FREE.PRG) use its routines directly and check it first
-        LBR     KSAVER          ; $032F K_SAVER   RD -> an 11-byte name, RA = the data, RC = its bytes: saved,
+        LBR     KSAVER          ;L $032F K_SAVER   RD -> an 11-byte name, RA = the data, RC = its bytes: saved,
                                 ;                 replacing one of that name without asking. Returns: DF = 1 +
                                 ;                 D: 1 the directory is full, 2 the card is full, 3 card failed,
                                 ;                 4 a folder has that name, or the file is read-only (PROTECT)
-        LBR     KOUT            ; $0332 K_OUT     D to the output: the screen (LTOS-SH phase 1: or a file)
-        LBR     KTTY            ; $0335 K_TTY     D to the screen, always (prompts that must be seen)
-        LBR     KIN             ; $0338 K_IN      a key: the keyboard (LTOS-SH phase 1: or a file) -> D
-        LBR     TTYON           ; $033B K_TTYON   the output to the screen until the next K_YESNO's answer
+        LBR     KOUT            ;L $0332 K_OUT     D to the output: the screen (LTOS-SH phase 1: or a file)
+        LBR     KTTY            ;L $0335 K_TTY     D to the screen, always (prompts that must be seen)
+        LBR     KIN             ;L $0338 K_IN      a key: the keyboard (LTOS-SH phase 1: or a file) -> D
+        LBR     TTYON           ;L $033B K_TTYON   the output to the screen until the next K_YESNO's answer
 KRDIR:  DB      0               ; $033E K_RDIR    0: the output goes to the screen; 1 a file (> >>); 2 nowhere
 KSTAT:  DB      0               ; $033F K_STAT    the last command's exit status (0 = all right)
-        LBR     KEXEC           ; $0340 K_EXEC    run the command line at LINE (SH: a script's command), then MAIN
+        LBR     KEXEC           ;L $0340 K_EXEC    run the command line at LINE (SH: a script's command), then MAIN
 SHHOOK: DB      0, 0, 0         ; $0343 K_SHHOOK  0: no script; else LBR (C0 hh ll) - MAIN goes there, not the prompt
 
 ; ---- LTOS's own SCRT (KINIT: R4 = KCALL, R5 = KRET, then on at R6 - as the BIOS's F_INITCALL). KCALL is the
@@ -102,30 +103,40 @@ KCD:    GLO     RE
 KCB:    LDA     R6              ; $FFxx: which of the BIOS's routines?
         PLO     R3
         XRI     LOW(F_TYPE)     ; (each XRI undoes the one before, then tests the next)
-        LBZ     KCO
+        BZ      KCO
         XRI     LOW(F_TYPE) XOR LOW(F_READ)
-        LBZ     KCI
+        BZ      KCI
         XRI     LOW(F_READ) XOR LOW(F_MSG)
-        LBZ     KCM
+        BZ      KCM
         XRI     LOW(F_MSG) XOR LOW(F_INPUTL)
-        LBNZ    KCD             ; another BIOS routine: to the BIOS itself
+        BNZ     KCD             ; another BIOS routine: to the BIOS itself
         LDI     HIGH(KINL)      ; F_INPUTL -> KINL
         PHI     R3
         LDI     LOW(KINL)
-        LBR     KCS
-KCO:    LDI     HIGH(KOUT)      ; F_TYPE -> KOUT (the screen or a file)
+        BR      KCS
+KCO:    LDI     HIGH(KRDIR)     ; the output to the screen: straight to the BIOS (R3 is about to be loaded: free)
+        PHI     R3
+        LDI     LOW(KRDIR)
+        PLO     R3
+        LDN     R3
+        BZ      KCT
+        LDI     HIGH(KOUT)
         PHI     R3
         LDI     LOW(KOUT)
-        LBR     KCS
+        BR      KCS
+KCT:    LDI     HIGH(F_TYPE)
+        PHI     R3
+        LDI     LOW(F_TYPE)
+        BR      KCS
 KCI:    LDI     HIGH(KIN)       ; F_READ -> KIN
         PHI     R3
         LDI     LOW(KIN)
-        LBR     KCS
+        BR      KCS
 KCM:    LDI     HIGH(KMSG)      ; F_MSG -> KMSG
         PHI     R3
         LDI     LOW(KMSG)
 KCS:    PLO     R3
-        LBR     KCD
+        BR      KCD
 KRX:    SEP     R3
 KRET:   PLO     RE              ; KRET: D kept in RE.0; R3 = the return address in R6 ...
         GHI     R6
@@ -149,7 +160,7 @@ COLD:   PLO     R9              ; D = '0' or '3': which register the BIOS starte
         LOAD    R2, STACK
         SEX     R2
         LOAD    R6, WARM        ; (LTOS's own SCRT in R4 / R5: KINIT)
-        LBR     KINIT
+        BR      KINIT
 WARM:   SEP     R4              ; first: say the kernel is running (the boot sector printed a dot a sector)
         DW      PIN
         DB      'done.',0DH,0AH,0
@@ -163,13 +174,13 @@ WARM:   SEP     R4              ; first: say the kernel is running (the boot sec
         STR     RD
         SEP     R4
         DW      IDERST          ; LTOS's own driver: 8-bit mode, interrupts off
-        LBNF    W2
+        BNF     W2
         LOAD    RF, CARDT
         SEP     R4
         DW      PSTR
 W2:     SEP     R4
         DW      MOUNT           ; the FAT16 partition
-        LBNF    W3
+        BNF     W3
         LOAD    RF, NOFAT
         SEP     R4
         DW      PSTR
@@ -200,7 +211,7 @@ MAIN:   LOAD    R2, STACK       ; (a fresh stack for every command)
         STR     R2
         LDN     RD
         OR
-        LBZ     MP1
+        BZ      MP1
         LDI     ' '
         SEP     R4
         DW      F_TYPE
@@ -222,21 +233,21 @@ MP1:    SEP     R4
         LOAD    RC, LINEMAX
         SEP     R4
         DW      GETLN           ; the line, edited (Ctrl-C ends it with DF = 1)
-        LBNF    M1
+        BNF     M1
         SEP     R4
         DW      PIN
         DB      '^C',0DH,0AH,0
-        LBR     MAIN
+        BR      MAIN
 M1:     SEP     R4
         DW      PCRLF
 M1X:    SEP     R4              ; "> NAME", ">> NAME", "> NUL": out of the line, the file open
         DW      REDIR
-        LBDF    MAIN
+        BDF     MAIN
         LOAD    RF, LINE
 MDISP:  SEP     R4              ; (MDISP: RF -> a command line - HELP comes in here)
         DW      SKIPSP
         LDN     RF
-        LBZ     MAIN            ; an empty line
+        BZ      MAIN            ; an empty line
         LOAD    RD, CMDS
 M2:     LDN     RD
         LBZ     UNKNOWN         ; the end of the table
@@ -245,25 +256,25 @@ M2:     LDN     RD
         GLO     RF
         PLO     RB
 M3:     LDN     RD
-        LBZ     M5              ; the end of this name
+        BZ      M5              ; the end of this name
         LDN     RF
         SEP     R4
         DW      UPCH
         STR     R2
         LDA     RD
         XOR
-        LBNZ    M4
+        BNZ     M4
         INC     RF
-        LBR     M3
+        BR      M3
 M4:     LDA     RD              ; not this one: past its name ...
-        LBNZ    M4
+        BNZ     M4
         INC     RD              ; ... and its address
         INC     RD
         LBR     MNEXT
 M5:     LDN     RF              ; the name has ended: the word must end too
-        LBZ     M6
+        BZ      M6
         XRI     ' '
-        LBZ     M6
+        BZ      M6
         INC     RD
         INC     RD
         INC     RD
@@ -279,7 +290,8 @@ M6:     INC     RD              ; this one: patch JMPV with its routine, and go
         INC     RC
         LDN     RD
         STR     RC
-JMPV:   LBR     MAIN            ; (patched)
+JMPV:
+        LBR     MAIN            ;L (patched)
 
 ; KEXEC (K_EXEC): the line at LINE run as if typed (redirection and all), then MAIN as after any command
 KEXEC:  LOAD    R2, STACK
@@ -316,29 +328,29 @@ UKQ:    LDA     RD
         LBZ     UK0
         DEC     RB
         GLO     RB
-        LBNZ    UKQ
+        BNZ     UKQ
         SEP     R4
         DW      FINDX
-        LBNF    UKF
+        BNF     UKF
         LOAD    RD, PPSL        ; not here: a name typed alone - in the root too, then in /BIN
         LDN     RD
-        LBNZ    UKS
+        BNZ     UKS
         LOAD    RD, WDIR
         LDA     RD
         STR     R2
         LDN     RD
         OR
-        LBZ     UKB
+        BZ      UKB
 UKR:    LDI     0
         STR     RD
         DEC     RD
         STR     RD
         SEP     R4
         DW      FINDX
-        LBNF    UKF
+        BNF     UKF
 UKB:    SEP     R4              ; /BIN, then its folders
         DW      BINWALK
-        LBDF    UKS
+        BDF     UKS
 UKF:    LOAD    RD, DATTR
         LDN     RD
         ANI     10H
@@ -350,7 +362,7 @@ UKF:    LOAD    RD, DATTR
         LDN     RD
         LBNZ    RUNIT
         LOAD    RD, SHNM        ; NAME.SH: SH.PRG (the root, then /BIN) with the whole line - SH NAME ...
-        LBR     UKS2
+        BR      UKS2
 ; UKS: no NAME.SH or NAME.PRG here, in the root, in /BIN or in a folder in /BIN - perhaps a STELLAR app: STELLAR.PRG (the root, then
 ;      /BIN) is run with the whole line, as if STELLAR had been typed in front ("STWRITER DOC.TXT"). A path typed, or
 ;      STELLAR.PRG or SH.PRG itself not found: unknown.
@@ -386,7 +398,7 @@ SHNM:   DB      'SH      PRG'
 ; FINDX: in WDIR, FNAME itself (UKM = 1) - or (UKM = 0) NAME.SH, else NAME.PRG (FINDE). DF = 1: not there.
 FINDX:  LOAD    RD, UKM
         LDN     RD
-        LBZ     FINDE
+        BZ      FINDE
         LOAD    RD, FNAME
         LBR     FINDN
 ; FINDE: FNAME's 8 bytes as NAME.SH (UKX = 0) or else NAME.PRG (UKX = 1) - each name in the folder looked at
@@ -397,7 +409,7 @@ FINDE:  LOAD    RD, UKX         ; (2: no NAME.PRG seen)
         LOAD    RD, FNAME+8     ; NAME.??? (an extension typed: that one)
         LDN     RD
         XRI     ' '
-        LBNZ    FE0
+        BNZ     FE0
         LDI     '?'
         STR     RD
         INC     RD
@@ -407,7 +419,7 @@ FINDE:  LOAD    RD, UKX         ; (2: no NAME.PRG seen)
 FE0:    LOAD    RD, FNAME
         SEP     R4
         DW      FINDN
-FE1:    LBDF    FE8
+FE1:    BDF     FE8
         LOAD    RD, DPTR        ; RF -> the match's extension (DPTR is past its entry)
         LDA     RD
         PHI     RF
@@ -419,26 +431,26 @@ FE1:    LBDF    FE8
         PHI     RF
         LDA     RF
         XRI     'S'
-        LBNZ    FE2
+        BNZ     FE2
         LDA     RF
         XRI     'H'
-        LBNZ    FE3
+        BNZ     FE3
         LDN     RF
         XRI     ' '
-        LBNZ    FE3
+        BNZ     FE3
         LOAD    RD, UKX         ; NAME.SH
         LDI     0
         STR     RD
         SHR
         SEP     R5
 FE2:    XRI     'S' XOR 'P'
-        LBNZ    FE3
+        BNZ     FE3
         LDA     RF
         XRI     'R'
-        LBNZ    FE3
+        BNZ     FE3
         LDN     RF
         XRI     'G'
-        LBNZ    FE3
+        BNZ     FE3
         LOAD    RD, UKX         ; NAME.PRG: kept in mind
         LDI     1
         STR     RD
@@ -450,11 +462,11 @@ FE3:    LOAD    RD, DNALL       ; the next match
         LOAD    RD, DNALL       ; (LOAD keeps DF)
         LDI     0
         STR     RD
-        LBR     FE1
+        BR      FE1
 FE8:    LOAD    RD, UKX
         LDN     RD
         XRI     1
-        LBNZ    FE9
+        BNZ     FE9
         LOAD    RD, FNAME+8     ; the NAME.PRG seen: found again
         LDI     'P'
         STR     RD
@@ -483,9 +495,9 @@ UK0:    SEP     R4              ; (on the screen, as an error; KSTAT 127, as sh'
         DW      PIN
         DB      'Unknown command: ',0
 UK1:    LDN     RF              ; the word, up to a space or the line's end
-        LBZ     UK2
+        BZ      UK2
         XRI     ' '
-        LBZ     UK2
+        BZ      UK2
         LDA     RF
         SEP     R4
         DW      F_TYPE
@@ -517,10 +529,10 @@ STLCHK: LOAD    RD, STLRAM
         STR     RD
         LOAD    RD, MOUNTED
         LDN     RD
-        LBZ     SC9             ; (no card read worked)
+        BZ      SC9             ; (no card read worked)
         LOAD    RD, STLN
         LDN     RD
-        LBZ     SC9             ; no STELLAR.BIN
+        BZ      SC9             ; no STELLAR.BIN
         LOAD    RB, STLLST+46   ; its 24th sector: $2E00-$2FFF (STELLAR.BIN's part: $2E00-$2EFF)
         LOAD    R9, 2E00H       ; R9 = the RAM to compare
         LDI     1
@@ -533,22 +545,22 @@ SC1:    LDA     RB
         LOAD    RF, DATBUF
         SEP     R4
         DW      IDERD
-        LBDF    SC9
+        BDF     SC9
         LOAD    RF, DATBUF
         LOAD    RC, 256
 SC2:    LDA     RF
         STR     R2
         LDA     R9
         XOR
-        LBNZ    SC9             ; different: not this STELLAR
+        BNZ     SC9             ; different: not this STELLAR
         DEC     RC
         GLO     RC
-        LBNZ    SC2
+        BNZ     SC2
         GHI     RC
-        LBNZ    SC2
+        BNZ     SC2
         DEC     RA
         GLO     RA
-        LBNZ    SC1
+        BNZ     SC1
         LOAD    RD, STLRAM
         LDI     1
         STR     RD
@@ -602,7 +614,7 @@ SECLST: GHI     RD              ; (SECLST: the same for the 11-byte name at RD -
         SMI     LOW(2F00H)
         GHI     R7
         SMBI    HIGH(2F00H)
-        LBNF    SF9
+        BNF     SF9
 SF0:    LOAD    RA, STLLST
         LDI     24
         PLO     R9
@@ -613,13 +625,13 @@ SF0:    LOAD    RA, STLLST
         PLO     RC
 SF2:    SEP     R4              ; a cluster: its sectors into the list
         DW      CLVALID
-        LBNF    SF9
+        BNF     SF9
         SEP     R4
         DW      CL2LBA
         GHI     R8
-        LBNZ    SF9
+        BNZ     SF9
         GLO     R8
-        LBNZ    SF9
+        BNZ     SF9
         LDI     0
         PHI     R9
 SF3:    GHI     R7
@@ -631,7 +643,7 @@ SF3:    GHI     R7
         INC     R7
         DEC     R9
         GLO     R9
-        LBZ     SF8             ; all 24
+        BZ      SF8             ; all 24
         GHI     R9              ; the cluster's next sector, or the next cluster
         ADI     1
         PHI     R9
@@ -639,11 +651,11 @@ SF3:    GHI     R7
         LOAD    RD, SPC
         LDN     RD
         XOR
-        LBNZ    SF3
+        BNZ     SF3
         SEP     R4
         DW      FATNEXT
-        LBDF    SF9
-        LBR     SF2
+        BDF     SF9
+        BR      SF2
 SF8:    LOAD    RD, STLN
         LDI     24
         STR     RD
@@ -654,7 +666,7 @@ STLNM:  DB      'STELLAR BIN'
 ;      the current folder, then the root, then /BIN)
 TOBIN:  LOAD    RD, MOUNTED
         LDN     RD
-        LBZ     TB9
+        BZ      TB9
         LOAD    RD, WDIR
         LDI     0
         STR     RD
@@ -683,7 +695,7 @@ GL1F:   LDI     15H             ; the next key, read here (no call): the UART's 
         DEC     R2
 GL2:    INP     DATPORT
         ANI     01H
-        LBZ     GL2
+        BZ      GL2
         LDI     10H             ; ... then its data (the data register stays selected for the echo)
         STR     R2
         OUT     SELPORT
@@ -691,10 +703,10 @@ GL2:    INP     DATPORT
         INP     DATPORT
         PLO     RB
         SMI     20H             ; the fast way (typing or pasting at the end: no calls, the echo straight to
-        LBNF    GLK             ;  the UART - a pasted line keeps up at 19200 baud): a printable character ...
+        BNF     GLK             ;  the UART - a pasted line keeps up at 19200 baud): a printable character ...
         GLO     RB
         SMI     7FH
-        LBDF    GLK
+        BDF     GLK
         LDA     RD              ; ... at the end of the line ...
         STR     R2
         LDN     RD
@@ -702,7 +714,7 @@ GL2:    INP     DATPORT
         LBNZ    GLMID
         LDN     RD              ; ... with room
         XRI     LINEMAX
-        LBZ     GL1
+        BZ      GL1
         LDN     RD              ; LINE + LLEN = it; LLEN, LPOS + 1
         ADI     LOW(LINE)
         PLO     RA
@@ -719,7 +731,7 @@ GL2:    INP     DATPORT
         STR     R2              ;  character's time ago (keys and echoes go at the same speed)
         OUT     DATPORT
         DEC     R2
-        LBR     GL1F
+        BR      GL1F
 GLK:    GLO     RB
         XRI     0DH
         LBZ     GLEND
@@ -742,13 +754,13 @@ GLMID:  LDN     RD              ; a character in the middle (RD -> LLEN): in at 
         SEP     R4              ; RA -> LINE + LLEN, RC.0 = LLEN - LPOS (what moves up one)
         DW      GLPTR
 GLI1:   GLO     RC
-        LBZ     GLI2
+        BZ      GLI2
         DEC     RA
         LDA     RA
         STR     RA
         DEC     RA
         DEC     RC
-        LBR     GLI1
+        BR      GLI1
 GLI2:   GLO     RB
         STR     RA
         LOAD    RD, LLEN
@@ -777,13 +789,13 @@ GLDEL:  SEP     R4              ; Delete: the character at the cursor goes
         PHI     RA
 GLD1:   DEC     RC              ; each character after it one place left
         GLO     RC
-        LBZ     GLD2
+        BZ      GLD2
         INC     RA
         LDN     RA
         DEC     RA
         STR     RA
         INC     RA
-        LBR     GLD1
+        BR      GLD1
 GLD2:   LOAD    RD, LLEN        ; LLEN - 1
         LDN     RD
         SMI     1
@@ -801,21 +813,21 @@ GLESC:  SEP     R4              ; ESC [ or ESC O, then a letter, or digits and '
         SMI     '0'
         LBNF    GL1
         SMI     10
-        LBDF    GLE3            ; a letter
+        BDF     GLE3            ; a letter
         GLO     RB              ; digits: RB.1 = the first, up to the '~'
         PHI     RB
 GLE2:   SEP     R4
         DW      GETK
         PLO     RC
         XRI     '~'
-        LBZ     GLE4
+        BZ      GLE4
         GLO     RC              ; digits and ';' go on; any other final character (ESC [ 1 ; 5 C): ignored
         SMI     '@'
-        LBNF    GLE2
+        BNF     GLE2
         LBR     GL1
 GLE4:   GHI     RB
         XRI     '3'
-        LBZ     GLDEL           ; ESC [ 3 ~: Delete
+        BZ      GLDEL           ; ESC [ 3 ~: Delete
         GHI     RB
         XRI     '1'
         LBZ     GLHOME
@@ -825,7 +837,7 @@ GLE4:   GHI     RB
         LBR     GL1
 GLE3:   GLO     RB
         XRI     'D'
-        LBNZ    GLE5
+        BNZ     GLE5
         LOAD    RD, LPOS        ; left
         LDN     RD
         LBZ     GL1
@@ -834,7 +846,7 @@ GLE3:   GLO     RB
         LBR     GL1
 GLE5:   GLO     RB
         XRI     'C'
-        LBNZ    GLE6
+        BNZ     GLE6
         SEP     R4              ; right
         DW      GLPTR
         GLO     RC
@@ -858,12 +870,12 @@ GLE6:   GLO     RB
         PLO     R8
         PHI     R8
 GLU1:   GLO     R8
-        LBZ     GLU2
+        BZ      GLU2
         LDI     ' '
         SEP     R4
         DW      F_TYPE
         DEC     R8
-        LBR     GLU1
+        BR      GLU1
 GLU2:   GHI     R8
         LBZ     GLU3
         LDI     08H
@@ -879,13 +891,13 @@ GLU3:
         LDI     0
         PLO     RC
 GLU4:   LDA     RA
-        LBZ     GLU5
+        BZ      GLU5
         STR     RD
         INC     RD
         INC     RC
         GLO     RC
         XRI     LINEMAX
-        LBNZ    GLU4
+        BNZ     GLU4
 GLU5:   LOAD    RD, LLEN
         GLO     RC
         STR     RD
@@ -897,7 +909,7 @@ GLEND2: SEP     R4              ; End: right to the end
         LBZ     GL1
         SEP     R4
         DW      GLRT
-        LBR     GLEND2
+        BR      GLEND2
 GLHOME: SEP     R4
         DW      GLHM
         LBR     GL1
@@ -909,7 +921,7 @@ GLEND:  LDI     0DH             ; Enter (echoed, as the BIOS's line input did): 
         DW      F_TYPE
         LOAD    RD, LLEN
         LDN     RD
-        LBZ     GLN3
+        BZ      GLN3
         ADI     LOW(LINE)
         PLO     RA
         LDI     HIGH(LINE)
@@ -921,11 +933,11 @@ GLEND:  LDI     0DH             ; Enter (echoed, as the BIOS's line input did): 
 GLN2:   LDA     RA
         STR     RD
         INC     RD
-        LBNZ    GLN2
+        BNZ     GLN2
 GLN3:   LOAD    RA, LINE        ; (an empty line: just its 0)
         LOAD    RD, LLEN
         LDN     RD
-        LBNZ    GLN4
+        BNZ     GLN4
         STR     RA
 GLN4:   LDI     0
         SHR
@@ -956,12 +968,12 @@ GLSHOW: SEP     R4              ; (GLSHOW GLLT GLRT GLHM: see GLPTR above)
         SD
         PLO     RA              ; RA -> LINE + LPOS
 GLS1:   GLO     R8              ; (R8, RA, RB: kept by F_TYPE on the Elf2K's BIOS - HW-verified in DIR, HEX)
-        LBZ     GLS2
+        BZ      GLS2
         LDA     RA
         SEP     R4
         DW      F_TYPE
         DEC     R8
-        LBR     GLS1
+        BR      GLS1
 GLS2:   LDI     ' '             ; a space over the character that went
         SEP     R4
         DW      F_TYPE
@@ -971,7 +983,7 @@ GLS3:   LDI     08H             ; back to the cursor: a backspace for each
         DW      F_TYPE
         DEC     RB
         GLO     RB
-        LBNZ    GLS3
+        BNZ     GLS3
         SEP     R5
 GLLT:   LDI     08H             ; GLLT: a backspace, LPOS - 1
         SEP     R4
@@ -997,10 +1009,10 @@ GLRT:   LOAD    RD, LPOS        ; GLRT: the character under the cursor typed aga
         SEP     R5
 GLHM:   LOAD    RD, LPOS        ; GLHM: GLLT until LPOS = 0
         LDN     RD
-        LBZ     GLH9
+        BZ      GLH9
         SEP     R4
         DW      GLLT
-        LBR     GLHM
+        BR      GLHM
 GLH9:   SEP     R5
 ; GETK: the next key from the UART itself (no echo)
 GETK:   LDI     15H
@@ -1009,7 +1021,7 @@ GETK:   LDI     15H
         DEC     R2
 GK1:    INP     DATPORT
         ANI     01H
-        LBZ     GK1
+        BZ      GK1
         LDI     10H
         STR     R2
         OUT     SELPORT
@@ -1021,16 +1033,16 @@ GK1:    INP     DATPORT
 ;      (DF = 1 if there is none; RF past it; uses RA, RB.0).
 SKIPSP: LDN     RF
         XRI     ' '
-        LBNZ    SK9
+        BNZ     SK9
         INC     RF
         LBR     SKIPSP
 SK9:    SEP     R5
 
 UPCH:   PLO     RE              ; (UPCH: see SKIPSP above - a-z less 32, anything else as it was)
         SMI     'a'
-        LBNF    UP9
+        BNF     UP9
         SMI     26
-        LBDF    UP9
+        BDF     UP9
         GLO     RE
         SMI     20H
         SEP     R5
@@ -1048,17 +1060,17 @@ HA1:    LDN     RF
         DW      UPCH
         PLO     RA
         SMI     '0'
-        LBNF    HA9
+        BNF     HA9
         SMI     10
-        LBNF    HADIG           ; 0-9
+        BNF     HADIG           ; 0-9
         GLO     RA
         SMI     'A'
-        LBNF    HA9
+        BNF     HA9
         SMI     6
-        LBDF    HA9
+        BDF     HA9
         GLO     RA
         SMI     'A'-10          ; A-F
-        LBR     HA2
+        BR      HA2
 HADIG:  GLO     RA
         SMI     '0'
 HA2:    PLO     RA              ; RD = RD x 16 + the digit
@@ -1072,7 +1084,7 @@ HA3:    GLO     RD              ; RD << 4
         PHI     RD
         DEC     RB
         GLO     RB
-        LBNZ    HA3
+        BNZ     HA3
         GLO     RA              ; ... OR the digit
         STR     R2
         GLO     RD
@@ -1082,9 +1094,9 @@ HA3:    GLO     RD              ; RD << 4
         ADI     1
         PHI     RA
         INC     RF
-        LBR     HA1
+        BR      HA1
 HA9:    GHI     RA              ; no digits: not a number
-        LBZ     HANO
+        BZ      HANO
         LDI     0
         SHR                     ; DF = 0: a number
         SEP     R5
@@ -1103,7 +1115,7 @@ MAINE:  LOAD    RD, KSTAT
 NOMNT:  LOAD    RF, NOFAT
         SEP     R4
         DW      PSTR
-        LBR     MAINE
+        BR      MAINE
 NOFAT:  DB      'No FAT16 partition on this card.',0DH,0AH,0
 NAMEARG: SEP    R4
         DW      MNTCHK
@@ -1125,7 +1137,7 @@ NA2:    LDA     RD
         INC     RF
         DEC     RC
         GLO     RC
-        LBNZ    NA2
+        BNZ     NA2
         SEP     R4
         DW      DOPEN
         SEP     R4              ; the first entry of that name in WDIR
@@ -1193,10 +1205,10 @@ NAMEP:  SEP     R4
         PLO     RB
 NP1:    LDA     RC
         XRI     '?'
-        LBZ     BADNAME
+        BZ      BADNAME
         DEC     RB
         GLO     RB
-        LBNZ    NP1
+        BNZ     NP1
         SEP     R5
 ; PFNAME: FNAME as NAME.EXT (PFNAMD: the 11 bytes at RD)
 PFNAME: LOAD    RD, FNAME
@@ -1204,16 +1216,16 @@ PFNAMD: LDI     8
         PLO     RB
 PF1:    LDA     RD
         XRI     ' '
-        LBZ     PF2
+        BZ      PF2
         XRI     ' '
         SEP     R4
         DW      F_TYPE
 PF2:    DEC     RB
         GLO     RB
-        LBNZ    PF1
+        BNZ     PF1
         LDN     RD
         XRI     ' '
-        LBZ     PF9             ; no extension
+        BZ      PF9             ; no extension
         LDI     '.'
         SEP     R4
         DW      F_TYPE
@@ -1221,13 +1233,13 @@ PF2:    DEC     RB
         PLO     RB
 PF3:    LDA     RD
         XRI     ' '
-        LBZ     PF4
+        BZ      PF4
         XRI     ' '
         SEP     R4
         DW      F_TYPE
 PF4:    DEC     RB
         GLO     RB
-        LBNZ    PF3
+        BNZ     PF3
 PF9:    SEP     R5
 
 ; ---- LOAD name [addr] / RUN name [args]
@@ -1292,7 +1304,7 @@ FITS:   LOAD    RD, LDDST
         SMI     LOW(PROGLO)
         GHI     RC
         SMBI    HIGH(PROGLO)
-        LBNF    FTNO
+        BNF     FTNO
         GLO     R7              ; RC = the end
         STR     R2
         GLO     RC
@@ -1303,21 +1315,21 @@ FITS:   LOAD    RD, LDDST
         GHI     RC
         ADC
         PHI     RC
-        LBDF    FTNO            ; past $FFFF
+        BDF     FTNO            ; past $FFFF
         GLO     RC
         SDI     LOW(PROGHI)
         GHI     RC
         SDBI    HIGH(PROGHI)
-        LBDF    FTOK
+        BDF     FTOK
         GLO     RC              ; else: in $7700-$7BFF?
         SDI     LOW(HIGHHI)
         GHI     RC
         SDBI    HIGH(HIGHHI)
-        LBNF    FTNO
+        BNF     FTNO
         LOAD    RD, LDDST
         LDN     RD
         SMI     HIGH(HIGHLO)
-        LBNF    FTNO
+        BNF     FTNO
 FTOK:   LDI     0
         SHR
         SEP     R5
@@ -1353,12 +1365,12 @@ PROGHDR: SEP    R4
         LDN     RF
         STR     RD
         GHI     R7              ; at least 1 byte
-        LBNZ    PH1
+        BNZ     PH1
         GLO     R7
-        LBZ     PHNO
+        BZ      PHNO
 PH1:    SEP     R4
         DW      FITS
-        LBDF    PHNO
+        BDF     PHNO
         LOAD    RD, LDEXEC      ; LDDST <= start < LDDST + length
         LDA     RD
         PHI     RC
@@ -1374,7 +1386,7 @@ PH1:    SEP     R4
         SMB
         PHI     RB              ; RB = start - LDDST
         SEX     R2
-        LBNF    PHNO            ; the start is before the program
+        BNF     PHNO            ; the start is before the program
         GLO     RB              ; length - (start - LDDST) must be more than 0
         STR     R2
         GLO     R7
@@ -1385,13 +1397,13 @@ PH1:    SEP     R4
         GHI     R7
         SMB
         PHI     RC
-        LBNF    PHNO
+        BNF     PHNO
         GLO     RC
-        LBNZ    PH3
+        BNZ     PH3
         GHI     RC
-        LBZ     PHNO
-PH3:    LOAD    RD, LDSKIP      ; a program: its 6-byte header is not loaded
-        LDI     6
+        BZ      PHNO
+PH3:    LOAD    RD, LDSKIP      ; a program: its 6-byte header is not loaded (bit 7: DATBUF has its first sector)
+        LDI     86H
         STR     RD
         LDI     0
         SHR
@@ -1401,35 +1413,72 @@ PHNO:   LDI     1               ; not a program: DF = 1
         SEP     R5
 ; LOADF: the file (from its start) to LDDST, the first LDSKIP bytes left out. LDEND = where it ended.
 ; DF = 1: it could not be read to its end.
-LOADF:  SEP     R4
-        DW      FOPEN
-        LOAD    RD, LDDST
+LOADF:  LOAD    RD, LDDST
         LDA     RD
         PHI     RA
         LDN     RD
-        PLO     RA              ; RA = where the next byte goes
+        PLO     RA
         LOAD    RD, LDSKIP
         LDN     RD
-        PLO     R9              ; R9.0 = bytes still to skip
-LF1:    SEP     R4
+        BZ      LFA
+        SHL                     ; bit 7: PROGHDR has just read its first sector: still in DATBUF
+        BDF     LFH
+        SEP     R4              ; 6 (NANO's and STELLAR's parts): it is read here
+        DW      FOPEN
+        SEP     R4
+        DW      FREAD           ; RC = its bytes
+        BDF     LF9
+        BR      LFC
+LFH:    LOAD    RD, DSIZE+2     ; RC = min(512, its size)
+        LDA     RD
+        PHI     RC
+        SMI     2
+        LDN     RD
+        PLO     RC
+        BNF     LFC             ; under 512 bytes
+        LOAD    RC, 512
+LFC:    LOAD    RF, DATBUF+6    ; without the 6-byte header
+        DEC     RC
+        DEC     RC
+        DEC     RC
+        DEC     RC
+        DEC     RC
+        DEC     RC
+        BR      LFD
+LFA:    SEP     R4
+        DW      FOPEN
+LF1:    LOAD    RD, FREM+2      ; a whole sector left: straight to its place (programs are under 64 KB)
+        LDN     RD
+        SMI     2
+        BNF     LFB
+        GHI     RA
+        PHI     RF
+        GLO     RA
+        PLO     RF
+        SEP     R4
+        DW      FREADX
+        BDF     LF9
+        GHI     RA
+        ADI     2
+        PHI     RA
+        BR      LF1
+LFB:    SEP     R4
         DW      FREAD
-        LBDF    LF9
+        BDF     LF9
         LOAD    RF, DATBUF
-LF2:    GHI     RC
-        LBNZ    LF3
-        GLO     RC
-        LBZ     LF1
-LF3:    DEC     RC
-        LDA     RF
-        PLO     RB
-        GLO     R9
-        LBZ     LF4
-        DEC     R9
-        LBR     LF2
-LF4:    GLO     RB
+LFD:    GLO     RC              ; RC bytes from RF to RA
+        BNZ     LF3
+        GHI     RC
+        BZ      LF1
+LF3:    LDA     RF
         STR     RA
         INC     RA
-        LBR     LF2
+        DEC     RC
+        GLO     RC
+        BNZ     LF3
+        GHI     RC
+        BNZ     LF3
+        BR      LF1
 LF9:    PHI     R9              ; (FREAD's D: LOAD below would lose it)
         LOAD    RD, LDEND
         GHI     RA
@@ -1439,7 +1488,7 @@ LF9:    PHI     R9              ; (FREAD's D: LOAD below would lose it)
         STR     RD
         GHI     R9
         XRI     2               ; D = 2: it failed; else the end: DF = 0
-        LBZ     LF8
+        BZ      LF8
         LDI     0
         SHR
         SEP     R5
@@ -1518,19 +1567,19 @@ KR1:    LDA     RD
         INC     RF
         DEC     RB
         GLO     RB
-        LBNZ    KR1
+        BNZ     KR1
         LOAD    RD, FNAME       ; there already?
         SEP     R4
         DW      FINDN
-        LBDF    KR2
+        BDF     KR2
         LOAD    RD, DATTR
         LDN     RD
         ANI     11H             ; a folder, or a read-only file (PROTECT): 4
-        LBNZ    KR4
+        BNZ     KR4
         SEP     R4
         DW      DELENT
         LDI     3
-        LBDF    KR9
+        BDF     KR9
 KR2:    LBR     WFILE           ; (its DF, D)
 KR4:    LDI     4
 KR9:    SMI     0               ; DF = 1, D kept
@@ -1575,7 +1624,7 @@ YESNO:  LOAD    RB, TTYF        ; the key and its new line on the screen, even w
         STR     RB
         IRX
         LDX
-        LBZ     YN1
+        BZ      YN1
         LDI     0
         LSKP
 YN1:    LDI     1
@@ -1601,16 +1650,16 @@ REPLQ:  LOAD    RD, FNAME
         LBNF    MAIN
         SEP     R4
         DW      DELENT
-        LBDF    CARDF
+        BDF     CARDF
 RQ9:    SEP     R5
 WERR:   XRI     1
-        LBNZ    WE2
+        BNZ     WE2
         SEP     R4
         DW      PIN
         DB      'The directory is full (512 files).',0DH,0AH,0
         LBR     MAINE
 WE2:    XRI     3               ; (1 xor 2)
-        LBNZ    CARDF
+        BNZ     CARDF
         SEP     R4
         DW      PIN
         DB      'The card is full - nothing was saved.',0DH,0AH,0
@@ -1625,7 +1674,7 @@ SV4:    SEP     R4              ; SV4: already there? (a file: replace it? - N g
         DW      REPLQ
         SEP     R4              ; the file written: data, FAT, entry last
         DW      WFILE
-        LBDF    WERR
+        BDF     WERR
         SEP     R4
         DW      PIN
         DB      'Saved ',0
@@ -1702,7 +1751,7 @@ WH2:    LDA     RD              ; PAT = '?' x 11: any name ...
         INC     RF
         DEC     RB
         GLO     RB
-        LBNZ    WH2
+        BNZ     WH2
         SEP     R4
         DW      DOPEN
         LOAD    RD, DNALL
@@ -1714,19 +1763,19 @@ WH3:    SEP     R4              ; ... a folder whose first cluster is WHC (hidde
         LOAD    RD, DATTR
         LDN     RD
         ANI     10H
-        LBZ     WH3
+        BZ      WH3
         LOAD    RD, DCLUS
         LOAD    RC, WHC
         LDA     RD
         STR     R2
         LDA     RC
         XOR
-        LBNZ    WH3
+        BNZ     WH3
         LDN     RD
         STR     R2
         LDN     RC
         XOR
-        LBNZ    WH3
+        BNZ     WH3
         LOAD    RD, WHP         ; RA = WHP; its name goes in front: ext, '.', name, '/'
         LDA     RD
         PHI     RA
@@ -1745,16 +1794,16 @@ WH3:    SEP     R4              ; ... a folder whose first cluster is WHC (hidde
 WN1:    DEC     RF              ; the extension backwards, its spaces left out
         LDN     RF
         XRI     ' '
-        LBZ     WN2
+        BZ      WN2
         LDN     RF
         DEC     RA
         STR     RA
         INC     R9
 WN2:    DEC     RB
         GLO     RB
-        LBNZ    WN1
+        BNZ     WN1
         GLO     R9              ; an extension: a '.' in front of it
-        LBZ     WN3
+        BZ      WN3
         DEC     RA
         LDI     '.'
         STR     RA
@@ -1763,13 +1812,13 @@ WN3:    LDI     8               ; then the name backwards
 WN4:    DEC     RF
         LDN     RF
         XRI     ' '
-        LBZ     WN5
+        BZ      WN5
         LDN     RF
         DEC     RA
         STR     RA
 WN5:    DEC     RB
         GLO     RB
-        LBNZ    WN4
+        BNZ     WN4
         DEC     RA              ; and a '/' in front
         LDI     '/'
         STR     RA
@@ -1788,7 +1837,7 @@ WN5:    DEC     RB
         STR     RC
         LBR     WH1
 WHDEEP: LOAD    RF, WHDT        ; "/..." in front
-        LBR     WHPRE
+        BR      WHPRE
 WHBAD:  LOAD    RD, WHP         ; "/?" alone
         LDI     HIGH(PWDB+PWDL)
         STR     RD
@@ -1817,7 +1866,7 @@ WP1:    LDN     RF              ; the text copied in front, last byte first
         STR     RA
         DEC     RB
         GLO     RB
-        LBNZ    WP1
+        BNZ     WP1
         LOAD    RD, WHP         ; WHP = the new start
         GHI     RA
         STR     RD
@@ -1843,10 +1892,18 @@ DOTDOT: DB      '..         '
         INCL    "cons.asm"
         INCL    "nums.asm"
         INCL    "redir.asm"
-; LCCHK (from WARM): HIST emptied; LC ran a STELLAR app (LCMARK: 'L','C', its line after them): the mark
-;        used up, the line to LINE and run (as typed) - so LC comes back. Else the prompt.
+; LCCHK (from WARM): HIST emptied. A password is set (PASSWD put 'LOGIN',0 at $0135, in the boot sector, still in RAM):
+;        that line is run, before anything else (LOGIN does what is below itself, once the password is right).
+;        Else: LC ran a STELLAR app (LCMARK: 'L','C', its line after them): the mark used up, the line to LINE
+;        and run (as typed) - so LC comes back. Else the prompt.
 LCCHK:  LDI     0
         STR     RD
+        PLO     RF              ; RF = LINE (page-aligned)
+        LDI     HIGH(LINE)
+        PHI     RF
+        LOAD    RD, LGLINE
+        LDN     RD
+        BNZ     LCC1
         LOAD    RD, LCMARK
         LDA     RD
         XRI     'L'
@@ -1855,10 +1912,7 @@ LCCHK:  LDI     0
         XRI     'C'
         BNZ     LCC9
         STR     RD
-        PLO     RF
         INC     RD
-        LDI     HIGH(LINE)
-        PHI     RF
 LCC1:   LDA     RD
         STR     RF
         INC     RF
@@ -1876,7 +1930,7 @@ BINWALK: SEP    R4
         LBDF    BWR
         SEP     R4              ; /BIN itself
         DW      FINDX
-        LBNF    BWR
+        BNF     BWR
         LOAD    RF, PAT         ; /BIN's entries, all of them ...
         LDI     11
         PLO     RB
@@ -1946,7 +2000,7 @@ BW6:    LOAD    RD, BINP
         DW      FOSET
         SEP     R4
         DW      FINDX
-        LBDF    BW6
+        BDF     BW6
 BWR:    SEP     R5
 
 DATEV:  DB      0, 0, 21H, 5CH  ; the time and date LTOS was built (build.py): files' dates with no clock
@@ -2067,5 +2121,8 @@ STD:    DS      2
 BINP:   DS      1               ; BINWALK: the low byte of where BINL is filled / read
 BINL:   DS      48              ; BINWALK: /BIN's folders' first clusters (24 at most), then 0, 0
 BINLE:  DS      2
+DCW:    DS      2               ; DIRLBA's last answer: the folder ($FFxx: none), the sector its cluster starts at, the
+DCN:    DS      2               ;  cluster (in this order)
+DCC:    DS      2
 KVEND:                          ; (build.py: the variables must end before PROGLO)
         END

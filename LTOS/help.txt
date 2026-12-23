@@ -516,6 +516,26 @@ A protected file can be read, typed, copied and run, but RM, DELETE, REN,
 MV, NANO, Lite-Writer, the apps' saves and > all refuse it and say so.
 The card tool's update still replaces a protected HELP or manual, and it
 stays protected. LC's Info shows it as read-only.
+@PASSWD Set the password LTOS asks for when it starts
+Usage:  PASSWD             set one, or change it
+        PASSWD -r          take it off
+        PASSWD -s          is one set? The last login, the wrong tries
+        PASSWD -l          the log: logins, locks, logouts
+        PASSWD -t n -w n   (one at a time) n wrong tries, then a wait of
+                           n seconds: 5 and 60 until you change them
+        PASSWD -x y        ask after a STELLAR app too (n: do not)
+
+4 to 16 characters; capitals count. Stars show as you type. A change asks
+for the password there is now. It keeps out a passer-by, not someone with
+the card in another computer, or at the monitor: nothing on the card is
+encrypted. Forgotten: the card tool's L takes it off. See also LOGOUT.
+MANUAL: MAN LOGIN.
+@LOGOUT,LOGIN Back to the login prompt
+Usage:  LOGOUT
+
+Clears the screen and asks for the password, as when LTOS starts; the
+right one goes on at the root folder. While typing it: Backspace, Esc
+clears it. With no password set LOGOUT only says so (see PASSWD).
 @PRINT Print a file on the Mac's printer
 Usage:  PRINT name
 

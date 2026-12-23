@@ -1920,9 +1920,10 @@ TB1:    LDI     15H             ; the UART's status
         INP     DATPORT
         ANI     01H
         LBZ     TB2
+        LDN     R2              ; (the status goes along)
         SEP     R4
-        DW      RXGET
-        LDI     15H
+        DW      RXGOT
+        LDI     15H             ; (the ring may be full, and the key there still)
         STR     R2
         OUT     SELPORT
         DEC     R2
@@ -1948,7 +1949,11 @@ OPIN:   LDA     R6
         SEP     R4
         DW      OUTC
         LBR     OPIN
-; RXPOLL: a key that has come goes into the ring (32); if that is full it stays in the UART. No register used.
+; RXPOLL: a key that has come goes into the ring (32), and those right behind it. Every register kept (D aside).
+;   The UART holds ONE byte and an arrow key is three back to back (ESC [ A), 58 instructions each: once one is read the
+;   next is waited for in a loop short enough to miss none. Bit 7 set: something before it was lost while the program
+;   was busy (the UART's overrun bit; reading the status clears it, so a status read elsewhere is handed on: RXGOT).
+;   The ring full: the key stays in the UART. An 8-bit character: dropped. (ttykey.inc says more)
 RXPOLL: LDI     15H
         STR     R2
         OUT     SELPORT
@@ -1956,41 +1961,93 @@ RXPOLL: LDI     15H
         INP     DATPORT
         ANI     01H
         LBZ     OU9
-RXGET:  GHI     RC
+        LDN     R2
+RXGOT:  PLO     RE              ; (D = the status just read, a byte there)
+        GLO     RD
         STXD
-        GLO     RC
+        GHI     RD
         STXD
-        LOAD    RC, KTAIL
-        LDN     RC
+        GLO     RF
+        STXD
+        GHI     RF
+        STXD
+RXG1:   LOAD    RD, KTAIL       ; room in the ring?
+        LDN     RD
         ADI     1
         ANI     1FH
+        PLO     RF              ; RF.0 = the new tail
         STR     R2
-        DEC     RC
-        LDN     RC              ; = KHEAD: full
+        DEC     RD
+        LDN     RD
         XOR
-        LBZ     RX9
-        INC     RC
-        LDN     RC
-        ORI     LOW(RING)
-        PLO     RE
-        LDN     R2
-        STR     RC
-        GLO     RE
-        PLO     RC
-        LDI     HIGH(RING)
-        PHI     RC
+        LBZ     RXG5            ; full
+        INC     RD
         LDI     10H
         STR     R2
         OUT     SELPORT
         DEC     R2
         INP     DATPORT
-        STR     RC
-RX9:    IRX
+        PHI     RF
+        SHL
+        LBDF    RXG7
+        LDI     15H             ; the status again: the loss may have come between the two reads
+        STR     R2
+        OUT     SELPORT
+        DEC     R2
+        INP     DATPORT
+        GLO     RE
+        OR
+        ANI     02H
+        LBZ     RXG2
+        GHI     RF
+        ORI     80H
+        PHI     RF
+RXG2:   GLO     RF
+        STR     RD
+        SMI     1
+        ANI     1FH
+        ORI     LOW(RING)
+        PLO     RD
+        LDI     HIGH(RING)
+        PHI     RD
+        GHI     RF
+        STR     RD
+RXG7:   LDI     10              ; the next one: about a character's time
+        PLO     RD
+RXG3:   LDI     15H
+        STR     R2
+        OUT     SELPORT
+        DEC     R2
+        INP     DATPORT
+        PLO     RE
+        ANI     01H
+        LBNZ    RXG1
+        DEC     RD
+        GLO     RD
+        LBNZ    RXG3
+RXG8:   IRX
         LDXA
-        PLO     RC
+        PHI     RF
+        LDXA
+        PLO     RF
+        LDXA
+        PHI     RD
         LDX
-        PHI     RC
+        PLO     RD
         SEP     R5
+RXG5:   GLO     RE              ; full: the key stays in the UART; one lost there: the ring's newest is made 80H
+        ANI     02H
+        LBZ     RXG8
+        GLO     RF
+        SMI     2
+        ANI     1FH
+        ORI     LOW(RING)
+        PLO     RD
+        LDI     HIGH(RING)
+        PHI     RD
+        LDI     80H
+        STR     RD
+        LBR     RXG8
 ; POPK: DF = 1, D = the oldest key; DF = 0: none. RC used
 POPK:   LOAD    RC, KHEAD
         LDA     RC
@@ -2013,8 +2070,13 @@ POPK:   LOAD    RC, KHEAD
         SEP     R5
 PO9:    ADI     0
         SEP     R5
-; GETK: D = a key (waits). The random numbers go on while it waits (not with -s). RC used
+; GETK: D = a key (waits). GETKR: with its bit 7 (something lost before it). The random numbers go on while it waits
+;   (not with -s). RC used
 GETK:   SEP     R4
+        DW      GETKR
+        ANI     7FH
+        SEP     R5
+GETKR:   SEP     R4
         DW      POPK
         LBDF    OU9
         LOAD    RC, FIXED
@@ -2030,7 +2092,7 @@ GETK:   SEP     R4
         STR     RC
 GK1:    SEP     R4
         DW      RXPOLL
-        LBR     GETK
+        LBR     GETKR
 ; ESCW: the next key if it comes at once (about 60 ms): DF = 1
 ESCW:   LDI     0
         PLO     RF
@@ -2044,17 +2106,24 @@ EW1:    SEP     R4
         LBNZ    EW1
         SHR
         SEP     R5
-; RKEY: D = a key: the arrows and so on as KUP to KDEL, Esc alone 1BH, another sequence 0. RC RF used
+; RKEY: D = a key: the arrows and so on as KUP to KDEL, Esc alone 1BH, another sequence 0. RC RF used (RF.1 = the character)
 RKEY:   SEP     R4
-        DW      GETK
-        PLO     RE
+        DW      GETKR
+        PHI     RF
+        SHL
+        LBDF    RKL
+RKA:    GHI     RF
         XRI     1BH
         LBZ     RK1
-        GLO     RE
+        GHI     RF
         SEP     R5
 RK1:    SEP     R4
         DW      ESCW
         LBNF    RKE
+        PHI     RF
+        SHL
+        LBDF    RKL
+        GHI     RF
         XRI     '['
         LBZ     RK2
         XRI     '[' XOR 'O'
@@ -2063,16 +2132,24 @@ RK2:    SEP     R4
         DW      ESCW
         LBNF    RK0
         PHI     RF
+        SHL
+        LBDF    RKL
+        GHI     RF
         SMI     40H
-        LBDF    RK5             ; a letter
+        LBDF    RKT             ; a letter
 RK3:    SEP     R4              ; digits: to the end
         DW      ESCW
         LBNF    RK0
+        STR     R2
+        SHL
+        LBDF    RK4
+        LDN     R2
         SMI     40H
         LBNF    RK3
-RK5:    LOAD    RC, KEYT
+; RKT: RF.1 in KEYT -> D (0: not there)
+RKT:    LOAD    RC, KEYT
 RK6:    LDA     RC
-        LBZ     RK0
+        LBZ     OU9
         STR     R2
         GHI     RF
         XOR
@@ -2084,6 +2161,40 @@ RK7:    LDN     RC
 RKE:    LDI     1BH
         SEP     R5
 RK0:    LDI     0
+        SEP     R5
+RK4:    LDN     R2
+        PHI     RF
+; RKL: RF.1 = a character with something lost before it (ttykey.inc's RKL): [ - an ESC [ whose ESC is gone; KEYT's letters -
+;   that key; ~ - nothing; a digit or ; with more behind it - a longer key from there on; 0 - the ring was full, the next
+;   is such a character; any other is itself.
+RKL:    GHI     RF
+        ANI     7FH
+        PHI     RF
+        LBNZ    RKL0
+        SEP     R4
+        DW      ESCW
+        LBNF    RK0
+        PHI     RF
+        LBR     RKL
+RKL0:   XRI     '['
+        LBZ     RK2
+        XRI     '[' XOR '~'
+        LBZ     RK0
+        GHI     RF
+        SMI     '0'
+        LBNF    RKA
+        SMI     12
+        LBDF    RKL1
+        LOAD    RC, KHEAD       ; (more in the ring?)
+        LDA     RC
+        STR     R2
+        LDN     RC
+        XOR
+        LBZ     RKA
+        LBR     RK3
+RKL1:   SEP     R4
+        DW      RKT
+        LBZ     RKA
         SEP     R5
 KEYT:   DB      'A',KUP,'B',KDN,'C',KRT,'D',KLT,'H',KHOME,'F',KEND,'1',KHOME,'7',KHOME,'4',KEND,'8',KEND,'3',KDEL,0
 ; STATUS: the status line: the room, and the score and moves or the time; then the cursor back

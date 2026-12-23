@@ -27,6 +27,7 @@ STLLBA: DW      0               ; $0130: where STELLAR.BIN starts on the card (t
                                 ;        the kernel reads it from here)
 KSECT:  DB      0               ; $0132: the kernel's sectors (the installer sets it)
 KSUM:   DW      0               ; $0133: the 16-bit sum of the kernel's bytes, all KSECT sectors (installer)
+                                ; $0135-$013E: LGLINE, LGLBA (ltos.inc) - PASSWD's, 0 when no password is set
         ORG     0140H
 CKSUM:  DB      0               ; $0140: build.py sets it so the BIOS's check comes out $60
 

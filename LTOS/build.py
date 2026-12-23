@@ -329,6 +329,8 @@ def prg(name):
     if name == 'man':                                           # its code below the text it shows (TXT)
         assert syms['CEND'] <= syms['TXT'], 'MAN.PRG runs into its text ($%04X)' % syms['CEND']
         assert syms['MLIST'] == syms['TXT'] and syms['PEND'] <= syms['TAB'], 'MAN.PRG: MAN alone runs into its table ($%04X)' % syms['PEND']
+    if name == 'todo':                                          # its code below the tasks (RECS), its variables in $7800-$7BFF
+        assert syms['PEND'] <= syms['RECS'] and syms['VEND'] <= 0x7C00, 'TODO.PRG runs into its tasks ($%04X)' % syms['PEND']
     if name == 'hexedit':                                       # its code below the file (BUF)
         assert syms['PEND'] <= syms['BUF'], 'HEXEDIT.PRG runs into the file ($%04X)' % syms['PEND']
     if name == 'tr':                                            # its code below its tables (MAP)
@@ -564,7 +566,7 @@ def samples():
             (b'ECHO    PRG', prg('echo')), (b'CAT     PRG', prg('cat')), (b'HEAD    PRG', prg('head')), (b'TAIL    PRG', prg('tail')), (b'TOUCH   PRG', prg('touch')), (b'SH      PRG', prg('sh')), (b'EROFF   PRG', prg('eroff')), (b'PWD     PRG', prg('pwd')), (b'SORT    PRG', prg('sort')), (b'UNIQ    PRG', prg('uniq')), (b'DIFF    PRG', prg('diff')), (b'TR      PRG', prg('tr')), (b'PRIMEGENPRG', prg('primegen')), (b'MAN     PRG', prg('man')), (b'HEXEDIT PRG', prg('hexedit')),
             (b'ATTACH  PRG', prg('attach')), (b'HELP    PRG', prg('help')), (b'NANO    PRG', prg('enano')), (b'NANO    OVL', enano_ovl()),
             (b'GETSTR  PRG', prg('getstr')), (b'FETCH   PRG', prg('fetch')), (b'POS     PRG', prg('pos')),
-            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'ZPLAY   PRG', prg('zplay')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SAWK    PRG', sawk_prg()), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PROTECT PRG', prg('protect')), (b'PRINT   PRG', prg('print')), (b'PUT     PRG', prg('put')), (b'GET     PRG', prg('get')), (b'BACKUP  PRG', prg('backup')), (b'SYNC    PRG', prg('sync')), (b'CPU     PRG', prg('cpu')), (b'PLAY    PRG', prg('play')), (b'SAY     PRG', prg('say')), (b'SAY1    OVL', say_ovl(1)), (b'SAY2    OVL', say_ovl(2)), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'IDE     PRG', prg('ltide')), (b'CFMT    PRG', prg('cfmt')), (b'DBG     PRG', prg('dbg')), (b'DBGP    PRG', prg('dbgp')), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC1     OVL', cc_ovl()), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'STD     LIB', open(os.path.join(HERE, 'std.lib'), 'rb').read()), (b'FILE    LIB', file_lib()), (b'OVL     LIB', ovl_lib()), (b'AWK2C   PRG', prg('awk2c'))] + awk2c_lib() + [ (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + [(b'SPLASH  PRG', prg('splash')), (b'SNAP    PRG', prg('snap')), (b'NOTE    PRG', c_prg('note'))] + ltwriter_files() + help_dats()
+            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'ZPLAY   PRG', prg('zplay')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SAWK    PRG', sawk_prg()), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PROTECT PRG', prg('protect')), (b'PRINT   PRG', prg('print')), (b'PUT     PRG', prg('put')), (b'GET     PRG', prg('get')), (b'BACKUP  PRG', prg('backup')), (b'SYNC    PRG', prg('sync')), (b'CPU     PRG', prg('cpu')), (b'PLAY    PRG', prg('play')), (b'SAY     PRG', prg('say')), (b'SAY1    OVL', say_ovl(1)), (b'SAY2    OVL', say_ovl(2)), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'IDE     PRG', prg('ltide')), (b'CFMT    PRG', prg('cfmt')), (b'DBG     PRG', prg('dbg')), (b'DBGP    PRG', prg('dbgp')), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC1     OVL', cc_ovl()), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'STD     LIB', open(os.path.join(HERE, 'std.lib'), 'rb').read()), (b'FILE    LIB', file_lib()), (b'OVL     LIB', ovl_lib()), (b'AWK2C   PRG', prg('awk2c'))] + awk2c_lib() + [ (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + [(b'SPLASH  PRG', prg('splash')), (b'SNAP    PRG', prg('snap')), (b'LOGIN   PRG', prg('login')), (b'LOGOUT  PRG', prg('logout')), (b'PASSWD  PRG', prg('passwd')), (b'NOTE    PRG', c_prg('note'))] + ltwriter_files() + help_dats()
 
 
 def stl_of(lst):
@@ -610,13 +612,14 @@ def pak(files):
 
 
 SYSPARTS = []
-SYSMAX = 64                                                   # LTOS-SYSTEM's parts at most (each one RECV SYSTEM)
+SYSMAX = 96                                                   # LTOS-SYSTEM's parts at most (each one RECV SYSTEM)
 
 
 def build(kernel=b''):
     boot, bend, ck = boot_sector()
     open(os.path.join(OUT, 'boot.bin'), 'wb').write(boot)
     mem, syms = assemble('install')
+    assert mem[0x3003] == 0xC0 and mem[0x3004] << 8 | mem[0x3005] == syms['ADD2'], 'CALL 3003 is not the jump to ADD2 (START must be a long jump)'
     assert syms['INSTEND'] <= syms['BOOTIMG'], 'the installer runs into the boot image ($%04X)' % syms['INSTEND']
     for i, b in enumerate(boot): mem[syms['BOOTIMG'] + i] = b
     nk = (len(kernel) + 511) // 512
@@ -755,11 +758,14 @@ def kernel():
         kb[x - 0x0300] = 0                                     #  bytes (not the build's date): the same source,
     stamp = (zlib.crc32(bytes(kb)) & 0xFFFF) or 1              #  the same stamp
     mem[syms['KSTAMP']], mem[syms['KSTAMP'] + 1] = stamp >> 8, stamp & 0xFF
+    # places inside the kernel's own routines, which no program calls: left out of ksyms.inc, because the card's ASM
+    # has room for 900 names in all and CAL is near it (verify_asm.py)
+    KPRIVATE = ('DCC', 'DCN', 'DCW', 'FKW', 'FREADX', 'KCT', 'LFA', 'LFB', 'LFC', 'LFD', 'LFH', 'LGLBA', 'LGLINE', 'RETMK')
     with open(os.path.join(OUT, 'ksyms.inc'), 'w') as f:       # their include: every kernel symbol, KS_name
         f.write('; ksyms.inc - written by build.py: the kernel\'s symbols, for the system programs on the card\n')
         f.write('KS_STAMPV EQU    0%04XH\n' % stamp)
         for n, v in sorted(syms.items()):
-            if n.isidentifier(): f.write('KS_%-12s EQU 0%04XH\n' % (n, v & 0xFFFF))
+            if n.isidentifier() and n not in KPRIVATE: f.write('KS_%-12s EQU 0%04XH\n' % (n, v & 0xFFFF))
     img = bytes(mem.get(a, 0) for a in range(0x0300, end))
     assert img[3:7] == b'LTOS'
     open(os.path.join(OUT, 'kernel.bin'), 'wb').write(img)

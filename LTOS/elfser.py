@@ -216,7 +216,9 @@ def main():
             for ch in (c + '\r').encode():
                 os.write(fd, bytes([ch])); echo1(fd)
             return read_until_quiet(fd, 6.0, most, until=b'LTOS> ')
-        os.write(fd, b'\r'); read_until_quiet(fd, 2.0, 6.0)
+        os.write(fd, b'\r')
+        if read_until_quiet(fd, 2.0, 6.0).endswith(b'Password: '):
+            os.close(fd); raise SystemExit('LTOS is asking for its password: log in first (elf2k-term), then this again. Nothing sent.')
         cmd('CD /')                                    # (the root: the SYSRX put there below is the one that runs)
         cmd('MKDIR /BIN')                              # (a fresh card has none; there already: it only says so)
         cmd('MKDIR /MUSIC')                            # PLAY's songs (SYSRX puts each .MUS there)

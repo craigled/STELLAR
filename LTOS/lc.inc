@@ -15,10 +15,9 @@ POOL    EQU     5A00H           ; the records: the left pane's record i at POOL 
 POOLE   EQU     6A00H
 POOLN   EQU     (POOLE - POOL) / RECSZ
 PMAX    EQU     160             ; at most this many for one pane (the other keeps room)
-RING    EQU     6A00H           ; the keys (32, page-aligned)
+RING    EQU     6A00H           ; the keys (64, page-aligned)
 VPATHB  EQU     6A40H           ; View / Info: the file's path (80)
 NUMB    EQU     6AA0H           ; a number as text (12)
-SEQB    EQU     6AC0H           ; what came after an Esc (16)
 HBUF    EQU     6AE0H           ; View: a hex line's 16 bytes
 LBUF    EQU     6B00H           ; a line built (up to 255; page-aligned: its low byte is the column)
 VPT     EQU     7700H           ; View: where each page starts (VPMAX x 10: the kernel's FCLUS FSEC FREM, the

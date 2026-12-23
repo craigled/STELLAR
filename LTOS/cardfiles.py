@@ -50,12 +50,35 @@ def is_system(path):
 # ---------------------------------------------------------------------------------------------------- the session
 def until(pats, quiet=8.0, most=600.0):
     """What comes, to one of pats (bytes) or quiet seconds of nothing -> the bytes (most: give up after that)."""
-    got, t = b'', 0.0
+    got, tries, more = b'', 0, b''
     while True:
-        d = yield ('recv', 1, quiet)
+        d, more = more or (yield ('recv', 1, quiet)), b''
         if not d: return got
         got += d
         if any(got.endswith(p) for p in pats): return got
+        if PROMPT not in pats or not LOGINQ.search(got[-300:]): continue
+        if got.endswith(b'word.\r\n'): quiet = max(quiet, 15.0); PASSWORD[0] = None        # (LOGIN waits 2 - 8 s now)
+        elif got.endswith(b'seconds.\r\n'):
+            NOTE('  LTOS is locked after too many wrong passwords: waiting (%s seconds) ...' % got.split()[-2].decode()); quiet = 300.0
+        else:                                                    # "Password: " and then nothing: LOGIN is asking
+            more = yield ('recv', 1, 0.7)
+            if more: continue
+            pw = PASSWORD[0] or (ASKPW('Wrong password. Try again: ' if tries else 'The Elf2K\'s LTOS password (Enter: stop): ') if tries < 5 else '')
+            if not pw: return got
+            PASSWORD[0] = pw; tries += 1
+            for ch in pw.encode('latin-1', 'replace'): yield ('send', bytes([ch])); yield ('recv', 1, 0.5)     # (its *)
+            yield ('send', b'\r')
+
+
+# LTOS with a password set (PASSWD): wherever its prompt is waited for, LOGIN's question is answered. The person is
+# asked once; it is kept in memory while the tool runs and never written down or shown.
+LOGINQ = re.compile(rb'(?:^|\n)(?:Password: |Wrong password\.\r\n|Locked for \d+ seconds\.\r\n)$')
+PASSWORD = [None]
+def ASKPW(question):
+    import getpass
+    try: return getpass.getpass(question)
+    except EOFError: return ''
+NOTE = lambda s: print(s, flush=True)
 
 
 def typed(line):

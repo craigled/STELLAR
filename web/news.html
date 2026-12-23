@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=269">
+<link rel="stylesheet" href="css/site.css?v=270">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,20 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">23 Dec</span><div><span class="k">better</span><strong>Arrow keys fixed in every full-screen program</strong>.
+      Over a real serial line, holding an arrow key down could leave <code>[A</code> or <code>[B</code> in your text in
+      <code>NANO</code> and <code>LTWRITER</code>, or be taken for something you typed in <code>TODO</code>,
+      <code>LTPLAN</code>, <code>LTCALC</code>, <code>LC</code>, <code>IDE</code>, <code>MAN</code>, <code>HEXEDIT</code>,
+      <code>ZPLAY</code> and the games <code>COSMO</code> and <code>AT-MAN</code>. All twelve are put right. The kernel does its
+      own work in about a sixth less time, too: on the Elf2K a small command came back about 9% sooner, and
+      <code>CAL</code> 14%. With a new kernel, programs you made yourself on the card with <code>ASM</code> or <code>CC</code>
+      need making again: an old one says <em>Not for this kernel</em>.</div></li>
+    <li><span class="d">23 Dec</span><div><span class="k">app</span><strong>A password for LTOS, if you want one</strong>.
+      <code>PASSWD</code> sets a password that LTOS asks for when it starts, <code>LOGOUT</code> goes back to the question when
+      you leave the machine, and <code>PASSWD -r</code> takes it off. Until you set one, nothing changes. It keeps out a
+      passer-by, not someone who puts the card in another computer: nothing on the card is encrypted. A forgotten password is
+      taken off with the card tool (its new choice L) and no file is lost. <code>MAN LOGIN</code> is the manual. Get the new
+      card tool with this version: the old one cannot answer the question.</div></li>
     <li><span class="d">22 Dec</span><div><span class="k">app</span><strong>SNAP keeps versions of a document; NOTE shows
       a day's notes</strong>. <code>SNAP LETTER.TXT</code> saves a document in <code>/DOCS</code> as its next version,
       <code>SNAP -l LETTER.TXT</code> lists them with their dates, and <code>SNAP -r LETTER.TXT 2</code> puts version 2
@@ -581,6 +595,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=269"></script>
+<script src="js/nav.js?v=270"></script>
 </body>
 </html>

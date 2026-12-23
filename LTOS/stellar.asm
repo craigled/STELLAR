@@ -1092,13 +1092,13 @@ TOROOT: INC     R9
         LDN     R9              ; a path was given: no
         DEC     R9
         DEC     R9
-        LBNZ    TR9
+        BNZ     TR9
         LDA     R9              ; already the root: no
         STR     R2
         LDN     R9
         DEC     R9
         OR
-        LBZ     TR9
+        BZ      TR9
         LOAD    RF, KS_WDIR
         LDI     0
         STR     RF
@@ -1115,7 +1115,7 @@ INBIN:  INC     R9
         LDN     R9
         DEC     R9
         DEC     R9
-        LBNZ    TR9
+        BNZ     TR9
         LBR     KS_TOBIN
 ; INBINF: the record at R9: a name typed alone: CURN's name in /BIN, else in a folder in /BIN (BINFN) - DF = 0
 ;         found. Else (a path, or nowhere) DF = 1.
@@ -1124,13 +1124,13 @@ INBINF: INC     R9
         LDN     R9
         DEC     R9
         DEC     R9
-        LBNZ    TR9
+        BNZ     TR9
         LOAD    RF, CURN
         LDA     RF
         PHI     RD
         LDN     RF
         PLO     RD
-        LBR     BINFN
+        BR      BINFN
         INCL    "binfn.inc"
 ; FINDC: KS_FINDN for CURN's name
 FINDC:  LOAD    RF, CURN
@@ -1200,6 +1200,8 @@ STLID:  DB      'STL1'
 BACK:   DB      0F8H,01H,0BEH           ; LDI 1 / PHI RE
         DB      0F8H,07EH,0B3H          ; LDI 7E / PHI R3
         DB      0F8H,0A0H,0A3H,53H      ; LDI A0 / PLO R3 / STR R3: $7EA0 = $A0, not 'L'
+        DB      0F8H,0F0H,0A3H,53H      ; LDI F0 / PLO R3 / STR R3 / INC R3 / STR R3: RETMK = $F0 $F0 - an app has
+        DB      13H,53H                 ;  ended (LOGIN, when a password is set, lets it straight back in)
         DB      0F8H,0FFH,0B3H          ; LDI FF / PHI R3
         DB      0F8H,00H,0A3H           ; LDI 0 / PLO R3
         DB      0E2H                    ; SEX R2

@@ -120,7 +120,7 @@ HE2:    LOAD    R8, QSTAT       ; the status: a key
         SEP     R4
         DW      SHOWMSG
         SEP     R4
-        DW      RKEY
+        DW      RKEYV
         LOAD    RD, KEY
         LDN     RD
         XRI     1BH

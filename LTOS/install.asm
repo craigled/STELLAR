@@ -36,7 +36,8 @@ STLSIZE EQU     2F00H           ; STELLAR firmware, $0000-$2EFF
 STLSECT EQU     24
 
         ORG     3000H
-START:  LBR     START0          ; CALL 3000: F (format + install) or U (update)
+START:
+        LBR     START0          ;L (3 bytes: CALL 3003 comes next). CALL 3000: F (format + install), U (update), L
         LBR     ADD2            ; CALL 3003: after F, the files INSTALL2.HEX brought (RECV first) onto the card
 START0:
         GLO     R2              ; for FATAL: the monitor's stack and return
@@ -130,25 +131,25 @@ ID1:    LDA     RD
         SEP     R4
         DW      PHEX2
 ID1A:   GHI     RC              ; a field used? bytes 54-93 (model), 98-99 (LBA), 120-123 (size)
-        LBNZ    ID4
+        BNZ     ID4
         GLO     RC
         SMI     54
-        LBNF    ID4
+        BNF     ID4
         GLO     RC
         SMI     94
-        LBNF    IDUSE
+        BNF     IDUSE
         GLO     RC
         SMI     98
-        LBNF    ID4
+        BNF     ID4
         GLO     RC
         SMI     100
-        LBNF    IDUSE
+        BNF     IDUSE
         GLO     RC
         SMI     120
-        LBNF    ID4
+        BNF     ID4
         GLO     RC
         SMI     124
-        LBDF    ID4
+        BDF     ID4
 IDUSE:  GHI     RB              ; RB.1 = differences in the fields LTOS uses
         ADI     1
         PHI     RB
@@ -157,7 +158,7 @@ ID4:    INC     RC              ; all 512 bytes
         XRI     2
         LBNZ    ID1
         GHI     RB
-        LBZ     ID3             ; the fields used agree
+        BZ      ID3             ; the fields used agree
         DEC     RA
         GLO     RA
         LBNZ    ID0
@@ -166,7 +167,7 @@ ID4:    INC     RC              ; all 512 bytes
         DB      0DH,0AH,'The model or size changes each time the card is asked - nothing written.',0DH,0AH,0
         LBR     FATAL
 ID3:    GLO     RB
-        LBZ     ID3B
+        BZ      ID3B
         SEP     R4
         DW      PIN
         DB      0DH,0AH,'  (only bytes LTOS does not use differ)',0DH,0AH,'                          ',0
@@ -188,7 +189,7 @@ MOD1:   GLO     RC
         INC     RC
         GLO     RC
         XRI     40
-        LBNZ    MOD1
+        BNZ     MOD1
 
 ; ---- its size: R8:R7 = sectors (bytes 120-123)
         LDI     HIGH(SBUF+120)
@@ -213,7 +214,7 @@ MOD1:   GLO     RC
         STR     R2
         GHI     R8
         OR
-        LBNZ    SZOK
+        BNZ     SZOK
         LDI     HIGH(SBUF)      ; then cylinders x heads x sectors (words 1, 3, 6)
         PHI     RF
         LDI     LOW(SBUF+2)
@@ -238,7 +239,7 @@ MOD1:   GLO     RC
         PHI     R7
         PLO     R7
 SZ1:    GLO     RB              ; RD = heads x sectors
-        LBZ     SZ2
+        BZ      SZ2
         GHI     RB
         STR     R2
         GLO     RD
@@ -248,12 +249,12 @@ SZ1:    GLO     RB              ; RD = heads x sectors
         ADCI    0
         PHI     RD
         DEC     RB
-        LBR     SZ1
+        BR      SZ1
 SZ2:    GHI     RD              ; R8:R7 = that x cylinders
         STR     R2
         GLO     RD
         OR
-        LBZ     SZOK
+        BZ      SZOK
         GLO     RC              ; R8:R7 += RC (the cylinders), RD (heads x sectors) times
         STR     R2
         GLO     R7
@@ -271,7 +272,7 @@ SZ2:    GHI     RD              ; R8:R7 = that x cylinders
         ADCI    0
         PHI     R8
         DEC     RD
-        LBR     SZ2
+        BR      SZ2
 SZOK:   SEP     R4
         DW      PIN
         DB      0DH,0AH,'Size:                     ',0
@@ -283,7 +284,7 @@ SZOK:   SEP     R4
         PLO     RF
         LDN     RF
         ANI     02H
-        LBNZ    LBAOK
+        BNZ     LBAOK
         SEP     R4
         DW      PIN
         DB      0DH,0AH,'This card has no LBA addressing - LTOS needs it.',0DH,0AH,0
@@ -303,12 +304,12 @@ LBAOK:
         GHI     R8
         SMBI    0
         PHI     R8
-        LBNF    SMALL           ; under 64 sectors - or 0, from an IDENTIFY that came back wrong (it wrapped round to
+        BNF     SMALL           ; under 64 sectors - or 0, from an IDENTIFY that came back wrong (it wrapped round to
         GHI     R8              ;  the 2 GB cap before, and F would have formatted that)
-        LBNZ    CAP
+        BNZ     CAP
         GLO     R8
         SMI     40H
-        LBNF    NOCAP
+        BNF     NOCAP
 CAP:    LDI     0
         PHI     R8
         LDI     3FH
@@ -356,14 +357,14 @@ BIGOK:  LDI     HIGH(PSEC)      ; keep P
         LDI     0
         PHI     RB
 SPC1:   GHI     RA
-        LBNZ    SPC2
+        BNZ     SPC2
         GLO     RA
-        LBNZ    SPC2
+        BNZ     SPC2
         GLO     R9
         SMI     0E8H            ; 65,000 = $FDE8
         GHI     R9
         SMBI    0FDH
-        LBNF    SPC3
+        BNF     SPC3
 SPC2:   GHI     RA              ; RA:R9 >> 1, spc x 2, shift + 1
         SHR
         PHI     RA
@@ -382,7 +383,7 @@ SPC2:   GHI     RA              ; RA:R9 >> 1, spc x 2, shift + 1
         GHI     RB
         ADI     1
         PHI     RB
-        LBR     SPC1
+        BR      SPC1
 SPC3:   LDI     HIGH(SPC)       ; SPC = spc, SHIFT = shift
         PHI     RF
         LDI     LOW(SPC)
@@ -474,7 +475,7 @@ SPC3:   LDI     HIGH(SPC)       ; SPC = spc, SHIFT = shift
         GHI     RB              ; >> shift
         PLO     RC
 CL1:    GLO     RC
-        LBZ     CL2
+        BZ      CL2
         GHI     RA
         SHR
         PHI     RA
@@ -488,7 +489,7 @@ CL1:    GLO     RC
         SHRC
         PLO     R9
         DEC     RC
-        LBR     CL1
+        BR      CL1
 CL2:    GLO     R9
         SMI     0F5H            ; 4,085 = $0FF5
         GHI     R9
@@ -519,11 +520,11 @@ CLOK:   SEP     R4
         LDN     RF
         SHR                     ; spc x 512 / 1024 = KB (spc 1 -> 0: say 512 bytes)
         PLO     RD
-        LBNZ    CLK
+        BNZ     CLK
         SEP     R4
         DW      PIN
         DB      '512 bytes',0
-        LBR     CLK2
+        BR      CLK2
 CLK:    SEP     R4
         DW      PDEC
         SEP     R4
@@ -539,27 +540,27 @@ CLK2:
         LOAD    RF, 0000H
         LDA     RF
         XRI     30H
-        LBNZ    NOSTL
+        BNZ     NOSTL
         LDA     RF
         XRI     10H
-        LBNZ    NOSTL
+        BNZ     NOSTL
         INC     RF
         LDN     RF
         XRI     61H
-        LBNZ    NOSTL
+        BNZ     NOSTL
         LOAD    RF, 0303H       ; ... and no "LTOS" at $0303 (a booted kernel)
         LDA     RF
         XRI     'L'
-        LBNZ    ISSTL
+        BNZ     ISSTL
         LDA     RF
         XRI     'T'
-        LBNZ    ISSTL
+        BNZ     ISSTL
         LDA     RF
         XRI     'O'
-        LBNZ    ISSTL
+        BNZ     ISSTL
         LDN     RF
         XRI     'S'
-        LBZ     NOSTL
+        BZ      NOSTL
 ISSTL:  LOAD    RD, HASSTL      ; STELLAR is in RAM
         LDI     1
         STR     RD
@@ -571,7 +572,7 @@ NOSTL:
         DB      0DH,0AH,0DH,0AH,'F = format the card - THIS ERASES EVERYTHING ON IT - and install LTOS;',0DH,0AH,0
         LOAD    RD, HASSTL      ; "STELLAR V0061.xx is in RAM: ..."
         LDN     RD
-        LBZ     Q1
+        BZ      Q1
         SEP     R4
         DW      PIN
         DB      '    STELLAR V00',0
@@ -588,21 +589,24 @@ NOSTL:
         SEP     R4
         DW      PIN
         DB      ' is in RAM: it is saved on the card as STELLAR.BIN',0
-        LBR     Q2
+        BR      Q2
 Q1:     SEP     R4
         DW      PIN
         DB      '    (STELLAR is not in RAM: no STELLAR.BIN)',0
 Q2:     SEP     R4
         DW      PIN
         DB      0DH,0AH,'U = update LTOS on this card - your files stay as they are'
+        DB      0DH,0AH,'L = take the login password off this card'
         DB      0DH,0AH,'anything else = stop.   Which? ',0
         SEP     R4              ; a key: F, U, or anything else to stop
         DW      F_READ
         ANI     0DFH
         XRI     'F'
-        LBZ     GOAHEAD
+        BZ      GOAHEAD
         XRI     13H             ; ('F' xor 'U': now zero if it was U)
         LBZ     UPDATE
+        XRI     19H             ; ('U' xor 'L': now zero if it was L)
+        LBZ     CLRLOG
         SEP     R4
         DW      PIN
         DB      0DH,0AH,'Nothing written.',0DH,0AH,0
@@ -641,12 +645,12 @@ Z1:     SEP     R4
         STR     R2
         GLO     RD
         XOR
-        LBNZ    Z1
+        BNZ     Z1
         GHI     R7
         STR     R2
         GHI     RD
         XOR
-        LBNZ    Z1
+        BNZ     Z1
 
 ; ---- 2-4. the files: STELLAR.BIN from RAM, then the sample files (FTAB) - each in the next free clusters,
 ;           its FAT chain in FBUF, its directory entry in RBUF; then FBUF to both FATs and RBUF to the root.
@@ -689,7 +693,7 @@ Z1:     SEP     R4
         STR     RD
         LOAD    RD, HASSTL      ; STELLAR.BIN, if STELLAR is in RAM
         LDN     RD
-        LBZ     FL0
+        BZ      FL0
         LOAD    RD, STLENT
         SEP     R4
         DW      ADDFILE
@@ -702,11 +706,11 @@ FL0:
         LDA     RD
         PLO     RA
 FL1:    GLO     RA
-        LBZ     FL2
+        BZ      FL2
         SEP     R4
         DW      ADDFILE         ; (RD ends at the next entry; RA is kept)
         DEC     RA
-        LBR     FL1
+        BR      FL1
 FL2:    SEP     R4
         DW      WFR
 
@@ -749,17 +753,17 @@ FC0:    LDI     8AH
         SEP     R4
         DW      RTCRD
         SHL
-        LBNF    FC1
+        BNF     FC1
         DEC     RC
         GLO     RC
-        LBNZ    FC0
+        BNZ     FC0
 FC1:    LDA     RD              ; B (no clock: $FF), then year, month, day, hour, minute, second
-        LBZ     FC2
+        BZ      FC2
         SEP     R4
         DW      RTCRD
         STR     RF
         INC     RF
-        LBR     FC1
+        BR      FC1
 FC2:
         LOAD    RD, KERNIMG+7   ; the formatter's name: LTOS and the kernel's version (its $0307: major, minor)
         LOAD    RF, SBUF+7
@@ -797,11 +801,11 @@ FC2:
         STR     R2
         LDN     RD
         OR
-        LBNZ    BIGP
+        BNZ     BIGP
         LDI     LOW(SBUF+19)    ; 2 bytes at +19 ...
         PLO     RF
         LDI     2
-        LBR     PUTP
+        BR      PUTP
 BIGP:   LDI     LOW(SBUF+32)    ; ... or 4 at +32
         PLO     RF
         LDI     4
@@ -843,7 +847,7 @@ PK0:    LDI     0
         INC     RF
         DEC     RC
         GLO     RC
-        LBNZ    PK0
+        BNZ     PK0
         LOAD    RD, PTTPL
         LOAD    RF, PTKEEP
         LDI     12              ; status, CHS start, type, CHS end, LBA start
@@ -860,7 +864,7 @@ PK0:    LDI     0
         STR     R2
         LDN     RD
         OR
-        LBZ     SMALLP
+        BZ      SMALLP
         LOAD    RF, PTKEEP+4
         LDI     06H
         STR     RF
@@ -872,7 +876,7 @@ SMALLP: LOAD    RD, DATA        ; STELLAR.BIN starts at the first data sector (0
         DW      COPYN
         LOAD    RD, HASSTL      ; no STELLAR.BIN: 0
         LDN     RD
-        LBNZ    SMP2
+        BNZ     SMP2
         LOAD    RF, STLKEEP
         LDI     0
         STR     RF
@@ -923,7 +927,7 @@ ADD2:
         LOAD    RD, FDONE       ; F ran in this session? (FDONE = $A5)
         LDN     RD
         XRI     0A5H
-        LBZ     A21
+        BZ      A21
         SEP     R4
         DW      PIN
         DB      'First F (CALL 3000); then load INSTALL2.HEX and CALL 3003.',0DH,0AH,0
@@ -936,7 +940,7 @@ A21:    LOAD    RD, I2AT+2      ; RC = its bytes, R7 = their sum
         LOAD    RF, I2AT+4
         LOAD    R7, 0
 A22:    GHI     RC              ; the 16-bit sum of the bytes INSTALL2.HEX put there ...
-        LBNZ    A23
+        BNZ     A23
         GLO     RC
         LBZ     A24
 A23:    LDA     RF
@@ -954,12 +958,12 @@ A24:    LOAD    RD, I2AT        ; ... must be the one in front of them
         STR     R2
         GHI     R7
         XOR
-        LBNZ    A2BAD
+        BNZ     A2BAD
         LDN     RD
         STR     R2
         GLO     R7
         XOR
-        LBZ     A25
+        BZ      A25
 A2BAD:  SEP     R4
         DW      PIN
         DB      'INSTALL2.HEX did not load right - load it again, then CALL 3003.',0DH,0AH,0
@@ -974,11 +978,11 @@ A25:    LOAD    RD, FDONE       ; (only once)
         LDA     RD
         PLO     RA
 A26:    GLO     RA
-        LBZ     A27
+        BZ      A27
         SEP     R4
         DW      ADDFILE         ; (RD ends at the next entry; RA is kept)
         DEC     RA
-        LBR     A26
+        BR      A26
 A27:    SEP     R4
         DW      WFR
         SEP     R4
@@ -991,31 +995,7 @@ A27:    SEP     R4
 
 ; ---- U: a new kernel and boot sector on an LTOS card; its partition, files and STELLAR.BIN stay
 UPDATE: SEP     R4
-        DW      PIN
-        DB      0DH,0AH,'Reading the boot sector ... ',0
-        LOAD    R7, 0
-        LOAD    R8, 0
-        LOAD    RF, SBUF
-        SEP     R4
-        DW      IDERD
-        LBDF    NOCARD
-        LOAD    RF, SBUF+3      ; 'LTS' at 3 and the MBR signature: an LTOS card
-        LDA     RF
-        XRI     'L'
-        LBNZ    NOTL
-        LDA     RF
-        XRI     'T'
-        LBNZ    NOTL
-        LDN     RF
-        XRI     'S'
-        LBNZ    NOTL
-        LOAD    RF, SBUF+1FEH
-        LDA     RF
-        XRI     55H
-        LBNZ    NOTL
-        LDN     RF
-        XRI     0AAH
-        LBNZ    NOTL
+        DW      RDMBR
         LOAD    RD, SBUF+1BEH   ; keep its partition table ...
         LOAD    RF, PTKEEP
         LDI     64
@@ -1025,6 +1005,12 @@ UPDATE: SEP     R4
         LOAD    RD, SBUF+30H    ; ... and where its STELLAR.BIN is
         LOAD    RF, STLKEEP
         LDI     2
+        PLO     RC
+        SEP     R4
+        DW      COPYN
+        LOAD    RD, SBUF+35H    ; ... and its login line (PASSWD's, or 0s)
+        LOAD    RF, LGKEEP
+        LDI     11
         PLO     RC
         SEP     R4
         DW      COPYN
@@ -1046,6 +1032,53 @@ UPDATE: SEP     R4
         SEP     R4
         DW      PIN
         DB      0DH,0AH,'LTOS is updated; the files on the card are as they were. Type BOOT.',0DH,0AH,0
+        LBR     FATAL
+; ---- RDMBR: LBA 0 -> SBUF; not an LTOS card's: said, and back to the monitor
+RDMBR:  SEP     R4
+        DW      PIN
+        DB      0DH,0AH,'Reading the boot sector ... ',0
+        LOAD    R7, 0
+        LOAD    R8, 0
+        LOAD    RF, SBUF
+        SEP     R4
+        DW      IDERD
+        LBDF    NOCARD
+        LOAD    RF, SBUF+3      ; 'LTS' at 3 and the MBR signature: an LTOS card
+        LDA     RF
+        XRI     'L'
+        BNZ     NOTL
+        LDA     RF
+        XRI     'T'
+        BNZ     NOTL
+        LDN     RF
+        XRI     'S'
+        BNZ     NOTL
+        LOAD    RF, SBUF+1FEH
+        LDA     RF
+        XRI     55H
+        BNZ     NOTL
+        LDN     RF
+        XRI     0AAH
+        BNZ     NOTL
+        SEP     R5
+; ---- CLRLOG (L): the boot sector as it is but with no login line: LTOS starts without asking. The rest of the card,
+;      /CFG/PASSWD.CFG too, is not touched (PASSWD uses that file again when a new password is set)
+CLRLOG: SEP     R4
+        DW      RDMBR
+        LOAD    RF, SBUF+35H
+        LDI     11
+        PLO     RC
+CG1:    LDI     0
+        STR     RF
+        INC     RF
+        DEC     RC
+        GLO     RC
+        BNZ     CG1
+        SEP     R4
+        DW      WMBS
+        SEP     R4
+        DW      PIN
+        DB      'an LTOS card.',0DH,0AH,'The login password is off. Type BOOT.',0DH,0AH,0
         LBR     FATAL
 NOTL:   SEP     R4
         DW      PIN
@@ -1109,6 +1142,29 @@ WMBR:   LOAD    RD, BOOTIMG
         PLO     RC
         SEP     R4
         DW      COPYN
+        LOAD    RD, LGKEEP      ; the login line to $35 (F: 0s)
+        LOAD    RF, SBUF+35H
+        LDI     11
+        PLO     RC
+        SEP     R4
+        DW      COPYN
+; WMBS: SBUF -> LBA 0, its check byte ($40) made right first: the BIOS's sum is s = 2 (s + byte), $00-$40, and must
+;       come out $60 - so the last byte is $30 - s
+WMBS:   LOAD    RF, SBUF
+        LDI     40H
+        PLO     RC
+        LDI     0
+        STR     R2
+WM1:    LDA     RF
+        ADD
+        SHL
+        STR     R2
+        DEC     RC
+        GLO     RC
+        BNZ     WM1
+        LDI     30H
+        SM
+        STR     RF
         LOAD    R7, 0
         LOAD    R8, 0
         SEP     R4
@@ -1121,7 +1177,7 @@ NOCARD: PLO     RD
         DB      'FAILED - ',0
         GLO     RD
         XRI     0FFH
-        LBNZ    NC2
+        BNZ     NC2
         SEP     R4
         DW      PIN
         DB      'no answer. Is a card in the socket?',0DH,0AH,0
@@ -1243,10 +1299,10 @@ WV1:    LDA     RD
         LBNZ    WVBAD
         GLO     RD              ; all 512 (VBUF is not page-aligned: the high byte alone stopped 32 bytes short)
         XRI     LOW(VBUF+512)
-        LBNZ    WV1
+        BNZ     WV1
         GHI     RD
         XRI     HIGH(VBUF+512)
-        LBNZ    WV1
+        BNZ     WV1
         LOAD    RD, WAGAIN      ; it matches - after a second read only?
         LDN     RD
         LBZ     WVOK
@@ -1308,7 +1364,7 @@ WVBAD:  DEC     RD              ; tell what differs: the sector, the byte, wrote
         DW      PHEX2
         LOAD    RD, WAGAIN      ; first time: read it again
         LDN     RD
-        LBNZ    WV2
+        BNZ     WV2
         LDI     1
         STR     RD
         LBR     WS1
@@ -1316,7 +1372,7 @@ WV2:    LOAD    RD, WTRY        ; still wrong: write it again (3 tries)
         LDN     RD
         SMI     1
         STR     RD
-        LBZ     VFAIL
+        BZ      VFAIL
         SEP     R4
         DW      PIN
         DB      ' - writing it again.',0DH,0AH,0
@@ -1433,7 +1489,7 @@ AF0:    LDA     RC
         DW      F_TYPE
         DEC     RF
         GLO     RF
-        LBNZ    AF0
+        BNZ     AF0
         SEP     R4
         DW      PIN
         DB      '  ',0
@@ -1463,12 +1519,12 @@ AF0:    LDA     RC
         LDN     RF
         PLO     R9              ; (R9: the size is no longer needed)
 AF1:    GLO     R9
-        LBZ     AF2
+        BZ      AF2
         GLO     RC
         SHR
         PLO     RC
         DEC     R9
-        LBR     AF1
+        BR      AF1
 AF2:    LOAD    RF, NEXTCL      ; the chain: NEXTCL .. NEXTCL + clusters - 1 in FBUF
         LDA     RF
         PHI     R7
@@ -1477,7 +1533,7 @@ AF2:    LOAD    RF, NEXTCL      ; the chain: NEXTCL .. NEXTCL + clusters - 1 in 
         GLO     RC
         PLO     R8              ; R8.0 = clusters to chain
 AF3:    GLO     R8
-        LBZ     AF5
+        BZ      AF5
         GLO     R7              ; RF = FBUF + 2 x cluster (clusters stay under 256: build.py checks)
         SHL
         ADI     LOW(FBUF)
@@ -1487,7 +1543,7 @@ AF3:    GLO     R8
         PHI     RF
         DEC     R8
         GLO     R8
-        LBZ     AF4
+        BZ      AF4
         GLO     R7              ; -> the next cluster
         ADI     1
         STR     RF
@@ -1495,7 +1551,7 @@ AF3:    GLO     R8
         LDI     0
         STR     RF
         INC     R7
-        LBR     AF3
+        BR      AF3
 AF4:    LDI     0FFH            ; the end of the chain
         STR     RF
         INC     RF
@@ -1518,7 +1574,7 @@ AF5:    LOAD    RF, NEXTCL+1    ; the data starts at DATA + (NEXTCL - 2) << shif
         LDN     RF
         PLO     R9
 AF6:    GLO     R9
-        LBZ     AF7
+        BZ      AF7
         GLO     R7
         SHL
         PLO     R7
@@ -1526,7 +1582,7 @@ AF6:    GLO     R9
         SHLC
         PHI     R7
         DEC     R9
-        LBR     AF6
+        BR      AF6
 AF7:    LOAD    RF, DATA        ; + DATA
         INC     RF
         LDN     RF
@@ -1548,7 +1604,7 @@ AF7:    LOAD    RF, DATA        ; + DATA
         GLO     RB
         PLO     RF
 AF8:    GHI     RC
-        LBZ     AF9
+        BZ      AF9
         SEP     R4
         DW      WRSEC
         INC     R7
@@ -1558,7 +1614,7 @@ AF8:    GHI     RC
         GHI     RC
         SMI     1
         PHI     RC
-        LBR     AF8
+        BR      AF8
 AF9:    LOAD    RF, FENT        ; RD past the entry: FENT + 15
         LDA     RF
         PHI     RD
@@ -1577,7 +1633,7 @@ PUTDT:  LOAD    RC, DATEV
         LDA     RC
         STR     RF
         INC     RF
-        LBR     PUTD3
+        BR      PUTD3
 PUTDT2: LOAD    RC, DATEV+2
 PUTD3:  LDA     RC
         STR     RF
@@ -1653,9 +1709,9 @@ CI1:    LOAD    RD, CKP         ; RF = start, RC = length, RB = their sum
         PLO     RB
         PHI     RB
 CI2:    GHI     RC              ; RB = the sum of the range
-        LBNZ    CI3
+        BNZ     CI3
         GLO     RC
-        LBZ     CI4
+        BZ      CI4
 CI3:    LDA     RF
         STR     R2
         GLO     RB
@@ -1665,7 +1721,7 @@ CI3:    LDA     RF
         ADCI    0
         PHI     RB
         DEC     RC
-        LBR     CI2
+        BR      CI2
 CI4:    LDA     R9              ; the sum it should be
         STR     R2
         GHI     RB
@@ -1678,7 +1734,7 @@ CI4:    LDA     R9              ; the sum it should be
         STR     R2
         GLO     RC
         OR
-        LBZ     CI5
+        BZ      CI5
         LOAD    RD, CKBAD       ; wrong: say where (start .. RF - 1)
         LDI     1
         STR     RD
@@ -1727,7 +1783,7 @@ CI5:    LOAD    RD, CKP         ; the next entry: 6 bytes on
         LBNZ    CI1
         LOAD    RD, CKBAD
         LDN     RD
-        LBNZ    CIBAD
+        BNZ     CIBAD
         SEP     R5
 CIBAD:  SEP     R4
         DW      PIN
@@ -1744,7 +1800,7 @@ ZE1:    LDI     0
         INC     RF
         DEC     RC
         GLO     RC
-        LBNZ    ZE1
+        BNZ     ZE1
         SEP     R5
 
 ; ---- ZBUF: SBUF = zeros
@@ -1761,7 +1817,7 @@ ZB1:    LDI     0
         INC     RF
         DEC     RC
         GLO     RC
-        LBNZ    ZB1
+        BNZ     ZB1
         SEP     R5
 
 ; ---- COPYN: RC.0 bytes (0 = 256) from RD to RF; both left past them
@@ -1770,7 +1826,7 @@ COPYN:  LDA     RD
         INC     RF
         DEC     RC
         GLO     RC
-        LBNZ    COPYN
+        BNZ     COPYN
         SEP     R5
 
 
@@ -1837,9 +1893,13 @@ NREWR:  DB      0               ; sectors written again
 KSECTS: DB      0               ; kernel sectors at KERNIMG (build.py sets it) ...
 KSUM:   DW      0               ; ... and the 16-bit sum of their bytes (KSECTS must stay just before KSUM)
 DATEV:  DW      0, 0            ; the files' time and date, FAT form, little-endian (build.py: the build's)
+LGKEEP: DB      0,0,0,0,0,0,0,0,0,0,0   ; U: the boot sector's login line ($0135-$013F), kept
 STLENT: DB      'STELLAR BIN'   ; STELLAR.BIN for ADDFILE: from RAM $0000, 12,032 bytes
         DB      HIGH(STLSIZE), LOW(STLSIZE), 0, 0
 FDONE:  DB      0               ; $A5: F has been done in this session (CALL 3003 may add INSTALL2.HEX's files)
+INSTEND:                        ; build.py checks this is below BOOTIMG
+        ORG     2F00H           ; the variables with no first value: above the STELLAR firmware ($0000-$2EFF), where the
+                                ;  kernel has its own (here since 2026-12-22: L needed the room)
 SAVR2:  DS      4
 PSEC:   DS      4
 SPC:    DS      1
@@ -1857,5 +1917,4 @@ WTRY:   DS      1               ; WRSEC: writes left
 WAGAIN: DS      1               ; WRSEC: 1 = this is the second read
 STLKEEP: DS     2               ; STELLAR.BIN's first sector, for the boot sector
 PTKEEP: DS      64              ; the partition table, for the boot sector
-INSTEND:                        ; build.py checks this is below SBUF
         END

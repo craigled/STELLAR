@@ -422,6 +422,7 @@ BL1:    LDI     15H             ; a key in? kept
         INP     DATPORT
         ANI     01H
         BZ      BL2
+        LDN     R2
         SEP     R4
         DW      RXKEEP
 BL2:    DEC     R8
@@ -617,9 +618,13 @@ DP2:    SEP     R4
 ;   Alt-/ (the document's top, end), Alt-A (the mark), Alt-6 (copy). 0: nothing. (R8 R9 RB RC used)
 RKEY:   SEP     R4
         DW      GETK
+        PLO     RC
+        SHL                     ; bit 7: something lost before it (RXGOT)
+        LBDF    RKL
+RKA:    GLO     RC
         XRI     1BH
         BZ      RK1
-        XRI     1BH
+        GLO     RC
         SEP     R5
 RK1:    SEP     R4
         DW      ESCW
@@ -629,6 +634,9 @@ RK1:    SEP     R4
         BNF     RKESC
         ENDI
 RK1B:   PLO     RC
+        SHL
+        LBDF    RKL
+        GLO     RC
         XRI     '['
         BZ      RK2
         XRI     '[' XOR 'O'
@@ -643,9 +651,12 @@ RK2:    SEP     R4
         DW      ESCW
         BNF     RKNO
         PLO     RC
+        SHL
+        LBDF    RKL
+        GLO     RC
         SMI     40H
         BDF     RK4             ; a letter: ESC [ x
-        GLO     RC
+RK3:    GLO     RC
         PHI     RC              ; RC.1 = the first digit
         LDI     0
         PLO     RB              ; RB.0 = the modifier (after a ;)
@@ -653,6 +664,9 @@ RK5:    SEP     R4              ; to the last byte (~ or a letter)
         DW      ESCW
         BNF     RKNO
         PLO     RC
+        SHL
+        LBDF    RKL
+        GLO     RC
         XRI     ';'
         BNZ     RK6
         SEP     R4
@@ -700,20 +714,7 @@ ESCT:   DB      'A',K_UP,'B',K_DN,'C',K_RT,'D',K_LT,'H',K_HOME,'F',K_END,0
         ENDI
 SHFT:   DB      'A',K_SUP,'B',K_SDN,'C',K_SRT,'D',K_SLT,0
 DIGT:   DB      '1',K_HOME,'7',K_HOME,'4',K_END,'8',K_END,'3',K_DEL,'5',K_PGUP,'6',K_PGDN,0
-        IF      LTW
-; RKCAP: the letter after a lone Esc, capital or small -> RKEY's table (the ^G page says Alt-I). Only here: ESC A-D sent at
-;   once is an arrow whose [ was lost.
-RKCAP:  PLO     RC
-        SMI     5BH
-        BDF     RKC1
-        ADI     1BH             ; (DF = 1, D = it - 40H: 40H-5AH)
-        BNF     RKC1
-        ADI     60H
-        SKP
-RKC1:   GLO     RC
-        LBR     RK1B
-        DS      14              ; (free: NANO's two tables are 30 bytes)
-        ELSE
+        IF      LTW = 0
 ALTT:   DB      5CH,K_TOP,'/',K_BOT,'a',K_MARK,'A',K_UP,'B',K_DN,'C',K_RT,'D',K_LT,'6',K_COPY,0
         ENDI
 

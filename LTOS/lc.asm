@@ -2394,61 +2394,100 @@ PU1:    LDI     15H
         OUT     DATPORT
         DEC     R2
         SEP     R5
-PU3:    SEP     R4
-        DW      POLL
+PU3:    LDN     R2              ; (the status goes along: a second read would not say what was lost)
+        SEP     R4
+        DW      POLLK
         LBR     PU1
-; POLL: a byte from the UART, if one has come, into the ring (32; full: dropped). Every register kept (D aside).
+; POLL: a byte from the UART, if one has come, into the ring (64), and those right behind it (an arrow is three back
+;   to back and the UART holds one: ttykey.inc says more). Bit 7 set: something before it was lost (the UART's overrun
+;   bit). The ring full: its newest is made 80H. An 8-bit character: dropped. Every register kept (D aside).
 POLL:   LDI     15H
         STR     R2
         OUT     SELPORT
         DEC     R2
         INP     DATPORT
-        SHR
-        LBNF    RET0
-        LDI     10H
-        STR     R2
-        OUT     SELPORT
-        DEC     R2
-        INP     DATPORT
-        STXD
+        ANI     01H
+        LBZ     RET0
+        LDN     R2
+POLLK:  PLO     RE              ; (D = the status just read, a byte there)
         GLO     RD
         STXD
         GHI     RD
         STXD
-        LOAD    RD, KQT
+        GLO     RF
+        STXD
+        GHI     RF
+        STXD
+PO1:    LDI     10H
+        STR     R2
+        OUT     SELPORT
+        DEC     R2
+        INP     DATPORT
+        PHI     RF
+        LDI     15H
+        STR     R2
+        OUT     SELPORT
+        DEC     R2
+        INP     DATPORT
+        GLO     RE
+        OR
+        ANI     02H
+        PLO     RF
+        GHI     RF
+        SHL
+        LBDF    PO7
+        GLO     RF
+        LBZ     PO2
+        GHI     RF
+        ORI     80H
+        PHI     RF
+PO2:    LOAD    RD, KQT
         LDN     RD
         ADI     1
-        ANI     1FH
+        ANI     3FH
+        STR     R2
         DEC     RD
-        SEX     RD
-        XOR
-        SEX     R2
-        LBZ     PO8             ; full
-        INC     RD
         LDN     RD
+        XOR
+        LBZ     PO5             ; full
+        INC     RD
+        LDN     R2
+        STR     RD
+        SMI     1
+PO6:    ANI     3FH
         PLO     RD
         LDI     HIGH(RING)
         PHI     RD
-        IRX
-        IRX
-        IRX
-        LDN     R2
+        GHI     RF
         STR     RD
+PO7:    LDI     10              ; the next one: about a character's time
+        PLO     RD
+PO3:    LDI     15H
+        STR     R2
+        OUT     SELPORT
         DEC     R2
-        DEC     R2
-        DEC     R2
-        LOAD    RD, KQT
-        LDN     RD
-        ADI     1
-        ANI     1FH
-        STR     RD
-PO8:    IRX
+        INP     DATPORT
+        PLO     RE
+        ANI     01H
+        LBNZ    PO1
+        DEC     RD
+        GLO     RD
+        LBNZ    PO3
+        IRX
+        LDXA
+        PHI     RF
+        LDXA
+        PLO     RF
         LDXA
         PHI     RD
-        LDXA
-        PLO     RD
         LDX
+        PLO     RD
         SEP     R5
+PO5:    LDI     80H
+        PHI     RF
+        LDN     R2
+        SMI     2
+        LBR     PO6
 ; GETK: DF = 1 and D = the next key from the ring (POLL first); DF = 0: none. RD used.
 GETK:   SEP     R4
         DW      POLL
@@ -2467,26 +2506,23 @@ GETK:   SEP     R4
         LOAD    RD, KQH
         LDN     RD
         ADI     1
-        ANI     1FH
+        ANI     3FH
         STR     RD
         IRX
         LDX
         SMI     0
         SEP     R5
 ; KEY: the next key: arrows and the like as KUP .. KDEL, F1-F9 as '1'-'9', a lone Esc. The keys caught while
-;   drawing (the ring) first; else the UART watched inline (a byte every ~58 instructions at 19200 baud: no
-;   calls in the loop), the clock every few seconds. After an Esc, all that follows within ~30 ms is caught inline
-;   into SEQB, then put in the ring after what it holds, and read from there. An Esc from the ring with nothing after it is dropped (the rest of
-;   an arrow lost while LC was busy must not end it); a lone Esc typed while LC waits is Esc.
+;   drawing (the ring) first; else the UART watched inline, the clock every few seconds.
 KEY:    SEP     R4
         DW      GETK
         LBNF    KW0
         PLO     R7
+        SHL
+        LBDF    KLOST
+KYB:    GLO     R7
         XRI     ESC
-        LBNZ    KYR
-        LDI     1
-        PHI     R7
-        LBR     KESC
+        LBZ     KESC
 KYR:    GLO     R7
         SEP     R5
 KW0:    LDI     0
@@ -2498,7 +2534,7 @@ KW1:    LDI     15H
         DEC     R2
         INP     DATPORT
         SHR
-        LBDF    KW3
+        LBDF    KW2
         DEC     R8
         GLO     R8
         LBNZ    KW1
@@ -2507,63 +2543,29 @@ KW1:    LDI     15H
         SEP     R4
         DW      CLOCK
         LBR     KEY
-KW3:    LDI     10H
-        STR     R2
-        OUT     SELPORT
-        DEC     R2
-        INP     DATPORT
-        PLO     R7
-        XRI     ESC
-        LBNZ    KYR
-        PHI     R7              ; (R7.1 = 0: typed while LC waited)
-KESC:   LOAD    RA, SEQB
-        LOAD    R8, 700
-KS1:    LDI     15H
-        STR     R2
-        OUT     SELPORT
-        DEC     R2
-        INP     DATPORT
-        SHR
-        LBDF    KS3
-        DEC     R8
-        GLO     R8
-        LBNZ    KS1
-        GHI     R8
-        LBNZ    KS1
-        LBR     KS5
-KS3:    LDI     10H
-        STR     R2
-        OUT     SELPORT
-        DEC     R2
-        INP     DATPORT
-        STR     RA
-        INC     RA
-        GLO     RA
-        XRI     LOW(SEQB + 15)
-        LBNZ    KS1
-KS5:    LDI     0               ; all of it into the ring after what is there (a second key in it kept)
-        STR     RA
-        LOAD    RA, SEQB
-KS6:    LDA     RA
-        LBZ     KS7
+KW2:    LDN     R2
         SEP     R4
-        DW      PUSHR
-        LBR     KS6
-KS7:    SEP     R4
-        DW      GETK
-        LBDF    KY3
-        GHI     R7              ; nothing after it
-        LBNZ    KEY
-        LDI     ESC
-        SEP     R5
-KY3:    XRI     '['
+        DW      POLLK
+        LBR     KEY
+KW3:                            ; (the wait ends here: verify_lc.py)
+KESC:   SEP     R4
+        DW      KSOON
+        LBNF    KYR             ; nothing after it (R7.0 = Esc)
+        PLO     R7
+        SHL
+        LBDF    KLOST
+        GLO     R7
+        XRI     '['
         LBZ     KCSI
         XRI     '[' XOR 'O'
         LBNZ    KEY
         SEP     R4              ; Esc O x: F1-F4 (P-S), or an arrow / Home / End
-        DW      GETK
+        DW      KSOON
         LBNF    KEY
         PLO     R7
+        SHL
+        LBDF    KLOST
+        GLO     R7
         SMI     'P'
         LBNF    KFIN
         SMI     4
@@ -2571,12 +2573,65 @@ KY3:    XRI     '['
         GLO     R7
         SMI     'P' - '1'
         SEP     R5
+; KSOON: GETK, but waits ~50 ms for a key (R8.0 used)
+KSOON:  LDI     100
+        PLO     R8
+KSN1:   SEP     R4
+        DW      GETK
+        LBDF    RET0
+        DEC     R8
+        GLO     R8
+        LBNZ    KSN1
+        SHR
+        SEP     R5
+; KLOST: R7.0 = a character with something lost before it (ttykey.inc's RKL): [ - an ESC [ whose ESC is gone; KLTAB's - its
+;   key; ~ - nothing; a digit or ; with more behind it - a longer key from there on; 0 - the ring was full, the next is
+;   such a character; any other is itself.
+KLOST:  GLO     R7
+        ANI     7FH
+        PLO     R7
+        LBNZ    KL0
+        SEP     R4
+        DW      KSOON
+        LBNF    KEY
+        PLO     R7
+        LBR     KLOST
+KL0:    XRI     '['
+        LBZ     KCSI
+        XRI     '[' XOR '~'
+        LBZ     KEY
+        LOAD    RF, KLTAB
+KL1:    LDA     RF
+        LBZ     KL2
+        STR     R2
+        GLO     R7
+        XOR
+        LBZ     KF2
+        INC     RF
+        LBR     KL1
+KL2:    GLO     R7
+        SMI     '0'
+        LBNF    KYB
+        SMI     12
+        LBDF    KYB
+        LOAD    RD, KQH         ; (more in the ring?)
+        LDA     RD
+        STR     R2
+        LDN     RD
+        XOR
+        LBZ     KYB
+        LDI     0
+        PHI     R7
+        LBR     KC1A
 KCSI:   LDI     0               ; Esc [ n ~ or Esc [ x
         PHI     R7
 KC1:    SEP     R4
-        DW      GETK
+        DW      KSOON
         LBNF    KEY
         PLO     R7
+        SHL
+        LBDF    KLOST
+KC1A:   GLO     R7
         SMI     '0'
         LBNF    KC2
         SMI     10
@@ -2621,33 +2676,6 @@ KTIL:   GHI     R7
         PHI     RF
         LDN     RF
         LBZ     KEY
-        SEP     R5
-; PUSHR: D into the ring (full: dropped). RD used.
-PUSHR:  STXD
-        LOAD    RD, KQT
-        LDN     RD
-        ADI     1
-        ANI     1FH
-        DEC     RD
-        SEX     RD
-        XOR
-        SEX     R2
-        LBZ     PR8
-        INC     RD
-        LDN     RD
-        PLO     RD
-        LDI     HIGH(RING)
-        PHI     RD
-        IRX
-        LDX
-        STR     RD
-        DEC     R2
-        LOAD    RD, KQT
-        LDN     RD
-        ADI     1
-        ANI     1FH
-        STR     RD
-PR8:    IRX
         SEP     R5
 KLTAB:  DB      'A',KUP,'B',KDN,'C',KRT,'D',KLT,'H',KHM,'F',KEN,0
 TILTAB: DB      0,KHM,KINS,KDEL,KEN,KPU,KPD,KHM,KEN,0,0,'1','2','3','4','5',0,'6','7','8','9',0

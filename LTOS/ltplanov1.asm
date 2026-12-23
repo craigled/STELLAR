@@ -132,7 +132,7 @@ TS3:    SEP     R4
         DW      PIN
         DB      'Arrows: Left / Right in time, Up / Down the tasks   D days  W weeks   Esc back',0
 TK:     SEP     R4              ; a key
-        DW      RKEY
+        DW      RKEYV
         LOAD    RD, KEY
         LDN     RD
         SEP     R4

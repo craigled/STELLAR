@@ -835,7 +835,7 @@ KLOOP:  LOAD    RD, CUR         ; OLDC OLDT = CUR TOP
         GHI     RC
         STR     RD
         SEP     R4
-        DW      RKEY
+        DW      RKEYV
         LOAD    RD, MSGON       ; a message: gone at the next key
         LDN     RD
         LBZ     KL1
@@ -3182,7 +3182,7 @@ CLRMSG: LDI     MROW
 ASKYN:  SEP     R4
         DW      SHOWMSG
         SEP     R4
-        DW      RKEY
+        DW      RKEYV
         LOAD    RD, KEY
         LDN     RD
         SEP     R4
@@ -3218,7 +3218,7 @@ GL2:    DEC     R7
         DW      PIN
         DB      1BH,'[K',1BH,'[?25h',0
 GL3:    SEP     R4
-        DW      RKEY
+        DW      RKEYV
         LOAD    RD, KEY
         LDN     RD
         XRI     0DH
@@ -3926,177 +3926,16 @@ PDATE3: SEP     R4
         LDN     R8
         LBR     Q2D
 ; ---- the terminal (LTCALC's): the UART directly; a key that comes while sending goes into the ring
-TXB:    PLO     RF
-TX1:    LDI     15H             ; the status: a key in?
-        STR     R2
-        OUT     SELPORT
-        DEC     R2
-        INP     DATPORT
-        ANI     01H
-        LBZ     TX2
-        LDI     10H
-        STR     R2
-        OUT     SELPORT
-        DEC     R2
-        INP     DATPORT
-        SEP     R4
-        DW      PUSHK
-        LBR     TX1
-TX2:    LDN     R2              ; free to send?
-        ANI     20H
-        LBZ     TX1
-        LDI     10H
-        STR     R2
-        OUT     SELPORT
-        DEC     R2
-        GLO     RF
-        STR     R2
-        OUT     DATPORT
-        DEC     R2
-        SEP     R5
-; RXPOLL: a key that came -> the ring (RD RF used)
-RXPOLL: LDI     15H
-        STR     R2
-        OUT     SELPORT
-        DEC     R2
-        INP     DATPORT
-        ANI     01H
-        LBZ     RXP9
-        LDI     10H
-        STR     R2
-        OUT     SELPORT
-        DEC     R2
-        INP     DATPORT
-        LBR     PUSHK
-RXP9:   SEP     R5
-; PUSHK: D -> the ring (dropped when it is full). RD RF.1 used.
-PUSHK:  PHI     RF
-        LOAD    RD, RTAIL
-        LDN     RD
-        ADI     1
-        ANI     7FH
-        STR     R2
-        DEC     RD
-        LDN     RD              ; = RHEAD: full
-        XOR
-        LBZ     PK9
-        INC     RD
-        LDN     RD
-        PLO     RD
-        LDI     HIGH(RING)
-        PHI     RD
-        GHI     RF
-        STR     RD
-        LOAD    RD, RTAIL
-        LDN     R2
-        STR     RD
-PK9:    SEP     R5
-; POPK: DF = 1 and D = the oldest key in the ring; DF = 0: none
-POPK:   LOAD    RD, RHEAD
-        LDA     RD
-        STR     R2
-        LDN     RD
-        XOR
-        LBZ     PP9
-        LDN     R2
-        PLO     RD
-        LDI     HIGH(RING)
-        PHI     RD
-        LDN     RD
-        PHI     RF
-        LOAD    RD, RHEAD
-        LDN     RD
-        ADI     1
-        ANI     7FH
-        STR     RD
-        GHI     RF
-        SMI     0               ; DF = 1
-        GHI     RF
-        SEP     R5
-PP9:    ADI     0               ; DF = 0
-        SEP     R5
-; GETK: D = the next key (waits)
-GETK:   SEP     R4
-        DW      POPK
-        LBDF    GK9
-        SEP     R4
-        DW      RXPOLL
-        LBR     GETK
-GK9:    SEP     R5
-; ESCW: the next key if it comes soon (a sequence's next byte): DF = 1, D. DF = 0: none (~70 ms). R9 used.
-ESCW:   LOAD    R9, 150
-EW1:    SEP     R4
-        DW      POPK
-        LBDF    EW9
-        SEP     R4
-        DW      RXPOLL
-        DEC     R9
-        GLO     R9
-        LBNZ    EW1
-        GHI     R9
-        LBNZ    EW1
-        LDI     0
-        SHR
-EW9:    SEP     R5
-; RKEY: KEY = the next key: an arrow is KUP-KLEFT, Delete 7FH, a lone Esc 1BH, any other sequence 0.
-RKEY:   SEP     R4
-        DW      GETK
-        PLO     RC
-        XRI     1BH
-        LBNZ    RK8
-        SEP     R4
-        DW      ESCW
-        LBNF    RK8             ; alone: Esc
-        PLO     RB
-        XRI     '['
-        LBZ     RK2
-        GLO     RB
-        XRI     'O'
-        LBZ     RK2
-RK0:    LDI     0
-        PLO     RC
-        LBR     RK8
-RK2:    SEP     R4
-        DW      ESCW
-        LBNF    RK0
-        PLO     RB
-        LDI     KUP
-        PLO     RC
-        GLO     RB
-        XRI     'A'
-        LBZ     RK8
-        INC     RC
-        GLO     RB
-        XRI     'B'
-        LBZ     RK8
-        INC     RC
-        GLO     RB
-        XRI     'C'
-        LBZ     RK8
-        INC     RC
-        GLO     RB
-        XRI     'D'
-        LBZ     RK8
-        GLO     RB              ; ESC [ number ~ : Delete is 3
-        XRI     '3'
-        LBNZ    RK4
-        LDI     7FH
-        PLO     RC
-        LBR     RK5
-RK4:    LDI     0
-        PLO     RC
-RK5:    GLO     RB              ; to the end of the sequence
-        SMI     40H
-        LBDF    RK8
-        SEP     R4
-        DW      ESCW
-        LBNF    RK8
-        PLO     RB
-        LBR     RK5
-RK8:    LOAD    RD, KEY
+        INCL    "ttykey.inc"
+; RKEYV: KEY = the next key: an arrow is KUP-KLEFT, Delete 7FH, a lone Esc 1BH, any other sequence 0.
+RKEYV:  SEP     R4
+        DW      RKEY
+        LOAD    RD, KEY
         GLO     RC
         STR     RD
         SEP     R5
+LETT:   DB      'A',KUP,'B',KDOWN,'C',KRIGHT,'D',KLEFT,0
+DIGT:   DB      '3',7FH,0
 
 ; ---- the clock: RTCGET, WDAY and their tables, from rtc.inc (only what TODO uses)
 RTCGET: LDI     8BH             ; register B: $FF = no clock

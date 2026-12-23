@@ -1051,16 +1051,10 @@ KEYS:   LOAD    RD, ES          ; an Esc from the last tick, and still nothing a
         SMI     0
         SEP     R5
 KY1:    SEP     R4
-        DW      GETK
+        DW      KEYNX
         LBNF    KY9
-        LOAD    RD, ES
-        LDN     RD
-        LBZ     KY4
-        XRI     1
-        LBZ     KY3
-        LDI     0               ; ES = 2: the arrow's letter
-        STR     RD
-        GLO     RC
+        LBZ     KY5
+        GLO     RC              ; an arrow's letter
         XRI     'A'
         LBZ     KUP
         XRI     'A' XOR 'B'
@@ -1069,21 +1063,6 @@ KY1:    SEP     R4
         LBZ     KRIGHT
         XRI     'C' XOR 'D'
         LBZ     KLEFT
-        LBR     KY1
-KY3:    GLO     RC              ; ES = 1: [ ?
-        XRI     '['
-        LBNZ    KY3B
-        LDI     2
-        STR     RD
-        LBR     KY1
-KY3B:   LDI     0
-        STR     RD
-        LBR     KY1
-KY4:    GLO     RC
-        XRI     ESC
-        LBNZ    KY5
-        LDI     1
-        STR     RD
         LBR     KY1
 KY5:    GLO     RC
         ANI     0DFH            ; (upper case)

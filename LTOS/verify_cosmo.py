@@ -91,7 +91,7 @@ def main():
     report('the title', e)
 
     u.type(b.steps + 1000, b'x')
-    run(1_500_000)
+    run(1_200_000)                                      # (standing there, a Blorb gets him after 1,550,000)
     s = scr(); e = []
     if 'COSMO KID' not in s[0] or 'SCORE 00000' not in s[0] or 'WORLD 1-1' not in s[0]: e.append('status: %r' % s[0])
     g = cosmo_gen.WORLDS[0][0]

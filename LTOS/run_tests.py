@@ -7,12 +7,13 @@ end; each one's output in out/tests/NAME.txt.
     python3 LTOS/run_tests.py                    all of them
     python3 LTOS/run_tests.py redir tools        just these
     python3 LTOS/run_tests.py --limit 10 ...     (minutes each; 30 if not said)
+    python3 LTOS/run_tests.py --jobs 6 ...       (at a time; as many as there are cores if not said)
 """
 import os, sys, time, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ALL = ['diskinfo', 'phase1', 'phase2', 'phase3', 'phase4', 'phase5', 'lw3', 'enano', 'dir', 'help', 'hex', 'cfprogs', 'tools', 'awk', 'eroff', 'uniqsort', 'diff', 'apps',
-       'update', 'recv', 'xfer', 'edit', 'redir', 'cards', 'sh', 'sh3', 'sh4', 'input', 'trash', 'running', 'memverse', 'hide', 'ltcalc', 'sed', 'sysrx', 'squeeze', 'play', 'say', 'tomus', 'nl', 'morse', 'eartest', 'cal', 'sleep', 'deroff', 'file', 'make', 'asm', 'sc', 'contacts', 'cardfiles', 'fmtdate', 'binsub', 'bigcard', 'cron', '1802', 'raw', 'tree', 'cosmo', 'atman', 'dotbotc', 'descend', 'scex', 'lc', 'rcbasic', 'cc', 'ide', 'cfmt', 'dbg', 'timer', 'todo', 'ltplan', 'protect', 'lib', 'runfit', 'tr', 'primegen', 'man', 'hexedit', 'mandocs', 'std', 'filelib', 'asmparts', 'ovl', 'zplay', 'snap']
+       'update', 'recv', 'xfer', 'edit', 'redir', 'cards', 'sh', 'sh3', 'sh4', 'input', 'trash', 'running', 'memverse', 'hide', 'ltcalc', 'sed', 'sysrx', 'squeeze', 'play', 'say', 'tomus', 'nl', 'morse', 'eartest', 'cal', 'sleep', 'deroff', 'file', 'make', 'asm', 'sc', 'contacts', 'cardfiles', 'fmtdate', 'binsub', 'bigcard', 'cron', '1802', 'raw', 'tree', 'cosmo', 'atman', 'dotbotc', 'descend', 'scex', 'lc', 'rcbasic', 'cc', 'ide', 'cfmt', 'dbg', 'timer', 'todo', 'ltplan', 'protect', 'lib', 'runfit', 'tr', 'primegen', 'man', 'hexedit', 'mandocs', 'std', 'filelib', 'asmparts', 'ovl', 'zplay', 'snap', 'login', 'arrows']
 OWNBUILD = ('update',)
 
 
@@ -21,6 +22,9 @@ def main():
     limit = 30
     if '--limit' in args:
         i = args.index('--limit'); limit = float(args[i + 1]); del args[i:i + 2]
+    cores = os.cpu_count() or 4
+    if '--jobs' in args:
+        i = args.index('--jobs'); cores = int(args[i + 1]); del args[i:i + 2]
     names = args or ALL
     t0 = time.time()
     r = subprocess.run([sys.executable, '-c', 'import build, sys; bad = build.lint_load_d(); '
@@ -31,7 +35,6 @@ def main():
     od = os.path.join(HERE, 'out', 'tests'); os.makedirs(od, exist_ok=True)
     env = dict(os.environ, LTOS_PREBUILT='1')
     todo = list(names); run = {}; res = {}
-    cores = os.cpu_count() or 4
     while todo or run:
         while todo and len(run) < cores:
             n = todo.pop(0)

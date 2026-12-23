@@ -26,6 +26,8 @@
   12 Run a raw 1802 program: one in /BIN/RAW, or a .BIN from Downloads put there first - 1802 /BIN/RAW/NAME
   I  Information about the card: its name, model, serial and size; the space used and free (a bar); the files and
      folders; LTOS's version and build; STELLAR.BIN; its last backup here. Reads only - nothing is changed
+  L  Take the login password off (forgotten: PASSWD -r does it when it is known) - the Elf2K reset to its monitor,
+     INSTALL.HEX pasted, its L: only the boot sector changes, every file stays
   P  Print a text file from the card on this computer's printer (lpr on a Mac or Linux, Notepad on Windows) - a
      copy is kept in Downloads; asks first, with the size and about how many pages
   R  Read the card again (after changing cards)
@@ -158,6 +160,7 @@ def until(pats, quiet, most=3600.0):
     return (yield from CF.until(pats, quiet, most))
 
 
+LOCKED = [False]  # LTOS at its "Password: ", and no password given
 CR = True        # an Enter first to see where the Elf2K is (the simulator, booting by itself, sets it False)
 
 
@@ -166,6 +169,7 @@ def where(cr=None):
     cr = CR if cr is None else cr
     if cr: yield ('send', b'\r')
     got = yield from until([PROMPT, b'> ', MON], 6.0 if cr else 90.0)
+    LOCKED[0] = got.endswith(b'Password: ')
     got = yield from CF.to_root(got)                   # (LTOS left in a folder: CD / first)
     if got.endswith(PROMPT): return 'ltos'
     if got.rstrip().endswith(MON): return 'monitor'
@@ -225,7 +229,7 @@ def installer(choice, b, say, paste=True):
         return 'firmware'
     yield ('send', choice.encode())
     say('  The installer is at work (%s) - a minute or more; the card is quiet while it clears ...'
-        % ('formatting' if choice == 'F' else 'the kernel and the boot sector'))
+        % {'F': 'formatting', 'L': 'only the boot sector'}.get(choice, 'the kernel and the boot sector'))
     got = (yield from until([MON, MON + b' '], 600.0, 7200.0)).decode('latin1').replace('\r', '')
     bad = [w for w in ('FAILED', 'Nothing written', 'did not load right', 'not bootable', 'has no LTOS') if w in got]
     if bad:
@@ -238,16 +242,19 @@ def put_file(path, data, say):
     return (yield from CF.put(path, data, say))
 
 
+def make_folders(which=('/BIN', '/MUSIC', '/SRC', '/BASIC', '/MAN', '/CFG')):
+    """Folders for the system's files, made if they are not there: SYSRX puts a file whose folder is missing in the root
+    (/CFG: the apps' settings, NANO.CFG). Before a U only the two a card may well not have, /MAN and /CFG: after it the
+    card's own MKDIR says "Not for this kernel" until the system is on. Not /BIN then: with programs in the root and
+    the new ones in a new /BIN, the old ones would be found first."""
+    yield from CF.cmd('CD /')
+    for d in which: yield from CF.cmd('MKDIR ' + d)
+
+
 def send_system(b, say, rx_sent=False):
     """The whole system with SYSRX (elfser.py system's steps). This build's SYSRX goes first, as /SYSRX.PRG, unless
     rx_sent (already there): a card's older SYSRX would not know where newer kinds of file go. -> True"""
-    yield from CF.cmd('CD /')
-    yield from CF.cmd('MKDIR /BIN')
-    yield from CF.cmd('MKDIR /MUSIC')
-    yield from CF.cmd('MKDIR /SRC')
-    yield from CF.cmd('MKDIR /BASIC')
-    yield from CF.cmd('MKDIR /MAN')
-    yield from CF.cmd('MKDIR /CFG')                  # the apps' settings (NANO.CFG)
+    yield from make_folders()
     if not rx_sent:
         if not (yield from put_file('/SYSRX.PRG', b.files['SYSRX.PRG'], lambda *a: None)):
             say('  (this card\'s XFER could not take the new SYSRX first: the card\'s own SYSRX does it)')
@@ -364,6 +371,8 @@ def start(say, cr=None):
         elif c == 'none': say('** No card answered: is one in the Elf2K\'s reader?')
         else: say('** The card check did not answer (see above).')
         return False
+    if LOCKED[0]:
+        say('** LTOS is waiting for its password. (Forgotten: press RESET on the Elf2K, then L here.)'); return False
     say('** The Elf2K is not answering. Is it on, and the serial cable in? If a blank card was booted it is stuck:')
     say('   press RESET on the Elf2K, then R here. (Nothing done.)')
     return False
@@ -452,6 +461,7 @@ def job_update(b, say):
     if kern:
         # the new SYSRX first, while the card's own kernel and XFER still work together: SYSRX checks no stamp, so it
         # runs after U, when the old XFER would say "Not for this kernel"
+        yield from make_folders(('/MAN', '/CFG'))
         rx = yield from put_file('/SYSRX.PRG', b.files['SYSRX.PRG'], say)
         if not (yield from to_monitor(say)): return
         r = yield from installer('U', b, say)
@@ -918,6 +928,19 @@ def job_name(b, say):
     if n: set_name(card['serial'], n); say('This card is now "%s".' % n)
 
 
+def job_login(b, say):
+    """L: the login password taken off, for a password forgotten: INSTALL.HEX's L, from the monitor."""
+    say('This takes the login password off the card in the Elf2K: LTOS then starts at its prompt. Every file stays.')
+    say('(If you know the password, PASSWD -r at LTOS\'s prompt does the same.)')
+    w = yield from where()
+    if w is None:
+        say('** Press RESET on the Elf2K, so that it shows its monitor (>>>), then L here again. Nothing done.'); return
+    if not (yield from yes('Take the login password off this card?')): say('Nothing done.'); return
+    if w == 'ltos' and not (yield from to_monitor(say)): return
+    if (yield from installer('L', b, say)) != 'done': return
+    if (yield from boot(say)): say('Done: LTOS started without asking for a password.')
+
+
 def job_look(b, say):
     """R: what is in the Elf2K now. A blank card (or another system's): offered a format and LTOS there and then."""
     if not (yield from start(say)):
@@ -1011,6 +1034,7 @@ MENU = [('1', 'Format the card and install LTOS + STELLAR', job_format),
         ('11', 'Delete a file or folder on the card', job_delete),
         ('12', 'Run a raw 1802 program (.BIN)', job_runbin),
         ('I', 'Information about the card (size, space, files, LTOS version)', job_info),
+        ('L', 'Take the login password off (a forgotten one)', job_login),
         ('P', 'Print a text file from the card on this computer\'s printer', job_print),
         ('R', 'Read the card again (after changing cards)', job_look)]
 

@@ -1050,133 +1050,7 @@ PUTS:   LDA     RA
         DW      PUTC
         LBR     PUTS
 PS9:    SEP     R5
-PUTC:   STXD                    ; (the byte kept on the stack: RE is the BIOS's on every call)
-PU1:    LDI     15H             ; room for it?
-        STR     R2
-        OUT     SELPORT
-        DEC     R2
-        INP     DATPORT
-        ANI     20H
-        LBNZ    PU2
-        SEP     R4
-        DW      POLL
-        LBR     PU1
-PU2:    SEP     R4              ; (a key may be there too)
-        DW      POLL
-        LDI     10H
-        STR     R2
-        OUT     SELPORT
-        DEC     R2
-        IRX                     ; the byte, from the stack, out
-        OUT     DATPORT
-        DEC     R2
-        SEP     R5
-; POLL: a byte from the UART, if one has come, put in the queue (16; full: dropped). Uses RD.0 only, and D.
-POLL:   LDI     15H
-        STR     R2
-        OUT     SELPORT
-        DEC     R2
-        INP     DATPORT
-        SHR
-        LBNF    PO9
-        LDI     10H
-        STR     R2
-        OUT     SELPORT
-        DEC     R2
-        INP     DATPORT
-        STXD                    ; (kept on the stack)
-        GHI     RD
-        STXD
-        GLO     RD
-        STXD
-        LDI     HIGH(KQT)       ; the tail: room?
-        PHI     RD
-        LDI     LOW(KQT)
-        PLO     RD
-        LDN     RD
-        ADI     1
-        ANI     0FH
-        DEC     RD              ; KQH
-        SEX     RD
-        XOR
-        SEX     R2
-        LBZ     PO8             ; full
-        INC     RD
-        LDN     RD              ; KQ + tail = the byte
-        ADI     LOW(KQ)
-        PLO     RD
-        LDI     HIGH(KQ)
-        ADCI    0
-        PHI     RD
-        IRX
-        IRX
-        IRX
-        LDN     R2              ; the byte
-        STR     RD
-        DEC     R2
-        DEC     R2
-        DEC     R2
-        LDI     HIGH(KQT)
-        PHI     RD
-        LDI     LOW(KQT)
-        PLO     RD
-        LDN     RD
-        ADI     1
-        ANI     0FH
-        STR     RD
-PO8:    IRX                     ; RD back
-        LDXA
-        PLO     RD
-        LDXA
-        PHI     RD
-        LDX
-PO9:    SEP     R5
-; GETK: DF = 1 and RC.0 = the next key (POLL first); DF = 0 none
-GETK:   SEP     R4
-        DW      POLL
-        LOAD    RD, KQH
-        LDA     RD              ; head = tail: none
-        STR     R2
-        LDN     RD
-        XOR
-        LBZ     GK9
-        DEC     RD
-        LDN     RD
-        ADI     LOW(KQ)
-        PLO     RC
-        LDI     HIGH(KQ)
-        ADCI    0
-        PHI     RC
-        LDN     RC
-        PLO     RC
-        LDN     RD
-        ADI     1
-        ANI     0FH
-        STR     RD
-        SMI     0
-        SEP     R5
-GK9:    ADI     0
-        SEP     R5
-; ESCALONE: after an Esc: DF = 1 if nothing follows it soon (a lone Esc); else the rest of the sequence read
-ESCALONE: LDI   60
-        PLO     R7
-EA1:    SEP     R4
-        DW      GETK
-        LBDF    EA5
-        LDI     40
-        PLO     RB
-EA2:    DEC     RB
-        GLO     RB
-        LBNZ    EA2
-        DEC     R7
-        GLO     R7
-        LBNZ    EA1
-        SMI     0
-        SEP     R5
-EA5:    SEP     R4              ; [ and its letter: read and dropped
-        DW      GETK
-        ADI     0
-        SEP     R5
+        INCL    "gamekey.inc"
 ; KEYS: the queued keys: arrows / A D move (RUNT 3 frames: a held key keeps him going), Up / W / Space jump;
 ;   DF = 1 Esc alone (quit). An Esc at the end with nothing after it waits a frame for the rest of its arrow.
 KEYS:   LOAD    RD, ES          ; an Esc from the last frame, and still nothing after it: quit
@@ -1192,37 +1066,16 @@ KEYS:   LOAD    RD, ES          ; an Esc from the last frame, and still nothing 
         SMI     0
         SEP     R5
 KY1:    SEP     R4
-        DW      GETK
+        DW      KEYNX
         LBNF    KY9
-        LOAD    RD, ES
-        LDN     RD
-        LBZ     KY4
-        XRI     1
-        LBZ     KY3
-        LDI     0               ; ES = 2: the arrow's letter
-        STR     RD
-        GLO     RC
+        LBZ     KY5
+        GLO     RC              ; an arrow's letter
         XRI     'A'
         LBZ     KJUMP
         XRI     'A' XOR 'C'
         LBZ     KRIGHT
         XRI     'C' XOR 'D'
         LBZ     KLEFT
-        LBR     KY1
-KY3:    GLO     RC              ; ES = 1: [ ?
-        XRI     '['
-        LBNZ    KY3B
-        LDI     2
-        STR     RD
-        LBR     KY1
-KY3B:   LDI     0
-        STR     RD
-        LBR     KY1
-KY4:    GLO     RC
-        XRI     ESC
-        LBNZ    KY5
-        LDI     1
-        STR     RD
         LBR     KY1
 KY5:    GLO     RC
         ANI     0DFH            ; (upper case)
@@ -1423,7 +1276,7 @@ PEND:
 ; ---- the variables (each set before it is used)
 KQH:    DS      1               ; KQH, KQT: in this order
 KQT:    DS      1
-KQ:     DS      16
+KQ:     DS      KQN
 PR:     DS      1               ; PR, PC, PF: in this order (his feet's row, his column, his legs)
 PC:     DS      1
 PF:     DS      1

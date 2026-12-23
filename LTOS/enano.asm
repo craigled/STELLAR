@@ -548,26 +548,14 @@ ADDRB:  GLO     RB
 ENDA:
         ORG     CODEB
 ; ---- the start's troubles
-OLD:    SEP     R4
-        DW      K_PIN
-        DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
-        LBR     K_MAIN
-BADNM:  SEP     R4
-        DW      K_PIN
-        DB      'Not a file name.',0DH,0AH,0
-        LBR     K_MAIN
-NOATT:  SEP     R4
-        DW      K_PIN
-        DB      'No ATTACH.PRG on the card.',0DH,0AH,0
-        LBR     K_MAIN
 NORD:   SEP     R4
         DW      K_PIN
         DB      'Not with > or >>.',0DH,0AH,0
-        LBR     K_MAIN
+        BR      TOMAIN
 CFAIL:  SEP     R4
         DW      K_PIN
         DB      'The card failed.',0DH,0AH,0
-        LBR     K_MAIN
+TOMAIN: LBR     K_MAIN
 ATTN:   DB      'ATTACH  PRG'
         IF      LTW
 OVLN:   DB      'LTWRITEROVL'
@@ -664,17 +652,16 @@ LOADOV: LOAD    RD, OVLN
         XRI     LOW(PEND)
         LBNZ    NOOVL
         SEP     R5
-; COPYN: RC bytes from RF to RD
-COPYN:  GLO     RC
-        BNZ     CPN1
-        GHI     RC
-        BZ      CPN9
-CPN1:   LDA     RF
+; COPYN: RC bytes (not 0) from RF to RD
+COPYN:  LDA     RF
         STR     RD
         INC     RD
         DEC     RC
-        BR      COPYN
-CPN9:   SEP     R5
+        GLO     RC
+        BNZ     COPYN
+        GHI     RC
+        BNZ     COPYN
+        SEP     R5
 NOOVL:  SEP     R4
         DW      K_PIN
         IF      LTW
@@ -692,13 +679,9 @@ TX1:    LDI     15H             ; the status: a key in?
         INP     DATPORT
         ANI     01H
         BZ      TX2
-        LDI     10H
-        STR     R2
-        OUT     SELPORT
-        DEC     R2
-        INP     DATPORT
+        LDN     R2
         SEP     R4
-        DW      PUSHK
+        DW      RXGOT
         BR      TX1
 TX2:    LDN     R2              ; free to send?
         ANI     20H
@@ -712,24 +695,56 @@ TX2:    LDN     R2              ; free to send?
         OUT     DATPORT
         DEC     R2
         SEP     R5
-; RXPOLL: a key that came -> the ring (RD RF used)
-RXPOLL: LDI     15H
+; PUSHK: D -> the ring (dropped when it is full). RD RF.1 used.
+PUSHK:  PHI     RF
+        LDI     0               ; (0: no look at the UART after it)
+        STXD
+        BR      RXG2
+; The UART holds ONE character, and an arrow key is three back to back (ESC [ A), 58 instructions each: so once one is
+;   read the next is waited for (about a character's time) in a loop short enough to miss none. One that came while NANO
+;   was busy may still have been lost under the next: the status then says so (bit 1, overrun; reading it clears it),
+;   and the character read goes into the ring with bit 7 set, "something before this was lost" (RKEY: RKL). An 8-bit
+;   character is no key: dropped. RD RF.1 used by all three.
+; RXWAIT: a key that comes within ~20 ms -> the ring. RXPOLL: one that is there. RXGOT: one is, D = the status just read.
+RXWAIT: LDI     0
+        LSKP
+RXPOLL: LDI     1
+RXG0:   PLO     RD
+RXG1:   LDI     15H
         STR     R2
         OUT     SELPORT
         DEC     R2
         INP     DATPORT
         ANI     01H
-        BZ      RXP9
+        BNZ     RXG4
+        DEC     RD
+        GLO     RD
+        BNZ     RXG1
+        SEP     R5
+RXG4:   LDN     R2
+RXGOT:  STXD                    ; the status (not 0) kept
         LDI     10H
         STR     R2
         OUT     SELPORT
         DEC     R2
         INP     DATPORT
-        BR      PUSHK
-RXP9:   SEP     R5
-; PUSHK: D -> the ring (dropped when it is full). RD RF.1 used.
-PUSHK:  PHI     RF
-        LOAD    RD, NOTE + V_RTAIL
+        PHI     RF
+        SHL
+        BDF     RXG3
+        LDI     15H             ; the status again: the loss may have come between the two reads
+        STR     R2
+        OUT     SELPORT
+        DEC     R2
+        INP     DATPORT
+        INC     R2
+        OR
+        DEC     R2
+        ANI     02H
+        BZ      RXG2
+        GHI     RF
+        ORI     80H
+        PHI     RF
+RXG2:   LOAD    RD, NOTE + V_RTAIL
         LDN     RD
         ADI     1
         ANI     7FH
@@ -737,17 +752,22 @@ PUSHK:  PHI     RF
         DEC     RD
         LDN     RD              ; = RHEAD: full
         XOR
-        LBZ     PK9
+        BZ      RXG3
         INC     RD
-        LDN     RD
+        LDN     R2
+        STR     RD
+        SMI     1
+        ANI     7FH
         PLO     RD
         LDI     HIGH(RING)
         PHI     RD
         GHI     RF
         STR     RD
-        LOAD    RD, NOTE + V_RTAIL
-        LDN     R2
-        STR     RD
+RXG3:   IRX
+        LDX
+        BZ      PK9
+        LDI     10
+        BR      RXG0
 PK9:    SEP     R5
 ; POPK: DF = 1 and D = the oldest key in the ring; DF = 0: none
 POPK:   LOAD    RD, NOTE + V_RHEAD
@@ -755,46 +775,86 @@ POPK:   LOAD    RD, NOTE + V_RHEAD
         STR     R2
         LDN     RD
         XOR
-        LBZ     PP9
+        BZ      PP9
+        DEC     RD
+        LDN     R2
+        ADI     1
+        ANI     7FH
+        STR     RD
         LDN     R2
         PLO     RD
         LDI     HIGH(RING)
         PHI     RD
         LDN     RD
-        PHI     RF
-        LOAD    RD, NOTE + V_RHEAD
-        LDN     RD
-        ADI     1
-        ANI     7FH
-        STR     RD
-        GHI     RF
         SMI     0               ; DF = 1
         SEP     R5
-PP9:    ADI     0               ; DF = 0
+PP9:    SHR                     ; DF = 0
         SEP     R5
 ; GETK: D = the next key (waits)
 GETK:   SEP     R4
         DW      POPK
         BDF     GK9
         SEP     R4
-        DW      RXPOLL
+        DW      RXWAIT
         BR      GETK
 GK9:    SEP     R5
-; ESCW: the next key if it comes soon (a sequence's next byte): DF = 1, D. DF = 0: none (~70 ms). R9 used.
-ESCW:   LOAD    R9, 150
+; ESCW: the next key if it comes soon (a sequence's next byte): DF = 1, D. DF = 0: none (~90 ms). R9 used.
+ESCW:   LDI     5
+        PLO     R9
 EW1:    SEP     R4
         DW      POPK
         BDF     EW9
         SEP     R4
-        DW      RXPOLL
+        DW      RXWAIT
         DEC     R9
         GLO     R9
-        BNZ     EW1
-        GHI     R9
-        BNZ     EW1
-        LDI     0
+        LBNZ    EW1
         SHR
 EW9:    SEP     R5
+; RKL (RKEY): RC.0 = a character with something lost before it. [ - an ESC [ whose ESC is gone; A-D F H - an arrow's,
+;   Home's or End's last; ~ - a longer key's last: nothing; a digit or ; with more right behind it - a longer key from
+;   there on (6~ 1;2D); any other is itself.
+RKL:    GLO     RC
+        ANI     7FH
+        PLO     RC
+        XRI     '['
+        LBZ     RK2
+        XRI     '[' XOR '~'
+        LBZ     RKNO
+        IF      LTW
+        LOAD    R8, ESCTW
+        ELSE
+        LOAD    R8, ESCT
+        ENDI
+        SEP     R4
+        DW      LOOKK
+        BZ      RKL1
+        SEP     R5
+RKL1:   GLO     RC
+        SMI     '0'
+        LBNF    RKA
+        SMI     12
+        LBDF    RKA
+        LOAD    RD, NOTE + V_RHEAD ; (more in the ring?)
+        LDA     RD
+        STR     R2
+        LDN     RD
+        XOR
+        LBZ     RKA
+        LBR     RK3
+        IF      LTW
+; RKCAP: the letter after a lone Esc, capital or small -> RKEY's table (the ^G page says Alt-I). Only here: ESC A-D sent at
+;   once is an arrow whose [ was lost.
+RKCAP:  PLO     RC
+        SMI     5BH
+        BDF     RKC1
+        ADI     1BH             ; (DF = 1, D = it - 40H: 40H-5AH)
+        BNF     RKC1
+        ADI     60H
+        SKP
+RKC1:   GLO     RC
+        LBR     RK1B
+        ENDI
 ; ---- printing
 ; TPIN: the text after the call (0-ended). TSTR: the text at R8. EOL: ESC [ K. SPCS: D spaces.
 TPIN:   LDA     R6
@@ -933,7 +993,7 @@ MI1:    LDA     R6
         LBZ     MSGE
         SEP     R4
         DW      TXB
-        BR      MI1
+        LBR     MI1
 MSGB:   LDI     24
         SEP     R4
         DW      GOTOL
@@ -1058,6 +1118,7 @@ MTF:    LDI     15H             ; (a key in? kept)
         INP     DATPORT
         ANI     01H
         BZ      MTFP
+        LDN     R2
         SEP     R4
         DW      RXKEEP
 MTFP:
@@ -1080,6 +1141,7 @@ MTB:    LDI     15H             ; (a key in? kept)
         INP     DATPORT
         ANI     01H
         BZ      MTBP
+        LDN     R2
         SEP     R4
         DW      RXKEEP
 MTBP:
@@ -1131,6 +1193,7 @@ LS2:    LDI     15H             ; (a key in? kept)
         INP     DATPORT
         ANI     01H
         BZ      LS2P
+        LDN     R2
         SEP     R4
         DW      RXKEEP
 LS2P:
@@ -1156,6 +1219,7 @@ LE1:    LDI     15H             ; (a key in? kept)
         INP     DATPORT
         ANI     01H
         BZ      LE1P
+        LDN     R2
         SEP     R4
         DW      RXKEEP
 LE1P:
@@ -1301,7 +1365,7 @@ HCHAR:  SEP     R4
         DW      INS1
         LBR     LOOP
 HENTER: LDI     0AH             ; (INDENT=1: LBR AIND here - encfg.inc)
-        BR      HCHAR
+        LBR     HCHAR
 HTAB:   SEP     R4              ; spaces to the next column that is a multiple of 4 (TAB=n: of n)
         DW      GW
         DB      V_COL
@@ -2071,12 +2135,12 @@ HFIND:  LOAD    R8, FINDT
         LBDF    LOOP
         LOAD    R8, INB
         LDN     R8
-        BZ      FN1
+        LBZ     FN1
         LOAD    R9, FINDB       ; the new text, in upper case
 FN0:    LDA     R8
         PLO     RB
         SMI     'a'
-        BNF     FN0A
+        LBNF    FN0A
         SMI     26
         BDF     FN0A
         GLO     RB
@@ -2085,7 +2149,7 @@ FN0:    LDA     R8
 FN0A:   GLO     RB
         STR     R9
         INC     R9
-        BNZ     FN0
+        LBNZ    FN0
 FN1:    LOAD    R8, FINDB
         LDN     R8
         LBZ     LOOP
@@ -2361,7 +2425,7 @@ GO5:    SEP     R4              ; before this part: from the first
         DB      V_T2
         SEP     R4
         DW      SUBRB
-        BDF     GO6
+        LBDF    GO6
         LDI     4
         SEP     R4
         DW      PART
@@ -2868,7 +2932,7 @@ OFLUSHB: SEP    R4
         DW      GW
         DB      V_OPTR
         GLO     R7
-        BNZ     OFB1
+        LBNZ    OFB1
         GHI     R7
         XRI     HIGH(OB + 512)
         LBZ     FPOK
@@ -3171,7 +3235,7 @@ XE1:    LDA     R8
         INC     R9
         DEC     RC
         GLO     RC
-        BNZ     XE1
+        LBNZ    XE1
         LOAD    RD, NOTE + 15
         LDA     RD
         PHI     R7
@@ -3317,7 +3381,7 @@ PSB:    GLO     R7
         GHI     R7
         SMBI    HIGH(RLIM)
         PHI     R7
-        BDF     PSB2
+        LBDF    PSB2
         LOAD    R7, 0
 PSB2:   SEP     R4
         DW      PW
@@ -3506,7 +3570,7 @@ W4E:    GHI     R9
         SEP     R4
         DW      PW
         DB      V_SRCP
-        BR      W3
+        LBR     W3
 W5:     SEP     R4
         DW      GB
         DB      V_PREVF

@@ -42,8 +42,8 @@ def main():
         nonlocal ok
         print('%s: %s' % (label, 'OK' if not e else 'FAIL')); [print('    ' + x) for x in e[:12]]; ok &= not e
     _, syms = build.assemble('todo')
-    report('TODO.PRG fits (code and variables to $%04X, the tasks from $%04X)' % (syms['VEND'], syms['RECS']),
-           [] if syms['VEND'] <= syms['RECS'] else ['the variables end at $%04X' % syms['VEND']])
+    report('TODO.PRG fits (code to $%04X, the tasks from $%04X; variables $%04X-$%04X)' % (syms['PEND'], syms['RECS'], syms['VARS'], syms['VEND']),
+           [] if syms['PEND'] <= syms['RECS'] and syms['FUND'] < syms['VARS'] and syms['VEND'] <= 0x7C00 else ['the code ends at $%04X, the variables at $%04X' % (syms['PEND'], syms['VEND'])])
 
     kimg, _ = build.kernel()
     mem, _, _ = build.build(kimg)

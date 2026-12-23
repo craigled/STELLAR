@@ -109,7 +109,7 @@ RP3:    LOAD    RD, PART
         DW      PIN
         DB      0DH,0AH,'A key: back to the projects.',0
         SEP     R4
-        DW      RKEY
+        DW      RKEYV
         LBR     OVERVIEW
 ; RPART: the tasks of part PART (in the list's order), its heading first - if there are any
 RPART:  LOAD    RD, PHEAD2      ; none yet
@@ -354,7 +354,7 @@ RLN:    SEP     R4
         DW      PIN
         DB      '-- a key: more, Esc: stop --',0
         SEP     R4
-        DW      RKEY
+        DW      RKEYV
         SEP     R4
         DW      PIN
         DB      0DH,1BH,'[K',0

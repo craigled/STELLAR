@@ -29,27 +29,27 @@ REDIR:  LOAD    RD, KSTAT       ; every command starts as all right
         LDI     0
         PLO     RB              ; RB.0 = the quote the scan is in (0: none)
 RE1:    LDA     RF
-        LBZ     RENO            ; no '>': nothing to do
+        BZ      RENO            ; no '>': nothing to do
         PHI     RB
         GLO     RB
         BZ      RE2
         STR     R2              ; in quotes: the closing one?
         GHI     RB
         XOR
-        LBNZ    RE1
+        BNZ     RE1
         PLO     RB
-        LBR     RE1
+        BR      RE1
 RE2:    GHI     RB
         XRI     27H
         BZ      REQ
         XRI     27H XOR 22H
         BZ      REQ
         XRI     22H XOR '>'
-        LBNZ    RE1
+        BNZ     RE1
         BR      RE3
 REQ:    GHI     RB              ; a quote opens
         PLO     RB
-        LBR     RE1
+        BR      RE1
 RENO:   LDI     0
         SHR
         SEP     R5
@@ -60,14 +60,14 @@ RE3:    GHI     RF              ; RC = the '>' (RF is past it) ...
         DEC     RC
 RE3A:   GLO     RC              ; ... and back over the spaces before it: the line is cut there
         XRI     LOW(LINE)
-        BNZ     RE3B
+        LBNZ    RE3B
         GHI     RC
         XRI     HIGH(LINE)
-        BZ      RE3C
+        LBZ     RE3C
 RE3B:   DEC     RC
         LDN     RC
         XRI     ' '
-        BZ      RE3A
+        LBZ     RE3A
         INC     RC
 RE3C:   SEP     R4
         DW      RVAR
@@ -106,19 +106,19 @@ RE6:    GHI     RF              ; RA = where the name starts
         LDA     RF              ; NUL: nowhere
         ANI     0DFH            ; (upper case)
         XRI     'N'
-        LBNZ    RE7
+        BNZ     RE7
         LDA     RF
         ANI     0DFH
         XRI     'U'
-        LBNZ    RE7
+        BNZ     RE7
         LDA     RF
         ANI     0DFH
         XRI     'L'
-        LBNZ    RE7
+        BNZ     RE7
         LDN     RF              ; NUL then a space or the end: nowhere
-        LBZ     RENUL
+        BZ      RENUL
         XRI     ' '
-        LBZ     RENUL
+        BZ      RENUL
 RE7:    GHI     RA              ; a name: back to its start, then into RNAME
         PHI     RF
         GLO     RA
@@ -128,7 +128,7 @@ RE7:    GHI     RA              ; a name: back to its start, then into RNAME
         DB      RNAME - RVARS
         SEP     R4
         DW      PARSE           ; WDIR = its folder
-        LBDF    REPB
+        BDF     REPB
         SEP     R4              ; a wildcard is not a name
         DW      RVAR
         DB      RNAME - RVARS
@@ -136,10 +136,10 @@ RE7:    GHI     RA              ; a name: back to its start, then into RNAME
         PLO     RB
 RE7A:   LDA     RD
         XRI     '?'
-        LBZ     REPN
+        BZ      REPN
         DEC     RB
         GLO     RB
-        LBNZ    RE7A
+        BNZ     RE7A
         LDI     1
         LSKP
 RENUL:  LDI     0
@@ -160,12 +160,12 @@ RENUL:  LDI     0
 RECA:   LDA     RF              ; the line's rest, its 0 too
         STR     RC
         INC     RC
-        LBNZ    RECA
+        BNZ     RECA
         SEP     R4
         DW      RVAR
         DB      RISF - RVARS
         LDN     RD              ; a file: open it (KRDIR 1); NUL: KRDIR 2
-        LBZ     REN2
+        BZ      REN2
         SEP     R4
         DW      ROPEN
         LBDF    REBAD
@@ -219,7 +219,7 @@ ROPEN:  LOAD    RD, WDIR        ; the file's folder, for RCLOSE
         DB      RNAME - RVARS
         SEP     R4
         DW      FINDN
-        LBDF    RO2             ; not there: a new file
+        BDF     RO2             ; not there: a new file
         LOAD    RD, DATTR
         LDN     RD
         ANI     11H             ; a folder, or a read-only file (PROTECT)
@@ -250,11 +250,11 @@ RO1:    LDA     RC
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    RO1
-        LBR     RO3
+        BNZ     RO1
+        BR      RO3
 RO2:    SEP     R4              ; a free entry (a folder may grow by a cluster for it)
         DW      DSLOT
-        LBNF    RO2A
+        BNF     RO2A
         SEP     R4
         DW      PIN
         DB      'The directory is full.',0DH,0AH,0
@@ -270,7 +270,7 @@ RO2B:   LDA     RC
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    RO2B
+        BNZ     RO2B
         SEP     R4              ; no clusters, no bytes
         DW      RVAR
         DB      ROLDCL - RVARS
@@ -453,7 +453,7 @@ RO5A:   SEP     R4
         GHI     RA
         BNZ     RO6
         GLO     RA
-        BZ      RWCWD
+        LBZ     RWCWD
 RO6:    SEP     R4              ; RLBA = its sector, RSLEFT = the sectors from there to the cluster's end
         DW      CL2LBA
         SEP     R4
@@ -487,7 +487,7 @@ RO6:    SEP     R4              ; RLBA = its sector, RSLEFT = the sectors from t
         STR     R2
         LDN     RD
         OR
-        BZ      RWCWD
+        LBZ     RWCWD
         SEP     R4
         DW      RVAR
         DB      RLBA - RVARS
@@ -496,7 +496,7 @@ RO6:    SEP     R4              ; RLBA = its sector, RSLEFT = the sectors from t
         LOAD    RF, OBUF
         SEP     R4
         DW      IDERD
-        BDF     ROCF
+        LBDF    ROCF
         SEP     R4              ; RPTR = OBUF + it
         DW      RVAR
         DB      ROFF - RVARS
@@ -552,7 +552,7 @@ RENTRY: SEP     R4
         DW      RESC
         SEP     R4
         DW      DIRRD
-        LBDF    REN9
+        BDF     REN9
         SEP     R4
         DW      RVAR
         DB      REPTR - RVARS
@@ -777,7 +777,7 @@ RWRBLK: SEP     R4
         LBNZ    RW4
         SEP     R4              ; a cluster for the next part
         DW      FREECL
-        BDF     RWFULL
+        LBDF    RWFULL
         SEP     R4
         DW      RVAR
         DB      RNEWC - RVARS
@@ -802,7 +802,7 @@ RWRBLK: SEP     R4
 RW1:    LOAD    R9, 0FFFFH      ; it ends the chain ...
         SEP     R4
         DW      FATPUT
-        BDF     RWERR
+        LBDF    RWERR
         SEP     R4              ; ... and the last one points at it (or it is the first)
         DW      RVAR
         DB      RPREV - RVARS
@@ -832,7 +832,7 @@ RW1:    LOAD    R9, 0FFFFH      ; it ends the chain ...
         BR      RW3
 RW2:    SEP     R4
         DW      FATPUT
-        BDF     RWERR
+        LBDF    RWERR
 RW3:    SEP     R4              ; RPREV = it; RLBA = its first sector, RSLEFT = its sectors
         DW      RVAR
         DB      RNEWC - RVARS
@@ -956,7 +956,7 @@ RCLOSE: SEP     R4
         ADCI    0
         STR     RD
         GHI     RC              ; any? then 0s to the sector's end, and it is written
-        LBNZ    RC1
+        BNZ     RC1
         GLO     RC
         BZ      RC3
 RC1:    SEP     R4
@@ -974,15 +974,15 @@ RC2:    LDI     0               ; 0s to the end of OBUF
         BNZ     RC2
         SEP     R4
         DW      RWRBLK
-        BDF     RCF0
+        LBDF    RCF0
 RC3:    SEP     R4              ; the FAT (both copies), then the entry - the safe order
         DW      FATFLUSH
-        BDF     RCF3
+        LBDF    RCF3
         SEP     R4
         DW      STAMP
         SEP     R4
         DW      RENTRY
-        BDF     RCF3
+        LBDF    RCF3
         GLO     RF              ; 11: archive
         ADI     11
         PLO     RF
@@ -1114,7 +1114,7 @@ RCF5:   SEP     R4
         SEP     R4
         DW      PIN
         DB      'The card is full - ',0
-        LBR     RCF7
+        BR      RCF7
 RCF6:   SEP     R4
         DW      PIN
         DB      'The card did not answer - ',0

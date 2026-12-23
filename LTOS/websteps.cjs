@@ -6,6 +6,7 @@
 // steps: [[wait, keys, secs], ...]: wait - a text the output must show (since the step before's keys) first, then
 // keys (a string; \r Enter, \x1b Esc ...) are typed. secs: how long to wait at most (Elf2K seconds; none: 900).
 // A wait of '@0.5': that many seconds pass, then the keys (Esc, a pause, a letter: typed by hand).
+// A wait of '@reset': the reset button (RAM kept), then the keys. '@power': off and on (RAM empty).
 // WEBSTEPS_MORE=1: a space is typed at every '[More]'.
 // OUT.img: the card afterwards ("" for none). WEBSTEPS_CLOCK=hh:mm:ss: the clock starts there and runs with the
 // Elf2K's cycles (375,000 a second), not the Mac's clock.
@@ -21,14 +22,19 @@ for (let l = 0; l < raw.length / 512; l++) { const s = raw.subarray(l * 512, l *
 let all = '', since = 0;
 const m = new E.Machine({ bios, firmware, sectors: raw.length / 512, card: new Map(map), onOutput: b => { all += String.fromCharCode(b); } });
 const CPS = 375000;
+let before = 0;                                                   // the cycles before the last reset
 if (process.env.WEBSTEPS_CLOCK) {                                 // the clock from the Elf2K's own cycles, from hh:mm:ss
   const [h, mi, se] = process.env.WEBSTEPS_CLOCK.split(':').map(Number), d = new Date(); d.setHours(h, mi, se, 0);
-  const t0 = d.getTime(), now = Date.now; Date.now = () => t0 + Math.floor(m.cpu.cycles * 1000 / CPS);
+  const t0 = d.getTime(), now = Date.now; Date.now = () => t0 + Math.floor((before + m.cpu.cycles) * 1000 / CPS);
 }
 let stuck = ''; const at = [];                                // at: when each step's text had come (cycles)
 for (const [wait, keys, secs] of steps) {
   if (/^@[\d.]+$/.test(wait)) {                                  // '@0.5': half a second passes, then the keys
     m.runCycles(Math.round(CPS * Number(wait.slice(1)))); since = all.length; m.keys(Array.from(keys, ch => ch.charCodeAt(0))); continue;
+  }
+  if (wait === '@reset' || wait === '@power') {
+    const ram = m.M.slice(0, 0x8000); before += m.cpu.cycles; m.reset(); if (wait === '@reset') m.M.set(ram, 0);
+    since = all.length; m.keys(Array.from(keys, ch => ch.charCodeAt(0))); continue;
   }
   let t = 0; const lim = (secs || 900) * CPS;
   let more = since;                                               // WEBSTEPS_MORE: a space for each '[More]' on the way

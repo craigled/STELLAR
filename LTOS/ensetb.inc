@@ -65,7 +65,7 @@ CNLF:   GLO     R8
         BZ      CN9
 CN2:    LDA     R8
         XRI     0AH
-        BNZ     CNLF
+        LBNZ    CNLF
         INC     RC
-        BR      CNLF
+        LBR     CNLF
 CN9:    SEP     R5

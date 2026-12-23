@@ -8,7 +8,12 @@ A long jump (LBR LBZ LBNZ LBDF LBNF: 3 bytes) whose target is in the page of its
 one (BR BZ BNZ BDF BNF: 2 bytes). Shortening moves the code after it, so a short jump that was fine may then cross
 a page: those are made long again, and it goes round until nothing changes (a jump made long stays long, so it
 ends). Jumps written short that end up crossing a page after an edit are made long too, so run it after editing:
-the program assembles again. A line with ';L' in its comment is left as it is.
+the program assembles again. A line with ';L' in its comment is left as it is (not one with a label: put the label on
+a line of its own).
+
+    python3 LTOS/shortbr.py kernel        the kernel: kernel.asm, fat.asm, fatw.asm and redir.asm together (run it after
+                                          every edit of these). ide.asm, cons.asm and nums.asm stay as they are: the
+                                          installer, the boot sector and LOGIN have them too, at other addresses
 """
 import os, re, subprocess, sys, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,6 +23,9 @@ import build
 LONG = {'LBR': 'BR', 'LBZ': 'BZ', 'LBNZ': 'BNZ', 'LBDF': 'BDF', 'LBNF': 'BNF'}
 SHORT = dict((v, k) for k, v in LONG.items())
 RX = re.compile(r'^(\w+:)?(\s+)(LBR|LBZ|LBNZ|LBDF|LBNF|BR|BZ|BNZ|BDF|BNF)(\s+)([A-Za-z_]\w*)(\s*(;.*)?)$')
+
+
+KPARTS = ('fat', 'fatw', 'redir')                    # the kernel's own INCLs
 
 
 def addresses(lines, name):
@@ -45,8 +53,13 @@ def addresses(lines, name):
 
 def run(name):
     path = os.path.join(HERE, name + '.asm')
-    lines = open(path).read().split('\n')
-    shutil.copy(path, os.path.join(build.OUT, name + '.asm.bak'))
+    parts = KPARTS if name == 'kernel' else ()
+    text = open(path).read()
+    for n in (name,) + parts: shutil.copy(os.path.join(HERE, n + '.asm'), os.path.join(build.OUT, n + '.asm.bak'))
+    for n in parts:                             # in one text while it goes round, between two marks
+        inc = '        INCL    "%s.asm"\n' % n; assert text.count(inc) == 1, n
+        text = text.replace(inc, ';@@<%s\n%s;@@>%s\n' % (n, open(os.path.join(HERE, n + '.asm')).read(), n))
+    lines = text.split('\n')
     keep_long = set()
     for rnd in range(60):
         at, syms = addresses(lines, name)
@@ -64,7 +77,12 @@ def run(name):
             elif i not in keep_long and (a + 1) >> 8 == t >> 8:
                 lines[i] = fixpad(lines[i][:m.start(3)] + LONG[op] + lines[i][m.end(3):], m, LONG[op]); changed += 1
         if not changed: break
-    open(path, 'w').write('\n'.join(lines))
+    text = '\n'.join(lines)
+    for n in parts:
+        a, b = ';@@<%s\n' % n, ';@@>%s\n' % n; i, j = text.index(a), text.index(b)
+        open(os.path.join(HERE, n + '.asm'), 'w').write(text[i + len(a):j])
+        text = text[:i] + '        INCL    "%s.asm"\n' % n + text[j + len(b):]
+    open(path, 'w').write(text)
     mem, syms = build.assemble(name)
     print('%s: %d rounds; ends at $%04X' % (name, rnd + 1, max(a for a in mem)))
 

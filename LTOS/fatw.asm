@@ -34,15 +34,15 @@ FATSEC: LOAD    RD, FATCUR
         STR     R2
         GHI     RC
         XOR
-        LBNZ    FS1
+        BNZ     FS1
         LDN     RD
-        LBNZ    FS1
+        BNZ     FS1
         LDI     0               ; already there
         SHR
         SEP     R5
 FS1:    SEP     R4              ; another sector: the changed one out first
         DW      FATFLUSH
-        LBDF    FS9
+        BDF     FS9
         GLO     RC
         STXD
         GHI     RC
@@ -63,7 +63,7 @@ FS1:    SEP     R4              ; another sector: the changed one out first
         PHI     RC
         LDX
         PLO     RC
-        LBDF    FS8
+        BDF     FS8
         LOAD    RD, FATCUR      ; FATCUR = this sector, clean
         GHI     RC
         STR     RD
@@ -90,9 +90,12 @@ FATPTR: GLO     RC
         PHI     RF
         SEP     R5
 
-FATPUT: SEP     R4
+FATPUT: LOAD    RD, DCW         ; a chain may change
+        LDI     0FFH
+        STR     RD
+        SEP     R4
         DW      FATSEC
-        LBDF    FP9
+        BDF     FP9
         SEP     R4
         DW      FATPTR
         GLO     R9              ; little-endian
@@ -109,7 +112,7 @@ FP9:    SEP     R5
 
 FATFLUSH: LOAD  RD, FATDIRTY
         LDN     RD
-        LBZ     FF8
+        BZ      FF8
         GLO     RC
         STXD
         GHI     RC
@@ -130,7 +133,7 @@ FATFLUSH: LOAD  RD, FATDIRTY
 FF1:    LOAD    RF, FATBUF
         SEP     R4
         DW      IDEWR
-        LBDF    FF7
+        BDF     FF7
         LOAD    RD, FATSZ       ; the next FAT's copy: FATSZ sectors on
         LDA     RD
         PHI     RC
@@ -140,7 +143,7 @@ FF1:    LOAD    RF, FATBUF
         DW      ADD16
         DEC     RB
         GLO     RB
-        LBNZ    FF1
+        BNZ     FF1
         LOAD    RD, FATDIRTY    ; every copy written: clean
         LDI     0
         STR     RD
@@ -168,7 +171,7 @@ CLVALID: GLO    RC              ; RF = RC - 2 (a borrow: under 2)
         GHI     RC
         SMBI    0
         PHI     RF
-        LBNF    CV9
+        BNF     CV9
         LOAD    RD, NCLUS+1     ; RF < NCLUS?
         SEX     RD
         GLO     RF
@@ -177,7 +180,7 @@ CLVALID: GLO    RC              ; RF = RC - 2 (a borrow: under 2)
         GHI     RF
         SMB
         SEX     R2
-        LBDF    CV9
+        BDF     CV9
         LDI     1
         SHR
         SEP     R5
@@ -191,41 +194,48 @@ FREECL: LOAD    RD, FHINT
         PHI     RA
         LDN     RD
         PLO     RA
-        LOAD    RD, NCLUS
-        LDA     RD
-        PHI     R9
-        LDN     RD
-        PLO     R9
+        LDI     0
+        PHI     R9              ; R9.1: 1 = gone round once
 FK1:    GHI     RA
         PHI     RC
         GLO     RA
         PLO     RC
         SEP     R4
         DW      CLVALID
-        LBDF    FK2
-        LOAD    RA, 2           ; past the end: round to the first
-        LOAD    RC, 2
-FK2:    SEP     R4
-        DW      FATNEXT         ; RC = its entry
-        LBDF    FKX
-        GHI     RC
-        LBNZ    FK3
-        GLO     RC
-        LBZ     FK5             ; 0: free
-FK3:    INC     RA
-        DEC     R9
-        GLO     R9
-        LBNZ    FK1
-        GHI     R9
-        LBNZ    FK1
+        BNF     FKW
+        SEP     R4
+        DW      FATSEC          ; its FAT sector
+        BDF     FKX
+        GLO     RA
+        PLO     RC
+        SEP     R4
+        DW      FATPTR
+FK2:    LDA     RF              ; the rest of that sector's entries, one after another
+        BNZ     FK3
+        LDN     RF
+        BZ      FK5
+FK3:    INC     RF
+        INC     RA
+        GLO     RA
+        BNZ     FK2
+        BR      FK1
+FKW:    GHI     R9              ; past the last cluster: once more from 2
+        BNZ     FKX
+        LDI     1
+        PHI     R9
+        LOAD    RA, 2
+        BR      FK1
 FKX:    LDI     1
         SHR
         SEP     R5
-FK5:    GHI     RA
+FK5:    GHI     RA              ; (past the card's last cluster? the FAT's end is 0s)
         PHI     RC
         GLO     RA
         PLO     RC
-        INC     RA              ; the next search starts after it
+        SEP     R4
+        DW      CLVALID
+        BNF     FKW
+        INC     RA
         LOAD    RD, FHINT
         GHI     RA
         STR     RD
@@ -235,18 +245,17 @@ FK5:    GHI     RA
         LDI     0
         SHR
         SEP     R5
-
 ; ---- FREECH: free the chain from RC
 FREECH: SEP     R4
         DW      CLVALID
-        LBNF    FH8             ; the end (or a link that is not a cluster)
+        BNF     FH8             ; the end (or a link that is not a cluster)
         GHI     RC
         PHI     RA
         GLO     RC
         PLO     RA              ; RA = this one
         SEP     R4
         DW      FATNEXT         ; RC = the next
-        LBDF    FHX
+        BDF     FHX
         LOAD    RD, FNXT        ; keep the next ...
         GHI     RC
         STR     RD
@@ -260,13 +269,13 @@ FREECH: SEP     R4
         LOAD    R9, 0
         SEP     R4
         DW      FATPUT
-        LBDF    FHX
+        BDF     FHX
         LOAD    RD, FNXT        ; ... and go on from the next
         LDA     RD
         PHI     RC
         LDN     RD
         PLO     RC
-        LBR     FREECH
+        BR      FREECH
 FH8:    LBR     FATFLUSH
 FHX:    LDI     1
         SHR
@@ -275,12 +284,12 @@ FHX:    LDI     1
 ; ---- DIRRD / DIRWR: sector RC of the folder WDIR (0: the root) <-> DIRBUF. DF = 1: no such sector (or the card failed)
 DIRRD:  SEP     R4              ; (DF = 1: past the directory's end)
         DW      DIRLBA
-        LBDF    DR9
+        BDF     DR9
         LOAD    RF, DIRBUF
         LBR     IDERD
 DIRWR:  SEP     R4
         DW      DIRLBA
-        LBDF    DR9
+        BDF     DR9
         LOAD    RF, DIRBUF
         LBR     IDEWR
 DR9:    SEP     R5
@@ -307,7 +316,7 @@ DIRLBA: GLO     RC              ; (RC, RA, RB, R9 kept: KILLLFN and DSLOT count 
         STR     R2
         LDN     RD
         OR
-        LBNZ    DL5
+        BNZ     DL5
         LOAD    RD, ROOTSECS+1  ; the root: RC < ROOTSECS?
         SEX     RD
         GLO     RC
@@ -323,11 +332,43 @@ DIRLBA: GLO     RC              ; (RC, RA, RB, R9 kept: KILLLFN and DSLOT count 
         SEP     R4
         DW      ADD16
         LBR     DLOK
-DL5:    GLO     RC              ; a folder: RA = the sector, RC = the cluster
+DL5:    GLO     RC
         PLO     RA
+        PLO     R9              ; R9 = the sector asked for, all along
         GHI     RC
         PHI     RA
+        PHI     R9
         LOAD    RD, WDIR
+        LDA     RD
+        PHI     RC
+        LDN     RD
+        PLO     RC
+        LOAD    RD, DCW         ; the same folder as last time?
+        LDA     RD
+        STR     R2
+        GHI     RC
+        XOR
+        BNZ     DL6
+        LDA     RD
+        STR     R2
+        GLO     RC
+        XOR
+        BNZ     DL6
+        INC     RD              ; and no nearer its start? (DCN: 2 bytes, then DCC)
+        SEX     RD
+        GLO     RA
+        SM
+        PLO     RB
+        DEC     RD
+        GHI     RA
+        SMB
+        SEX     R2
+        BNF     DL6
+        PHI     RA
+        GLO     RB
+        PLO     RA
+        INC     RD
+        INC     RD
         LDA     RD
         PHI     RC
         LDN     RD
@@ -336,10 +377,10 @@ DL6:    LOAD    RD, SPC         ; in this cluster? (RA < SPC)
         LDN     RD
         STR     R2
         GHI     RA
-        LBNZ    DL7
+        BNZ     DL7
         GLO     RA
         SM
-        LBNF    DL8
+        BNF     DL8
 DL7:    GLO     RA              ; no: SPC on, in the next cluster
         SM
         PLO     RA
@@ -352,8 +393,34 @@ DL7:    GLO     RA              ; no: SPC on, in the next cluster
         SEP     R4
         DW      CLVALID
         LBNF    DLNO            ; (the chain's end)
-        LBR     DL6
-DL8:    SEP     R4              ; sector RA.0 of cluster RC: R8:R7 = its first sector + RA.0
+        BR      DL6
+DL8:    LOAD    RD, DCC+1       ; kept for the next: DCW, DCN, DCC
+        SEX     RD
+        GLO     RC
+        STXD
+        GHI     RC
+        STXD
+        GLO     RA
+        STR     R2
+        SEX     R2
+        GLO     R9
+        SM
+        SEX     RD
+        STXD
+        SEX     R2
+        GHI     R9
+        SMBI    0
+        SEX     RD
+        STXD
+        SEX     R2
+        LOAD    RB, WDIR+1      ; (RB, not RF: callers may count on RF)
+        LDN     RB
+        STR     RD
+        DEC     RD
+        DEC     RB
+        LDN     RB
+        STR     RD
+        SEP     R4
         DW      CL2LBA
         GLO     RA
         PLO     RC
@@ -407,14 +474,14 @@ DLNO:  IRX                      ; DF = 1: no such sector; the registers back
 DSLOT:  LOAD    RC, 0
 SL1:    SEP     R4
         DW      DIRRD
-        LBDF    SLX             ; its end: the root is full; a folder grows
+        BDF     SLX             ; its end: the root is full; a folder grows
         LOAD    RF, DIRBUF
         LDI     16
         PLO     RB
 SL3:    LDN     RF
-        LBZ     SL5             ; never used
+        BZ      SL5             ; never used
         XRI     0E5H
-        LBZ     SL5             ; deleted
+        BZ      SL5             ; deleted
         GLO     RF
         ADI     32
         PLO     RF
@@ -423,9 +490,9 @@ SL3:    LDN     RF
         PHI     RF
         DEC     RB
         GLO     RB
-        LBNZ    SL3
+        BNZ     SL3
         INC     RC
-        LBR     SL1
+        BR      SL1
 SL5:    LOAD    RD, WDSEC       ; WDSEC, WDPTR: in this order
         GHI     RC
         STR     RD
@@ -450,7 +517,7 @@ SLX:    LOAD    RD, WDIR
         STR     R2
         LDN     RD
         OR
-        LBZ     SLF             ; the root does not grow
+        BZ      SLF             ; the root does not grow
         GLO     RC
         STXD
         GHI     RC
@@ -485,7 +552,7 @@ SX1:    GHI     RC              ; follow the chain to its last cluster (RA)
         LBDF    SLFP
         SEP     R4
         DW      CLVALID
-        LBDF    SX1
+        BDF     SX1
         GHI     RA              ; FAT entry RA = the new cluster (DSXC)
         PHI     RC
         GLO     RA
@@ -507,7 +574,7 @@ SX1:    GHI     RC              ; follow the chain to its last cluster (RA)
         LDX
         PLO     RC
         LOAD    RF, DIRBUF
-        LBR     SL5
+        BR      SL5
 SLFP:   IRX
         IRX
         LBR     SLF
@@ -522,7 +589,7 @@ ZD1:    LDI     0
         INC     RF
         DEC     RB
         GLO     RB
-        LBNZ    ZD1
+        BNZ     ZD1
         SEP     R4              ; R8:R7 = the cluster's first sector; RB.0 = its sectors
         DW      CL2LBA
         LOAD    RD, SPC
@@ -531,7 +598,7 @@ ZD1:    LDI     0
 ZD2:    LOAD    RF, DIRBUF
         SEP     R4
         DW      IDEWR
-        LBDF    ZD9
+        BDF     ZD9
         GLO     RC              ; R8:R7 + 1 (RC kept round it)
         STXD
         GHI     RC
@@ -546,7 +613,7 @@ ZD2:    LOAD    RF, DIRBUF
         PLO     RC
         DEC     RB
         GLO     RB
-        LBNZ    ZD2
+        BNZ     ZD2
         LDI     0
         SHR
 ZD9:    SEP     R5
@@ -560,7 +627,7 @@ FI1:    LDA     RD
         INC     RF
         DEC     RB
         GLO     RB
-        LBNZ    FI1
+        BNZ     FI1
         SEP     R4
         DW      DOPEN
         LOAD    RD, DNALL
@@ -576,7 +643,7 @@ FI1:    LDA     RD
 ; ---- KILLLFN: R9 = the sector being marked, RA = the entry being marked
 KILLLFN: LOAD   RD, RLFN
         LDN     RD
-        LBZ     KL9             ; no long name
+        BZ      KL9             ; no long name
         LOAD    RD, LFNSEC
         LDA     RD
         PHI     R9
@@ -593,19 +660,19 @@ KL1:    LOAD    RD, DSEC        ; the long name started in an earlier sector?
         STR     R2
         GHI     R9
         XOR
-        LBNZ    KL2
+        BNZ     KL2
         LDN     RD
         STR     R2
         GLO     R9
         XOR
-        LBZ     KL5
+        BZ      KL5
 KL2:    GHI     R9              ; that sector: read it, mark to its end, write it
         PHI     RC
         GLO     R9
         PLO     RC
         SEP     R4
         DW      DIRRD
-        LBDF    KLX
+        BDF     KLX
         LDI     1
         PLO     RB
         LOAD    RF, DIRBUF+512
@@ -617,12 +684,12 @@ KL2:    GHI     R9              ; that sector: read it, mark to its end, write i
         PLO     RC
         SEP     R4
         DW      DIRWR
-        LBDF    KLX
+        BDF     KLX
         INC     R9
         LOAD    RA, DIRBUF
-        LBR     KL1
+        BR      KL1
 KL5:    GLO     RB              ; DSEC's sector back in DIRBUF, if it was read over
-        LBZ     KL6
+        BZ      KL6
         LOAD    RD, DSEC
         LDA     RD
         PHI     RC
@@ -630,7 +697,7 @@ KL5:    GLO     RB              ; DSEC's sector back in DIRBUF, if it was read o
         PLO     RC
         SEP     R4
         DW      DIRRD
-        LBDF    KLX
+        BDF     KLX
 KL6:    LOAD    RD, ENTP        ; mark from RA up to the entry itself
         LDA     RD
         PHI     RF
@@ -649,7 +716,7 @@ MARKE5: GLO     RA
         STR     R2
         GLO     RF
         XOR
-        LBNZ    ME1
+        BNZ     ME1
         GHI     RA
         STR     R2
         GHI     RF
@@ -679,7 +746,7 @@ DELENT: LOAD    RD, DATTR
         STR     RD
         SEP     R4
         DW      KILLLFN
-        LBDF    DE9
+        BDF     DE9
         LOAD    RD, ENTP        ; the entry itself
         LDA     RD
         PHI     RF
@@ -694,7 +761,7 @@ DELENT: LOAD    RD, DATTR
         PLO     RC
         SEP     R4
         DW      DIRWR
-        LBDF    DE9
+        BDF     DE9
         LOAD    RD, DCLUS       ; then its clusters
         LDA     RD
         PHI     RC
@@ -753,7 +820,7 @@ WFILE2:                         ; (ATTACH.PRG comes in here: WDSEC / WDPTR chose
         LOAD    RD, WATTR       ; a folder (MKDIR): its cluster, made already, is the first
         LDN     RD
         XRI     10H
-        LBNZ    WF1
+        BNZ     WF1
         LOAD    RD, MKCL
         LOAD    RC, WFIRST
         LDA     RD
@@ -800,7 +867,7 @@ WF1:    LOAD    RD, WREM        ; all written?
         INC     RD
         GLO     R9
         STR     RD
-        LBR     WF3
+        BR      WF3
 WF2:    SEP     R4              ; else the one before points at it
         DW      FATPUT
         LBDF    WFERR
@@ -846,12 +913,12 @@ WF4:    SEP     R4              ; a sector of the file
         STR     R2
         LDN     RD
         OR
-        LBZ     WF6
+        BZ      WF6
         LOAD    RD, WSLEFT      ; more sectors in this cluster?
         LDN     RD
         SMI     1
         STR     RD
-        LBNZ    WF4
+        BNZ     WF4
         LBR     WF1
 WF6:    SEP     R4              ; the FAT, then the entry
         DW      FATFLUSH
@@ -879,7 +946,7 @@ WF7:    LDA     RD
         INC     RF
         DEC     RB
         GLO     RB
-        LBNZ    WF7
+        BNZ     WF7
         LOAD    RD, WATTR       ; 11 the attribute: archive (a file), or folder (MKDIR)
         LDN     RD
         STR     RF
@@ -933,7 +1000,7 @@ WF7:    LDA     RD
         PLO     RC
         SEP     R4
         DW      DIRWR
-        LBDF    WFERR
+        BDF     WFERR
         LDI     0
         SHR
         SEP     R5
@@ -958,7 +1025,7 @@ PS1:    LDA     RD
         INC     RF
         DEC     RB
         GLO     RB
-        LBNZ    PS1
+        BNZ     PS1
         SEP     R5
 ; FILLSEC: DATBUF = the next min(512, WREM) bytes - the header first, then memory - and 0s after them
 FILLSEC: LOAD   RF, DATBUF
@@ -968,10 +1035,10 @@ FL1:    LOAD    RD, WREM        ; nothing left: 0s
         STR     R2
         LDN     RD
         OR
-        LBZ     FL5
+        BZ      FL5
         LOAD    RD, PFXN        ; the header?
         LDN     RD
-        LBZ     FL2
+        BZ      FL2
         SMI     1
         STR     RD
         LOAD    RD, PFXP
@@ -986,7 +1053,7 @@ FL1:    LOAD    RD, WREM        ; nothing left: 0s
         DEC     RD
         GHI     RA
         STR     RD
-        LBR     FL3
+        BR      FL3
 FL2:    LOAD    RD, WSRC        ; memory
         LDA     RD
         PHI     RA
@@ -1010,18 +1077,18 @@ FL3:    INC     RF
         STR     RD
         DEC     RC
         GLO     RC
-        LBNZ    FL1
+        BNZ     FL1
         GHI     RC
-        LBNZ    FL1
+        BNZ     FL1
         SEP     R5
 FL5:    LDI     0               ; the rest of the sector
         STR     RF
         INC     RF
         DEC     RC
         GLO     RC
-        LBNZ    FL5
+        BNZ     FL5
         GHI     RC
-        LBNZ    FL5
+        BNZ     FL5
         SEP     R5
 
 ; ---- STAMP: the DS12887 (registers: 0 seconds, 2 minutes, 4 hours, 7 day, 8 month, 9 year, A / B status)
@@ -1030,7 +1097,7 @@ STAMP:  LDI     8BH             ; register B: $FF = no clock
         DW      RTCRD
         PLO     RB              ; RB.0 = B: bit 2 binary, bit 1 24-hour
         XRI     0FFH
-        LBNZ    SM1
+        BNZ     SM1
         LOAD    RD, DATEV       ; no clock: when LTOS was built
         LOAD    RF, STT
         LDI     4
@@ -1040,7 +1107,7 @@ SM0:    LDA     RD
         INC     RF
         DEC     RC
         GLO     RC
-        LBNZ    SM0
+        BNZ     SM0
         SEP     R5
 SM1:    LDI     0               ; register A: wait while it updates (at most ~2 ms)
         PLO     RC
@@ -1048,10 +1115,10 @@ SM2:    LDI     8AH
         SEP     R4
         DW      RTCRD
         ANI     80H
-        LBZ     SM3
+        BZ      SM3
         DEC     RC
         GLO     RC
-        LBNZ    SM2
+        BNZ     SM2
 SM3:    LDI     84H             ; the hour (12-hour: bit 7 = PM, 12 = 0)
         SEP     R4
         DW      RTCRD
@@ -1062,14 +1129,14 @@ SM3:    LDI     84H             ; the hour (12-hour: bit 7 = PM, 12 = 0)
         PHI     RA              ; RA.1 = the hour
         GLO     RB
         ANI     02H
-        LBNZ    SM5             ; 24-hour
+        BNZ     SM5             ; 24-hour
         GHI     RA
         XRI     12
-        LBNZ    SM4
+        BNZ     SM4
         PHI     RA
 SM4:    GLO     RA
         ANI     80H
-        LBZ     SM5
+        BZ      SM5
         GHI     RA
         ADI     12
         PHI     RA
@@ -1113,10 +1180,10 @@ SM5:    LDI     82H             ; the minutes
         STR     R2
         GLO     RB
         ANI     04H
-        LBZ     SY1
+        BZ      SY1
         LDN     R2              ; FAT counts from 1980
         SMI     8
-        LBR     SY2
+        BR      SY2
 SY1:    LDN     R2
         ADI     20
 SY2:    PHI     RA
@@ -1161,7 +1228,7 @@ RTCBIN2: SEP    R4
 RTCBIN: PLO     RE              ; D -> binary, unless RB.0 (register B) bit 2 says it is already
         GLO     RB
         ANI     04H
-        LBNZ    RB9
+        BNZ     RB9
         GLO     RE
         SHR
         SHR

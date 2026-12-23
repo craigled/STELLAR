@@ -10,8 +10,9 @@
         ORG     7700H
 
 ; ---- small things
-; RXKEEP: a key that came -> the ring; RD and RF kept (for the loops that check the UART themselves)
-RXKEEP: GHI     RD
+; RXKEEP: a key that came (D = the UART's status) -> the ring; RD and RF kept (for the loops that check it themselves)
+RXKEEP: STXD
+        GHI     RD
         STXD
         GLO     RD
         STXD
@@ -19,8 +20,15 @@ RXKEEP: GHI     RD
         STXD
         GLO     RF
         STXD
+        GLO     R2              ; D = the status again
+        ADI     5
+        PLO     RD
+        GHI     R2
+        ADCI    0
+        PHI     RD
+        LDN     RD
         SEP     R4
-        DW      RXPOLL
+        DW      RXGOT
         IRX
         LDXA
         PLO     RF
@@ -28,7 +36,7 @@ RXKEEP: GHI     RD
         PHI     RF
         LDXA
         PLO     RD
-        LDX
+        LDXA
         PHI     RD
         SEP     R5
 ; GAPR: R9 = GL, RA = GH (for SEGLEN, DROW, OFFP)
@@ -55,6 +63,7 @@ SG1:    LDI     15H             ; a key in? kept
         INP     DATPORT
         ANI     01H
         BZ      SG2
+        LDN     R2
         SEP     R4
         DW      RXKEEP
 SG2:    GLO     R8              ; the gap stepped over
@@ -204,7 +213,7 @@ DW2:    LOAD    RD, SELA        ; in the mark: SELA <= R7 < SELB
         GHI     R7
         SMB
         LDI     0
-        BNF     DW3
+        LBNF    DW3
         INC     RD
         INC     RD
         INC     RD

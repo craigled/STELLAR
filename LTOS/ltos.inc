@@ -62,4 +62,7 @@ CFDLY   EQU     10              ; (cfdiag* only now) a pause after every byte (~
 LCMARK  EQU     07EF8H          ; LC ran a STELLAR app: 'L','C', then the line to run when LTOS starts again
                                 ;  ("LC -r",0 - to $7EFF; the kernel's WARM runs it, once). STELLAR's own RAM:
                                 ;  only an app in VM4 or ATTACH's note ($7EA0-$7EFF) reaches it
+LGLINE  EQU     0135H           ; in the boot sector ($0135-$013F spare): 'LOGIN',0 when a password is set (PASSWD), else 0;
+LGLBA   EQU     013BH           ;  then where PASSWD.CFG's sector is on the card (4 bytes, high first)
+RETMK   EQU     07EF0H          ; STELLAR.PRG's BACK: $F0 $F0 - LTOS starts because a STELLAR app ended (LOGIN: no asking)
 STACK   EQU     07DFFH          ; LTOS's stack top (grows down; $7F00-$7FFF is the monitor's)

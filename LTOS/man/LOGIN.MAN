@@ -1,0 +1,153 @@
+LOGIN - A PASSWORD FOR LTOS
+===========================
+
+LTOS can ask for a password when it starts. It is off until you set one:
+a card with no password starts straight at its prompt, as it always has.
+
+Three programs do it, all in /BIN/SYSTEM:
+
+  PASSWD   sets the password, changes it, takes it off
+  LOGIN    asks for it (LTOS starts this one by itself)
+  LOGOUT   goes back to the question, when you leave the machine
+
+Contents
+  1. What it stops, and what it does not
+  2. Setting a password
+  3. Starting LTOS
+  4. Leaving: LOGOUT
+  5. Changing it, or taking it off
+  6. Wrong passwords
+  7. Is one set? The log
+  8. STELLAR programs
+  9. Forgotten password
+ 10. The card tool, elf2k-term and LT-INSTALL
+ 11. For the curious
+
+
+1. WHAT IT STOPS, AND WHAT IT DOES NOT
+--------------------------------------
+
+It keeps a passer-by out: someone who sits down at the terminal, or
+presses RESET and types BOOT, does not get to the prompt.
+
+It is a lock on the front door, not a safe. It does not stop someone who
+
+  - takes the card out and reads it in another computer
+  - knows how to use the monitor (>>>), which can read the card
+
+Nothing on the card is encrypted. Do not keep a secret on it because of
+this password, and do not use a password here that you use elsewhere.
+
+
+2. SETTING A PASSWORD
+---------------------
+
+  LTOS> PASSWD
+  New password (4 to 16 characters): *******
+  The same again: *******
+  The password is set. LTOS asks for it when it starts, or now with LOGOUT.
+
+A star shows for each character. Capitals count: Elf and elf are not the
+same. Backspace rubs one out, Esc all of them. Enter alone changes
+nothing.
+
+
+3. STARTING LTOS
+----------------
+
+  Password: *******
+  Last login:  2026-12-23 09:14
+
+Then the prompt. If somebody tried wrong passwords since your last
+login, LOGIN says how many. Ctrl-C does not get round the question.
+
+
+4. LEAVING: LOGOUT
+------------------
+
+  LOGOUT
+
+clears the screen, forgets the last command, goes to the root folder and
+asks for the password. A script stops there too. LOGIN does the same as
+LOGOUT. With no password set they only say so.
+
+
+5. CHANGING IT, OR TAKING IT OFF
+--------------------------------
+
+  PASSWD       asks for the password there is now, then the new one twice
+  PASSWD -r    asks for it, then takes it off
+
+Every change asks for the password there is now, so someone who finds
+the machine logged in cannot change it.
+
+
+6. WRONG PASSWORDS
+------------------
+
+After a wrong one LOGIN waits a little before it asks again: 2 seconds,
+then 4, then 8. After five it is locked for 60 seconds. RESET, or the
+power off and on, starts that wait again; it does not end it.
+
+  PASSWD -t 3     locked after 3 wrong tries (1 to 99)
+  PASSWD -w 120   for 120 seconds (1 to 255)
+
+
+7. IS ONE SET? THE LOG
+----------------------
+
+  PASSWD -s    is one set, when it was changed, the last login, the
+               wrong tries since, and the settings
+  PASSWD -l    the log: the last 48 logins, locks and logouts
+
+  PASSWD -l > LOG.TXT keeps the log in a file.
+
+
+8. STELLAR PROGRAMS
+-------------------
+
+Coming back to LTOS from a STELLAR program (a game, say) does not ask.
+If you want it to:
+
+  PASSWD -x y     ask then too
+  PASSWD -x n     do not (as it is until you change it)
+
+
+9. FORGOTTEN PASSWORD
+---------------------
+
+The card tool on the Mac or PC takes it off. Every file stays.
+
+  1. Press RESET on the Elf2K, so that it shows its monitor: >>>
+  2. Start the card tool. At its password question press Enter.
+  3. Choose L.
+
+Without the card tool: send INSTALL.HEX to the monitor, type CALL 3000,
+and choose L; then BOOT.
+
+LTOS starts at its prompt again. PASSWD sets a new password.
+
+
+10. THE CARD TOOL, ELF2K-TERM AND LT-INSTALL
+--------------------------------------------
+
+The card tool, and LT-INSTALL when it works over the serial line, ask
+you for the password when LTOS wants it. They keep it only while they
+run, and never write it down. In elf2k-term, or any other terminal, you
+type it yourself.
+
+An LTOS update (the card tool's 2, or INSTALL's U) leaves the password as
+it is.
+
+
+11. FOR THE CURIOUS
+-------------------
+
+The password itself is not on the card. /CFG/PASSWD.CFG (hidden,
+protected) keeps a hash of it, made with the XTEA cipher and 8 random
+bytes; working it out takes the 1802 a second or two for each try. The
+boot sector says that a password is set and where that file's sector is,
+so deleting the file does not open the machine.
+
+Do not move or change PASSWD.CFG: LOGIN then lets nobody in, and section
+9 is the way out.

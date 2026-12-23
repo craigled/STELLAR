@@ -49,24 +49,34 @@ class UART:
         i = bytes(s.out).find(p.encode('latin1'), s.seen)
         if i >= 0: s.seen = i + len(p); s.q = list(k); s.later.pop(0)
     # timed: [(prompt, keys, 'timed')] - the keys arrive one per PER instructions, as a terminal sends a file at
-    # full speed; the UART holds ONE: a character not read before the next arrives is lost (the Elf2K's)
+    # full speed; the UART holds ONE: a character not read before the next arrives is lost (the Elf2K's), and the
+    # status's bit 1 says so once. (prompt, [keys, ...], 'timed', gap): each item's bytes so, an item every gap instructions
     def feed_timed(s):
         if s.q or s.timed or not s.later or len(s.later[0]) < 3: return False
-        p, k, _ = s.later[0]
+        p, k = s.later[0][:2]; gap = s.later[0][3] if len(s.later[0]) > 3 else 0
         i = bytes(s.out).find(p.encode('latin1'), s.seen)
-        if i >= 0: s.seen = i + len(p); s.later.pop(0); s.timed = [s.now, bytes(k), 0]
+        if i >= 0:
+            items = k if gap else [k]
+            at = [s.now + g * gap + (b + 1 if gap else b) * s.PER for g, x in enumerate(items) for b in range(len(x))]
+            s.seen = i + len(p); s.later.pop(0); s.timed = [at, b''.join(bytes(x) for x in items), 0]; s.over = 0; s.came = 0
         return True
+    def arrive(s):
+        """The characters that have come by now; a loss (one came over another not read) noted."""
+        at, k, d = s.timed
+        while s.came < len(k) and at[s.came] <= s.now:
+            if s.came > d: s.over = 2; s.lost += 1; s.timed[2] = d = s.came
+            s.came += 1
+        return s.came
     def ready(s):
-        t0, k, d = s.timed
-        n = min(len(k), (s.now - t0) // s.PER)
-        if n >= len(k) and d >= len(k): s.timed = None; return False
-        return n > d
+        s.arrive()
+        if s.timed[2] >= len(s.timed[1]): s.timed = None; return 0
+        r = (1 if s.came > s.timed[2] else 0) | s.over; s.over = 0
+        return r
     def read(s):
-        t0, k, d = s.timed
-        n = min(len(k), (s.now - t0) // s.PER)
-        if n <= d: return 0
-        s.lost += n - 1 - d; s.timed[2] = n
-        return k[n - 1]
+        n = s.arrive()
+        if n <= s.timed[2]: return 0
+        s.timed[2] = n
+        return s.timed[1][n - 1]
 
 
 class P3In:
@@ -80,7 +90,7 @@ class P3In:
             if not u.feed_timed(): u.feed()
         if u.timed is not None and sel in (0x10, 0x15):
             if sel == 0x10: return u.read()
-            return 0x60 | (1 if u.ready() else 0)
+            return 0x60 | u.ready()
         if sel == 0x10: return u.q.pop(0) if u.q else 0
         if sel == 0x15: return 0x60 | (1 if u.q else 0)          # THR empty, TX empty, data ready
         if sel & 0x80 and s.m.rtc: return s.m.rtc(sel & 0x7F)          # a DS12887, if the test gives one

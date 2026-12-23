@@ -745,7 +745,7 @@ PKP:    DS      2
 SAVED:  DS      2
 FAILS:  DS      1
 VEND:
-PLAN:   DS      64              ; (one byte a part: build.py SYSMAX at most)
+PLAN:   DS      96              ; (one byte a part: build.py SYSMAX at most)
 NBUF:   DS      11
 BUF:    DS      1               ; a part, up to PTOP
         END

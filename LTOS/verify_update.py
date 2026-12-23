@@ -21,6 +21,7 @@ import verify_phase2 as P2
 import verify_phase3 as P3
 import verify_phase5 as P5
 import build
+import shortbr
 
 N = 16384                                           # an 8 MB card
 
@@ -36,9 +37,10 @@ def copy_of_ltos(edit=None):
     return d
 
 
-def built(d):
+def built(d, short=False):
     """build.py's kernel and installer, in the copy d. -> (installer memory, kernel symbols, the files)."""
     build.HERE, build.OUT = d, os.path.join(d, 'out')
+    if short: shortbr.HERE = d; shortbr.run('kernel')       # (moved: its short jumps put right again)
     kimg, ksyms = build.kernel()
     mem, syms, boot = build.build(kimg)
     files = {n[:8].decode().strip() + '.' + n[8:].decode().strip(): data for n, data in build.system_files()}
@@ -65,7 +67,7 @@ def main():
         a = copy_of_ltos((lambda d: shutil.copy(card_recv, os.path.join(d, 'recvcore.asm'))) if card_recv else None)
         mem1, ks1, files1 = built(a)                # the kernel the card has, and its programs
         b = copy_of_ltos(pad_kernel)
-        mem2, ks2, files2 = built(b)                # the new one U puts there, and its programs
+        mem2, ks2, files2 = built(b, True)          # the new one U puts there, and its programs
 
         e = []
         for s in ('WDIR', 'TOBIN', 'FINDN', 'ARGP', 'FNAME', 'RUNIT', 'KSTAMP'):
