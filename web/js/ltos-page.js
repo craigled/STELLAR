@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var V = '270';                                    // the ?v= the card is fetched with
+  var V = '271';                                    // the ?v= the card is fetched with
   var KEY = null;                                   // what saved changes are kept under: this card's fingerprint
   var ELF2K = 170000;                               // 1802 instructions a second on Craig's 3 MHz Elf2K
   var CPS = 375000;                                 // its machine cycles a second (3 MHz / 8)
@@ -23,7 +23,7 @@
     ['DIR /BIN', 'the programs, and the STELLAR apps (.STL)'],
     ['LC', 'LTOS Commander: two folders side by side - Tab the other pane, 3 View, 5 Copy, 9 or Enter Run, E Edit with NANO (it comes back after); 1 every key, Esc quits'],
     ['SH -x TEST', 'each line shown as it runs'],
-    ['SPLASH', 'the Stellar LTOS welcome screen: each group of programs in turn, the names dropping in (about 40 s; SPLASH -l goes round and round until Esc or Ctrl-X)'],
+    ['SPLASH', 'the Stellar LTOS welcome screen: each group of programs in turn, the names dropping in (about 40 s; SPLASH -l goes round and round until Esc or Ctrl-X); what it shows is the text file /BIN/SPLASH.DEF, so NANO /BIN/SPLASH.DEF changes it'],
     ['CAL', 'a calendar, as Unix cal lays it out: this month, today reversed; CAL 2026 a year; CAL 9 1752 the month with 11 days gone'],
     ['VERSE JOHN 3:16', 'the King James Bible at the prompt: a verse, a range (VERSE PS 23:1-3) or a chapter; VERSE -b IRISH JOHN 3:16 for the Irish Bible'],
     ['SEARCH SHEPHERD', 'every verse with the words you give (SEARCH -b IRISH for the Irish Bible)'],

@@ -563,7 +563,7 @@ UP9:    SEP     R5
         INCL    "runfit.inc"
 ; UPDIR: a .MUS goes in /MUSIC if the card has one, a .MAN in /MAN, a .SC .C .MK in /SRC, a .BAS or .BTX in /BASIC; with /BIN, a .OVL or .LIB in
 ;        /LIB if the card has one; the file at PKP goes in /BIN if it is a .PRG, .STL, .OVL or .LIB (or in the folder in
-;        /BIN that has it already); the rest in the root
+;        /BIN that has it already), a .DEF in /BIN; the rest in the root
 UPDIR:  LOAD    RF, PKP         ; RF -> its extension
         LDA     RF
         PHI     RD
@@ -675,7 +675,17 @@ UPX3:   XRI     'S' XOR 'O'     ; .OVL (NANO.OVL, LC0.OVL ...): in /LIB if the c
         XRI     'L'
         LBR     UPLB
 UPX4:   XRI     'O' XOR 'L'     ; .LIB (CC.LIB): the same
+        LBZ     UPX4L
+        XRI     'L' XOR 'D'     ; .DEF (SPLASH.DEF, what SPLASH shows): in /BIN
         LBNZ    UPRT
+        LDA     RF
+        XRI     'E'
+        LBNZ    UPRT
+        LDN     RF
+        XRI     'F'
+        LBNZ    UPRT
+        LBR     UPB
+UPX4L:
         LDA     RF
         XRI     'I'
         LBNZ    UPRT

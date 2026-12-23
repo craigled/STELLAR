@@ -72,7 +72,7 @@ What it can do:
 - **Time:** CAL shows a calendar as Unix cal does, today marked; SLEEP waits a number of seconds, timed by the clock card.
 - **Versions and notes:** SNAP keeps versions of the documents in /DOCS and puts one back; NOTE keeps quick dated notes and shows those of a day or a range of days.
 - **A login password, if you want one:** PASSWD sets it, LTOS asks for it when it starts, and LOGOUT goes back to the question. It keeps out a passer-by; nothing on the card is encrypted.
-- **Welcome screen:** SPLASH shows the Stellar LTOS welcome and each group of programs in turn, timed by the clock card; `SPLASH -l` loops until Esc or Ctrl-X.
+- **Welcome screen:** SPLASH shows the Stellar LTOS welcome and each group of programs in turn, timed by the clock card; `SPLASH -l` loops until Esc or Ctrl-X. What it shows is the text file /BIN/SPLASH.DEF.
 - **awk:** AWK is awk written in 1802 code.
 - **Editors:** NANO, a small editor in the style of GNU nano, written from scratch in 1802 code and not part of the GNU project; LTWRITER, a word processor in 1802 code (word wrap, outlines, spelling, up to 60,000 bytes); Lite-Writer 3 (STWRITER) on STELLAR, for files up to 60 KB.
 - **Word processing:** LTWRITER, built on NANO's code: numbered outlines, undo and redo, find and replace, word wrap, bookmarks and a spelling check (Alt-S). SPELL checks a file at the prompt against /LIB/ENGLISH.DIC, about 45,000 English words from SCOWL (its notice is in the file and in LTOS/spell/SCOWL-COPYRIGHT.txt).

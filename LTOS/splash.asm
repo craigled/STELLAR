@@ -1,13 +1,19 @@
 ; Copyright (C) 2026 Craig Ledbetter
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; splash.asm - SPLASH.PRG: the Stellar LTOS intro screen, made to run at boot (from a hidden /AUTOEXEC.SH).
-; The screen is cleared and "Welcome to the 1802 Stellar LTOS System!" put on line 3. After 2 s each group of
-; programs comes in turn: its heading on line 5, then its names dropping in one a line, 0.3 s apart; 2 s after the
-; last one the list is rubbed out and the next group comes. Then MORE ON THE WAY!, 3 s, a clear screen, and back
-; to LTOS. 1.2 (Craig 2026-12-12): the group shows right of centre (its heading at column 34, names at 36); when its
-; list is rubbed out the heading goes into a list down the left (column 3, from line 5), so at the end every group's
-; heading is there, beside MORE ON THE WAY!. 1.3 (2026-12-22): ZORK, the debugger, IDE, MAKE, Logout, DOCUMENTATION. Esc, Ctrl-C or Ctrl-X skips the rest at once (the screen cleared all the same).
+; What it shows is in /BIN/SPLASH.DEF, a text file (1.4, Craig 2026-12-23; until 1.3 it was in the program):
+;       H:PROGRAMMING           a heading
+;       L:Awk                   a name in its list
+;       (an empty line)         the end of the group: a longer pause
+; The screen is cleared and "Welcome to the 1802 Stellar LTOS System!" put on line 3. After 2 s each group comes in
+; turn: its heading on line 5 (column 28), then its names dropping in one a line (column 30), 0.3 s apart; 2 s after
+; the last one the list is rubbed out, the heading goes into the list down the left (column 3, from line 5) and the next
+; group comes. The last group (MORE ON THE WAY!) stays 3 s, then a clear screen, and back to LTOS. Esc, Ctrl-C or
+; Ctrl-X skips the rest at once (the screen cleared all the same).
 ; SPLASH -l loops: after the 3 s it starts again from the welcome, until Esc, Ctrl-X or Ctrl-C (Craig 2026-12-11).
+; In the file: small h and l will do; a line that starts with anything else is left out (a remark); a heading also ends
+; the group before it; more than 18 names go on, after a pause, on a clean list; 50 characters a line are shown. A
+; Mac's "smart" ... ' " and - are made plain ones. Lines end CR LF, LF or CR. The file may be about 12 KB.
 ; The time comes from the DS12887, as SLEEP's does: register A's rate bits set to 64 Hz (the time itself
 ; untouched), its periodic flag (register C bit 6) counted, and A put back at the end. 2 s = 128 flags, 0.3 s =
 ; 20 (a wait starts part way into a tick), 3 s = 192. With no clock, or a flag that never comes, a counted loop
@@ -19,14 +25,16 @@
 T2S     EQU     128             ; 2 s in 1/64 s
 T03     EQU     20              ; 0.3 s (19 ticks, less the part tick a wait starts in, came out 0.27 s)
 T3S     EQU     192             ; 3 s
-; Columns (written into the strings below): the heading and MORE ON THE WAY! 34, the names 36, the left list 3.
+; Columns (written into the strings below): the heading 28, the names 30, the left list 3.
+TXTMAX  EQU     50              ; the most characters of a line shown (30 + 50 = the screen's edge)
+LEFTMAX EQU     24              ; ... of a heading in the left list (3 + 24 = just before the heading)
 LOOPN   EQU     532             ; the stand-in loop: 6 x 532 + 12 + WAIT's and the calls' ~290 = 3,496 cycles (measured in
                                 ; verify_splash.py's cycle-counting sim)
 
         ORG     PRGORG - 6
         DW      PRGORG, PEND - PRGORG, START
         ORG     PRGORG
-        DB      'VER:1.3',0
+        DB      'VER:1.4',0
 START:  LOAD    RD, LOOPF       ; -l: loop until Esc / Ctrl-X / Ctrl-C
         LDI     0
         STR     RD
@@ -48,7 +56,27 @@ START:  LOAD    RD, LOOPF       ; -l: loop until Esc / Ctrl-X / Ctrl-C
         LOAD    RD, LOOPF
         LDI     1
         STR     RD
-A9:     LOAD    RD, MODE        ; 0: the clock times it; 1: the loop
+A9:     LOAD    RF, DEFN        ; the file (not there, too big: LTOS says so, and back to the prompt)
+        LOAD    RA, BUF
+        LOAD    RC, PTOP - BUF - 1
+        SEP     R4
+        DW      K_LOADF         ; RC = its bytes
+        GLO     RC              ; a 0 after them
+        ADI     LOW(BUF)
+        PLO     RD
+        GHI     RC
+        ADCI    HIGH(BUF)
+        PHI     RD
+        LDI     0
+        STR     RD
+        SEP     R4
+        DW      CONV
+        LOAD    R8, BUF         ; no heading at all: said
+        SEP     R4
+        DW      TOHEAD
+        LDN     R8
+        LBZ     NOHEAD
+        LOAD    RD, MODE        ; 0: the clock times it; 1: the loop
         LDI     1
         STR     RD
         LDI     8BH             ; a clock there? (register B = $FF: none)
@@ -87,9 +115,10 @@ S1:     LOAD    RD, LROW        ; the left list starts on line 5
         LDI     T2S
         SEP     R4
         DW      WAIT
-        LOAD    R8, GROUPS      ; R8: the next group's heading (an empty one: the end)
-G1:     LDN     R8
-        LBZ     G9
+        LOAD    R8, BUF         ; R8: the next record (CONV's)
+        SEP     R4
+        DW      TOHEAD          ; (past anything before the first heading)
+G1:     INC     R8              ; a heading: past its 'H'
         LOAD    RD, HPTR        ; (kept for the left list)
         GHI     R8
         STR     RD
@@ -98,7 +127,7 @@ G1:     LDN     R8
         STR     RD
         SEP     R4              ; the heading on line 5
         DW      K_PIN
-        DB      1BH,'[5;34H',1BH,'[1m',0
+        DB      1BH,'[5;28H',1BH,'[1m',0
         SEP     R4
         DW      PSTR
         SEP     R4
@@ -107,94 +136,100 @@ G1:     LDN     R8
         LDI     6               ; R9.0: the line for the next name
         PLO     R9
 G2:     LDN     R8              ; the names, one a line, 0.3 s apart
-        LBZ     G3
-        LDI     T03
+        XRI     'L'
+        LBNZ    G3
+        INC     R8
+        GLO     R9
+        XRI     24
+        LBNZ    G2A
+        LDI     T2S             ; the list is full: a pause, and it starts again under the same heading
         SEP     R4
         DW      WAIT
-        SEP     R4              ; ESC [ row ; 23 H
-        DW      K_PIN
-        DB      1BH,'[',0
+        LDI     6
+        PHI     R9
+        SEP     R4
+        DW      RUBOUT
+        LDI     6
+        PLO     R9
+G2A:    LDI     T03
+        SEP     R4
+        DW      WAIT
         GLO     R9
-        PLO     RD
-        LDI     0
-        PHI     RD
-        SEP     R4
-        DW      K_PDEC
+        SEP     R4              ; ESC [ row ; 30 H
+        DW      ROW
         SEP     R4
         DW      K_PIN
-        DB      ';36H',0
+        DB      ';30H',0
         SEP     R4
         DW      PSTR
         INC     R9
         LBR     G2
-G3:     INC     R8              ; (past the group's end)
+G3:     LDN     R8              ; past the empty line(s)
+        XRI     'B'
+        LBNZ    G4
+        INC     R8
+        LBR     G3
+G4:     LDN     R8              ; nothing more: this group stays, the last one
+        LBZ     G9
         LDI     T2S
         SEP     R4
         DW      WAIT
-        LDI     5               ; the list rubbed out, its heading too: lines 5 .. R9.0-1, from column 16
+        LDN     R8              ; names after an empty line, with no heading: the same list goes on
+        XRI     'L'
+        LBZ     G2
+        LDI     5               ; the list rubbed out, its heading too
         PHI     R9
-E1:     SEP     R4
-        DW      K_PIN
-        DB      1BH,'[',0
-        GHI     R9
-        PLO     RD
-        LDI     0
-        PHI     RD
         SEP     R4
-        DW      K_PDEC
-        SEP     R4
-        DW      K_PIN
-        DB      ';16H',1BH,'[K',0
-        GHI     R9
-        ADI     1
-        PHI     R9
-        GLO     R9
-        STR     R2
-        GHI     R9
-        XOR
-        LBNZ    E1
-        LOAD    RD, NPTR        ; the heading into the left list: ESC [ LROW ; 3 H
-        GHI     R8
-        STR     RD
-        INC     RD
-        GLO     R8
-        STR     RD
-        SEP     R4
-        DW      K_PIN
-        DB      1BH,'[',0
-        LOAD    RD, LROW
+        DW      RUBOUT
+        LOAD    RD, LROW        ; the heading into the left list: ESC [ LROW ; 3 H (while there is room)
         LDN     RD
-        PLO     RD
-        LDI     0
-        PHI     RD
+        XRI     24
+        LBZ     G1
+        LDN     RD
         SEP     R4
-        DW      K_PDEC
+        DW      ROW
         SEP     R4
         DW      K_PIN
         DB      ';3H',1BH,'[1m',0
         LOAD    RD, HPTR
         LDA     RD
-        PHI     R8
+        PHI     RC
         LDN     RD
-        PLO     R8
+        PLO     RC
+        LDI     LEFTMAX
+        PLO     RB
+LL1:    LDN     RC              ; (K_OUT's registers are not counted on: RC and RB kept on the stack)
+        LBZ     LL2
+        PLO     RA
+        INC     RC
+        GLO     RB
+        STXD
+        GLO     RC
+        STXD
+        GHI     RC
+        STXD
+        GLO     RA
         SEP     R4
-        DW      PSTR
-        SEP     R4
+        DW      K_OUT
+        IRX
+        LDXA
+        PHI     RC
+        LDXA
+        PLO     RC
+        LDX
+        PLO     RB
+        DEC     RB
+        GLO     RB
+        LBNZ    LL1
+LL2:    SEP     R4
         DW      K_PIN
         DB      1BH,'[0m',0
         LOAD    RD, LROW
         LDN     RD
         ADI     1
         STR     RD
-        LOAD    RD, NPTR
-        LDA     RD
-        PHI     R8
-        LDN     RD
-        PLO     R8
         LBR     G1
-G9:     SEP     R4              ; the last line
-        DW      K_PIN
-        DB      1BH,'[5;34H',1BH,'[1m','MORE ON THE WAY!',1BH,'[0m',0
+G9:                             ; the last group is up
         LDI     T3S
         SEP     R4
         DW      WAIT
@@ -220,6 +255,186 @@ USE:    SEP     R4
         LOAD    RD, K_STAT
         LDI     1
         STR     RD
+        SEP     R5
+
+NOHEAD: SEP     R4
+        DW      K_PIN
+        DB      '/BIN/SPLASH.DEF has no headings (lines like H:GAMES)',0DH,0AH,0
+        LOAD    RD, K_STAT
+        LDI     1
+        STR     RD
+        SEP     R5
+
+; CONV: the file at BUF (a 0 after it) made, in place, into records: 'H' text 0, 'L' text 0, 'B' (an empty line); 0
+; ends them. They never pass what is still to be read: a line's ':' and its end make room for the 0s.
+; R8: read, R9: written, RB.0: the characters still wanted of this line
+CONV:   LOAD    R8, BUF
+        LOAD    R9, BUF
+CV1:    LDN     R8              ; a line's start: past spaces, tabs and bytes over 7F (a UTF-8 file's mark)
+        LBZ     CV9
+        ANI     80H
+        LBNZ    CV2
+        LDN     R8
+        XRI     ' '
+        LBZ     CV2
+        XRI     ' ' XOR 09H
+        LBZ     CV2
+        XRI     09H XOR 0DH
+        LBZ     CVB
+        XRI     0DH XOR 0AH
+        LBZ     CVB
+        LDN     R8              ; H: or L:
+        ANI     0DFH
+        PLO     RB
+        XRI     'H'
+        LBZ     CV3
+        XRI     'H' XOR 'L'
+        LBZ     CV3
+CVX:    LDN     R8              ; anything else: past the line
+        LBZ     CV9
+        XRI     0DH
+        LBZ     CVE
+        XRI     0DH XOR 0AH
+        LBZ     CVE
+        INC     R8
+        LBR     CVX
+CV2:    INC     R8
+        LBR     CV1
+CVB:    LDI     'B'
+        STR     R9
+        INC     R9
+CVE:    LDA     R8              ; past the line's end: CR LF, CR or LF
+        XRI     0DH
+        LBNZ    CV1
+        LDN     R8
+        XRI     0AH
+        LBNZ    CV1
+        LBR     CV2
+CV3:    INC     R8
+        LDN     R8
+        XRI     ':'
+        LBNZ    CVX
+        GLO     RB
+        STR     R9
+        INC     R9
+CV4:    INC     R8              ; past the ':' and spaces
+        LDN     R8
+        XRI     ' '
+        LBZ     CV4
+        LDI     TXTMAX
+        PLO     RB
+CV5:    LDN     R8              ; the text
+        LBZ     CV8
+        XRI     0DH
+        LBZ     CV7
+        XRI     0DH XOR 0AH
+        LBZ     CV7
+        LDA     R8
+        XRI     09H             ; a tab: a space
+        LBZ     CVS
+        XRI     09H XOR 0E2H    ; E2 80 xx: a Mac's smart punctuation
+        LBZ     CVU
+        XRI     0E2H
+        SMI     ' '             ; other control characters: left out
+        LBNF    CV5
+        ADI     ' '
+CVP:    PLO     RE              ; D into the record, if there is room
+        GLO     RB
+        LBZ     CV5
+        DEC     RB
+        GLO     RE
+        STR     R9
+        INC     R9
+        LBR     CV5
+CVS:    LDI     ' '
+        LBR     CVP
+CVU:    LDN     R8
+        XRI     80H
+        LBNZ    CV5
+        INC     R8
+        LDN     R8
+        LBZ     CV8
+        INC     R8
+        XRI     0A6H            ; ...
+        LBZ     CVD
+        XRI     0A6H XOR 98H    ; ' '
+        LBZ     CVQ
+        XRI     98H XOR 99H
+        LBZ     CVQ
+        XRI     99H XOR 9CH     ; " "
+        LBZ     CVW
+        XRI     9CH XOR 9DH
+        LBZ     CVW
+        LDI     '-'             ; (dashes, and anything else)
+        LBR     CVP
+CVQ:    LDI     27H
+        LBR     CVP
+CVW:    LDI     22H
+        LBR     CVP
+CVD:    GLO     RB              ; three dots, if all three fit
+        SMI     3
+        LBNF    CV5
+        PLO     RB
+        LDI     '.'
+        STR     R9
+        INC     R9
+        STR     R9
+        INC     R9
+        STR     R9
+        INC     R9
+        LBR     CV5
+CV7:    LDI     0               ; the line's end
+        STR     R9
+        INC     R9
+        LBR     CVE
+CV8:    LDI     0
+        STR     R9
+        INC     R9
+CV9:    LDI     0
+        STR     R9
+        SEP     R5
+
+; TOHEAD: R8 on to the next heading's 'H', or the 0 at the end
+TOHEAD: LDN     R8
+        LBZ     TH9
+        XRI     'H'
+        LBZ     TH9
+        LDA     R8
+        XRI     'B'
+        LBZ     TOHEAD
+TH1:    LDA     R8              ; (a name: past its 0)
+        LBNZ    TH1
+        LBR     TOHEAD
+TH9:    SEP     R5
+
+; ROW: ESC [ and D in decimal
+ROW:    PLO     R7
+        SEP     R4
+        DW      K_PIN
+        DB      1BH,'[',0
+        GLO     R7
+        PLO     RD
+        LDI     0
+        PHI     RD
+        SEP     R4
+        DW      K_PDEC
+        SEP     R5
+
+; RUBOUT: lines R9.1 .. R9.0-1 rubbed out from column 28
+RUBOUT: GHI     R9
+        SEP     R4
+        DW      ROW
+        SEP     R4
+        DW      K_PIN
+        DB      ';28H',1BH,'[K',0
+        GHI     R9
+        ADI     1
+        PHI     R9
+        GLO     R9
+        STR     R2
+        GHI     R9
+        XOR
+        LBNZ    RUBOUT
         SEP     R5
 
 ; PSTR: the zero-ended text at R8 printed; R8 past its zero
@@ -344,36 +559,12 @@ SETA:   PLO     RE
         DEC     R2
         SEP     R5
 
-; The groups, in Craig's words: a heading, its names, an empty name (the group's end); an empty heading ends them.
-GROUPS: DB      'PROGRAMMING',0
-        DB      'Tiny C',0,'Stellar C',0,'Stellar Programming Layer',0,'Awk',0,'Raw 1802 Programming',0
-        DB      'Shell Programming',0,'RCBASIC',0,'Debugger',0
-        DB      'Integrated Development Environment (IDE)',0,'MAKE',0,'Many Source Code Examples',0,0
-        DB      'OFFICE',0
-        DB      'Calendar',0,'Calculators',0,'Contact Management',0,'Eroff/Deroff',0
-        DB      'LTWriter Word Processor',0,'LtCalc Spreadsheet',0,'LTPlan Project Planner',0
-        DB      'Nano Quick Editor',0,'TODO List Management',0,0
-        DB      'GAMES',0
-        DB      'At-Man',0,'Breakout',0,'CanonBall',0,'Cosmo',0,'Descend',0,'Eliza',0,'Freefall',0
-        DB      'Invaders',0,'Mazerace',0,'Moonbase',0,'Orbit',0,'Racer',0,'SeaBattle',0,'Snake',0
-        DB      'ZORK and other Z3 Adventures',0,'and more...',0,0
-        DB      'MUSIC',0
-        DB      '(Using the ABC notes)',0,'Birthday',0,'Chimes',0,'Amazing Grace',0,'Ode to Joy',0,'Twinkle',0
-        DB      'and more...',0,0
-        DB      'SYSTEM',0
-        DB      'Cron',0,'LTOS File Commander',0,'Login',0,'Password',0,'Logout',0,'Fsck',0,'Diskinfo',0
-        DB      'Linux-like Apps',0,0
-        DB      'DOCUMENTATION',0
-        DB      'User Manuals for Programming',0,'How to use LTOS Apps',0,0
-        DB      'HOBBY',0
-        DB      'Morse Code Send/Recv',0,'Bible Search',0,0
-        DB      0
-
+DEFN:   DB      '/BIN/SPLASH.DEF',0
 MODE:   DS      1
 LOOPF:  DS      1
 LROW:   DS      1               ; the left list's next line
 HPTR:   DS      2               ; this group's heading
-NPTR:   DS      2               ; the next group
 OLDA:   DS      1
 PEND:
+BUF:    DS      1               ; the file, up to PTOP
         END

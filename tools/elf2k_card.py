@@ -317,6 +317,7 @@ def compare(b, say):
         if n.endswith('.MAN'): return p == '/MAN/' + n
         if n.endswith(('.OVL', '.LIB')): return p.startswith(('/LIB/', '/BIN/'))
         if n.endswith('.PRG'): return p.startswith('/BIN/')
+        if n.endswith('.DEF'): return p == '/BIN/' + n
         return p == '/' + n
     diff = []
     for n, data in sorted(b.files.items()):

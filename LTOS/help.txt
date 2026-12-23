@@ -1451,9 +1451,12 @@ Esc stops it early ($? is then 1).
 Usage:  SPLASH        once (about 40 seconds)
         SPLASH -l     round and round, until Esc or Ctrl-X
 
-Shows the welcome, then each group of programs in turn (programming,
-office, games, music, system, documentation, hobby), the names dropping
-in one a line.
+Shows the welcome, then each group in the text file /BIN/SPLASH.DEF, the
+names dropping in one a line. Change the file (NANO /BIN/SPLASH.DEF) to
+change the show:
+  H:GAMES       a heading
+  L:Breakout    a name under it
+  (empty line)  the end of the group: a longer pause
 Esc, Ctrl-X or Ctrl-C stops it. Timed by the clock card's DS12887, like
 SLEEP (without a clock, a loop timed for 1.79 MHz).
 @GETSTR Read a line typed, into a file or a variable

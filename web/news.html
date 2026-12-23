@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=270">
+<link rel="stylesheet" href="css/site.css?v=271">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,11 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">23 Dec</span><div><span class="k">better</span><strong>SPLASH shows your own words</strong>.
+      What the welcome screen shows is now a text file, <code>/BIN/SPLASH.DEF</code>: a line <code>H:GAMES</code> is a
+      heading, <code>L:Breakout</code> a name under it, and an empty line ends the group. <code>NANO /BIN/SPLASH.DEF</code>
+      changes the show. SPLASH 1.4 pauses and goes on with a clean list after 18 names. Tested on the real
+      Elf2K.</div></li>
     <li><span class="d">23 Dec</span><div><span class="k">better</span><strong>Arrow keys fixed in every full-screen program</strong>.
       Over a real serial line, holding an arrow key down could leave <code>[A</code> or <code>[B</code> in your text in
       <code>NANO</code> and <code>LTWRITER</code>, or be taken for something you typed in <code>TODO</code>,
@@ -595,6 +600,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=270"></script>
+<script src="js/nav.js?v=271"></script>
 </body>
 </html>
