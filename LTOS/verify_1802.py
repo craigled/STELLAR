@@ -14,7 +14,7 @@
 
     python3 LTOS/verify_1802.py [-v]
 """
-import os, sys
+import multiprocessing, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import verify_phase0 as V
@@ -59,9 +59,10 @@ def main():
         img = P2.fragment(img, b'T4      BIN')
         P1.load_image(cf, img)
         return cf
+    base = card()                                                   # made once: each case is a fork, with its own copy
 
     # ---- each one runs to its IDL, started as a reset would start it
-    for keys, n, mark, start, rng in ((b'1802 T1\r', 0, 0xAA, 0x0000, (0x0000, t1)),
+    runs = ((b'1802 T1\r', 0, 0xAA, 0x0000, (0x0000, t1)),
                                       (b'1802 t2\r', 1, 0xBB, 0x0000, (0x0000, bytes(t2))),
                                       (b'1802 T3.bin 5000\r', 2, 0xCC, 0x5000, (0x5000, t3)),
                                       (b'1802 T4\r', 3, 0xDD, 0x0000, (0x0000, bytes(t4))),
@@ -69,9 +70,10 @@ def main():
                                       (b'1802 -Z T1\r', 0, 0xAA, 0x0000, (0x0000, t1)),
                                       (b'1802 T3 5000 -z\r', 2, 0xCC, 0x5000, (0x5000, t3)),
                                       (b'1802 -Z T6 3400 7DF5\r', 4, 0xEE, 0x7DF5, (0x3400, bytes(t6))),
-                                      (b'1802 /BIN/RAW/R1.BIN\r', 5, 0x99, 0x0000, (0x0000, r1))):
+                                      (b'1802 /BIN/RAW/R1.BIN\r', 5, 0x99, 0x0000, (0x0000, r1)))
+    def one(keys, n, mark, start, rng):
         how = keys.decode().strip()
-        cf = card()
+        cf = base
         b = V.Elf2K(cf, keys=keys); b.rtc = P3.clock(); c = b.c
         c.M[0x1000:0x1008] = bytes(8)
         c.R[2] = 0x7EF0; c.X = 2; c.R[0xE] = 0x0100; c.R[3] = 0xFF00; c.P = 3     # the monitor's BOOT
@@ -94,11 +96,21 @@ def main():
         st = b.run(CAP)
         if st != 'idle' or c.M[0x1000 + n] != mark or not c.Q: e.append('it did not run to its IDL (%s, M=%02X)' % (st, c.M[0x1000 + n]))
         if '-v' in sys.argv: print(b.text()[-400:])
-        report('%s: loaded through its FAT chain, started with R0 = $0000, X = P = 0, IE = 1, Q off, R1 = the '
-               'breakpoint entry; it runs to its IDL' % how, e)
+        return ('%s: loaded through its FAT chain, started with R0 = $0000, X = P = 0, IE = 1, Q off, R1 = the '
+                'breakpoint entry; it runs to its IDL' % how, e)
+    def child(a, w): w.send(one(*a)); w.close()
+    mp = multiprocessing.get_context('fork')
+    for i in range(0, len(runs), 4):                                # (four at a time)
+        ps = []
+        for a in runs[i:i + 4]:
+            rd, w = mp.Pipe(False); p = mp.Process(target=child, args=(a, w)); p.start(); w.close(); ps.append((a, p, rd))
+        for a, p, rd in ps:
+            try: how, e = rd.recv()
+            except EOFError: how, e = a[0].decode().strip(), ['the case stopped with an error']
+            p.join(); report(how, e)
 
     # ---- refused: LTOS goes on
-    cf = card()
+    cf = base
     tries = ((b'1802 T5', 'It must go in $0000-$2FFF or $3400-$7EFF'),
              (b'1802 T7 3400', 'T7.BIN is too big'),
              (b'1802 T1 2F00', 'It must go in $0000-$2FFF or $3400-$7EFF'),

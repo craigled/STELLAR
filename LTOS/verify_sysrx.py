@@ -35,7 +35,7 @@ def main():
     for name, d in build.samples() + build.songs() + build.srcfiles() + build.basfiles() + build.manfiles():
         f = name[:8].decode().strip() + '.' + name[8:].decode().strip()
         want[('LIB/' if name[8:] in (b'OVL', b'LIB') else 'BIN/' if name[8:] in (b'PRG', b'STL', b'DEF') else 'MUSIC/' if name[8:] == b'MUS' else
-              'SRC/' if name[8:] in (b'SC ', b'C  ', b'MK ') else 'BASIC/' if name[8:] in (b'BAS', b'BTX') else 'MAN/' if name[8:] == b'MAN' else '') + f] = d
+              'SRC/' if name[8:] in (b'SC ', b'C  ', b'MK ', b'ASM') else 'BASIC/' if name[8:] in (b'BAS', b'BTX') else 'MAN/' if name[8:] == b'MAN' else '') + f] = d
     assert any(k.startswith('MUSIC/') for k in want), 'no songs in LTOS-ALL.PAK'
     assert any(k.startswith('SRC/') for k in want), 'no Stellar C examples in LTOS-ALL.PAK'
     assert any(k.startswith('BASIC/') for k in want), 'no RCBASIC games in LTOS-ALL.PAK'

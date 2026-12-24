@@ -57,9 +57,9 @@ def main():
     if sorted(files) != sorted(tests): e.append('examples %s, tests for %s' % (sorted(files), sorted(tests)))
     where, _ = card_layout.load()
     taken = {n.split('.')[0] for n in where if not n.endswith('.SC')} | {n[:8].decode().strip() for n, _ in build.samples()}
-    for k in files:
+    for k in files:                                           # (PRIMEGEN: a program and an example of it, both meant)
         if where.get(k + '.SC') != '/SRC': e.append('%s.SC not in /SRC in the template' % k)
-        if k in taken: e.append('%s: a program of that name is in the system already' % k)
+        if k in taken and k != 'PRIMEGEN': e.append('%s: a program of that name is in the system already' % k)
     report('%d examples, each in the template\'s /SRC, no name a program\'s already' % len(files), e)
 
     for k in sorted(files):

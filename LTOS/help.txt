@@ -1353,6 +1353,20 @@ its variables too: up to 9,000 bytes, else no C level.
   CC -g G
   ASM G
   DBG G
+@XRAY Watch an 1802 work, from the inside: nine lessons
+Usage:  XRAY [-o] [n | name]
+
+A simulated 1802 in slow motion: its registers, D, DF, P, X, the ALU and
+the byte on its way, each instruction explained in words. It has 2 KB of
+memory of its own: nothing it does can harm LTOS or the card.
+  XRAY          the list of lessons: press a number
+  XRAY 3        lesson 3 (their sources: /SRC/1LOAD.ASM to 9TIMES.ASM)
+  XRAY COUNT    your own program, COUNT.BIN, at address 0, made by:
+                ASM -o COUNT.BIN COUNT
+  XRAY -o 5     OUT and Q on the Elf2K's own lights too (or key O)
+The Elf2K's IN button is EF4 and its switches are INP, or keys 4 and S.
+Space the next beat, B back, R run or stop, + - the speed, ? the keys,
+Esc quits. MAN XRAY has the rest, with things to try.
 @CC A tiny C, compiled to 1802 code: NAME.C -> NAME.ASM, then ASM
 Usage:  CC [-g] name     (no extension: name.C; -g: for DBG's C level)
 

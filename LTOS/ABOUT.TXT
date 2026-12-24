@@ -118,6 +118,8 @@ WRITING PROGRAMS ON THE 1802 ITSELF
   AWK SAWK   awk: whole numbers in 1802 code, decimals on STELLAR
   RCBASIC    BASIC: Mike Riley's Rc/Basic L2 - SAVE and LOAD on the card;
              games in /BASIC: LOAD "/BASIC/TRAP.BAS", then RUN
+  XRAY       an 1802 in slow motion, to learn how it works: nine lessons,
+             or your own program (MAN XRAY)
   1802       runs a raw program on the bare machine (examples /BIN/RAW)
   LOAD SAVE DUMP MON FW   memory, the monitor and the firmware
 

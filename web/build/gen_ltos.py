@@ -138,7 +138,7 @@ def add_files(m):
         if f.upper().endswith('.MUS'): shutil.copyfile(os.path.join(LTOS, 'music', f), os.path.join(m, 'MUSIC', f.upper()))
     os.makedirs(os.path.join(m, 'SRC'), exist_ok=True)                # the Tiny Stellar C examples, in /SRC as SYSRX puts them
     for name, d in build.srcfiles():
-        f = name[:8].decode().strip() + '.SC'
+        f = name[:8].decode().strip() + '.' + name[8:].decode().strip()   # (.SC .C .MK, XRAY's lessons .ASM)
         if os.path.exists(os.path.join(m, f)): os.remove(os.path.join(m, f))
         open(os.path.join(m, 'SRC', f), 'wb').write(d)
     os.makedirs(os.path.join(m, 'BASIC'), exist_ok=True)              # RCBASIC's games (and Werewolves' text), as SYSRX puts them

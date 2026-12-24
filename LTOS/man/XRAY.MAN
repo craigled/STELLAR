@@ -1,0 +1,154 @@
+XRAY - watch an 1802 work, from the inside
+
+CONTENTS
+  1  What it is             5  Your own programs
+  2  Starting               6  The sandbox, and what differs
+  3  The screen             7  The lessons, with things to try
+  4  The keys
+
+
+1  WHAT IT IS
+
+XRAY runs a small raw 1802 program in slow motion and shows what happens
+inside the chip: the registers, D and DF, P and X, the byte on its way to
+or from memory, the sum in the ALU. Each instruction is explained in
+words: the rule first, then this time's numbers.
+
+The program does not run on the real 1802. XRAY is a simulated 1802 with
+2 KB of memory of its own, so nothing a program does can harm LTOS, the
+card or the machine.
+
+
+2  STARTING
+
+  XRAY         a list of nine lessons: press a number
+  XRAY 3       lesson 3
+  XRAY COUNT   your own program, COUNT.BIN (see part 5)
+  XRAY -o 5    lesson 5, with OUT and Q on the Elf2K's own lights too
+
+
+3  THE SCREEN
+
+Left    The 16 registers. P marks the program counter, X the register
+        that ADD, OUT and others use. After > is M(R), the byte that the
+        register points at (-- : outside the sandbox).
+Middle  The chip. The beat (1 FETCH, 2 EXECUTE), the opcode in I and N,
+        and the path of the byte: which register gives the address, and
+        where the byte goes. Then D, DF, P, X and IE; the ALU's sum in
+        binary; Q, T, the EF lines, the lights and the switches.
+Right   The program, with > at the present instruction, and 64 bytes of
+        memory. The memory moves to wherever data is read or written.
+        All addresses and bytes are in hexadecimal: after 0009 comes 000A,
+        and MEMORY has 8 bytes a row, so 0008 is followed by 0010.
+Below   What is happening, in words.
+
+The colours: green   the instruction
+             cyan    a byte or register that is read
+             yellow  what has just changed
+
+Every instruction has two beats, as in the real chip:
+  FETCH    the byte that R(P) points at goes into I and N, and R(P) goes
+           up by 1. This is the same for every instruction.
+  EXECUTE  the instruction does its work.
+
+
+4  THE KEYS
+
+  Space    the next beat (also Enter, Right)
+  B        one instruction back, 16 at most (also Left)
+  R        run in slow motion, or stop
+  + -      the speed, 1 to 9
+  F        fetch and execute as two beats, or as one
+  G        run quickly, without the pictures, to an address
+  1 2 3 4  EF1 to EF4 on or off (4 is the Elf's IN button)
+  S        type the switches: the byte that INP reads
+  O        the Elf2K's own lights: OUT and Q shown there too, or not
+  I        an interrupt
+  M        show another part of memory
+  E        change memory: an address, then bytes, as 30 C8 64
+  0        RESET: X, P, Q and R0 become 0, IE becomes 1. Memory and the
+           other registers stay as they are, as on the real chip.
+  L        load the program again, all registers 0
+  ?        the keys
+  Esc      quit
+
+THE REAL BUTTON, SWITCHES AND LIGHTS
+
+The Elf2K's IN button is EF4 here too: on while it is held down. A quick
+press is not lost: EF4 stays on until the program has looked at it once.
+
+Move one of the Elf2K's switches and INP reads them. A byte typed with S
+counts until a real switch is moved again.
+
+Press O, or start with XRAY -o, and the last byte sent by OUT shows on
+the Elf2K's LEDs, and Q on its Q light. (A speaker on Q clicks with it.)
+Press O again and they go dark, as they do when XRAY ends.
+
+
+5  YOUR OWN PROGRAMS
+
+Write it with NANO, starting at address 0. Names begin in the first
+column, instructions further in. This is COUNT.ASM:
+
+        CPU     1802
+R7      EQU     7
+        ORG     0
+        LDI     3
+        PLO     R7
+LOOP:   DEC     R7
+        GLO     R7
+        BNZ     LOOP
+STOP:   BR      STOP
+        END
+
+Assemble it to a .BIN file, then watch it:
+
+  ASM -o COUNT.BIN COUNT
+  XRAY COUNT
+
+End with a jump to itself, as STOP above: XRAY sees that the program has
+finished. A program can be 2,048 bytes long at most. (If it is longer,
+LTOS says that it does not fit.) The same file runs on the bare machine
+with 1802 COUNT.
+
+
+6  THE SANDBOX, AND WHAT DIFFERS FROM A REAL 1802
+
+* Memory is 0000-07FF only. If a register points anywhere else, XRAY
+  stops before the instruction and says which register it was.
+* Every register is 0 at the start. On a real 1802 only R0, P, X and Q
+  are; the rest hold anything. Set each register before you use it.
+* OUT to any port shows on the lights. INP from any port reads the
+  switches. Q is a light on the screen (with O, the real lights too).
+* There is no DMA. An interrupt comes when you press I.
+* 68 is not an 1802 instruction, so XRAY stops there.
+* The time is not real. NOP and the long branches take 3 machine cycles
+  on the chip, everything else 2.
+
+
+7  THE LESSONS, WITH THINGS TO TRY
+
+1 LOADING    Every byte goes through D. Before each execute, say what D
+             will be. Then use E to put other numbers at 0004 (the low
+             half of the address) and 0007, and press 0 to start again.
+2 ADDING     C8 + 64 = 12C. Where does the 1 go? Change the numbers with
+             E 30 10 20, press 0: what is DF now, and the high byte?
+3 A LOOP     R7 counts down. Press L, then put 0 at 0001: how many times round does
+             it go? (Use G 8 to run to the end. R8 tells you.)
+4 A TABLE    The largest of six numbers. Watch DF after each SM. Which
+             two bytes would you change to find the smallest?
+5 LIGHTS     One light walks left. Watch R2 before and after OUT: why is
+             DEC R2 needed? Make two lights walk: put 3 at 0005.
+6 SWITCHES   Press O, then R. Set the switches, then press IN and let go
+             (or S and a byte, then 4 and 4 again). What happens if IN
+             is never let go?
+7 A CALL     SEP R4 changes P. Which register is the program counter
+             now, and where does R0 point meanwhile? Why does the
+             routine start again at the right place the second time?
+8 THE STACK  Watch R2 go down for each push and up for each pop. Why is
+             the low half pushed first?
+9 TIMES      6 x 7 by shifting and adding. Put other numbers at 0005 and
+             0008. What is the largest answer it can give, and why?
+
+The source of each lesson is a file of its own in /SRC: 1LOAD.ASM to
+9TIMES.ASM.

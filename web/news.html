@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=271">
+<link rel="stylesheet" href="css/site.css?v=272">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,13 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">23 Dec</span><div><span class="k">app</span><strong>XRAY: watch an 1802 work, from the inside</strong>.
+      <code>XRAY</code> runs a small 1802 program in slow motion and shows the registers, D and DF, P and X, the sum in the
+      ALU and the byte on its way to or from memory, with each instruction explained in words. It has nine lessons, from
+      loading a register to multiplying, and runs your own programs too, a step back at a time if you like. The 1802 it
+      shows is a simulated one with 2 KB of its own, so nothing it does can harm the card. On a real Elf2K the IN button
+      and the switches work in it too, and <code>O</code> puts what the program sends on the Elf2K's own LEDs and Q
+      light. <code>MAN XRAY</code> has things to try with each lesson.</div></li>
     <li><span class="d">23 Dec</span><div><span class="k">better</span><strong>SPLASH shows your own words</strong>.
       What the welcome screen shows is now a text file, <code>/BIN/SPLASH.DEF</code>: a line <code>H:GAMES</code> is a
       heading, <code>L:Breakout</code> a name under it, and an empty line ends the group. <code>NANO /BIN/SPLASH.DEF</code>
@@ -600,6 +607,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=271"></script>
+<script src="js/nav.js?v=272"></script>
 </body>
 </html>
