@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var V = '272';                                    // the ?v= the card is fetched with
+  var V = '273';                                    // the ?v= the card is fetched with
   var KEY = null;                                   // what saved changes are kept under: this card's fingerprint
   var ELF2K = 170000;                               // 1802 instructions a second on Craig's 3 MHz Elf2K
   var CPS = 375000;                                 // its machine cycles a second (3 MHz / 8)
@@ -55,7 +55,7 @@
     ['MAN', 'the user manuals, a line each; MAN ZPLAY or MAN NANO shows one, a page at a time (Esc leaves it)'],
     ['CONTACTS', 'an address book: it asks NAME, ADDRESS ... NOTE; then CONTACTS london finds it (-e edits, -d deletes)'],
     ['SC PRIMES', 'Tiny Stellar C, compiled on the 1802: PRIMES.SC made into PRIMES.STL; then type PRIMES (TYPE PRIMES.SC: the program)'],
-    ['XRAY', 'watch an 1802 work, from the inside: nine lessons, a number starts one - Space the next beat, B back, R runs it, ? the keys, Esc leaves. Your own program too: CD /SRC, ASM -o T.BIN 9TIMES, XRAY T; MAN XRAY has things to try'],
+    ['XRAY', 'watch an 1802 work, from the inside. The menu: 1-9 lessons to watch, A a lesson where you type the program, N an empty 1802 for your own code, P the programs in /BIN/RAW - Space the next beat, B back, R runs it, E types bytes in, W saves them, ? the keys, Esc leaves. Written in assembly too: CD /SRC, ASM -o T.BIN 9TIMES, XRAY T; MAN XRAY has things to try'],
     ['CC /SRC/MEMV', 'CC: C compiled into 1802 code on the 1802 itself - /SRC/MEMV.C made into MEMV.ASM; then ASM /SRC/MEMV makes the program and /SRC/MEMV runs it: a verse at random (at Elf2K speed the two take about 2 1/2 minutes; HELP CC; TYPE /SRC/MEMV.C: the program)'],
     ['RCBASIC', 'Mike Riley\u2019s Rc/Basic: 10 FOR I=1 TO 5: PRINT I*I: NEXT I, then RUN; BYE goes back to LTOS'],
     ['ECHO hello > HI.TXT', 'a file written to the card'],

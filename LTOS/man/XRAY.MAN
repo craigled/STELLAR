@@ -3,8 +3,8 @@ XRAY - watch an 1802 work, from the inside
 CONTENTS
   1  What it is             5  Your own programs
   2  Starting               6  The sandbox, and what differs
-  3  The screen             7  The lessons, with things to try
-  4  The keys
+  3  The screen             7  The nine lessons, with things to try
+  4  The keys               8  Guided lessons, and writing one
 
 
 1  WHAT IT IS
@@ -21,10 +21,17 @@ card or the machine.
 
 2  STARTING
 
-  XRAY         a list of nine lessons: press a number
+  XRAY         the menu
   XRAY 3       lesson 3
   XRAY COUNT   your own program, COUNT.BIN (see part 5)
   XRAY -o 5    lesson 5, with OUT and Q on the Elf2K's own lights too
+
+The menu:
+  1 to 9       nine lessons to watch (part 7)
+  A, B ...     guided lessons: you type the program yourself (part 8)
+  N            an empty 1802, for your own code (part 5)
+  P            the raw programs in /BIN/RAW, to choose one of
+  Esc          quit
 
 
 3  THE SCREEN
@@ -65,12 +72,17 @@ Every instruction has two beats, as in the real chip:
   O        the Elf2K's own lights: OUT and Q shown there too, or not
   I        an interrupt
   M        show another part of memory
-  E        change memory: an address, then bytes, as 30 C8 64
+  E        type into memory: an address, then bytes, as 30 C8 64. It asks
+           for the next bytes until you press Enter alone.
+  W        save the program in /BIN/RAW (part 5)
   0        RESET: X, P, Q and R0 become 0, IE becomes 1. Memory and the
            other registers stay as they are, as on the real chip.
   L        load the program again, all registers 0
+  T        a guided lesson: type it in again from the start
   ?        the keys
   Esc      quit
+
+After W and ? there are no steps to go back to with B.
 
 THE REAL BUTTON, SWITCHES AND LIGHTS
 
@@ -86,6 +98,20 @@ Press O again and they go dark, as they do when XRAY ends.
 
 
 5  YOUR OWN PROGRAMS
+
+TYPED STRAIGHT IN
+
+Start XRAY and press N. The memory is empty. Press E and type an address,
+then bytes: 0 7B 7A 30 00. Press Enter alone to finish, then R to run it.
+
+Press W to save it. XRAY shows the address of the last byte and asks for
+a name: BLINK makes /BIN/RAW/BLINK.BIN. What is saved is memory as it is
+now, from 0000 to the last byte loaded or typed. If the file is there
+already, only Y replaces it. After that the program is that file: L loads
+it again, P in the menu lists it, and 1802 /BIN/RAW/BLINK runs it on the
+real 1802, at full speed. (A program that never ends needs RESET then.)
+
+WRITTEN IN ASSEMBLY
 
 Write it with NANO, starting at address 0. Names begin in the first
 column, instructions further in. This is COUNT.ASM:
@@ -126,15 +152,15 @@ with 1802 COUNT.
   on the chip, everything else 2.
 
 
-7  THE LESSONS, WITH THINGS TO TRY
+7  THE NINE LESSONS, WITH THINGS TO TRY
 
 1 LOADING    Every byte goes through D. Before each execute, say what D
              will be. Then use E to put other numbers at 0004 (the low
              half of the address) and 0007, and press 0 to start again.
 2 ADDING     C8 + 64 = 12C. Where does the 1 go? Change the numbers with
              E 30 10 20, press 0: what is DF now, and the high byte?
-3 A LOOP     R7 counts down. Press L, then put 0 at 0001: how many times round does
-             it go? (Use G 8 to run to the end. R8 tells you.)
+3 A LOOP     R7 counts down. Press L, then put 0 at 0001: how many times
+             round does it go? (Use G 8 to run to the end. R8 tells you.)
 4 A TABLE    The largest of six numbers. Watch DF after each SM. Which
              two bytes would you change to find the smallest?
 5 LIGHTS     One light walks left. Watch R2 before and after OUT: why is
@@ -152,3 +178,41 @@ with 1802 COUNT.
 
 The source of each lesson is a file of its own in /SRC: 1LOAD.ASM to
 9TIMES.ASM.
+
+
+8  GUIDED LESSONS, AND WRITING ONE
+
+In a guided lesson you first read a few pages in the middle of the screen,
+then type the program yourself, byte by byte. A wrong byte is pointed out
+and asked for again. PROGRAM and MEMORY show each byte as it goes in. Then
+the chip comes back and you run what you typed. T starts the typing again.
+
+The first one is QLIGHT: blink the Q light with four bytes.
+
+A lesson is a text file in /LESSONS/XRAY, its name ending in .LSN. Write
+one with NANO and it is in XRAY's menu the next time. Each line starts
+with a letter and a colon:
+
+  N:  the lesson's name, shown in the menu
+  T:  a line to read, 28 letters at most
+  A:  the address where typing starts, in hex
+  C:  one or more bytes to type, in hex
+  H:  after a C: what those bytes are, 28 letters at most
+  R:  a line shown under the chip when the program is ready to run
+
+An empty line ends a page. A page has 10 lines at most, a program 58
+bytes, and the whole file 767 bytes. This is a whole lesson:
+
+  N:Turn Q on
+  T:7B is SEQ: it turns on Q.
+  T:30 01 jumps to itself: stop.
+
+  T:Now you.
+  A:0000
+  C:7B
+  H:SEQ: turn Q on
+  C:30 01
+  H:BR 01: stay here
+  R:Press R. Q comes on and stays on.
+
+TYPE /LESSONS/XRAY/QLIGHT.LSN shows a longer one.

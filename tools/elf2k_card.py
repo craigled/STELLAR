@@ -242,9 +242,9 @@ def put_file(path, data, say):
     return (yield from CF.put(path, data, say))
 
 
-def make_folders(which=('/BIN', '/MUSIC', '/SRC', '/BASIC', '/MAN', '/CFG')):
+def make_folders(which=('/BIN', '/MUSIC', '/SRC', '/BASIC', '/MAN', '/CFG', '/LESSONS', '/LESSONS/XRAY')):
     """Folders for the system's files, made if they are not there: SYSRX puts a file whose folder is missing in the root
-    (/CFG: the apps' settings, NANO.CFG). Before a U only the two a card may well not have, /MAN and /CFG: after it the
+    (/CFG: the apps' settings, NANO.CFG). Before a U only those a card may well not have, /MAN, /CFG and /LESSONS/XRAY: after it the
     card's own MKDIR says "Not for this kernel" until the system is on. Not /BIN then: with programs in the root and
     the new ones in a new /BIN, the old ones would be found first."""
     yield from CF.cmd('CD /')
@@ -315,6 +315,7 @@ def compare(b, say):
         if n.endswith(('.SC', '.C', '.MK', '.ASM')): return p == '/SRC/' + n
         if n.endswith(('.BAS', '.BTX')): return p == '/BASIC/' + n
         if n.endswith('.MAN'): return p == '/MAN/' + n
+        if n.endswith('.LSN'): return p == '/LESSONS/XRAY/' + n
         if n.endswith(('.OVL', '.LIB')): return p.startswith(('/LIB/', '/BIN/'))
         if n.endswith('.PRG'): return p.startswith('/BIN/')
         if n.endswith('.DEF'): return p == '/BIN/' + n
@@ -462,7 +463,7 @@ def job_update(b, say):
     if kern:
         # the new SYSRX first, while the card's own kernel and XFER still work together: SYSRX checks no stamp, so it
         # runs after U, when the old XFER would say "Not for this kernel"
-        yield from make_folders(('/MAN', '/CFG'))
+        yield from make_folders(('/MAN', '/CFG', '/LESSONS', '/LESSONS/XRAY'))
         rx = yield from put_file('/SYSRX.PRG', b.files['SYSRX.PRG'], say)
         if not (yield from to_monitor(say)): return
         r = yield from installer('U', b, say)

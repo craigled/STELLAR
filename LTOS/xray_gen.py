@@ -25,12 +25,17 @@ def lessons():
 def write():
     t = ['; out/xlesson.inc - made by xray_gen.py from xray/*.ASM']
     ls = lessons()
-    t.append('NLESS   EQU     %d' % len(ls))
+    assert len(ls) == 9                                       # (NLESS in xray.asm)
     t.append('LTAB:   DW      ' + ','.join('LES%d' % (i + 1) for i in range(len(ls))))
     for i, (n, title, about, b) in enumerate(ls):
         assert "'" not in title + about
         t += ["LES%d:   DB      '%s',0" % (i + 1, title), "        DB      '%s',0" % about, '        DB      %d' % len(b)]
         for k in range(0, len(b), 16): t.append('        DB      ' + ','.join('0%02XH' % x for x in b[k:k + 16]))
+    m = ['; out/xlesst2.inc - made by xray_gen.py: the menu\'s lines'] + ["        DB      1BH,'[%d;5H%d  %s'" % (i + 4, i + 1, title) for i, (n, title, about, b) in enumerate(ls)]
+    with open(os.path.join(HERE, 'out', 'xlesst2.inc'), 'w') as f: f.write('\n'.join(m) + '\n')
+    k = open(os.path.join(HERE, 'xray', 'KEYS.TXT')).read(); assert "'" not in k and k.count('\n') < 24
+    with open(os.path.join(HERE, 'out', 'xkeys.inc'), 'w') as f:      # the ? screen
+        f.write('; out/xkeys.inc - made by xray_gen.py from xray/KEYS.TXT\n' + ''.join("        DB      %s0AH\n" % ("'%s'," % l if l else '') for l in k.split('\n')[:-1]) + "        DB      '%s',0\n" % k.split('\n')[-1])
     with open(os.path.join(HERE, 'out', 'xlesson.inc'), 'w') as f: f.write('\n'.join(t) + '\n')
 
 

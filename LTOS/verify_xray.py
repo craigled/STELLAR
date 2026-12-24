@@ -50,6 +50,15 @@ class Screen:
     def text(s): return '\n'.join(s.row(i) for i in range(1, 25))
 
 
+def qlight(): return open(os.path.join(HERE, 'lessons', 'XRAY', 'QLIGHT.LSN'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
+
+
+def manlesson():
+    """The example lesson in MAN XRAY, part 8, as someone would type it in."""
+    t = open(os.path.join(HERE, 'man', 'XRAY.MAN')).read(); i = t.index('  N:Turn Q on'); j = t.index('\nTYPE ', i)
+    return ''.join(l[2:] + '\r\n' for l in t[i:j].rstrip().split('\n')).encode()
+
+
 def card(prg, extra=()):
     kimg, ksyms = build.kernel()
     mem, syms, boot = build.build(kimg)
@@ -58,7 +67,10 @@ def card(prg, extra=()):
         os.makedirs(os.path.join(m, 'BIN'), exist_ok=True)
         open(os.path.join(m, 'BIN', 'XRAY.PRG'), 'wb').write(prg)
         os.makedirs(os.path.join(m, 'LIB'), exist_ok=True); open(os.path.join(m, 'LIB', 'XRAY.OVL'), 'wb').write(build.xray_ovl())
+        for n, d in (('XRAYG', build.xray_part('xrayg')), ('XRAYL', build.xray_part('xrayl')), ('XRAYH', build.xray_part('xrayh')), ('XRAYS', build.xray_part('xrays'))): open(os.path.join(m, 'LIB', n + '.OVL'), 'wb').write(d)
+        os.makedirs(os.path.join(m, 'LESSONS', 'XRAY'), exist_ok=True); os.makedirs(os.path.join(m, 'BIN', 'RAW'), exist_ok=True); open(os.path.join(m, 'LESSONS', 'XRAY', 'QLIGHT.LSN'), 'wb').write(qlight())
         for n, d in extra: open(os.path.join(m, n), 'wb').write(d)
+        if os.path.exists(os.path.join(m, 'BIN', 'RAW', 'LOCK.BIN')): os.chflags(os.path.join(m, 'BIN', 'RAW', 'LOCK.BIN'), 2); os.mkdir(os.path.join(m, 'BIN', 'RAW', 'DIR.BIN'))
     img, _ = P2.mac(V.image(cf, 16384), put)
     P1.load_image(cf, img)
     return cf
@@ -241,7 +253,7 @@ def session(b, part):
 
 
 def s_lesson3(b, sc, e, shots, key, until, quiet, want, reg, leave):
-    key(b'XRAY\r', False); until(lambda: 'Your own' in sc.text()); quiet()
+    key(b'XRAY\r', False); until(lambda: 'or Esc.' in sc.text()); quiet()
     want('the menu', '1  Loading: every byte goes through D', '9  Multiplying: 6 x 7')
     key(b'3'); want('lesson 3', 'PROGRAM (hex)', 'MEMORY (hex)', 'Lesson 3', 'STOPPED', 'R7 counts 5 times round', 'LDI  05', 'BNZ  0003')
     shots.append(sc.text())
@@ -257,7 +269,7 @@ def s_lesson3(b, sc, e, shots, key, until, quiet, want, reg, leave):
     shots.append(sc.text())
     key(b'0'); want('RESET', 'The rest is as it was')
     if reg(8) != '0005' or reg(0) != '0000': e.append('RESET: R8 %s R0 %s' % (reg(8), reg(0)))
-    key(b'e'); key(b'1 9\r'); key(b'g'); key(b'8\r'); until(lambda: 'Esc quit' in sc.text()); quiet()
+    key(b'e'); key(b'1 9\r'); want('E goes on', '0002 the next bytes'); key(b'\r'); key(b'g'); key(b'8\r'); until(lambda: 'Esc quit' in sc.text()); quiet()
     if reg(7) != '0000' or reg(8) != '000E': e.append('9 put at 0001, then G 8: R7 %s R8 %s\n%s' % (reg(7), reg(8), sc.text()))
     want('the words after G', 'The byte at 0006, 3A')
     key(b'?'); want('the keys', 'XRAY - the keys', 'Any key goes back.'); key(b'x'); want('after the keys', 'THE CHIP', 'Lesson 3', 'The byte at 0006, 3A')
@@ -328,8 +340,8 @@ def s_real(b, sc, e, shots, key, until, quiet, want, reg, leave):
     if c.Q or lights(): e.append('after Esc: Q %r, LEDs %r' % (c.Q, lights()))
     key(b'XRAY -O 6\r', False)                       # an OUT done, then Q on: the LEDs keep the byte, Q its light
     if not until(lambda: 'Esc quit' in sc.text() and 'Lesson 6' in sc.text(), 8_000_000): e.append('-O 6: no lesson 6')
-    quiet(); key(b'e', False); until(lambda: 'Put in memory' in sc.text(), 4_000_000); key(b'0 F8 10 A2 E2 64 7B 7A 30 05\r'); key(b'e', False)
-    until(lambda: 'Put in memory' in sc.text(), 4_000_000); key(b'10 5A\r')
+    quiet(); key(b'e', False); until(lambda: 'Put in memory' in sc.text(), 4_000_000); key(b'0 F8 10 A2 E2 64 7B 7A 30 05\r'); key(b'\r'); key(b'e', False)
+    until(lambda: 'Put in memory' in sc.text(), 4_000_000); key(b'10 5A\r'); key(b'\x1b')
     key(b'0'); [key(b'+') for _ in range(5)]; key(b'r', False)
     if not until(lambda: lights() == 0x5A, 8_000_000): e.append('OUT, then a Q loop: %r on the real LEDs' % lights())
     n4 = len(c.io_out[4]); qs = set()
@@ -337,7 +349,149 @@ def s_real(b, sc, e, shots, key, until, quiet, want, reg, leave):
     if len(set(map(bool, qs))) != 2 or set(c.io_out[4][n4:]) != {0x5A}: e.append('a Q loop after OUT 5A: Q %r, LEDs %r' % (qs, set(c.io_out[4][n4:])))
 
 
-PARTS = {'lesson 3 from the menu, every key': s_lesson3, 'lesson 6: the switches and EF4': s_lesson6, 'files, good and bad': s_files, 'the real IN button, switches, LEDs and Q light': s_real}
+def s_guide(b, sc, e, shots, key, until, quiet, want, reg, leave):
+    c = b.c; M = c.M; mid = lambda r: ''.join(sc.t[r - 1][20:49]).strip()
+    prog = lambda n: bytes(M[0x6400:0x6400 + n])
+    def see(what, *w):
+        t = '\n'.join(mid(r) for r in range(2, 19))
+        for x in w:
+            if x not in t: e.append('%s: %r is not in the centre\n%s' % (what, x, sc.text()))
+        if sc.over: e.append('%s: past column 79: %r' % (what, sc.over[0])); sc.over.clear()
+        for r in range(2, 19):
+            if sc.t[r - 1][18] != '|' or sc.t[r - 1][49] != '|': e.append('%s: row %d of the frame: %r' % (what, r, sc.row(r)))
+    key(b'XRAY\r', False)
+    if not until(lambda: 'or Esc.' in sc.text(), 12_000_000): e.append('the menu\n' + sc.text())
+    shots.append(sc.text()); quiet()
+    a = [r for r in range(15, 21) if 'Blink the Q light' in sc.row(r)]
+    if len(a) != 1: e.append('the Q lesson is not in the menu\n' + sc.text()); return
+    key(sc.row(a[0])[4:5].lower().encode(), False)
+    if not until(lambda: 'Space: go on' in sc.text(), 20_000_000): e.append('Q: no lesson\n' + sc.text()); return
+    quiet(); shots.append(sc.text()); see('page 1', 'THE LESSON', 'Q is an output of the 1802:', '7B  SEQ  turns Q on')
+    if 'Lesson Q' not in sc.row(1): e.append('the title: %r' % sc.row(1))
+    key(b'x'); see('a key that is not one', 'Q is an output')
+    key(b' '); see('page 2', 'The 1802 starts at 0000 and'); 
+    if 'output' in sc.text(): e.append('page 2: page 1 is still there')
+    key(b'R'); until(lambda: 'Q is an output' in sc.text() and 'Space: go on' in sc.text(), 20_000_000); quiet(); see('R on a page', 'Q is an output of the 1802:')
+    key(b' '); key(b' '); see('typing', 'Address 0000: type 7B', 'SEQ: turn Q on', '>'); shots.append(sc.text())
+    key(b'z'); key(b'7'); see('one digit', '> 7'); key(b'\x08')
+    if mid(15) != '>': e.append('Backspace: %r' % mid(15))
+    key(b'7a'); see('7A for 7B', 'You typed 7A, which is REQ.', 'This step needs 7B, SEQ.', 'Address 0000: type 7B'); shots.append(sc.text())
+    if prog(1) != b'\0': e.append('a wrong byte is in memory')
+    key(b'7B'); see('7B', 'Right.', 'Address 0001: type 7A', 'REQ: turn Q off')
+    if 'This step' in sc.text(): e.append('7B: the old mistake is still shown')
+    if '0000 7B' not in sc.row(3) or 'SEQ' not in sc.row(3) or '0000 7B 00' not in sc.row(11): e.append('7B: not in PROGRAM and MEMORY\n' + sc.text())
+    key(b'7a'); see('7A', 'Address 0002: type 30'); key(b'30'); see('30', 'Address 0003: type 00')
+    key(b'05'); see('05 for the address', 'You typed 05.', 'This step needs 00.')
+    if 'which' in sc.text(): e.append('an address named as an instruction')
+    key(b'r'); until(lambda: 'Q is an output' in sc.text() and 'Space: go on' in sc.text(), 20_000_000); quiet()
+    if prog(4) != bytes(4): e.append('R while typing: memory is not empty: %s' % prog(4).hex())
+    def do():
+        key(b' '); key(b' '); key(b'7b7a3000'); see('all typed', 'Right.', 'Address 0003: type 00', 'Space: go on')
+        if prog(4) != bytes([0x7B, 0x7A, 0x30, 0]): e.append('memory: %s' % prog(4).hex())
+        shots.append(sc.text()); key(b' '); see('the last page', 'Four bytes: a whole program.', 'Space: go on'); key(b' ', False); until(lambda: 'THE CHIP' in sc.text() and 'Esc quit' in sc.text() and 'Watch Q' in sc.text(), 20_000_000); quiet()
+        if prog(2048) != bytes([0x7B, 0x7A, 0x30]) + bytes(2045): e.append('the sandbox before the run is not the 4 bytes and 0')
+    do(); shots.append(sc.text()); want('the chip', 'Lesson Q', 'Press R to run it', '0002 30 00    BR   0000')
+    key(b'  '); want('SEQ done', 'Q 1 (*)'); key(b'  '); want('REQ done', 'Q 0 ( )'); key(b'  '); want('BR done', 'STOPPED')
+    key(b'b'); want('B', 'One instruction back')
+    key(b'l'); want('L', 'Loaded again', '0000 7B')
+    key(b'?', False); until(lambda: 'Any key goes back' in sc.text(), 12_000_000); quiet(); want('?', 'XRAY - the keys', 'a guided lesson: type it again', 'save the program in /BIN/RAW', 'Any key goes back'); shots.append(sc.text())
+    key(b' ', False); until(lambda: 'Esc quit' in sc.text(), 12_000_000); quiet(); want('after ?', 'THE CHIP', 'Lesson Q'); key(b'b'); want('B after ?', 'No more steps back')
+    key(b'+++++'); key(b'r', False); qs = set(); until(lambda: qs.add('Q 1 (*)' in sc.row(16)), 8_000_000)
+    if len(qs) != 2: e.append('running: Q does not blink')
+    key(b't', False)                                 # in the middle of the run
+    if not until(lambda: 'Q is an output' in sc.text() and 'Space: go on' in sc.text(), 30_000_000): e.append('T: not back in the lesson\n' + sc.text())
+    quiet(); see('T', 'THE LESSON'); do(); want('the second time', 'THE CHIP')
+    leave(); quiet()
+    key(b'XRAY 1\r', False); until(lambda: 'Esc quit' in sc.text() and 'Lesson 1' in sc.text()); quiet(); key(b't'); want('T in lesson 1', 'T is for a lesson where you type'); leave(); quiet()
+    key(b'xray my.lsn\r', False)                     # one's own: no hints, an odd line, no empty line at the end, more than one byte on a C:
+    if not until(lambda: 'Address 0010: type F8' in sc.text(), 20_000_000): e.append('MY.LSN\n' + sc.text()); return
+    quiet(); key(b'f8557b'); see('MY.LSN', 'Right.', 'Space: go on'); key(b' ', False); until(lambda: 'THE CHIP' in sc.text() and 'Esc quit' in sc.text(), 20_000_000); quiet()
+    if prog(0x14) != bytes(0x10) + bytes([0xF8, 0x55, 0x7B, 0]): e.append('MY.LSN: memory %s' % prog(0x14).hex())
+    want('MY.LSN run', 'Lesson M'); leave(); quiet()
+    key(b'XRAY /MINE2.LSN\r', False)                  # with a / in it: as it is
+    if not until(lambda: 'Address 0000: type 7A' in sc.text() and 'Lesson M' in sc.text(), 20_000_000): e.append('/MINE2.LSN\n' + sc.text())
+    quiet(); leave(); quiet()
+    key(b'XRAY NONE.LSN\r', False)
+    if not until(lambda: 'not found' in sc.text().lower() or 'no file' in sc.text().lower() or 'no such' in sc.text().lower(), 12_000_000): e.append('a .LSN that is not there: ' + sc.text())
+
+
+def s_menu(b, sc, e, shots, key, until, quiet, want, reg, leave):
+    M = b.c.M; prog = lambda n: bytes(M[0x6400:0x6400 + n]); L = lambda t: next((sc.row(r)[c - 1:c] for r in range(4, 22) for c in (5, 42) if sc.row(r)[c + 2:c + 2 + len(t)] == t), '')
+    key(b'XRAY\r', False); until(lambda: 'or Esc.' in sc.text(), 20_000_000); quiet(); shots.append(sc.text())
+    want('the menu', '1  Loading: every byte goes through D', '9  Multiplying', '(/LESSONS/XRAY)', 'An empty 1802', 'Programs in /BIN/RAW')
+    got = [(L(t), t) for t in ('Blink the Q light', 'Mine', 'NONAME.LSN')]
+    if [g for g, _ in got] != ['C', 'A', 'B']: e.append('the lessons in the menu: %r\n%s' % (got, sc.text()))     # MY, NONAME, QLIGHT: in order of the files' names
+    if 'HIDDEN' in sc.text() or 'NOTES' in sc.text(): e.append('a file that is no lesson is listed')
+    if sc.over: e.append('the menu: past column 79 %r' % sc.over[0]); sc.over.clear()
+    key(b'z'); key(b'd'); want('a letter that is none', 'An empty 1802')
+    key(b'a', False)
+    if not until(lambda: 'Address 0010: type F8' in sc.text(), 20_000_000): e.append('A: not MY.LSN\n' + sc.text())
+    quiet(); leave(); quiet()
+    key(b'XRAY\r', False); until(lambda: 'or Esc.' in sc.text(), 20_000_000); quiet(); key(b'n', False)
+    until(lambda: 'Esc quit' in sc.text(), 20_000_000); quiet(); want('N', 'your own code', 'Empty. E: an address', 'THE CHIP'); shots.append(sc.text())
+    if prog(2048) != bytes(2048): e.append('N: not empty')
+    key(b'e'); key(b'0 7b 7a\r'); want('E: the first line', '0002 the next bytes', 'SEQ', 'REQ'); key(b'30 00\r'); want('E: the second', '0004 the next bytes', 'BR   0000'); shots.append(sc.text()); key(b'\r')
+    want('E: the end', 'Esc quit')
+    if prog(5) != bytes([0x7B, 0x7A, 0x30, 0, 0]): e.append('typed: %s' % prog(5).hex())
+    key(b'  '); want('it runs', 'Q 1 (*)'); key(b't'); want('T in it', 'T is for a lesson')
+    leave(); quiet()
+    key(b'XRAY\r', False); until(lambda: 'or Esc.' in sc.text(), 20_000_000); quiet(); key(b'p', False)
+    if not until(lambda: 'Esc to go back' in sc.text() and 'UPDOWN' in sc.text(), 12_000_000): e.append('P\n' + sc.text())
+    quiet(); shots.append(sc.text()); want('P', 'A  COUNTDN', 'B  COUNTUP', 'C  LOCK', 'D  SINE', 'E  UPDOWN')
+    if sc.over: e.append('P: past column 79 %r' % sc.over[0]); sc.over.clear()
+    key(b'\x1b', False); until(lambda: 'An empty 1802' in sc.text() and 'or Esc.' in sc.text(), 20_000_000); quiet(); want('Esc from P', '1  Loading', 'Blink the Q light')
+    key(b'p', False); until(lambda: 'Esc to go back' in sc.text() and 'UPDOWN' in sc.text(), 12_000_000); quiet(); key(b'b', False)
+    until(lambda: 'Esc quit' in sc.text(), 20_000_000); quiet(); want('COUNTUP', 'an 1802    COUNTUP.BIN  ', 'THE CHIP'); shots.append(sc.text())
+    d = open(os.path.join(HERE, 'raw', 'COUNTUP.BIN'), 'rb').read()
+    if prog(2048) != d + bytes(2048 - len(d)): e.append('COUNTUP.BIN is not in the sandbox')
+    key(b'l'); want('L', 'Loaded again'); leave(); quiet()
+    key(b'XRAY MINE\r', False)                       # LTOS as it was: a file in the folder one is in
+    if not until(lambda: 'MINE.BIN' in sc.text() and 'Esc quit' in sc.text(), 20_000_000): e.append('after the lists: XRAY MINE\n' + sc.text())
+
+
+def s_save(b, sc, e, shots, key, until, quiet, want, reg, leave):
+    M = b.c.M; prog = lambda n: bytes(M[0x6400:0x6400 + n])
+    def menu(k):
+        key(b'XRAY\r', False); until(lambda: 'or Esc.' in sc.text(), 20_000_000); quiet(); key(k, False)
+        until(lambda: 'Esc quit' in sc.text() and 'THE CHIP' in sc.text(), 20_000_000); quiet()
+    def save(name, *w):
+        key(b'w', False); until(lambda: 'Save it in /BIN/RAW as:' in sc.row(24)); quiet(); want('W', 'Save it in /BIN/RAW as:'); key(name, False); until(lambda: 'Save it' not in sc.row(24) and all(x in sc.text() for x in w), 6_000_000); quiet(); want('W ' + repr(name), *w)
+    menu(b'n'); key(b'w'); want('W with nothing typed', 'Nothing to save yet')
+    key(b'e'); key(b'0 7b 7a 30 00\r'); key(b'\r'); key(b'w'); want('W', '0003 is its last byte. Save it in /BIN/RAW as:'); shots.append(sc.text())
+    key(b'\r'); want('W, Enter alone', 'Esc quit'); key(b'w'); key(b'\x1b'); want('W, Esc', 'Esc quit', 'your own code')
+    save(b'toolongname\r', 'Not saved: not a name'); save(b'/nodir/x\r', 'Not saved: not a name'); save(b'lock\r', 'protected'); save(b'dir.bin\r', 'a folder')
+    save(b'blink\r', 'Saved.', 'an 1802    BLINK.BIN  ', 'THE CHIP'); shots.append(sc.text())
+    if prog(5) != bytes([0x7B, 0x7A, 0x30, 0, 0]): e.append('saving changed the program: %s' % prog(5).hex())
+    key(b'b'); want('B', 'No more steps back')
+    key(b'e'); key(b'0 ff\r'); key(b'\r'); key(b'l'); want('L', 'Loaded again')
+    if prog(2048) != bytes([0x7B, 0x7A, 0x30]) + bytes(2045): e.append('L after saving: %s' % prog(8).hex())
+    key(b'  '); want('it runs', 'Q 1 (*)'); key(b'e'); key(b'2 30 02\r'); key(b'\r')
+    save(b'blink\r', 'That file is there already'); key(b'n\r'); want('no', 'Not saved.')
+    key(b'l'); want('not replaced', '0002 30 00    BR   0000'); key(b'e'); key(b'2 30 02 00 00 38\r'); key(b'\r')
+    save(b'BLINK.BIN\r', 'That file is there already'); key(b'y\r', False); until(lambda: 'Saved.' in sc.text()); quiet(); want('yes', 'Saved.'); key(b'l')
+    if prog(8) != bytes.fromhex('7b7a300200003800'): e.append('replaced: %s' % prog(8).hex())
+    leave(); quiet()
+    menu(b'3'); save(b'/les3.xyz\r', 'Saved.', 'Lesson 3'); leave(); quiet()     # a lesson stays one; a path as it is
+    key(b'XRAY /LES3.XYZ\r', False); until(lambda: 'LES3.XYZ' in sc.text() and 'Esc quit' in sc.text(), 20_000_000); quiet()
+    if prog(11) != bytes.fromhex('f805a7182787 3a033008'.replace(' ', '')) + b'\0': e.append('LES3.XYZ: %s' % prog(11).hex())
+    leave(); quiet()
+    key(b'XRAY\r', False); until(lambda: 'or Esc.' in sc.text(), 20_000_000); quiet(); key(b'p', False); until(lambda: 'Esc to go back' in sc.text() and 'UPDOWN' in sc.text(), 12_000_000); quiet()
+    want('/BIN/RAW after it', 'A  BLINK.BIN'); key(b'a', False); until(lambda: 'Esc quit' in sc.text(), 20_000_000); quiet(); want('BLINK from P', 'BLINK.BIN', 'SEQ'); shots.append(sc.text()); leave()
+    img = V.image(b.cf, 16384) if hasattr(b, 'cf') else None
+    if img:
+        o = P2.mac(img, lambda m: tuple(open(f, 'rb').read() if os.path.exists(f) else None for f in (os.path.join(m, 'BIN', 'RAW', 'BLINK.BIN'), os.path.join(m, 'LES3.XYZ'))))[1]
+        if o != (bytes.fromhex('7b7a3002000038'), bytes.fromhex('f805a71827873a033008')): e.append('the Mac reads %r' % (o,))
+    else: e.append('(no card to look at)')
+
+
+def s_manex(b, sc, e, shots, key, until, quiet, want, reg, leave):
+    key(b'XRAY /MANEX.LSN\r', False); until(lambda: 'Space: go on' in sc.text(), 20_000_000); quiet(); want('page 1', '7B is SEQ: it turns on Q.', '30 01 jumps to itself: stop.')
+    key(b' '); want('page 2', 'Now you.', 'Address 0000: type 7B', 'SEQ: turn Q on'); key(b'7b3001'); want('typed', 'Address 0002: type 01', 'BR 01: stay here')
+    key(b' ', False); until(lambda: 'THE CHIP' in sc.text() and 'Esc quit' in sc.text(), 20_000_000); quiet(); want('the chip', 'Press R. Q comes on and stays on.', '0001 30 01    BR   0001'); shots.append(sc.text())
+    key(b'+++++'); key(b'r', False); until(lambda: 'It jumps to itself' in sc.text(), 12_000_000); quiet(); want('run', 'It jumps to itself', 'Q 1 (*)'); leave()
+
+
+PARTS = {"the manual's example lesson": s_manex, 'W: the program saved in /BIN/RAW': s_save, 'the menu: lessons, an empty 1802, /BIN/RAW': s_menu, 'a guided lesson: QLIGHT.LSN, mistakes and all': s_guide, 'lesson 3 from the menu, every key': s_lesson3, 'lesson 6: the switches and EF4': s_lesson6, 'files, good and bad': s_files, 'the real IN button, switches, LEDs and Q light': s_real}
 
 
 def lessons(e):
@@ -375,8 +529,14 @@ def main():
         print('%s: %s' % (label, 'OK' if not e else 'FAIL')); [print('    ' + x) for x in e[:25]]; ok &= not e; sys.stdout.flush()
     e = []; lessons(e); report('the lessons\' own answers', e)
     raw = bytes([0xF8, 0x7B, 0x7B, 0x30, 0x03])
-    JOB.update(S=S, n=states, b=booted(card(PRG, [('MINE.BIN', raw), ('BIG.BIN', bytes(2049)),
+    JOB.update(S=S, n=states, b=booted(card(PRG, [('MINE.BIN', raw), ('LESSONS/XRAY/MY.LSN', b'N:Mine\n# a note\nT:Three bytes.\nA:0010\nC:F8 55 7B'), ('MANEX.LSN', manlesson()), ('MINE2.LSN', b'N:Two\nT:One byte.\nC:7A\n'), ('BIG.BIN', bytes(2049)), ('LESSONS/XRAY/NONAME.LSN', b'T:No name.\n'), ('LESSONS/XRAY/NOTES.TXT', b'N:Notes\n')] + [('BIN/RAW/' + n, open(os.path.join(HERE, 'raw', n), 'rb').read()) for n in ('UPDOWN.BIN', 'SINE.BIN', 'COUNTUP.BIN', 'COUNTDN.BIN')] + [('BIN/RAW/README.TXT', b'x'), ('BIN/RAW/LOCK.BIN', b'x'),
                                                   ('ANLTOS.PRG', bytes([0x30, 0, 0, 9, 0x30, 0]) + b'\xD5')])))
+    if '--sessions' in sys.argv:                     # only these: no opcodes
+        with multiprocessing.get_context('fork').Pool(6, maxtasksperchild=1) as pool:
+            for p, (se, shots) in [(p, x.get()) for p, x in [(p, pool.apply_async(work, (p,))) for p in PARTS if sys.argv[-1] in p or sys.argv[-1][0] == '-']]:
+                report('a session - ' + p, se)
+                if v: print('\n=====\n'.join(shots))
+        return ok
     jobs = list(PARTS) + [list(range(256))[i::32] for i in range(32)]
     with multiprocessing.get_context('fork').Pool(max(2, min(8, (os.cpu_count() or 4) // 2)), maxtasksperchild=1) as pool:
         ops = pool.map_async(work, jobs[len(PARTS):], chunksize=1)

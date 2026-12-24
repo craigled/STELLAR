@@ -25,6 +25,8 @@
         CPU     1802
         INCL    "ltos.inc"
         INCL    "kapi.inc"
+        INCL    "out/ksyms.inc" ; (only for the menu's lists, with their kernel only: KSOK)
+NLESS   EQU     9               ; the lessons in XRAYL.OVL
 
 SBOX    EQU     6400H           ; the sandbox: $0000 there
 SBHI    EQU     64H
@@ -175,8 +177,109 @@ W_COP   EQU     0B3H
 ; (the start-up code, the menu and the lessons are /LIB/XRAY.OVL (one file would be too big for LTOS's system bundle): INIT
 ; loads it where the sandbox will be, and the file or the lesson goes over it)
         LBR     INIT
-; a file: loaded, and is it a raw one?
-FILE:   SEP     R4
+; LSN: the guided lesson named at NAMEB. GUIDE: XRAYG.OVL (xrayg.asm) into the sandbox from $0100, and to it.
+; a lesson's name (NAMEB; RF at the 0 after it) with no / in it: /LESSONS/XRAY/ before it
+LSN:    GLO     RF
+        PLO     R8
+        GHI     RF
+        PHI     R8
+LS1:    GLO     R8
+        XRI     LOW(NAMEB)
+        BZ      LS2             ; (NAMEB: at a page's start)
+        DEC     R8
+        LDN     R8
+        XRI     '/'
+        BZ      GUIDE
+        BR      LS1
+LS2:    GLO     RF              ; the name moved up, its end first
+        ADI     LSPN
+        PLO     RD
+        GHI     RF
+        PHI     RD
+LS3:    LDN     RF
+        STR     RD
+        DEC     RD
+        GLO     RF
+        XRI     LOW(NAMEB)
+        BZ      LS4
+        DEC     RF
+        BR      LS3
+LS4:    LOAD    R8, LSPT
+        LOAD    RF, NAMEB
+        LDI     LSPN
+        PLO     RC
+LS5:    LDA     R8
+        STR     RF
+        INC     RF
+        DEC     RC
+        GLO     RC
+        BNZ     LS5
+GUIDE:  LOAD    RF, GUFN
+        LOAD    RA, SBOX + 100H
+        LOAD    RC, 700H
+        BR      GU3
+; PICK: lesson D: XRAYL.OVL (xrayl.asm) into the sandbox, and to it.
+PICK:   STR     R2
+        LDI     VLES
+        PLO     RA
+        LDN     R2
+        STR     RA
+        LOAD    RF, PKFN
+        LOAD    RA, SBOX
+        LOAD    RC, 800H
+GU3:    GHI     RA
+        STXD
+        SEP     R4
+        DW      K_LOADF
+        LDI     HIGH(VARS)
+        PHI     RA
+        IRX
+        LDX
+        PHI     RD
+        LDI     0
+        PLO     RD
+        LDA     RD              ; is it this XRAY's?
+        XRI     HIGH(INITE)
+        BNZ     GU2
+        LDN     RD
+        XRI     LOW(INITE)
+        BNZ     GU2
+        GHI     RD
+        XRI     HIGH(SBOX)
+        LBZ     SBOX + 2
+        XRI     SBHI XOR 77H    ; (HIST; HIGH(..) XOR HIGH(..) would be HIGH of it all)
+        LBZ     HIST + 2
+        LBR     SBOX + 102H
+GU2:    SEP     R4
+        DW      K_PIN
+        DB      '/LIB/XRAY*.OVL: not of this XRAY. Update LTOS.',0DH,0AH,0
+        LBR     FAIL
+PKFN:   DB      '/LIB/XRAYL.OVL',0
+GUFN:   DB      '/LIB/XRAYG.OVL',0
+LSPT:   DB      '/LESSONS/XRAY/'
+LSPN    EQU     14
+; a file: a .LSN is a guided lesson; else loaded, and is it a raw one?
+FILE:   LOAD    R8, NAMEB
+DF1:    LOAD    R9, DEFX
+DF2:    LDA     R8
+        LBZ     DF9
+        ORI     20H
+        STR     R2
+        LDN     R9
+        XOR
+        LBNZ    DF1
+        INC     R9
+        LDN     R9
+        LBNZ    DF2
+        LDN     R8
+        LBNZ    DF1
+        GLO     R8
+        PLO     RF
+        GHI     R8
+        PHI     RF
+        LBR     LSN
+DEFX:   DB      '.lsn',0
+DF9:    SEP     R4
         DW      LOADP
         LOAD    RF, SBOX        ; 30 00 at the start: an LTOS program's header (as raw code, a jump to itself)
         LDA     RF
@@ -238,6 +341,7 @@ LO3:    LDI     '0'
         DW      SKIPT
         LDA     R8
         PLO     RC
+        PLO     RB
         LOAD    RF, SBOX
 LO4:    LDA     R8
         STR     RF
@@ -245,14 +349,23 @@ LO4:    LDA     R8
         DEC     RC
         GLO     RC
         BNZ     LO4
-        BR      RESET
+        PHI     RC
+        GLO     RB
+        PLO     RC
+        LBR     LO6
 LO5:    LOAD    RF, NAMEB       ; a file (none, or too big: the kernel says so and ends XRAY)
         LOAD    RA, SBOX
         LOAD    RC, 800H
         SEP     R4
         DW      K_LOADF
-        LDI     HIGH(VARS)
+LO6:    LDI     HIGH(VARS)
         PHI     RA
+        LOAD    RF, VTOP
+        GHI     RC
+        STR     RF
+        INC     RF
+        GLO     RC
+        STR     RF
 ; RESET: what the RESET button does: X, P, Q, R0 = 0, IE = 1. The other registers, D, and memory stay as they are.
 RESET:  LDI     0
         PLO     RA
@@ -439,6 +552,8 @@ KEYT:   DB      1BH
         DW      KRES
         DB      'L'
         DW      KLOAD
+        DB      'T'
+        DW      KTYPE
         DB      '1'
         DW      KEF1
         DB      '2'
@@ -453,6 +568,8 @@ KEYT:   DB      1BH
         DW      KHELP
         DB      'O'
         DW      KHW
+        DB      'W'
+        DW      KSAVE
         DB      0CH
         DW      KDRAW
         DB      0
@@ -572,7 +689,7 @@ KHW:    SEP     R4              ; the real lights: on, or off (and dark)
         LDN     RF
         XRI     1
         STR     RF
-        LBZ     KH0
+        BZ      KH0
         LOAD    R8, M_HW1
         LBR     KMSG
 KH0:    LOAD    R8, M_HW0
@@ -615,24 +732,37 @@ KBACK:  LDI     VRUN
         LBR     KMSG
 KB1:    LOAD    R8, M_NOBK
         LBR     KMSG
-KHELP:  SEP     R4
-        DW      TPIN
-        DB      1BH,'[0m',1BH,'[2J',1BH,'[H',0
-        LOAD    R8, HELPT
-        SEP     R4
-        DW      TSTR
-        SEP     R4
-        DW      RKEY
-        BR      KDRAW
+; the parts at HIST (the steps back are gone then): the ? screen, saving
+KHELP:  LOAD    RF, HPFN
+        BR      KPART
+KSAVE:  LOAD    RF, SVFN
+KPART:  LDI     VHN
+        PLO     RA
+        LDI     0
+        STR     RA
+        LOAD    RA, HIST
+        LOAD    RC, 300H
+        LBR     GU3
+SVFN:   DB      '/LIB/XRAYS.OVL',0
+HPFN:   DB      '/LIB/XRAYH.OVL',0
+; T: a guided lesson from its start
+KTYPE:  LDI     VLES
+        PLO     RA
+        LDN     RA
+        ANI     7FH
+        SMI     10
+        LBDF    GUIDE
+        LOAD    R8, M_NOG
+        LBR     KMSG
 ; an interrupt, as the chip does it: X and P into T, then P = 1, X = 2, IE = 0
 KINT:   LDI     VPH
         PLO     RA
         LDN     RA
-        BNZ     KN1
+        LBNZ    KN1
         LDI     VIE
         PLO     RA
         LDN     RA
-        BZ      KN2
+        LBZ     KN2
         SEP     R4
         DW      PUSHH
         SEP     R4
@@ -724,18 +854,25 @@ KEDIT:  SEP     R4
         SEP     R4
         DW      HEXIN
         LBDF    LOOP
-        SEP     R4
+KE0:    SEP     R4
         DW      WINDOW
+        LDI     VBK             ; (VBK: where this line starts)
+        PLO     RA
+        GHI     R7
+        STR     RA
+        INC     RA
+        GLO     R7
+        STR     RA
 KE1:    GHI     R7              ; R9 = where
         PHI     R9
         GLO     R7
         PLO     R9
         SEP     R4
         DW      HEXIN
-        LBDF    KE2
+        BDF     KE2
         GHI     R9
         SMI     SBN
-        LBDF    KE2
+        BDF     KE2
         GHI     R9
         ADI     SBHI
         PHI     RD
@@ -744,24 +881,83 @@ KE1:    GHI     R7              ; R9 = where
         GLO     R7
         STR     RD
         INC     R9
+        LOAD    RF, VTOP + 1    ; further than the program went?
+        GLO     R9
+        STR     R2
+        LDN     RF
+        SM
+        DEC     RF
         GHI     R9
+        STR     R2
+        LDN     RF
+        SMB
+        BDF     KE1A
+        LDN     R2
+        STR     RF
+        INC     RF
+        GLO     R9
+        STR     RF
+KE1A:   GHI     R9
         PHI     R7
         GLO     R9
         PLO     R7
-        LBR     KE1
+        BR      KE1
 KE2:    LDI     VHN             ; no going back past it: the bytes kept there may be from before
         PLO     RA
         LDI     0
         STR     RA
+        GHI     R9
+        STXD
+        GLO     R9
+        STXD
         SEP     R4
         DW      NOLIST
         LDI     VPH             ; between instructions: the next one may be new
         PLO     RA
         LDN     RA
-        LBNZ    LOOP
+        BNZ     KE3
         SEP     R4
         DW      STILL
-        LBR     LOOP
+KE3:    IRX
+        LDXA
+        PLO     R7
+        LDX
+        PHI     R7
+        SMI     SBN
+        LBDF    LOOP            ; (the sandbox's end)
+        LDI     VBK + 1         ; nothing on this line: done
+        PLO     RA
+        LDN     RA
+        STR     R2
+        GLO     R7
+        XOR
+        LBZ     LOOP
+        LDI     VBK
+        PLO     RA
+        GHI     R7
+        STR     RA
+        INC     RA
+        GLO     R7
+        STR     RA
+        SEP     R4
+        DW      UPDATE
+        LDI     VBK
+        PLO     RA
+        LDA     RA
+        PHI     R7
+        LDN     RA
+        PLO     R7
+        SEP     R4
+        DW      ASKA
+        DB      ' the next bytes, or Enter: ',0
+        LBDF    LOOP
+        LDI     VBK
+        PLO     RA
+        LDA     RA
+        PHI     R7
+        LDN     RA
+        PLO     R7
+        BR      KE0
 ; WINDOW: the memory window shows R7's 64 bytes (R7 kept)
 WINDOW: GHI     R7
         ANI     SBN - 1
@@ -772,7 +968,7 @@ WINDOW: GHI     R7
         STR     R2
         GHI     R8
         XOR
-        BNZ     WI1
+        LBNZ    WI1
         INC     RA
         LDN     RA
         STR     R2
@@ -804,6 +1000,16 @@ NOLIST: LDI     VLA
         LDI     0FFH
         STR     RA
         SEP     R5
+; ASKA: ASK, with R7 before the text.
+ASKA:   SEP     R4
+        DW      AT
+        DB      24,1
+        SEP     R4
+        DW      TPIN
+        DB      1BH,'[0m',1BH,'[K',0
+        SEP     R4
+        DW      HX4
+        BR      AK0
 ; ASK: the text after the call on the last row, then what is typed -> INL, a 0 after it, RB -> it. DF = 1: Esc.
 ASK:    SEP     R4
         DW      AT
@@ -879,7 +1085,7 @@ HI1:    LDI     0
         PLO     RC              ; RC.0: digits
 HI2:    LDN     RB
         SMI     '0'
-        LBNF    HI8
+        BNF     HI8
         SMI     10
         BDF     HI3
         ADI     10
@@ -887,9 +1093,9 @@ HI2:    LDN     RB
 HI3:    LDN     RB
         ANI     0DFH
         SMI     'A'
-        LBNF    HI8
+        BNF     HI8
         SMI     6
-        LBDF    HI8
+        BDF     HI8
         ADI     16
 HI5:    PHI     RC
         LDI     4               ; R7 x 16
@@ -910,7 +1116,7 @@ HI6:    GLO     R7
         PLO     R7
         INC     RC
         INC     RB
-        LBR     HI2
+        BR      HI2
 HI8:    GLO     RC
         BZ      HI9
         ADI     0
@@ -921,7 +1127,7 @@ HI9:    SMI     0
 SILENT: LDI     VRUN
         PLO     RA
         LDN     RA
-        BZ      SL8
+        LBZ     SL8
         LDI     VP
         PLO     RA
         LDN     RA
@@ -1251,9 +1457,9 @@ SETOP:  PLO     RB
 LENOF:  PLO     RF
         ANI     0F0H
         XRI     30H
-        BZ      LN3
+        LBZ     LN3
         XRI     30H XOR 0C0H
-        BZ      LNC
+        LBZ     LNC
         XRI     0C0H XOR 70H
         BZ      LN7
         XRI     70H XOR 0F0H
@@ -2072,7 +2278,7 @@ XE:     SEP     R4
 X3:     SEP     R4
         DW      NN
         XRI     8
-        LBZ     XSKP
+        BZ      XSKP
         LDI     VP
         SEP     R4
         DW      VAL
@@ -2115,11 +2321,11 @@ XC:     SEP     R4
         SEP     R4
         DW      NN
         XRI     8
-        LBZ     XLSKP
+        BZ      XLSKP
         SEP     R4
         DW      NN
         ANI     4
-        LBNZ    XLSK
+        BNZ     XLSK
         SEP     R4              ; a long branch: the address, high byte first
         DW      IMM
         PHI     R9
@@ -2213,7 +2419,7 @@ XLDI:   SEP     R4
 XALU:   SEP     R4
         DW      NN
         ANI     8
-        BNZ     XU1
+        LBNZ    XU1
         SEP     R4
         DW      RDX
         BR      XU2
@@ -2416,7 +2622,7 @@ XSH2:   STR     R2
         PLO     RA
         LDN     RA
         XRI     0F6H
-        LBZ     XSH3
+        BZ      XSH3
         XRI     0F6H XOR 76H
         LBZ     XSH4
         XRI     76H XOR 0FEH
@@ -2736,6 +2942,11 @@ TITLE:  LDI     CREV
         PLO     RA
         LDN     RA
         BZ      TI1
+        LOAD    R8, LESB        ; (one's own code: the record's name)
+        LDN     RA
+        XRI     80H
+        BZ      TI2
+        XRI     80H XOR 0
         ADI     '0'
         PLO     RB
         SEP     R4
@@ -2761,7 +2972,10 @@ TI1C:   DEC     RB
         GLO     RB
         BZ      TI2
         DEC     R8
-        BR      TI1B
+        LDN     R8
+        XRI     '/'
+        BNZ     TI1B
+        INC     R8              ; (from its last / on)
 TI2:    SEP     R4
         DW      TSTR
 TI3:    SEP     R4
@@ -3130,7 +3344,7 @@ BU2:    LDI     VBUS
         GLO     R9
         SMI     6
         LDI     VRA
-        LBNF    BU3
+        BNF     BU3
         LDI     VWA
 BU3:    SEP     R4
         DW      BUADR
@@ -3391,7 +3605,7 @@ FL2:    SEP     R4
         PHI     R8
         LBZ     FL3
         XRI     4
-        LBNZ    FL1
+        BNZ     FL1
         LDI     ' '
         SEP     R4
         DW      TXB
@@ -3964,7 +4178,7 @@ MW1:    SEP     R4
         STR     R2
         GLO     R8
         XOR
-        BNZ     MW2
+        LBNZ    MW2
         LDN     RB
         STR     R2
         GHI     R8
@@ -4379,7 +4593,7 @@ TKS:    LDI     VAA
         XRI     '&' XOR '|'
         LBZ     TKS2
         XRI     '|' XOR '^'
-        BZ      TKS3
+        LBZ     TKS3
         LDI     ' '
         SEP     R4
         DW      TXB
@@ -4485,6 +4699,10 @@ FRT:    DB      1BH,'[2;2HREGISTER    M(R)',1BH,'[2;22HTHE CHIP',1BH,'[2;52HPROG
         DB      1BH,'[17;22HOUT',1BH,'[18;22HSWITCH',1BH,'[10;52HMEMORY (hex)'
         DB      1BH,'[19;2H',1BH,'[1;32mgreen',1BH,'[0m the instruction   ',1BH,'[4;36mcyan',1BH,'[0m read   '
         DB      1BH,'[33;7myellow',1BH,'[0m changed',0
+MNOWN:  DB      'your own code',0
+        DB      'Empty. E: an address, then bytes, as 0 7B 7A 30 00. Then R runs it.',0,1,0
+MNOWE:
+M_NOG:  DB      'T is for a lesson where you type (/LESSONS/XRAY).',0
 M_FILE: DB      'Press Space for one beat at a time, or R to run in slow motion.',0
 M_RES:  DB      'RESET: X, P, Q and R0 are 0, IE is 1. The rest is as it was.',0
 M_LOAD: DB      'Loaded again, from the start.',0
@@ -4502,23 +4720,6 @@ M_HW1:  DB      'The real LEDs and Q light show it too.',0
 M_HW0:  DB      'The real lights are off.',0
 M_OUT:  DB      'R0 holds '
 M_OUTA: DB      '0000: outside the sandbox, 0000-07FF. The instruction was not done.',0
-HELPT:  DB      ' XRAY - the keys',0AH,0AH
-        DB      ' Space    the next beat (also Enter, Right)',0AH
-        DB      ' B        one instruction back, 16 at most (Left)',0AH
-        DB      ' R        run in slow motion, or stop',0AH
-        DB      ' + -      the speed, 1 to 9',0AH
-        DB      ' F        fetch and execute as two beats, or one',0AH
-        DB      ' G        run quickly to an address',0AH,0AH
-        DB      ' 1 2 3 4  EF1 to EF4 on or off (4: the IN button too)',0AH
-        DB      ' S        type the switches (or move the real ones)',0AH
-        DB      ' O        OUT and Q on the real lights too, or not',0AH
-        DB      ' I        an interrupt',0AH,0AH
-        DB      ' M        show another part of memory',0AH
-        DB      ' E        change memory: an address, then bytes',0AH
-        DB      ' 0        RESET, as the button does',0AH
-        DB      ' L        load the program again',0AH
-        DB      ' Esc      quit',0AH,0AH
-        DB      ' Any key goes back.',0
 LETT:   DB      'A',KUP,'B',KDN,'C',KRT,'D',KLT,0
 DIGT:   DB      '5',KNO,'6',KNO,0
         INCL    "ttykey.inc"
@@ -4695,87 +4896,458 @@ USE:    SEP     R4
         DB      'XRAY name    a raw 1802 program, NAME.BIN (ORG 0, 2,048 bytes at most)',0DH,0AH
         DB      'XRAY -o ...  OUT and Q on the real lights too',0DH,0AH,0
         LBR     FAIL
-; ==== the menu of lessons
-MENU:   SEP     R4
-        DW      TPIN
-        DB      1BH,'[0m',1BH,'[2J',1BH,'[2;5H',1BH,'[7m  XRAY - the inside of an 1802  ',1BH,'[0m',0
-        LOAD    R9, LTAB
-        LDI     1
-        PLO     RB              ; RB.0: its number
-MN1:    LDA     R9              ; R8 = its text
-        PHI     R8
-        LDA     R9
-        PLO     R8
-        LDI     1BH
-        SEP     R4
-        DW      TXB
-        LDI     '['
-        SEP     R4
-        DW      TXB
-        GLO     RB
-        ADI     3
-        SEP     R4
-        DW      PD2
-        SEP     R4
-        DW      TPIN
-        DB      ';7H',0
-        GLO     RB
-        ADI     '0'
-        SEP     R4
-        DW      TXB
-        SEP     R4
-        DW      TPIN
-        DB      '  ',0
+; ==== the menu: the lessons, those in /LESSONS/XRAY, one's own code, the programs in /BIN/RAW
+MENU:   LOAD    R8, MNT1
         SEP     R4
         DW      TSTR
-        INC     RB
-        GLO     RB
-        XRI     NLESS + 1
-        BNZ     MN1
+        LOAD    R8, MNL1        ; the lessons where you type
+        LDI     12
         SEP     R4
-        DW      TPIN
-        DB      1BH,'[15;5HPress a number, or Esc.',1BH,'[17;5HYour own: XRAY name (NAME.BIN, made by ASM -o NAME.BIN NAME)'
-        DB      1BH,'[15;29H',0
+        DW      GETL
+        LDI     15
+        PHI     R8
+        LDI     5
+        PLO     R8
+        LDI     6
+        SEP     R4
+        DW      SHOWL
 MN2:    SEP     R4
         DW      RKEY
-        PLO     RC
         XRI     1BH
         LBZ     QUIT
         GLO     RC
         SMI     '1'
         BNF     MN2
         SMI     NLESS
-        BDF     MN2
+        BDF     MN3
         GLO     RC
         SMI     '0'
-; lesson D: its record (title 0, about 0, bytes (1), the code) out of the sandbox's way, to LESB
-PICK:   PLO     RC
-        LDI     VLES
+        LBR     PICK
+MN3:    GLO     RC
+        ANI     5FH
+        XRI     'N'
+        BZ      MNEW
+        XRI     'N' XOR 'P'
+        BZ      MRAW
+        SEP     R4
+        DW      PICKL
+        BNF     MN2
+        LBR     LSN             ; (NAMEB = NAME.LSN, RF = its end)
+; one's own: a record with no program, its name in the title
+MNEW:   LDI     VLES
         PLO     RA
-        GLO     RC
+        LDI     80H
         STR     RA
-        SMI     1
-        SHL
-        ADI     LOW(LTAB)
-        PLO     RF
-        LDI     HIGH(LTAB)
-        ADCI    0
-        PHI     RF
-        LDA     RF
-        PHI     R8
-        LDN     RF
-        PLO     R8
+        LOAD    R8, MNOWN
         LOAD    RD, LESB
-        LDI     LESBN
+        LDI     MNOWE - MNOWN
         PLO     RC
-PK1:    LDA     R8
+MNW1:   LDA     R8
         STR     RD
         INC     RD
         DEC     RC
         GLO     RC
-        BNZ     PK1
+        BNZ     MNW1
         LBR     GOLES
-        INCL    "out/xlesson.inc"
+; /BIN/RAW
+MRAW:   LOAD    R8, MNT2
+        SEP     R4
+        DW      TSTR
+        LOAD    R8, MNL2
+        LDI     24
+        SEP     R4
+        DW      GETL
+        LDI     4
+        PHI     R8
+        LDI     5
+        PLO     R8
+        LDI     12
+        SEP     R4
+        DW      SHOWL
+MRW1:   SEP     R4
+        DW      RKEY
+        XRI     1BH
+        LBZ     MENU
+        SEP     R4
+        DW      PICKL
+        BNF     MRW1
+        LOAD    RD, NAMEB + 32  ; /BIN/RAW/ before it
+        LOAD    R8, NAMEB
+MRW2:   LDA     R8
+        STR     RD
+        INC     RD
+        BNZ     MRW2
+        LOAD    R8, MNRAW
+        LOAD    RD, NAMEB
+MRW3:   LDA     R8
+        BZ      MRW4
+        STR     RD
+        INC     RD
+        BR      MRW3
+MRW4:   LOAD    R8, NAMEB + 32
+MRW5:   LDA     R8
+        STR     RD
+        INC     RD
+        BNZ     MRW5
+        LDI     VLES
+        PLO     RA
+        LDI     0
+        STR     RA
+        LBR     FILE
+; the lists: the folder (a name in it), its files' extension. Names, 8 bytes each, at HIST (page-aligned), in order; GLN of them.
+MNL1:   DB      '/LESSONS/XRAY/X.LSN',0,'LSN'
+MNL2:   DB      '/BIN/RAW/X.BIN',0,'BIN'
+MNRAW:  DB      '/BIN/RAW/',0
+; GETL: the list of R8, D files at most
+GETL:   STR     R2
+        LOAD    RF, GLM
+        LDN     R2
+        SHL
+        SHL
+        SHL
+        STR     RF
+        LOAD    RF, GLN
+        LDI     0
+        STR     RF
+        INC     RF
+        GHI     R8              ; GLX = R8
+        STR     RF
+        INC     RF
+        GLO     R8
+        STR     RF
+        LOAD    RD, 032DH       ; the lists use the kernel's own routines: this kernel only
+        LDA     RD
+        XRI     HIGH(KS_STAMPV)
+        LBNZ    GL9
+        LDN     RD
+        XRI     LOW(KS_STAMPV)
+        LBNZ    GL9
+        GHI     R8
+        PHI     RF
+        GLO     R8
+        PLO     RF
+        LOAD    RD, INL
+        SEP     R4
+        DW      K_PARSE         ; (it goes to the folder)
+        LBDF    GL9
+        LOAD    RF, GLX
+        LDA     RF
+        PHI     R8
+        LDN     RF
+        PLO     R8
+        SEP     R4
+        DW      SKIPT
+        LOAD    RD, KS_PAT      ; ????????.its extension
+        LDI     8
+        PLO     RC
+GL1:    LDI     '?'
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        BNZ     GL1
+        LDI     3
+        PLO     RC
+GL2:    LDA     R8
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        BNZ     GL2
+        SEP     R4
+        DW      KS_DOPEN
+GL3:    SEP     R4
+        DW      KS_DNEXT        ; RF -> the next one's entry
+        LBDF    GL9
+        LOAD    RD, KS_DATTR    ; not a folder, not hidden
+        LDN     RD
+        ANI     1EH
+        BNZ     GL3
+        LOAD    RD, GLM         ; no more room
+        LDA     RD
+        STR     R2
+        LDN     RD              ; (GLN: 8 x)
+        XOR
+        BZ      GL9
+        LDN     RD
+        PLO     RB
+        ADI     8
+        STR     RD
+        LDI     HIGH(HIST)
+        PHI     RB              ; RB = its place
+        LDI     8
+        PLO     RC
+GL4:    LDA     RF
+        STR     RB
+        INC     RB
+        DEC     RC
+        GLO     RC
+        BNZ     GL4
+GL5:    GLO     RB              ; up past the names after it
+        SMI     8
+        LBZ     GL3
+        PLO     RB
+        PLO     RD
+        SMI     8
+        PLO     R8
+        LDI     HIGH(HIST)
+        PHI     RD
+        PHI     R8
+        LDI     8
+        PLO     RC
+GL6:    LDA     R8
+        STR     R2
+        LDA     RD
+        SM
+        BNZ     GL7
+        DEC     RC
+        GLO     RC
+        BNZ     GL6
+        LBR     GL3
+GL7:    LBDF    GL3
+        GLO     RB
+        PLO     RD
+        SMI     8
+        PLO     R8
+        LDI     8
+        PLO     RC
+GL8:    LDN     R8
+        STR     R2
+        LDN     RD
+        STR     R8
+        LDN     R2
+        STR     RD
+        INC     R8
+        INC     RD
+        DEC     RC
+        GLO     RC
+        BNZ     GL8
+        BR      GL5
+GL9:    LDI     HIGH(VARS)
+        PHI     RA
+        SEP     R5
+; SHOWL: them from row R8.1, column R8.0 on, D rows to a column (the second 37 columns on): A, its lesson's name or its own
+SHOWL:  STR     R2
+        LOAD    RF, GLR
+        LDN     R2
+        STR     RF
+        INC     RF
+        GHI     R8
+        STR     RF
+        INC     RF
+        GLO     R8
+        STR     RF
+        INC     RF
+        LDI     0               ; (GLC: which one)
+        STR     RF
+        DEC     R8              ; none
+        LOAD    RF, GLN
+        LDN     RF
+        BNZ     SWL1
+        INC     R8
+        SEP     R4
+        DW      ATR8
+        LOAD    R8, MNONE
+        LBR     TSTR
+SWL1:   LOAD    RF, GLC
+        LDN     RF
+        STR     R2
+        LOAD    RD, GLN
+        LDN     RD
+        SHR
+        SHR
+        SHR
+        XOR
+        BZ      GL9
+        LDN     RF              ; its row and column
+        PLO     RC
+        LOAD    RF, GLR
+        LDA     RF
+        STR     R2
+        LDA     RF
+        PHI     R8
+        LDN     RF
+        PLO     R8
+        GLO     RC
+        SM
+        BNF     SWL2
+        PLO     RC
+        GLO     R8
+        ADI     37
+        PLO     R8
+SWL2:   GLO     RC
+        STR     R2
+        GHI     R8
+        ADD
+        PHI     R8
+        SEP     R4
+        DW      ATR8
+        LOAD    RF, GLC
+        LDN     RF
+        ADI     'A'
+        SEP     R4
+        DW      TXB
+        LDI     2
+        SEP     R4
+        DW      SPC
+        LOAD    RF, GLC
+        LDN     RF
+        SEP     R4
+        DW      NAMEL
+        SEP     R4
+        DW      TITL
+        SEP     R4
+        DW      TSTR
+        LOAD    RF, GLC
+        LDN     RF
+        ADI     1
+        STR     RF
+        BR      SWL1
+; NAMEL: number D of the list -> NAMEB = its NAME.EXT, 0; RF = its end
+NAMEL:  SHL
+        SHL
+        SHL
+        PLO     R8
+        LDI     HIGH(HIST)
+        PHI     R8
+        LOAD    RF, NAMEB
+        LDI     8
+        PLO     RC
+NL1:    LDA     R8
+        XRI     ' '
+        BZ      NL2
+        XRI     ' '
+        STR     RF
+        INC     RF
+        DEC     RC
+        GLO     RC
+        BNZ     NL1
+NL2:    LDI     '.'
+        STR     RF
+        INC     RF
+        LOAD    RD, GLX
+        LDA     RD
+        PHI     R8
+        LDN     RD
+        PLO     R8
+        SEP     R4
+        DW      SKIPT
+        LDI     3
+        PLO     RC
+NL3:    LDA     R8
+        STR     RF
+        INC     RF
+        DEC     RC
+        GLO     RC
+        BNZ     NL3
+        LDI     0
+        STR     RF
+        SEP     R5
+; PICKL: the letter RC.0 -> NAMEL's, DF = 1; not one of them: DF = 0
+PICKL:  GLO     RC
+        SMI     'A'
+        BNF     PL9
+        GLO     RC
+        ANI     5FH
+        SMI     'A'
+        BNF     PL9
+        PLO     RB
+        LOAD    RF, GLN
+        LDN     RF
+        SHR
+        SHR
+        SHR
+        STR     R2
+        GLO     RB
+        SM
+        BDF     PL8
+        GLO     RB
+        SEP     R4
+        DW      NAMEL
+        SMI     0
+PL9:    SEP     R5
+PL8:    ADI     0
+        SEP     R5
+; TITL: R8 -> what to show for the file NAMEB (in the folder gone to): the N: line at a lesson's start, else its name
+TITL:   LOAD    RD, GLX + 1     ; (only a .LSN)
+        LDN     RD
+        XRI     LOW(MNL1)
+        BNZ     TL9
+        LOAD    RF, GLC         ; its 11-byte name (HIST's 8, LSN): it is looked for in the folder GETL went to
+        LDN     RF
+        SHL
+        SHL
+        SHL
+        PLO     R8
+        LDI     HIGH(HIST)
+        PHI     R8
+        LOAD    RD, INL
+        LDI     8
+        PLO     RC
+TL0:    LDA     R8
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        BNZ     TL0
+        LDI     'L'
+        STR     RD
+        INC     RD
+        LDI     'S'
+        STR     RD
+        INC     RD
+        LDI     'N'
+        STR     RD
+        LOAD    RD, INL
+        SEP     R4
+        DW      KS_FINDN
+        BDF     TL9
+        SEP     R4
+        DW      KS_FOPEN
+        SEP     R4
+        DW      KS_FREAD
+        BDF     TL9
+        LOAD    R8, KS_DATBUF
+        LDA     R8
+        XRI     'N'
+        BNZ     TL9
+        LDA     R8
+        XRI     ':'
+        BNZ     TL9
+        LOAD    RD, INL         ; its 32 letters at most (over INL and HU: nothing has run)
+        LDI     32
+        PLO     RC
+TL1:    LDN     R8
+        SMI     20H
+        BNF     TL2
+        LDA     R8
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        BNZ     TL1
+TL2:    LDI     0
+        STR     RD
+        LDI     HIGH(VARS)
+        PHI     RA
+        LOAD    R8, INL
+        SEP     R5
+TL9:    LDI     HIGH(VARS)
+        PHI     RA
+        LOAD    R8, NAMEB
+        SEP     R5
+GLM:    DB      0               ; 8 x the most
+GLN:    DB      0               ; 8 x how many there are (right after it)
+GLX:    DW      0               ; the list's folder and extension
+GLR:    DB      0,0,0           ; rows to a column, the first row, the column
+GLC:    DB      0               ; the one shown
+MNONE:  DB      '(none on this card)',0
+MNT1:   DB      1BH,'[0m',1BH,'[2J',1BH,'[2;5H',1BH,'[7m  XRAY - the inside of an 1802  ',1BH,'[0m'
+        INCL    "out/xlesst2.inc"
+        DB      1BH,'[14;5HWhere you type the program (/LESSONS/XRAY):'
+        DB      1BH,'[22;5HN  An empty 1802, for your own code',1BH,'[22;42HP  Programs in /BIN/RAW'
+        DB      1BH,'[24;5HPress a number or a letter, or Esc.',0
+MNT2:   DB      1BH,'[2J',1BH,'[2;5H',1BH,'[7m  Programs in /BIN/RAW  ',1BH,'[0m',1BH,'[24;5HPress a letter, or Esc to go back.',0
 PEND:                           ; (build.py: at or below PTOP)
 NAMEB   EQU     7C00H           ; the file's name (64)    (the free page below LTOS's stack, as DBG's variables)
 INL     EQU     NAMEB + 64      ; a line typed (26)
@@ -4848,5 +5420,6 @@ VIN0:   DB      0               ; the button at the last look (8: down)
 VINP:   DB      0
 VSWL:   DB      0               ;  the switches
 VHW:    DB      0               ; 1: the real lights in use
+VTOP:   DW      0               ; the program's bytes: as loaded, or to the last one typed (W saves them)
 HIEND:                          ; (build.py: at or below $7D00)
         END

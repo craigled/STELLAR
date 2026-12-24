@@ -151,7 +151,7 @@ def main():
         keys = (b'DIR\r' b'dir *.txt\r' b'DIR S*\r' b'TYPE HELP.TXT\r' + b' ' * (readme_lines // 22) +
                 b'FREE\r' b'RUN HELLO.PRG\r' b'run hello.prg hi there\r' b'LOAD HELLO.PRG\r' b'LOAD STELLAR.BIN\r'
                 b'LOAD STELLAR.BIN 3000\r' b'LOAD STELLAR.BIN 6000\r' b'TYPE NOPE.TXT\r' b'TYPE A:B\r'
-                b'TYPE *.TXT\r' b'DIR Q*\r' b'MON\r')
+                b'TYPE *.TXT\r' b'DIR ZZ*\r' b'MON\r')
         b = V.Elf2K(cf, keys=keys); st = b.boot_rom(cap=400_000_000); t = b.text(); e = []
         d_all = session_out(t, 'DIR\r')
         for f in (r'STELLAR  BIN +12032  \d{4}-\d\d-\d\d \d\d:\d\d', r'HELLO    PRG +%d ' % len(files['HELLO.PRG']),
@@ -179,7 +179,7 @@ def main():
         if 'There is no file NOPE.TXT' not in session_out(t, 'TYPE NOPE.TXT\r'): e.append('TYPE NOPE.TXT')
         if 'That is not a file name' not in session_out(t, 'TYPE A:B\r'): e.append('TYPE A:B')
         if 'That is not a file name' not in session_out(t, 'TYPE *.TXT\r'): e.append('TYPE *.TXT')
-        if '   0 files, 0 bytes' not in session_out(t, 'DIR Q*\r'): e.append('DIR Q*')
+        if '   0 files, 0 bytes' not in session_out(t, 'DIR ZZ*\r'): e.append('DIR ZZ*')
         if 'STELLAR is as it was before LTOS.' not in t or st != 'stop': e.append('MON: %s' % st)
         if '-v' in sys.argv and mb == 8: print(t)
         report('%d MB: DIR (all, *.TXT, S*), TYPE (paged, exact), FREE = fsck, RUN (with arguments), LOAD (program, '

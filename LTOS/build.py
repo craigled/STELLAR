@@ -106,12 +106,12 @@ def help_list():
     t = 'LTOS 0.5 - the commands.  HELP name tells more about one.\n'
     for r in help_records():
         if r[0] == 'h': t += '\n' + r[1] + '\n'
-        else: t += '  ' + ' '.join(r[1]).ljust(12) + r[2] + '\n'
+        else: t += '  ' + (' '.join(r[1]).ljust(11) + ' ') + r[2] + '\n'
     return t
 
 
 def help_dats(most=13200):
-    """HELP.HLP, HELP2.HLP ... HELP6.HLP: the records split where one starts, each ending with a 0 - so each fits in
+    """HELP.HLP, HELP2.HLP ... HELP7.HLP: the records split where one starts, each ending with a 0 - so each fits in
     one part of LTOS-SYSTEM, and in memory: HELP.PRG holds one at a time (the next once it reaches one's end).
     most: RECV takes 13,312 bytes a file ($3800-$6BFF), HELP.PRG 14,216 ($3478-$6BFF); 12,500 since HELP LC
     (2026-11-23: at 12,000 the records' cuts needed a fifth part); 13,000 since HELP CC (2026-11-28); 13,200 since TYPE in HELP BASICLANG (2026-11-30)."""
@@ -122,7 +122,7 @@ def help_dats(most=13200):
         cut = max(i for i in starts if i <= at + most - 1)
         assert cut > at, 'a help record is too big'
         parts.append(b[at:cut] + b'\0'); at = cut
-    assert len(parts) <= 6, 'the help needs a HELP7.HLP (HELP.PRG and MAN.PRG read 6 parts at most; 6 since TR MAN HEXEDIT PRIMEGEN, 2026-12-15)'
+    assert len(parts) <= 7, 'the help needs a HELP8.HLP (HELP.PRG and MAN.PRG read 7 parts at most; 7 since the groups of 2026-12-23)'
     return [((b'HELP%-4sHLP' % (b'' if k == 0 else str(k + 1).encode())), p) for k, p in enumerate(parts)]
 
 
@@ -420,6 +420,23 @@ def xray_ovl():
     return bytes(mem.get(a, 0) for a in list(range(syms['SBOX'], syms['PEND'])) + list(range(syms['HIC'], syms['HIEND'])))     # (HIC: START puts it at $7C9A)
 
 
+def xray_part(name):
+    """XRAYG.OVL (xrayg.asm, the lessons where you type), XRAYL.OVL (xrayl.asm, the nine lessons), XRAYH.OVL (the ? screen),
+    XRAYS.OVL (saving): parts of XRAY loaded into its sandbox, the last two where its steps back are; they use XRAY's own routines (out/xraysyms.inc)."""
+    import xray_gen; xray_gen.write()
+    _, s = assemble('xray')
+    src = open(os.path.join(HERE, name + '.asm')).read()
+    skip = set(re.findall(r'^(\w+)(?::|\s+EQU)', src, re.M))
+    for f in ('ltos.inc', 'kapi.inc'): skip |= set(re.findall(r'^(\w+)(?::|\s+EQU)', open(os.path.join(HERE, f)).read(), re.M))
+    used = set(re.findall(r'\b[A-Z][A-Z0-9_]+\b', re.sub(r"'[^']*'|;.*", '', src)))
+    with open(os.path.join(OUT, 'xraysyms.inc'), 'w') as f:
+        f.write('; out/xraysyms.inc - made by build.py from xray.asm\n' + ''.join('%-7s EQU     0%04XH\n' % (n, s[n]) for n in sorted((used & set(s)) - skip)))
+    mem, g = assemble(name)
+    if name == 'xrayg': assert g['GSTART'] == s['SBOX'] + 0x102 and g['GEND'] <= 0x6C00, 'XRAYG.OVL is too big ($%04X)' % g['GEND']
+    else: assert g['LPEND'] <= (0x6C00 if name == 'xrayl' else s['RING']), '%s.OVL is too big ($%04X)' % (name.upper(), g['LPEND'])
+    return bytes(mem.get(a, 0) for a in (range(s['SBOX'] + 0x100, g['GVEND']) if name == 'xrayg' else range(s['SBOX' if name == 'xrayl' else 'HIST'], g['LPEND'])))
+
+
 def enano_ovl():
     """NANO.OVL: NANO's code that is not in NANO.PRG - $6800-$6DFF (1,536 bytes, padded), then $7700 on. NANO.PRG
     loads it once ATTACH.PRG has run and puts the two halves in place: the screen, the keys, the mark."""
@@ -447,6 +464,17 @@ def srcfiles():
              open(os.path.join(d, f), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
             for d in (d, os.path.join(HERE, 'xray')) if os.path.isdir(d)
             for f in sorted(os.listdir(d)) if f.upper().endswith(('.SC', '.C', '.MK', '.ASM'))]
+
+
+def lessonfiles():
+    """XRAY's guided lessons (lessons/XRAY/*.LSN, CR LF) for /LESSONS/XRAY: in the system bundle only (SYSRX puts a .LSN
+    there). 767 bytes at most each: XRAYG.OVL reads no more."""
+    d = os.path.join(HERE, 'lessons', 'XRAY')
+    if not os.path.isdir(d): return []
+    out = [((f.upper().split('.')[0].ljust(8) + 'LSN').encode(), open(os.path.join(d, f), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
+           for f in sorted(os.listdir(d)) if f.upper().endswith('.LSN')]
+    for n, t in out: assert len(t) <= 767, '%s: %d bytes with CR LF, 767 at most' % (n.decode(), len(t))
+    return out
 
 
 def basfiles():
@@ -478,9 +506,9 @@ def manfiles():
 
 
 def system_files():
-    """Everything the system bundle carries: samples(), PLAY's songs, the Stellar C examples, RCBASIC's games and the
-    user manuals."""
-    return samples() + songs() + srcfiles() + basfiles() + manfiles()
+    """Everything the system bundle carries: samples(), PLAY's songs, the Stellar C examples, RCBASIC's games, the
+    user manuals and XRAY's guided lessons."""
+    return samples() + songs() + srcfiles() + basfiles() + manfiles() + lessonfiles()
 
 
 DICKEY = 8                       # a block's key: its first word's first 7 letters, 0s after
@@ -588,7 +616,7 @@ def samples():
             (b'ECHO    PRG', prg('echo')), (b'CAT     PRG', prg('cat')), (b'HEAD    PRG', prg('head')), (b'TAIL    PRG', prg('tail')), (b'TOUCH   PRG', prg('touch')), (b'SH      PRG', prg('sh')), (b'EROFF   PRG', prg('eroff')), (b'PWD     PRG', prg('pwd')), (b'SORT    PRG', prg('sort')), (b'UNIQ    PRG', prg('uniq')), (b'DIFF    PRG', prg('diff')), (b'TR      PRG', prg('tr')), (b'PRIMEGENPRG', prg('primegen')), (b'MAN     PRG', prg('man')), (b'HEXEDIT PRG', prg('hexedit')),
             (b'ATTACH  PRG', prg('attach')), (b'HELP    PRG', prg('help')), (b'NANO    PRG', prg('enano')), (b'NANO    OVL', enano_ovl()),
             (b'GETSTR  PRG', prg('getstr')), (b'FETCH   PRG', prg('fetch')), (b'POS     PRG', prg('pos')),
-            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'ZPLAY   PRG', prg('zplay')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SAWK    PRG', sawk_prg()), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PROTECT PRG', prg('protect')), (b'PRINT   PRG', prg('print')), (b'PUT     PRG', prg('put')), (b'GET     PRG', prg('get')), (b'BACKUP  PRG', prg('backup')), (b'SYNC    PRG', prg('sync')), (b'CPU     PRG', prg('cpu')), (b'PLAY    PRG', prg('play')), (b'SAY     PRG', prg('say')), (b'SAY1    OVL', say_ovl(1)), (b'SAY2    OVL', say_ovl(2)), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'IDE     PRG', prg('ltide')), (b'CFMT    PRG', prg('cfmt')), (b'DBG     PRG', prg('dbg')), (b'DBGP    PRG', prg('dbgp')), (b'XRAY    PRG', prg('xray')), (b'XRAY    OVL', xray_ovl()), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC1     OVL', cc_ovl()), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'STD     LIB', open(os.path.join(HERE, 'std.lib'), 'rb').read()), (b'FILE    LIB', file_lib()), (b'OVL     LIB', ovl_lib()), (b'AWK2C   PRG', prg('awk2c'))] + awk2c_lib() + [ (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + [(b'SPLASH  PRG', prg('splash')), (b'SPLASH  DEF', splash_def()), (b'SNAP    PRG', prg('snap')), (b'LOGIN   PRG', prg('login')), (b'LOGOUT  PRG', prg('logout')), (b'PASSWD  PRG', prg('passwd')), (b'NOTE    PRG', c_prg('note'))] + ltwriter_files() + help_dats()
+            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'ZPLAY   PRG', prg('zplay')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SAWK    PRG', sawk_prg()), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PROTECT PRG', prg('protect')), (b'PRINT   PRG', prg('print')), (b'PUT     PRG', prg('put')), (b'GET     PRG', prg('get')), (b'BACKUP  PRG', prg('backup')), (b'SYNC    PRG', prg('sync')), (b'CPU     PRG', prg('cpu')), (b'PLAY    PRG', prg('play')), (b'SAY     PRG', prg('say')), (b'SAY1    OVL', say_ovl(1)), (b'SAY2    OVL', say_ovl(2)), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'IDE     PRG', prg('ltide')), (b'CFMT    PRG', prg('cfmt')), (b'DBG     PRG', prg('dbg')), (b'DBGP    PRG', prg('dbgp')), (b'XRAY    PRG', prg('xray')), (b'XRAY    OVL', xray_ovl()), (b'XRAYG   OVL', xray_part('xrayg')), (b'XRAYL   OVL', xray_part('xrayl')), (b'XRAYH   OVL', xray_part('xrayh')), (b'XRAYS   OVL', xray_part('xrays')), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC1     OVL', cc_ovl()), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'STD     LIB', open(os.path.join(HERE, 'std.lib'), 'rb').read()), (b'FILE    LIB', file_lib()), (b'OVL     LIB', ovl_lib()), (b'AWK2C   PRG', prg('awk2c'))] + awk2c_lib() + [ (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + [(b'SPLASH  PRG', prg('splash')), (b'SPLASH  DEF', splash_def()), (b'SNAP    PRG', prg('snap')), (b'LOGIN   PRG', prg('login')), (b'LOGOUT  PRG', prg('logout')), (b'PASSWD  PRG', prg('passwd')), (b'NOTE    PRG', c_prg('note'))] + ltwriter_files() + help_dats()
 
 
 def stl_of(lst):
@@ -669,7 +697,7 @@ def build(kernel=b''):
         for p in parts:
             if len(pak(p + [f])) <= room: p.append(f); break
         else: parts.append([f])
-    assert SYSMAX <= assemble('sysrx')[1]['NBUF'] - assemble('sysrx')[1]['PLAN'], 'SYSRX.PRG\'s PLAN has room for fewer parts than SYSMAX'
+    assert SYSMAX <= assemble('sysrx')[1]['PLANN'], 'SYSRX.PRG\'s PLAN has room for fewer parts than SYSMAX'
     assert len(parts) <= SYSMAX and all(len(pak(p)) <= room for p in parts), 'LTOS-SYSTEM does not fit in %d parts' % SYSMAX
     sy = assemble('sysrx')[1]                                  # LTOS-ALL.PAK (SYSRX, elfser.py system): one file, in 512-byte
     assert all(len(pak(p)) + 511 & ~511 <= 0x6C00 - sy['BUF'] for p in parts), 'a part is too big for SYSRX.PRG'

@@ -78,7 +78,7 @@ export const APPS = [
     desc: 'A tiny C compiled to 1802 code on the 1802 itself, then assembled by ASM into a program. Takes a few minutes at Elf2K speed.',
     shot: [...at('CD /SRC'), ['CC MEMV' + R, 90], ['ASM MEMV' + R, 150], ['MEMV' + R, 6]] },
   { name: 'XRAY', group: 'Programming', run: ['XRAY'],
-    desc: 'The inside of an 1802 in slow motion: registers, ALU and memory, each instruction explained. Nine lessons; Space is the next beat.',
+    desc: 'The inside of an 1802 in slow motion: registers, ALU and memory, each instruction explained. Lessons to watch, one where you type the program, or your own code; Space is the next beat.',
     shot: [['XRAY 2' + R, 15], [' ', 4], [' ', 4], [' ', 4], [' ', 4]] },
   { name: 'AWK', group: 'Programming', run: ['TYPE /DOCS/SALES.TXT', "AWK '$2 > 90 { print $1, $2 * 2 }' /DOCS/SALES.TXT",
       'AWK \'{ s += $2 } END { print "total", s, "mean", s / NR }\' /DOCS/SALES.TXT'],

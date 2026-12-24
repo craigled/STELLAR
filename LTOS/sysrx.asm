@@ -4,7 +4,7 @@
 ;   The one file out/LTOS-ALL.PAK comes in XFER's frames: block 0 says how many parts and how many blocks in each;
 ;   each part (an LPAK bundle, as RECV SYSTEM's) is gathered in memory, and its files saved before the ACK of its
 ;   last block, so the sender waits for the card. Each .OVL and .LIB goes in /LIB if there is one; each .PRG, .STL, .OVL and .LIB in /BIN if there is one, each .MUS in
-;   /MUSIC if there is one (.SC .C .MK .ASM in /SRC, .BAS and .BTX in /BASIC, .MAN in /MAN), the rest in the root. RECV SYSTEM stays for a plain terminal program, which has no way to wait.
+;   /MUSIC if there is one (.SC .C .MK .ASM in /SRC, .BAS and .BTX in /BASIC, .MAN in /MAN, .LSN in /LESSONS/XRAY), the rest in the root. RECV SYSTEM stays for a plain terminal program, which has no way to wait.
 ;   Fixed K_ calls only, except BINWALK behind a stamp check (UPDIR): it still works right after U puts a new kernel on.
 ; The receive code is XFER's. Nothing is printed until the end: the sender is listening for ACKs.
 ; verify_sysrx.py runs it on the simulated Elf2K.
@@ -16,6 +16,8 @@ THI     EQU     7700H           ; the CRC table: high bytes, low bytes (page-ali
 TLO     EQU     7800H           ;  (above LTOS's buffers, so a part has all of memory up to PTOP)
 FRB     EQU     7900H           ; a frame, as it comes
 FRLEN   EQU     516
+PLAN    EQU     FRB + FRLEN     ; the plan: the blocks in each part, a byte a part (in one page: NEWPART)
+PLANN   EQU     96              ;  (build.py SYSMAX at most)
 ACK     EQU     06H
 NAK     EQU     15H
 CAN     EQU     18H
@@ -561,7 +563,7 @@ UP3:    LOAD    RD, FAILS
 UP9:    SEP     R5
         INCL    "psave.inc"
         INCL    "runfit.inc"
-; UPDIR: a .MUS goes in /MUSIC if the card has one, a .MAN in /MAN, a .SC .C .MK .ASM in /SRC, a .BAS or .BTX in /BASIC; with /BIN, a .OVL or .LIB in
+; UPDIR: a .MUS goes in /MUSIC if the card has one, a .MAN in /MAN, a .SC .C .MK .ASM in /SRC, a .BAS or .BTX in /BASIC, a .LSN in /LESSONS/XRAY; with /BIN, a .OVL or .LIB in
 ;        /LIB if the card has one; the file at PKP goes in /BIN if it is a .PRG, .STL, .OVL or .LIB (or in the folder in
 ;        /BIN that has it already), a .DEF in /BIN; the rest in the root
 UPDIR:  LOAD    RF, PKP         ; RF -> its extension
@@ -637,7 +639,7 @@ UPCC:   XRI     'B' XOR 'C'     ; a .C (CC's examples): in /SRC
         LBNZ    UPD0
         LBR     UPSR
 UPAS:   XRI     'C' XOR 'A'     ; a .ASM (XRAY's lessons): in /SRC
-        LBNZ    UPD1
+        LBNZ    UPLS
         LDA     RF
         XRI     'S'
         LBNZ    UPD0
@@ -645,6 +647,16 @@ UPAS:   XRI     'C' XOR 'A'     ; a .ASM (XRAY's lessons): in /SRC
         XRI     'M'
         LBNZ    UPD0
         LBR     UPSR
+UPLS:   XRI     'A' XOR 'L'     ; a .LSN (XRAY's guided lessons): in /LESSONS/XRAY, if the card has it
+        LBNZ    UPD1
+        LDA     RF
+        XRI     'S'
+        LBNZ    UPD0
+        LDN     RF
+        XRI     'N'
+        LBNZ    UPD0
+        LOAD    RF, PLES
+        LBR     UPGO
 UPD0:   LOAD    RF, PKP         ; (RF back to its extension)
         LDA     RF
         PHI     RD
@@ -748,6 +760,7 @@ PMUS:   DB      '/MUSIC/',0
 PMAN:   DB      '/MAN/',0
 PSRC:   DB      '/SRC/',0
 PBAS:   DB      '/BASIC/',0
+PLES:   DB      '/LESSONS/XRAY/',0
 PLIB:   DB      '/LIB/',0
 PROOT:  DB      '/',0
 PEND:
@@ -764,7 +777,6 @@ PKP:    DS      2
 SAVED:  DS      2
 FAILS:  DS      1
 VEND:
-PLAN:   DS      96              ; (one byte a part: build.py SYSMAX at most)
 NBUF:   DS      11
 BUF:    DS      1               ; a part, up to PTOP
         END

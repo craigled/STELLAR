@@ -190,14 +190,21 @@ LI2A:   XRI     ','
         DW      F_TYPE
         INC     RB
         LBR     LI2
-LI3:    GLO     RB
+LI3:    GLO     RB              ; (12 or more: one space all the same)
+        SMI     12
+        LBNF    LI3A
+        LDI     ' '
+        SEP     R4
+        DW      F_TYPE
+        LBR     LI4
+LI3A:   GLO     RB
         SMI     12
         LBDF    LI4
         LDI     ' '
         SEP     R4
         DW      F_TYPE
         INC     RB
-        LBR     LI3
+        LBR     LI3A
 LI4:    SEP     R4              ; the summary
         DW      PSTR
         SEP     R4
@@ -308,16 +315,16 @@ LTNO:   SEP     R4
         DW      K_PIN
         DB      'HELP.HLP (the pages) is not on the card, or could not be read.',0DH,0AH,0
         LBR     K_MAIN
-; NXPART: a part's end reached - the next (HELP2.HLP to HELP6.HLP) into TEXT, RA = TEXT, DF = 0;
-;         DF = 1: there is no more (HELP6.HLP's end, or the next is not there). PART: the part in TEXT (1-6)
+; NXPART: a part's end reached - the next (HELP2.HLP to HELP7.HLP) into TEXT, RA = TEXT, DF = 0;
+;         DF = 1: there is no more (HELP7.HLP's end, or the next is not there). PART: the part in TEXT (1-7)
 NXPART: LOAD    RD, PART
         LDN     RD
-        XRI     6
+        XRI     7
         LBZ     NXP9
-        XRI     6
+        XRI     7
         ADI     1
         STR     RD
-        ADI     '0'             ; HELP2 to HELP6
+        ADI     '0'             ; HELP2 to HELP7
         STR     R2
         LOAD    RF, DAT2N+4
         LDN     R2

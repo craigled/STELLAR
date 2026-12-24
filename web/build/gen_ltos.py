@@ -159,6 +159,9 @@ def add_files(m):
         open(os.path.join(m, 'MAN', f), 'wb').write(d)
     os.makedirs(os.path.join(m, 'GAMES'), exist_ok=True)              # ZPLAY's stories
     for p, d in build.stories(): open(os.path.join(m, p.lstrip('/')), 'wb').write(d)
+    os.makedirs(os.path.join(m, 'BIN', 'RAW'), exist_ok=True)         # raw 1802 programs: 1802, XRAY's P, and where its W saves
+    for f in sorted(os.listdir(os.path.join(LTOS, 'raw'))):
+        if f.upper().endswith('.BIN'): shutil.copyfile(os.path.join(LTOS, 'raw', f), os.path.join(m, 'BIN', 'RAW', f.upper()))
     os.makedirs(os.path.join(m, 'PLANS'), exist_ok=True)              # LTPLAN's example projects
     for f in sorted(os.listdir(os.path.join(LTOS, 'plans'))):
         if f.upper().endswith('.PLN'): shutil.copyfile(os.path.join(LTOS, 'plans', f), os.path.join(m, 'PLANS', f.upper()))

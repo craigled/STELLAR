@@ -32,28 +32,29 @@ def main():
     fresh = V.image(cf, n)
     data = open(os.path.join(build.OUT, 'LTOS-ALL.PAK'), 'rb').read()
     want = {}
-    for name, d in build.samples() + build.songs() + build.srcfiles() + build.basfiles() + build.manfiles():
+    for name, d in build.samples() + build.songs() + build.srcfiles() + build.basfiles() + build.manfiles() + build.lessonfiles():
         f = name[:8].decode().strip() + '.' + name[8:].decode().strip()
         want[('LIB/' if name[8:] in (b'OVL', b'LIB') else 'BIN/' if name[8:] in (b'PRG', b'STL', b'DEF') else 'MUSIC/' if name[8:] == b'MUS' else
-              'SRC/' if name[8:] in (b'SC ', b'C  ', b'MK ', b'ASM') else 'BASIC/' if name[8:] in (b'BAS', b'BTX') else 'MAN/' if name[8:] == b'MAN' else '') + f] = d
+              'SRC/' if name[8:] in (b'SC ', b'C  ', b'MK ', b'ASM') else 'BASIC/' if name[8:] in (b'BAS', b'BTX') else 'MAN/' if name[8:] == b'MAN' else 'LESSONS/XRAY/' if name[8:] == b'LSN' else '') + f] = d
     assert any(k.startswith('MUSIC/') for k in want), 'no songs in LTOS-ALL.PAK'
     assert any(k.startswith('SRC/') for k in want), 'no Stellar C examples in LTOS-ALL.PAK'
     assert any(k.startswith('BASIC/') for k in want), 'no RCBASIC games in LTOS-ALL.PAK'
     assert any(k.startswith('MAN/') for k in want), 'no manuals in LTOS-ALL.PAK'
+    assert any(k.startswith('LESSONS/XRAY/') for k in want), 'no guided lessons in LTOS-ALL.PAK'
     quiet = lambda *a: None
     E.xsys.t0 = 0
     E.time = type('T', (), {'time': staticmethod(lambda: 0), 'sleep': staticmethod(lambda x: None)})
 
     def go(img, later_after=(), first=b'MKDIR /BIN\r', music=True, **kw):
         P1.load_image(cf, img)
-        later = [('LTOS> ', b'MKDIR /MUSIC\r'), ('LTOS> ', b'MKDIR /SRC\r'), ('LTOS> ', b'MKDIR /BASIC\r'), ('LTOS> ', b'MKDIR /LIB\r'), ('LTOS> ', b'MKDIR /MAN\r')] * music + [('LTOS> ', b'SYSRX\r')] + list(later_after) + [('LTOS> ', b'MON\r')]
+        later = [('LTOS> ', b'MKDIR /MUSIC\r'), ('LTOS> ', b'MKDIR /SRC\r'), ('LTOS> ', b'MKDIR /BASIC\r'), ('LTOS> ', b'MKDIR /LIB\r'), ('LTOS> ', b'MKDIR /MAN\r'), ('LTOS> ', b'MKDIR /LESSONS\r'), ('LTOS> ', b'MKDIR /LESSONS/XRAY\r')] * music + [('LTOS> ', b'SYSRX\r')] + list(later_after) + [('LTOS> ', b'MON\r')]
         u, st, t = X.run(cf, first, E.xsys(data, quiet), later=later, cap=3_000_000_000, **kw)
         return u, st, t, V.image(cf, n)
 
     def check(img, e, music=True):
         got = X.files(img)
         for k, d in want.items():
-            if not music and k.startswith(('MUSIC/', 'SRC/', 'BASIC/', 'MAN/')): k = k.split('/', 1)[1]
+            if not music and k.startswith(('MUSIC/', 'SRC/', 'BASIC/', 'MAN/', 'LESSONS/')): k = k.rsplit('/', 1)[1]
             if not music and k.startswith('LIB/'): k = 'BIN/' + k[4:]                 # (no /LIB: in /BIN, as before)
             if got.get(k) != d: e.append('%s: %s' % (k, 'not there' if k not in got else 'differs'))
         code = P2.fsck_free(img)

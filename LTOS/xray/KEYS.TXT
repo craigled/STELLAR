@@ -1,0 +1,23 @@
+ XRAY - the keys
+
+ Space    the next beat (also Enter, Right)
+ B        one instruction back, 16 at most (Left)
+ R        run in slow motion, or stop
+ + -      the speed, 1 to 9
+ F        fetch and execute as two beats, or one
+ G        run quickly to an address
+
+ 1 2 3 4  EF1 to EF4 on or off (4: the IN button too)
+ S        type the switches (or move the real ones)
+ O        OUT and Q on the real lights too, or not
+ I        an interrupt
+
+ M        show another part of memory
+ E        type into memory: an address, then bytes; Enter ends
+ W        save the program in /BIN/RAW
+ 0        RESET, as the button does
+ L        load the program again
+ T        a guided lesson: type it again
+ Esc      quit
+
+ Any key goes back.

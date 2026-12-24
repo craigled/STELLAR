@@ -4,7 +4,7 @@
 ;   MAN name - a manual from /MAN on the whole screen, from any folder.
 ;   /MAN/NAME.MAN, and its parts NAME2.MAN, NAME3.MAN ... (LTPLAN, RCBASIC) one after the other: Down or PgDn at a
 ;   part's end goes on to the next, Up or PgUp at its top back to the one before. A command with no manual: its
-;   HELP page (from /HELP.HLP .. /HELP6.HLP) in the same viewer. Neither: "No manual or help page for NAME".
+;   HELP page (from /HELP.HLP .. /HELP7.HLP) in the same viewer. Neither: "No manual or help page for NAME".
 ;     Up Down (j k, Enter)   a line        PgUp PgDn (b, Space)  a screen      Home End (g G)  the top, the end
 ;     /  find (any case; Enter alone: the last again)   n  the next one   Esc (q)  quit
 ;   MAN name > FILE: the text to the file (or the screen, no pages) instead.
@@ -932,7 +932,7 @@ LOADP:  STXD
         STR     RD
         LBR     LOADIT
 
-; HELPLD: NAME's page from /HELP.HLP .. /HELP6.HLP - each read a sector at a time, NAME's record copied out: its
+; HELPLD: NAME's page from /HELP.HLP .. /HELP7.HLP - each read a sector at a time, NAME's record copied out: its
 ;   summary, a blank line, its page -> TXT. DF = 1: none.
 HELPLD: LDI     1
         PLO     R7
@@ -1076,7 +1076,7 @@ HL9:    IRX                     ; the next part
         PLO     R7
         INC     R7
         GLO     R7
-        XRI     7
+        XRI     8
         LBNZ    HL1
         SMI     0               ; DF = 1: none
         SEP     R5

@@ -1,0 +1,32 @@
+N:Blink the Q light
+T:Q is an output of the 1802:
+T:one wire, on or off. The
+T:Elf2K has a light on it.
+T:
+T:Two instructions change it:
+T:  7B  SEQ  turns Q on
+T:  7A  REQ  turns Q off
+
+T:A program: bytes in memory.
+T:The 1802 starts at 0000 and
+T:does one after the other.
+T:
+T:To blink for ever, it jumps
+T:back to the start:
+T:  30 00  BR 00  jumps to 00
+
+T:Now you. Watch PROGRAM and
+T:MEMORY as you type.
+A:0000
+C:7B
+H:SEQ: turn Q on
+C:7A
+H:REQ: turn Q off
+C:30
+H:BR: jump to the address ...
+C:00
+H:... 00, the start
+
+T:Four bytes: a whole program.
+T:Now see the 1802 run it.
+R:Press R to run it, or Space for one beat. Watch Q. T: type it again.
