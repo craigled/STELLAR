@@ -58,7 +58,7 @@ in, so a ^G to /PROJ and ^X leaves you at LTOS /PROJ>.
   > SUMSQ.C         165 bytes              Build: not yet (^B)
 
   ^E Edit  ^B Build  ^R Run  ^D Debug  ^J Mistake  ^O Output  ^F Lay out
-  ^A New file  ^T Functions  ^P^N Choose  ^G Folder  ^S Sort  ^L Draw  ^X Quit
+  ^A New  ^K Compile all  ^T Functions  ^P^N Choose  ^G Folder  ^S Sort  ^X Quit
 
 On the left, the files; > marks the one chosen. Up and Down (or ^P and
 ^N) choose another; PgUp and PgDn move 18 at a time, Home and End go to
@@ -171,6 +171,15 @@ line 9 looks right, look at the end of line 8.
 ^F lays the file out (CFMT -w): each line indented 4 spaces for each {
 it is inside. ^T lists the file's functions with their lines; choose
 one and Enter opens NANO there. Both are for .C .SC and .H files.
+
+COMPILING EVERYTHING. ^K compiles every file of a kind in the folder.
+Type C, SC or ASM, or press Enter for all three (Esc: nothing done). One
+that fails does not stop the rest. The end says, for example:
+
+  Compiled: 7, failed: 1 SUMSQ.C
+
+^O shows everything said, and ^J opens the first mistake. An .ASM that CC
+made is not assembled twice. The programs stay in this folder.
 
 MOVING IT TO /BIN. When ^B has worked, IDE asks on the row above the
 keys:
@@ -295,6 +304,7 @@ Leave them. They are made again for each job.
   ^E Enter        edit it in NANO (.C .SC .ASM .H in C mode)
   ^A              a new file: its name asked, NANO makes it
   ^B              build (if it works: Y moves the program to /BIN)
+  ^K              compile every .C, .SC, .ASM, or all three
   ^J              NANO at the build's first mistake
   ^O              the build's whole output
   ^R              run

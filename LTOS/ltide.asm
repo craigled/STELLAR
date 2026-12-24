@@ -10,6 +10,8 @@
 ;     ^S        the order: by name / newest first (kept in /_IDE.DAT); a MAKEFILE is always first
 ;     PgUp PgDn Home End  move a page, or to the first / last file; rows 2 and 21 say how many more
 ;     Up Down ^P ^N  choose a file           ^L  draw again      ^X Esc  quit
+;     ^K        compile all: C, SC, ASM or all three asked, then every such file in the list in turn (one that fails does
+;               not stop the rest); row 22 says how many, and which failed (COMPALL)
 ;     ^G        a folder: the ones here (and / ..); Enter: CD there, IDE -r (^X leaves you there)
 ;   A ^B that worked asks on row 22 if the .PRG or .STL (and a big program's .OVL files) is to move to /BIN (ASKMV):
 ;     Y does it (a job: MV, then IDE -r -m, which says how it went); any other key: no, and it does its own job.
@@ -113,11 +115,13 @@ DAY     EQU     7BF1H
 MON     EQU     7BF2H
 YY      EQU     7BF3H
 MVF     EQU     7BF4H           ;  1: -m (back from the move)
-VEND    EQU     7BF5H
+BIGS    EQU     7BF5H           ;  1: the script is at BB, not SB (^K's)
+VEND    EQU     7BF6H
 OT      EQU     6800H           ; ^T: the functions, [the line's number (6), its text (34)] each
 OTSZ    EQU     40
 OTMAX   EQU     18
 MBUF    EQU     6800H           ; (the same place, ^T not in use:) ASKMV's question (80)
+BB      EQU     6800H           ; (the same place too:) ^K's script (1 KB: 48 lines of 11 at most, and COMPALL's own ~450: verify_ide 13)
 BNAM    EQU     6880H           ;  the program built, NAME.PRG or NAME.STL (13)
 BPTH    EQU     6890H           ;  /BIN/ and it (18)
 
@@ -394,6 +398,9 @@ LP1:    GLO     RC
         XRI     07H             ; ^G
         LBZ     GFOLD
         GLO     RC
+        XRI     0BH             ; ^K
+        LBZ     COMPALL
+        GLO     RC
         XRI     13H             ; ^S
         LBZ     SORTK
         GLO     RC
@@ -633,14 +640,41 @@ NOFILE: LOAD    RD, MSGP
 NEWF:   SEP     R4
         DW      TPIN
         DB      1BH,'[22;1H',1BH,'[K',1BH,'[?25h','New file (as HELLO.C; Esc: no): ',0
-        LOAD    RA, INB
+        SEP     R4
+        DW      TYPED
+        LBDF    NWNO
+        GLO     RB
+        LBZ     NWNO
+        LOAD    RA, SB          ; NANO name / IDE -r
+        SEP     R4
+        DW      SPI
+        DB      'NANO ',0
+        LOAD    RF, INB
+        SEP     R4
+        DW      SPUT
+        SEP     R4              ; IDE -r name: back on it
+        DW      SPI
+        DB      0AH,'IDE -r ',0
+        LOAD    RF, INB
+        SEP     R4
+        DW      SPUT
+        LDI     0AH
+        STR     RA
+        INC     RA
+        LBR     GOJOB
+NWNO:   SEP     R4
+        DW      TPIN
+        DB      1BH,'[?25l',1BH,'[22;1H',1BH,'[K',0
+        LBR     LOOP
+; TYPED: a line typed -> INB, 0-ended (39 at most), RB.0 its length. DF = 1: Esc
+TYPED:  LOAD    RA, INB
         LDI     0
         PLO     RB
 NW1:    SEP     R4
         DW      GETK
         PLO     RC
         XRI     1BH
-        LBZ     NWNO
+        LBZ     TYNO
         GLO     RC
         XRI     0DH
         LBZ     NW5
@@ -677,29 +711,170 @@ NW3:    GLO     RB              ; Backspace
         LBR     NW1
 NW5:    LDI     0
         STR     RA
+        SHR                     ; DF = 0
+        SEP     R5
+TYNO:   LDI     1
+        SHR
+        SEP     R5
+; ---- ^K: compile all. The kind asked, then a script with a function for each kind and a line for each file:
+;     E=0; G=0; W=
+;     k() { ... }                       (each: the step said, the compiler's words to /_IDE.OUT, G or E counted)
+;     c HELLO / s GUESS / a TOOL ...
+;     echo "Compiled: $G, failed: $E$W" >> /_IDE.OUT / IDE -r -b $E
+;   So Build: and ^J show the first mistake, and row 22 has the "Compiled:" line (READOUT).
+COMPALL: SEP    R4
+        DW      TPIN
+        DB      1BH,'[22;1H',1BH,'[K',1BH,'[?25h','Compile all: C, SC, ASM, or Enter for all three (Esc: no): ',0
+        SEP     R4
+        DW      TYPED
+        LBDF    NWNO
+        LOAD    RF, INB         ; past "*." or "."; then C, SC (or CS), ASM; nothing: all
+CA1:    LDN     RF
+        XRI     '*'
+        LBZ     CA2
+        XRI     '*' XOR '.'
+        LBNZ    CA3
+CA2:    INC     RF
+        LBR     CA1
+CA3:    LDN     RF
+        LBNZ    CA3A
+        PLO     R9              ; R9.0: the kind wanted, 0 all
+        LBR     CA6
+CA3A:   LOAD    RD, CATAB       ; [its letters, 0, its kind] ..., 0
+CA4:    LDN     RD
+        LBZ     CABAD
+        GHI     RF
+        PHI     RA
+        GLO     RF
+        PLO     RA
+CA4A:   LDN     RD
+        LBZ     CA5
+        LDN     RA
+        ANI     0DFH
+        STR     R2
+        LDN     RD
+        XOR
+        LBNZ    CA4B
+        INC     RA
+        INC     RD
+        LBR     CA4A
+CA4B:   LDA     RD              ; not this one: the next
+        LBNZ    CA4B
+        INC     RD
+        LBR     CA4
+CA5:    INC     RD              ; the letters match: the word ends there?
+        LDN     RA
+        LBZ     CA5A
+        INC     RD
+        LBR     CA4
+CA5A:   LDN     RD
+        PLO     R9
+CA6:    LOAD    RD, BLDF        ; (after TYPED: a build's own words on the screen, its time)
+        LDI     1
+        STR     RD
+        LOAD    RD, BIGS
+        LDI     1
+        STR     RD
+        LOAD    RA, BB
+        SEP     R4
+        DW      SPI
+        DB      'ECHO IDE: compile all > /_IDE.OUT',0AH,'E=0; G=0; W=',0AH
+        DB      'k() {',0AH,'E=$((E + 1)); W="$W $1"; echo "    $1 failed"',0AH,'}',0AH
+        DB      'c() {',0AH,'echo CC $1 ...',0AH,'echo "== $1.C" >> /_IDE.OUT',0AH
+        DB      'CC $1 >> /_IDE.OUT && ASM $1 >> /_IDE.OUT && G=$((G + 1)) || k $1.C',0AH,'}',0AH
+        DB      'b() {',0AH,'echo $1 $2 ...',0AH,'echo "== $2.$1" >> /_IDE.OUT',0AH
+        DB      '$1 $2 >> /_IDE.OUT && G=$((G + 1)) || k $2.$1',0AH,'}',0AH
+        DB      's() { b SC $1; }',0AH,'a() { b ASM $1; }',0AH,0
+        LDI     0
+        PLO     R8              ; the file; R8.1: 1 one written
+        PHI     R8
+CA7:    GLO     R8
+        STR     R2
+        LOAD    RD, NF
+        LDN     RD
+        SD
+        LBDF    CA9
+        SEP     R4
+        DW      FTENT
+        GLO     RD              ; its kind: C SC ASM only, and the one wanted
+        ADI     13
+        PLO     RC
+        GHI     RD
+        PHI     RC
+        LDN     RC
+        PLO     RB
+        XRI     K_C
+        LBZ     CA7C
+        XRI     K_C XOR K_SC
+        LBZ     CA7S
+        XRI     K_SC XOR K_ASM
+        LBNZ    CA8
+        LDI     'a'
+        LBR     CA7K
+CA7C:   LDI     'c'
+        LBR     CA7K
+CA7S:   LDI     's'
+CA7K:   STR     RA              ; (written; kept only if RA moves past it)
+        GLO     R9
+        LBZ     CA7W
+        STR     R2
         GLO     RB
-        LBZ     NWNO
-        LOAD    RA, SB          ; NANO name / IDE -r
+        XOR
+        LBNZ    CA8
+CA7W:   INC     RA
+        LDI     ' '
+        STR     RA
+        INC     RA
+        GLO     R9              ; (NM2T uses R9.1 only)
+        LDI     0
         SEP     R4
-        DW      SPI
-        DB      'NANO ',0
-        LOAD    RF, INB
-        SEP     R4
-        DW      SPUT
-        SEP     R4              ; IDE -r name: back on it
-        DW      SPI
-        DB      0AH,'IDE -r ',0
-        LOAD    RF, INB
-        SEP     R4
-        DW      SPUT
+        DW      NM2T
         LDI     0AH
         STR     RA
         INC     RA
+        LDI     1
+        PHI     R8
+CA8:    INC     R8
+        LBR     CA7
+CA9:    GHI     R8
+        LBZ     CANONE
+        SEP     R4
+        DW      SPI
+        DB      'echo "Compiled: $G, failed: $E$W',0
+        LOAD    RD, NMORE       ; the folder has more than the list holds: said
+        LDN     RD
+        LBZ     CA9A
+        SEP     R4
+        DW      SPI
+        DB      ' (the 48 listed only)',0
+CA9A:   SEP     R4
+        DW      SPI
+        DB      '" >> /_IDE.OUT',0AH,'IDE -r -b $E',0AH,0
         LBR     GOJOB
-NWNO:   SEP     R4
+CABAD:  LOAD    RD, MSGP
+        LDI     HIGH(MCABAD)
+        STR     RD
+        INC     RD
+        LDI     LOW(MCABAD)
+        STR     RD
+        LBR     CAMSG
+CANONE: LOAD    RD, MSGP
+        LDI     HIGH(MCANON)
+        STR     RD
+        INC     RD
+        LDI     LOW(MCANON)
+        STR     RD
+        LOAD    RD, BIGS
+        LDI     0
+        STR     RD
+        LOAD    RD, BLDF
+        LDI     0
+        STR     RD
+CAMSG:  SEP     R4
         DW      TPIN
-        DB      1BH,'[?25l',1BH,'[22;1H',1BH,'[K',0
-        LBR     LOOP
+        DB      1BH,'[?25l',0
+        LBR     SHMSG
+CATAB:  DB      'C',0,K_C,'SC',0,K_SC,'CS',0,K_SC,'ASM',0,K_ASM,0
 ; ---- ^J: go to the build's mistake - NANO +n file / IDE -r
 JUMP:   LOAD    RD, S_ERRL
         LDN     RD
@@ -1814,14 +1989,21 @@ OE9:    SEP     R5
 ; ---- GOJOB: the script (SB to RA) -> /_IDE.SH, the state -> /_IDE.DAT, both hidden; then SH /_IDE
 GOJOB:  LDI     0
         STR     RA
-        GLO     RA              ; RC = the script's bytes
-        SMI     LOW(SB)
+        GLO     RA              ; RC = the script's bytes (SB and BB are page-aligned)
         PLO     RC
         GHI     RA
-        SMBI    HIGH(SB)
+        PHI     RC
+        LOAD    RA, SB
+        LOAD    RD, BIGS
+        LDN     RD
+        LBZ     GJ00
+        LOAD    RA, BB
+GJ00:   GHI     RA
+        STR     R2
+        GHI     RC
+        SM
         PHI     RC
         LOAD    RF, SSHN
-        LOAD    RA, SB
         SEP     R4
         DW      SAVEH
         LBDF    JOBERR
@@ -2692,10 +2874,36 @@ RO1:    SEP     R4              ; a line -> LB (LBN)
         LOAD    RD, LBN         ; empty: passed over
         LDN     RD
         LBZ     RO1
-        SEP     R4              ; a part's size: kept in S_PTS
+        LOAD    RF, LB          ; ^K's last line: row 22 (its programs' parts not shown)
+        LOAD    RD, SCOMP
+        SEP     R4
+        DW      HEADIS
+        LBDF    RO2
+        SEP     R4
+        DW      PTCLR
+        LOAD    RF, LB
+        LOAD    RD, MBUF
+        LDI     79
+        PLO     RC
+RO1A:   LDA     RF
+        STR     RD
+        INC     RD
+        LBZ     RO1B
+        DEC     RC
+        GLO     RC
+        LBNZ    RO1A
+        STR     RD
+RO1B:   LOAD    RD, MSGP
+        LDI     HIGH(MBUF)
+        STR     RD
+        INC     RD
+        LDI     LOW(MBUF)
+        STR     RD
+        LBR     RO3
+RO2:    SEP     R4              ; a part's size: kept in S_PTS
         DW      PARTLN
         LBNF    RO1
-        LOAD    RD, GOTE        ; a mistake kept already: nothing more
+RO3:    LOAD    RD, GOTE        ; a mistake kept already: nothing more
         LDN     RD
         LBNZ    RO1
         LOAD    RD, S_BST       ; it failed: a mistake's line?
@@ -2814,6 +3022,7 @@ HEADIS: LDN     RD
         LBR     PLNO
 HI9:    ADI     0
         SEP     R5
+SCOMP:  DB      'Compiled: ',0
 SMPART: DB      'The main part: ',0
 SPART:  DB      'Part ',0
 SPOVL:  DB      'OVL: ',0
@@ -3213,8 +3422,8 @@ DA6:    SEP     R4
         DB      1BH,'[7m^D',1BH,'[0m Debug  ',1BH,'[7m^J',1BH,'[0m Mistake  ',1BH,'[7m^O',1BH,'[0m Output  '
         DB      1BH,'[7m^F',1BH,'[0m Lay out'
         DB      1BH,'[24;1H'
-        DB      1BH,'[7m^A',1BH,'[0m New file  ',1BH,'[7m^T',1BH,'[0m Functions  ',1BH,'[7m^P^N',1BH,'[0m Choose  '
-        DB      1BH,'[7m^G',1BH,'[0m Folder  ',1BH,'[7m^S',1BH,'[0m Sort  ',1BH,'[7m^L',1BH,'[0m Draw  '
+        DB      1BH,'[7m^A',1BH,'[0m New  ',1BH,'[7m^K',1BH,'[0m Compile all  ',1BH,'[7m^T',1BH,'[0m Functions  ',1BH,'[7m^P^N',1BH,'[0m Choose  '
+        DB      1BH,'[7m^G',1BH,'[0m Folder  ',1BH,'[7m^S',1BH,'[0m Sort  '
         DB      1BH,'[7m^X',1BH,'[0m Quit',0
         SEP     R5
 ; DRSAVED: the build worked and its last line is "Saved NAME: words." (ASM, SC, CC): row 6 "Saved: NAME", row 7
@@ -3638,6 +3847,8 @@ MNOF:   DB      'No file chosen: ^A makes one.',0
 MNOBAS: DB      'A .BAS file is Rc/Basic',27H,'s own form, not text: ^R runs it (LOAD in Rc/Basic).',0
 MNOERR: DB      'No mistake to go to: ^B builds, and the first mistake is kept.',0
 MNOBLD: DB      'Nothing to build: ^B makes a .C .SC .ASM or .MK (or a MAKEFILE here).',0
+MCABAD: DB      'Compile all what? C, SC or ASM, or Enter for all three.',0
+MCANON: DB      'No such file here to compile.',0
 MNOLAY: DB      '^F and ^T are for a .C .SC or .H file.',0
 MNODIR: DB      'No folders here.',0
 SROOT:  DB      '/',0

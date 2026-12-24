@@ -2,20 +2,20 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; csv2clc.asm - CSV2CLC.PRG: CSV2CLC NAME.CSV - a CSV file (from a spreadsheet on a PC or Mac) made into an LTCALC
 ;   sheet, NAME.CLC beside it (never over one already there). Row n of the CSV is row n of the sheet, its fields
-;   A-H: Excel's ways handled (the mark at the start, CR LF, "quoted, with commas", "" for a quote, spaces before a
-;   field, no last line end); a number written with commas (1,234.50) comes in as a number; a field past H or row 32,
+;   A-IV: Excel's ways handled (the mark at the start, CR LF, "quoted, with commas", "" for a quote, spaces before a
+;   field, no last line end); a number written with commas (1,234.50) comes in as a number; a field past IV or row 254,
 ;   or past 60 characters, is left out. Moved out of LTCALC itself (Craig, 2026-11-24: room for the sheet).
 ; CSV2CLC -L NAME.CSV (how LTCALC opens a CSV: LTCALC NAME.CSV, or ^O): the sheet into /_CSV.CLC (hidden), then
 ;   LTCALC -C, which opens it as a sheet with no name yet.
-; Memory: the CSV at IBUF ($3600-$4FFF, 6,000 bytes at most), the sheet's lines at OBUF ($5000-$6BFF).
+; Memory: the CSV at IBUF ($3700-$4FFF, 6,000 bytes at most), the sheet's lines at OBUF ($5000-$6BFF).
         CPU     1802
         INCL    "ltos.inc"
         INCL    "kapi.inc"
         INCL    "out/ksyms.inc"
-NROW    EQU     32
+NROW    EQU     254
 INMAX   EQU     60
 CSVMAX  EQU     6000
-IBUF    EQU     3600H
+IBUF    EQU     3700H
 OBUF    EQU     5000H
 
         ORG     PRGORG - 6
@@ -222,6 +222,9 @@ CSVIN:  LOAD    RD, KS_LDDST
         INC     RD              ; CCOL
         LDI     0
         STR     RD
+        LOAD    RD, CPAST
+        LDI     0
+        STR     RD
         SEP     R4
         DW      ATEND
         LBDF    CIDONE
@@ -249,16 +252,51 @@ CI0S:   LOAD    RD, FSTART      ; a field: its line's start kept (dropped if it 
         LDI     0
         STR     RD
         LOAD    RD, CCOL        ; its name: the column, the row, a space
-        LDN     RD
+        LDN     RD              ; A-Z, AA-IV
+        PLO     RC
+        LDI     'A' - 1
+        PHI     RC
+CIA1:   GLO     RC
+        SMI     26
+        LBNF    CIA2
+        PLO     RC
+        GHI     RC
+        ADI     1
+        PHI     RC
+        LBR     CIA1
+CIA2:   GHI     RC
+        XRI     'A' - 1
+        LBZ     CIA3
+        GHI     RC
+        STR     RA
+        INC     RA
+CIA3:   GLO     RC
         ADI     'A'
         STR     RA
         INC     RA
         LOAD    RD, CROW
         LDN     RD
         PLO     RC
+        LDI     0               ; the row: hundreds (RF.0 = 1: a 0 shows)
+        PHI     RC
+        PLO     RF
+CIH1:   GLO     RC
+        SMI     100
+        LBNF    CIH2
+        PLO     RC
+        GHI     RC
+        ADI     1
+        PHI     RC
+        LBR     CIH1
+CIH2:   GHI     RC
+        LBZ     CI1
+        ADI     '0'
+        STR     RA
+        INC     RA
+        INC     RF
         LDI     0
         PHI     RC
-CI1:    GLO     RC
+CI1:    GLO     RC              ; tens
         SMI     10
         LBNF    CI2
         PLO     RC
@@ -267,7 +305,11 @@ CI1:    GLO     RC
         PHI     RC
         LBR     CI1
 CI2:    GHI     RC
+        STR     R2
+        GLO     RF
+        OR
         LBZ     CI3
+        GHI     RC
         ADI     '0'
         STR     RA
         INC     RA
@@ -340,13 +382,12 @@ CISK:   SEP     R4              ; after it: on to the comma or the line's end
         LBDF    CIEND
         INC     R8
         LBR     CISK
-CIEND:  LOAD    RD, FLEN        ; a line for it? something in it, within H and row 32
+CIEND:  LOAD    RD, FLEN        ; a line for it? something in it, within IV and row 254
         LDN     RD
         LBZ     CIDROP
-        LOAD    RD, CCOL
+        LOAD    RD, CPAST
         LDN     RD
-        SMI     8
-        LBDF    CIDROP
+        LBNZ    CIDROP
         LOAD    RD, CROW
         LDN     RD
         SMI     NROW + 1
@@ -371,10 +412,12 @@ CINX:   SEP     R4              ; what ended it: a comma (the next column), a li
         LBNZ    CIN1
         LOAD    RD, CCOL
         LDN     RD
-        XRI     0FFH
-        LBZ     CI0
-        LDN     RD
         ADI     1
+        LBDF    CINP
+        STR     RD
+        LBR     CI0
+CINP:   LOAD    RD, CPAST       ; past IV
+        LDI     1
         STR     RD
         LBR     CI0
 CIN1:   GLO     RC              ; CR: and an LF after it
@@ -388,6 +431,9 @@ CIN1:   GLO     RC              ; CR: and an LF after it
         LBNZ    CIN3
         INC     R8
 CIN3:   LOAD    RD, CCOL
+        LDI     0
+        STR     RD
+        LOAD    RD, CPAST
         LDI     0
         STR     RD
         LOAD    RD, CROW
@@ -550,6 +596,7 @@ LMODE:  DS      1               ; 1: -L (from LTCALC)
 NAME11: DS      11
 CROW:   DS      1
 CCOL:   DS      1
+CPAST:  DS      1               ; 1: a field past column IV
 FSTART: DS      2
 FLEN:   DS      1
         END

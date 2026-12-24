@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var V = '273';                                    // the ?v= the card is fetched with
+  var V = '274';                                    // the ?v= the card is fetched with
   var KEY = null;                                   // what saved changes are kept under: this card's fingerprint
   var ELF2K = 170000;                               // 1802 instructions a second on Craig's 3 MHz Elf2K
   var CPS = 375000;                                 // its machine cycles a second (3 MHz / 8)
@@ -30,7 +30,7 @@
     ['LTWRITER DOCS/LETTER.TXT', 'LTWRITER: a word processor in 1802 code, built on NANO - outlines, undo, find and replace; Alt-S checks the spelling. Alt-x is Esc then x (Esc never leaves: Ctrl-X does); Ctrl-G lists every key'],
     ['SPELL DOCS/LETTER.TXT', 'SPELL: the words in a file that are not in its 45,000-word English list (SCOWL), each with the line it is first on'],
     ['NANO DOCS/CHRISTMS.TXT', 'NANO: a small editor in 1802 code - Dickens\' long paragraphs wrapped, Shift+arrow selects (Ctrl-G: every key)'],
-    ['LTCALC DOCS/BUDGET', 'LTCALC: a small spreadsheet in 1802 code; change a number and watch the totals'],
+    ['LTCALC DOCS/BUDGET', 'LTCALC: a small spreadsheet in 1802 code; change a number and watch the totals; ^G goes to a cell (try AB120), Home back to A1'],
     ['PLAY -s 3 /MUSIC/ODE', 'music on Q: press Sound first - it sets the clock to Elf2K (-s 3: this Elf2K runs at 3 MHz). Also TWINKLE, GRACE, CHIMES; HELP PLAY'],
     ['COSMO', 'COSMO KID: a platform game in 1802 code - arrows move, Up or Space jumps, Esc quits (Sound on: Q\u2019s tunes)'],
     ['AT-MAN', 'AT-MAN: a maze game in 1802 code - eat the dots, dodge the Glitches; arrows or W A S D, Esc quits (Sound on: its ticks)'],

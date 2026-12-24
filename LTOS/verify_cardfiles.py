@@ -8,7 +8,7 @@ LTOS left as it was (and replaced with --all), fsck clean. A restore over the sa
 
     python3 LTOS/verify_cardfiles.py [-v]
 """
-import os, random, struct, sys
+import os, random, re, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import verify_phase0 as V
@@ -81,6 +81,37 @@ def set_hidden(img, path):
     raise SystemExit('no ' + path)
 
 
+def files(img):
+    """{path: bytes}, every file on a FAT16 image, read from its own bytes: not mounted, since a Mac may write its own
+    files (.fseventsd) on what it mounts. 8.3 names; the Mac's own (._X, .fseventsd) left out."""
+    u16 = lambda o: struct.unpack_from('<H', img, o)[0]
+    v = struct.unpack_from('<I', img, 0x1C6)[0] * 512
+    spc, nroot, fat = img[v + 13], u16(v + 17), v + u16(v + 14) * 512
+    root = fat + img[v + 16] * u16(v + 22) * 512; data = root + (nroot * 32 + 511) // 512 * 512; cs = spc * 512
+    def chain(c):
+        b, seen = bytearray(), set()
+        while 2 <= c < 0xFFF7:
+            assert c not in seen, 'a looped chain'
+            seen.add(c); b += img[data + (c - 2) * cs:data + (c - 1) * cs]; c = u16(fat + 2 * c)
+        return bytes(b)
+    r = {}
+    def walk(d, at):
+        for o in range(0, len(d), 32):
+            x = d[o:o + 32]
+            if not x[0]: break
+            if x[0] == 0xE5 or x[11] & 8 or x[:1] in b'._': continue       # (deleted, a long name's part or the label)
+            n, e = x[:8].decode('latin-1').strip(), x[8:11].decode('latin-1').strip()
+            if n.startswith('FSEV'): continue
+            q = os.path.join(at, n + ('.' + e if e else ''))
+            c, size = struct.unpack_from('<HI', x, 26); b = chain(c)
+            if x[11] & 16: walk(b, q)
+            else:
+                assert len(b) >= size, '%s: its chain is too short' % q
+                r[q] = b[:size]
+    walk(bytes(img[root:data]), '')
+    return r
+
+
 def attr_hidden(img, path):
     ps = struct.unpack_from('<I', img, 0x1C6)[0]; v = ps * 512
     res, nf, fsz, nroot = struct.unpack_from('<H', img, v + 14)[0], img[v + 16], struct.unpack_from('<H', img, v + 22)[0], struct.unpack_from('<H', img, v + 17)[0]
@@ -118,7 +149,7 @@ def main():
     imga, _ = P2.mac(V.image(cfa, NA), put)
     imga = bytearray(imga); set_hidden(imga, '/SECRET.TXT')
     P1.load_image(cfa, bytes(imga))
-    on_a = VX.files(bytes(imga))
+    on_a = files(bytes(imga))
 
     e = []
     u, st, t = session(cfa, CF.backup_session(say, cr=False))
@@ -128,11 +159,12 @@ def main():
     want = {'/' + k.replace(os.sep, '/').upper(): d for k, d in on_a.items()}
     for p, d in want.items():
         if datas.get(p) != d: e.append('%s: %s' % (p, 'missing' if p not in datas else '%d bytes, not the same' % len(datas[p])))
-    extra = set(datas) - set(want)
+    macs = lambda p: re.match(r'/(FSEV[^/]*|\.fseventsd)(/|$)', p, re.I)     # (the Mac's own log folder: it may write one while the image is mounted)
+    extra = {p for p in set(datas) - set(want) if not macs(p)}
     if extra: e.append('more than the card has: %r' % sorted(extra))
     hid = {f['path'] for f in man['files'] if f['hidden']}
     if hid != {'/SECRET.TXT'}: e.append('hidden: %r' % hid)
-    if {d['path'] for d in man['folders']} != {'/BIN', '/DOCS', '/DOCS/OLD', '/MUSIC', '/BIBLE'} - ({'/BIBLE'} if not any(p.startswith('/BIBLE') for p in want) else set()):
+    if {d['path'] for d in man['folders'] if not macs(d['path'])} != {'/BIN', '/DOCS', '/DOCS/OLD', '/MUSIC', '/BIBLE'} - ({'/BIBLE'} if not any(p.startswith('/BIBLE') for p in want) else set()):
         e.append('folders: %r' % sorted(d['path'] for d in man['folders']))
     if 'Model:' not in man.get('diskinfo', ''): e.append('DISKINFO: %r' % man.get('diskinfo', '')[:80])
     if u.lost: e.append('%d characters lost at the UART' % u.lost)
@@ -142,12 +174,12 @@ def main():
     # card B: 8 MB, a fresh LTOS: the backup restored (its own LTOS left alone)
     e = []
     cfb, _, _ = P1.installed_full(mem, NB)
-    imgb0 = V.image(cfb, NB); on_b0 = VX.files(imgb0)
+    imgb0 = V.image(cfb, NB); on_b0 = files(imgb0)
     u, st, t = session(cfb, CF.restore_session(man, datas, say, cr=False))
     if v: print(t[-800:])
     if st != 'stop' or u.result is None: e.append('the session ended: %s %r' % (st, t[-300:]))
     elif u.result: e.append('it said: %r' % u.result)
-    imgb = V.image(cfb, NB); on_b = VX.files(imgb)
+    imgb = V.image(cfb, NB); on_b = files(imgb)
     for p, d in user.items():
         k = p.strip('/').replace('/', os.sep)
         if on_b.get(k) != d: e.append('%s: %s' % (p, 'missing' if k not in on_b else 'not the same'))
@@ -163,14 +195,16 @@ def main():
     # again over the same files, with --all: replaced, and the system ones too
     e = []
     u, st, t = session(cfb, CF.restore_session(man, datas, say, everything=True, cr=False))
-    imgb2 = V.image(cfb, NB); on_b2 = VX.files(imgb2)
+    imgb2 = V.image(cfb, NB); on_b2 = files(imgb2)
     if st != 'stop' or u.result: e.append('%s %r' % (st, u.result))
     for p, d in datas.items():
+        if macs(p): continue
         k = p.strip('/').replace('/', os.sep)
         if on_b2.get(k) != d:
             g = on_b2.get(k)
             at = None if g is None else next((i for i in range(min(len(g), len(d))) if g[i] != d[i]), min(len(g), len(d)))
             e.append('%s: %s' % (p, 'missing' if g is None else 'not the same: %d bytes (want %d), first difference at %d' % (len(g), len(d), at)))
+    if e: open(os.path.join(build.OUT, 'tests', 'cardfiles-failed.img'), 'wb').write(imgb2)      # (to look into)
     rc, _ = P2.fsck_free(imgb2)
     if rc: e.append('fsck_msdos: %d' % rc)
     report('restore --all over it again: every file replaced (Y to "replace it?"), the card\'s LTOS files as the backup\'s, '

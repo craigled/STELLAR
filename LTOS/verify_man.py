@@ -54,7 +54,7 @@ def main():
         os.makedirs(os.path.join(m, 'DOCS'), exist_ok=True)
         open(os.path.join(m, 'BIN', 'MAN.PRG'), 'wb').write(PRG)
         for f, d in MANS.items(): open(os.path.join(m, 'MAN', f), 'wb').write(d.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
-        for nm, d in build.help_dats():
+        for nm, d in build.help_dats() + [(b'HELP    IDX', build.help_idx())]:
             n = nm.decode()
             open(os.path.join(m, n[:8].strip() + '.' + n[8:]), 'wb').write(d)
     img, _ = P2.mac(V.image(cf, 16384), put)

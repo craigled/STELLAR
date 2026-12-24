@@ -7,6 +7,7 @@
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import verify_phase0 as V
 import verify_phase1 as P1
 import verify_phase2 as P2
 import verify_phase3 as P3
@@ -46,6 +47,33 @@ def main():
     if st != 'stop': e.append('MON: %s' % st)
     report('HELP and ? list every command (a pause each screen); HELP dir / help DEL (the other name) / HELP PATHS / '
            'HELP CD from a folder, HELP LTPLAN, HELP LTWRITER show that page; HELP NOSUCH says so', e)
+    # HELP.IDX: every name in it, at its own record; the last command read straight from it (few sectors), and no index, one
+    # for other parts, or rubbish: the parts read in order, the same page
+    e, d, idx, seen = [], [p for _, p in build.help_dats()], build.help_idx(), []
+    at = 0
+    while idx[at]:
+        end = idx.index(0, at); k, o = idx[end + 1], idx[end + 2] << 8 | idx[end + 3]
+        if d[k - 1][o:o + 2 + end - at] != b'\x02' + idx[at:end] + b'\0': e.append('HELP.IDX: %r' % idx[at:end])
+        seen += idx[at:end].decode().split(','); at = end + 4
+    if seen != [n for r in build.help_records() if r[0] == 'c' for n in r[1]] or at != len(idx) - 1: e.append('HELP.IDX: its names')
+    last = [r for r in build.help_records() if r[0] == 'c'][-1]
+    w = ', '.join(last[1]) + ' - ' + last[2] + '\r\n' + ('\r\n' + ''.join(l + '\r\n' for l in last[3]) if last[3] else '')
+    img, reads = V.image(cf, 16384), {}
+    import re as _re
+    for how, new in (('the index', idx), ('no index', None), ('rubbish', b'\xff' * 9000),
+                     ('an old index', _re.sub(rb'\0([\1-\7])(.)(.)', lambda m: b'\0' + bytes([m[1][0] % 7 + 1, m[2][0] & 0x1F, m[3][0] ^ 0x55]), idx, flags=_re.S))):
+        def put(m):
+            p = os.path.join(m, 'HELP.IDX')
+            if new is None: os.remove(p)
+            else: open(p, 'wb').write(new)
+        i2 = P2.mac(img, put)[0]
+        P1.load_image(cf, i2); del cf.log[:]
+        b, st, t = P3.session(cf, b'HELP ' + last[1][0].encode() + b'\rMON\r', rtc=P3.clock())
+        reads[how] = sum(1 for x in cf.log if x[0] == 'read')
+        if w not in t or st != 'stop': e.append('%s: %r' % (how, t[-400:]))
+    if not reads['the index'] + 100 < min(v for k, v in reads.items() if k != 'the index'): e.append('sectors read: %r' % reads)
+    report('HELP.IDX has every name at its place; HELP %s with it, without it, with an old one and with rubbish (sectors read: %s)'
+           % (last[1][0], ', '.join('%s %d' % x for x in reads.items())), e)
     print('HELP: %s' % ('ALL PASS' if ok else 'FAILURES'))
     return ok
 

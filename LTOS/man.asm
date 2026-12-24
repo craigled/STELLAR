@@ -4,7 +4,7 @@
 ;   MAN name - a manual from /MAN on the whole screen, from any folder.
 ;   /MAN/NAME.MAN, and its parts NAME2.MAN, NAME3.MAN ... (LTPLAN, RCBASIC) one after the other: Down or PgDn at a
 ;   part's end goes on to the next, Up or PgUp at its top back to the one before. A command with no manual: its
-;   HELP page (from /HELP.HLP .. /HELP7.HLP) in the same viewer. Neither: "No manual or help page for NAME".
+;   HELP page (from /HELP.HLP .. /HELP7.HLP, its place from /HELP.IDX) in the same viewer. Neither: "No manual or help page for NAME".
 ;     Up Down (j k, Enter)   a line        PgUp PgDn (b, Space)  a screen      Home End (g G)  the top, the end
 ;     /  find (any case; Enter alone: the last again)   n  the next one   Esc (q)  quit
 ;   MAN name > FILE: the text to the file (or the screen, no pages) instead.
@@ -32,6 +32,8 @@ RING    EQU     7A00H           ; 128 keys (page-aligned)
 VARS    EQU     7B00H           ; the variables, 0 at the start:
 NAME    EQU     7B00H           ;  the name (8 + a 0)
 PATHB   EQU     7B10H           ;  /MAN/NAMEn.MAN (24)
+IXF     EQU     7B28H           ;  1: /HELP.IDX gave the page's place
+IOFF    EQU     7B29H           ;   its offset in its part (2)
 SRCH    EQU     7B30H           ;  what / finds, in capitals (30 + a 0)
 FN11    EQU     7B50H           ;  K_PARSE's 11 bytes
 NLEN    EQU     7B60H           ;  the name's length
@@ -71,44 +73,7 @@ START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's r
         LDN     RD
         XRI     LOW(KS_STAMPV)
         LBNZ    OLD
-        SEP     R4
-        DW      KS_MNTCHK
-        LOAD    RD, VARS
-        LDI     VEND - VARS
-        PLO     RC
-ZV:     LDI     0
-        STR     RD
-        INC     RD
-        DEC     RC
-        GLO     RC
-        LBNZ    ZV
-        LOAD    RD, K_RDIR      ; the output a file (or NUL): the text out, no screen
-        LDN     RD
-        PLO     RE              ; (LOAD changes D)
-        LOAD    RD, OUTF
-        GLO     RE
-        STR     RD
-        SEP     R4              ; the name: 8 letters at most, in capitals (an extension left out)
-        DW      K_SKIPSP
-        LOAD    RD, NAME
-        LDI     0
-        PLO     RC
-NM1:    LDN     RF
-        LBZ     NM3
-        XRI     ' '
-        LBZ     NM3
-        XRI     ' ' XOR '.'
-        LBZ     NM3
-        GLO     RC
-        XRI     8
-        LBZ     USE
-        LDA     RF
-        SEP     R4
-        DW      UPPER
-        STR     RD
-        INC     RD
-        INC     RC
-        LBR     NM1
+        LBR     INIT
 NM3:    GLO     RC
         LBZ     MLIST           ; MAN alone: the list
         LOAD    RD, NLEN
@@ -934,7 +899,18 @@ LOADP:  STXD
 
 ; HELPLD: NAME's page from /HELP.HLP .. /HELP7.HLP - each read a sector at a time, NAME's record copied out: its
 ;   summary, a blank line, its page -> TXT. DF = 1: none.
-HELPLD: LDI     1
+;   /HELP.IDX says where it is (HIDX, HISEEK: code a text replaces, so not once one began to load); no index, or
+;   one that does not go with these parts: the parts read in order.
+HELPLD: LOAD    RD, TXT         ; (a manual that failed on the way in wrote over them)
+        LDN     RD
+        XRI     0F8H
+        LBNZ    HL0
+        SEP     R4
+        DW      HIDX
+        LBNF    HL1             ; R7.0 = its part
+        LBZ     HL0             ; D = 0: no index
+        SEP     R5              ; (DF = 1: no such name)
+HL0:    LDI     1
         PLO     R7
 HL1:    LOAD    RF, PATHB       ; /HELP.HLP, /HELP2.HLP ..
         LOAD    R8, HLPP
@@ -974,6 +950,13 @@ HL4:    LDA     R8
         INC     RD
         LDI     LOW(TXT)
         STR     RD
+        LOAD    RD, IXF
+        LDN     RD
+        LBZ     HF1
+        SEP     R4
+        DW      HISEEK
+        LBDF    HL9
+        LBR     HF2
 HF1:    SEP     R4
         DW      KS_FREAD        ; RC = its bytes in DATBUF
         LBDF    HL9
@@ -1074,7 +1057,13 @@ HDONE:  IRX                     ; NAME's page: done (the part's number off the s
 HL9:    IRX                     ; the next part
         LDX
         PLO     R7
-        INC     R7
+        LOAD    RD, IXF         ; (the index was wrong: from the first part, then)
+        LDN     RD
+        LBZ     HL9A
+        LDI     0
+        STR     RD
+        LBR     HL0
+HL9A:   INC     R7
         GLO     R7
         XRI     8
         LBNZ    HL1
@@ -1558,5 +1547,121 @@ MNEWL:  SEP     R4
         XRI     1BH
         LBZ     K_MAIN
         SEP     R5
+INIT:   SEP     R4
+        DW      KS_MNTCHK
+        LOAD    RD, VARS
+        LDI     VEND - VARS
+        PLO     RC
+ZV:     LDI     0
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        LBNZ    ZV
+        LOAD    RD, K_RDIR      ; the output a file (or NUL): the text out, no screen
+        LDN     RD
+        PLO     RE              ; (LOAD changes D)
+        LOAD    RD, OUTF
+        GLO     RE
+        STR     RD
+        SEP     R4              ; the name: 8 letters at most, in capitals (an extension left out)
+        DW      K_SKIPSP
+        LOAD    RD, NAME
+        LDI     0
+        PLO     RC
+NM1:    LDN     RF
+        LBZ     NM3
+        XRI     ' '
+        LBZ     NM3
+        XRI     ' ' XOR '.'
+        LBZ     NM3
+        GLO     RC
+        XRI     8
+        LBZ     USE
+        LDA     RF
+        SEP     R4
+        DW      UPPER
+        STR     RD
+        INC     RD
+        INC     RC
+        LBR     NM1
+        LBR     NM3
+; HIDX: NAME in /HELP.IDX: DF = 0, R7.0 = its part, IOFF its record's offset in it, IXF = 1. DF = 1: D = 0 no index
+;   (or it could not be read), 1 no such name in it
+HIDX:   LOAD    RF, HIXN
+        SEP     R4
+        DW      FINDF
+        LBDF    HX8
+        LOAD    RD, KS_DSIZE    ; (high first) it fits in TAB?
+        LDA     RD
+        LBNZ    HX8
+        LDA     RD
+        LBNZ    HX8
+        LDA     RD
+        SMI     HIGH(TABTOP - TAB)
+        LBDF    HX8
+        LOAD    RD, KS_LDDST
+        LDI     HIGH(TAB)
+        STR     RD
+        INC     RD
+        LDI     LOW(TAB)
+        STR     RD
+        LOAD    RD, KS_LDSKIP
+        LDI     0
+        STR     RD
+        SEP     R4
+        DW      KS_LOADF
+        LBDF    HX8
+        LOAD    RD, KS_LDEND
+        LDA     RD
+        PHI     R8
+        LDN     RD
+        PLO     R8
+        LDI     0               ; two 0s after it: one that is not an index stops there (a part 0)
+        STR     R8
+        INC     R8
+        STR     R8
+        LOAD    R8, TAB
+HX1:    LDN     R8
+        LBZ     HX7
+        SEP     R4
+        DW      NAMEQ           ; (R8 kept)
+HX2:    LDA     R8              ; past the names (DF kept)
+        LBNZ    HX2
+        LBDF    HX3
+        LDA     R8              ; not it: past its part (1-7, or it is no index) and offset
+        LBZ     HX8
+        SMI     8
+        LBDF    HX8
+        INC     R8
+        INC     R8
+        LBR     HX1
+HX3:    LDA     R8
+        PLO     R7
+        LOAD    RD, IXF
+        LDI     1
+        STR     RD
+        INC     RD
+        LDA     R8
+        STR     RD
+        INC     RD
+        LDN     R8
+        STR     RD
+        ADI     0
+        SEP     R5
+HX7:    SMI     0
+        LDI     1
+        SEP     R5
+HX8:    SMI     0
+        LDI     0
+        SEP     R5
+HIXN:   DB      '/HELP.IDX',0
+; HISEEK: the part just opened, at NAME's record (HSEEK)
+HISEEK: LOAD    RD, IOFF
+        LDA     RD
+        PHI     RA
+        LDN     RD
+        PLO     RA
+        INCL    "hlpseek.inc"
 PEND:
         END

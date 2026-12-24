@@ -13,7 +13,7 @@ image: a backup of a 32 MB card goes back on an 8 MB one, and the other way roun
 
 The card must already have LTOS on it (to restore onto a new card: install LTOS, elfser.py system, then restore).
 Restore leaves the card's own LTOS alone unless --all: /STELLAR.BIN, the programs in /BIN (.PRG .OVL), the help files
-(/*.HLP) and /NANO.OVL - they go with its kernel ("Not for this kernel" otherwise). STELLAR apps (.STL), documents,
+(/*.HLP, /HELP.IDX) and /NANO.OVL - they go with its kernel ("Not for this kernel" otherwise). STELLAR apps (.STL), documents,
 songs, scripts are all restored. Files get the date they are written (LTOS cannot set a file's date).
 A backup keeps FOLDER/MANIFEST.json (each path, size, date, hidden or not; the card's DISKINFO) and the files in the
 card's own folders. About 1.5 KB a second, plus a few seconds a file to start XFER.
@@ -44,7 +44,7 @@ def is_system(path):
     p = path.upper()
     d, n = p.rsplit('/', 1)
     ext = n.rsplit('.', 1)[1] if '.' in n else ''
-    return (p == '/STELLAR.BIN' or p == '/NANO.OVL' or (d == '' and ext == 'HLP') or (d == '/BIN' and ext in ('PRG', 'OVL')) or (d == '/LIB' and ext in ('OVL', 'LIB')))
+    return (p == '/STELLAR.BIN' or p == '/NANO.OVL' or (d == '' and ext == 'HLP') or p == '/HELP.IDX' or (d == '/BIN' and ext in ('PRG', 'OVL')) or (d == '/LIB' and ext in ('OVL', 'LIB')))
 
 
 # ---------------------------------------------------------------------------------------------------- the session
@@ -171,7 +171,7 @@ def backup_session(say, cr=True):
         for n, s, d, h in (yield from listing(folder, say)):
             p = join(folder, n)
             if s is None:
-                if n.upper().startswith('FSEVE~'): say('  (left out: %s, the Mac\'s .fseventsd)' % p); continue
+                if n.upper().startswith(('FSEVE~', 'FSEV~')): say('  (left out: %s, the Mac\'s .fseventsd)' % p); continue
                 dirs.append({'path': p, 'date': d, 'hidden': h}); todo.append(p)
             else:
                 files.append({'path': p, 'size': s, 'date': d, 'hidden': h})

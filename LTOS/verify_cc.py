@@ -225,6 +225,7 @@ def programs(only):
     srcs['RUNT'] = RUNT
     srcs['MENU'] = open(os.path.join(HERE, 'src', 'MENU.C'), encoding='latin-1').read()
     srcs['NAMES'] = NAMES
+    srcs['SPLASH'] = open(os.path.join(HERE, 'src', 'SPLASH.C'), encoding='latin-1').read()
     import tsn_verify as NV
     for k, (src, _, _) in NV.TESTS.items():
         srcs['T' + k.upper()[:7]] = src
@@ -268,6 +269,7 @@ def main():
         open(os.path.join(m, 'LIB', 'XTEST.LIB'), 'w').write(XTEST)
         open(os.path.join(m, 'LIB', 'XTEST2.LIB'), 'w').write(XTEST2)
         open(os.path.join(m, 'LIB', 'OVL.LIB'), 'wb').write(build.ovl_lib())
+        open(os.path.join(m, 'LIB', 'STD.LIB'), 'wb').write(open(os.path.join(HERE, 'std.lib'), 'rb').read())
         d = os.path.join(m, 'SRC'); os.mkdir(d)
         for k in want: open(os.path.join(d, k + '.C'), 'w', encoding='latin-1').write(srcs[k])
         for x, text, _ in bad: open(os.path.join(d, x + '.C'), 'w').write(text)

@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""SQUEEZE in the simulator: a root folder of 120 files made and 108 deleted (with a hidden /AUTOEXEC.SH and a
+"""SQUEEZE in the simulator: a root folder of 60 files made and 54 deleted (with a hidden /AUTOEXEC.SH and a
 folder), then SQUEEZE: every file still there with the same bytes (the Mac reads them), the entries in the same
 order, packed, with no deleted one before the end; the hidden one still hidden; fsck clean; LTOS still works.
 N leaves the card as it was; a second SQUEEZE has nothing to do. Then SQUEEZE /BIN after 150 programs put there and
@@ -66,14 +66,14 @@ def main():
     prg = build.prg('squeeze')
     def make(m):
         open(os.path.join(m, 'SQUEEZE.PRG'), 'wb').write(prg)
-        # 90, not 120: the root holds the whole system (155 of 512 entries) and the Mac adds a ._ file (2 entries) to each
-        for i in range(90): open(os.path.join(m, 'X%03d.TXT' % i), 'wb').write(b'file %d\r\n' % i * (1 + i % 7))
+        # 60, not 90 or 120: the root holds the whole system (234 of 512 entries) and the Mac adds a ._ file (2 entries) to each
+        for i in range(60): open(os.path.join(m, 'X%03d.TXT' % i), 'wb').write(b'file %d\r\n' % i * (1 + i % 7))
         open(os.path.join(m, 'AUTOEXEC.SH'), 'wb').write(b'ECHO startup ran\r\n')
         os.makedirs(os.path.join(m, 'DOCS'), exist_ok=True)
         open(os.path.join(m, 'DOCS', 'A.TXT'), 'wb').write(b'in a folder\r\n')
     img, _ = P2.mac(V.image(cf, n), make)
     def rm(m):
-        for i in range(90):
+        for i in range(60):
             if i % 10: os.remove(os.path.join(m, 'X%03d.TXT' % i))
     img, _ = P2.mac(img, rm)
     img = bytearray(img)                                   # /AUTOEXEC.SH hidden

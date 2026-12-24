@@ -18,6 +18,14 @@ UP, DOWN, RIGHT, LEFT, ESC = b'\x1b[A', b'\x1b[B', b'\x1b[C', b'\x1b[D', b'\x1b'
 BAR = '^S save'
 
 
+def colname(c): return (chr(64 + c // 26) if c > 25 else '') + chr(65 + c % 26)
+def colno(n):
+    v = 0
+    for ch in re.match(r'[A-Z]+', n).group(): v = v * 26 + ord(ch) - 64
+    return v - 1
+def rowno(n): return int(re.search(r'\d+', n).group())
+
+
 class Screen:
     """A VT100, as much of it as LTCALC uses."""
     def __init__(s, data=b''):
@@ -55,16 +63,19 @@ class Screen:
     def srow(s, r):
         """The screen row (0-based) showing sheet row r (1-based) - the view scrolls - or None."""
         return next((y for y in range(3, 23) if s.label(y) == r), None)
+    def left(s):
+        """The first column on the screen (0-based), by the headings."""
+        return colno(s.row(3).split()[0])
     def cell(s, name):
         """A cell's 8 characters, given back as the 9 they used to be (2026-11-24: the 9th is now always a gap):
         a number, ERR or ######## with a space before it, text with one after. A 9th that is not blank: GAPS."""
-        c, y = ord(name[0]) - 65, s.srow(int(name[1:]))
-        if y is None: return None
+        c, y = colno(name) - s.left(), s.srow(rowno(name))
+        if y is None or not 0 <= c < 8: return None
         t = ''.join(s.c[y][4 + 9 * c:12 + 9 * c])
         if s.c[y][12 + 9 * c] != ' ': GAPS.append('%s: %r' % (name, ''.join(s.c[y][4 + 9 * c:13 + 9 * c])))
         return ' ' + t if re.fullmatch(r'[ 0-9.#-]*|\s*ERR', t) else t + ' '
     def mark(s):
-        return [(chr(65 + c) + str(s.label(y))) for y in range(3, 23) for c in range(8) if s.rev[y][4 + 9 * c]]
+        return [(colname(c + s.left()) + str(s.label(y))) for y in range(3, 23) for c in range(8) if s.rev[y][4 + 9 * c]]
 
 
 def show(v):
@@ -165,7 +176,7 @@ class Sheet:
         m = re.compile(r'(\d*)(?:\.(\d*))?').match(s.t, s.p)
         if c and (c.isdigit() or c == '.'):
             s.p = m.end(); return s.num(m.group(1) or '0', m.group(2) or '')
-        m = re.compile(r'[A-H]\d+').match(s.t, s.p)
+        m = re.compile(r'[A-Z]{1,2}\d{1,3}').match(s.t, s.p)
         if m and s.valid(m.group()):
             s.p = m.end(); return s.cv(m.group())
         m = re.compile(r'(SUM|AVG|MIN|MAX|COUNT)\(').match(s.t, s.p)
@@ -177,7 +188,7 @@ class Sheet:
             for r in range(min(a[1], b[1]), max(a[1], b[1]) + 1):
                 for k in range(min(a[0], b[0]), max(a[0], b[0]) + 1):
                     p, t = s.p, s.t
-                    v = s.get('%s%d' % ('ABCDEFGH'[k], r))
+                    v = s.get('%s%d' % (colname(k), r))
                     s.p, s.t = p, t
                     if isinstance(v, int):
                         vals.append(v)
@@ -194,11 +205,11 @@ class Sheet:
         t = sum(vals); q = (2 * abs(t) + len(vals)) // (2 * len(vals))
         return -q if t < 0 else q
 
-    def valid(s, n): return 1 <= int(n[1:]) <= 32
+    def valid(s, n): return 1 <= rowno(n) <= 254 and colno(n) <= 255
     def ref(s):
-        s.ws(); m = re.compile(r'[A-H]\d+').match(s.t, s.p)
+        s.ws(); m = re.compile(r'[A-Z]{1,2}\d{1,3}').match(s.t, s.p)
         if not m or not s.valid(m.group()): raise Err()
-        s.p = m.end(); return (ord(m.group()[0]) - 65, int(m.group()[1:]))
+        s.p = m.end(); return (colno(m.group()), rowno(m.group()))
 
     def solve(s):
         for n in s.cells:
@@ -211,10 +222,10 @@ def typed(cells):
     """The keys that type a sheet in: the cells in order, going there with the arrows from A1."""
     k, r, c = b'', 0, 0
     for n, t in cells.items():
-        c2, r2 = ord(n[0]) - 65, int(n[1:]) - 1
+        c2, r2 = colno(n), rowno(n) - 1
         k += (DOWN * (r2 - r) if r2 > r else UP * (r - r2)) + (RIGHT * (c2 - c) if c2 > c else LEFT * (c - c2))
         k += t.encode() + b'\r'; r, c = r2 + 1, c2
-        if r > 31: r = 31
+        if r > 253: r = 253
     return k
 
 
@@ -222,9 +233,9 @@ def chunks(cells):
     """typed(), a cell at a time: each waits until LTCALC is idle (it writes row 1 only then), as fast fingers would."""
     out, r, c = [], 0, 0
     for n, t in (cells.items() if isinstance(cells, dict) else cells):
-        c2, r2 = ord(n[0]) - 65, int(n[1:]) - 1
+        c2, r2 = colno(n), rowno(n) - 1
         k = (DOWN * (r2 - r) if r2 > r else UP * (r - r2)) + (RIGHT * (c2 - c) if c2 > c else LEFT * (c - c2)) + t.encode() + b'\r'
-        r, c = min(r2 + 1, 31), c2
+        r, c = min(r2 + 1, 253), c2
         out.append((BAR if not out else IDLE, k))
     return out
 
@@ -236,6 +247,12 @@ def run(cf, name, steps, cap=2_500_000_000):
     """LTCALC name, then steps: [(text to wait for, keys)], ending at the prompt. -> state, the bytes it sent."""
     later = [('LTOS> ', b'LTCALC %s\r' % name)] + steps + [('LTOS> ', b'MON\r')]
     b = V.Elf2K(cf, keys=b'', later=later)
+    b.last = None                                   # memory as the last keys are sent (MON loads over it)
+    feed0 = b.u.feed
+    def feed():
+        feed0()
+        if b.last is None and len(b.u.later) == 1: b.last = bytes(b.c.M[0:0x8000])
+    b.u.feed = feed
     st = b.boot_rom(cap)
     d = bytes(b.u.out)
     i = d.find(b'LTCALC %s' % name)
@@ -257,7 +274,7 @@ def main():
     n = 16384
     cf, e2k, st = P1.installed_full(mem, n)
     base = V.image(cf, n)
-    prg = build.prg('ltcalc')
+    prg = build.prg('ltcalc'); SY = build.assemble('ltcalc')[1]
     def put(m):
         d = os.path.join(m, 'BIN'); os.makedirs(d, exist_ok=True)
         open(os.path.join(d, 'LTCALC.PRG'), 'wb').write(prg)
@@ -295,7 +312,7 @@ def main():
         s = Screen(d[d.find(b'\x1b[2J'):d.rfind(b'\x1b[2J')])
         if st != 'stop': e.append('%s %r' % (st, d[-300:]))
         if s.row(3).split() != list('ABCDEFGH'): e.append('headings: %r' % s.row(3))
-        if [s.row(3 + r)[:2].strip() for r in range(1, 21)] != [str(r) for r in range(1, 21)]: e.append('row numbers')
+        if [s.row(3 + r)[:3].strip() for r in range(1, 21)] != [str(r) for r in range(1, 21)]: e.append('row numbers')
         for k, w in (('A1', '    12.50'), ('A2', 'Rent     '), ('B1', '    25.00')):
             if s.cell(k) != w: e.append('%s: %r' % (k, s.cell(k)))
         if s.mark() != ['B2']: e.append('the mark: %s' % s.mark())
@@ -319,7 +336,7 @@ def main():
                 ('=7-10', '-3.00'), ('=100-0.01', '99.99'), ('=1000/3', '333.33'), ('= 1 + 2 ', '3.00'), ('=2*(3+(4-1))', '12.00'), ('=-(1+2)', '-3.00'),
                 ('=99999.99', '99999.99'), ('=999999.99', '########'), ('=-99999.99', '########'), ('=-999999.99', '########'), ('=1000000', '########'),
                 ('=100000*100000', 'ERR'), ('=1/0', 'ERR'), ('=21474836.47+0.01', 'ERR'), ('=-21474836.47-0.01', 'ERR'), ('=21474836.48', 'ERR'), ('21474836.48', 'ERR'),
-                ('=1+', 'ERR'), ('=(1', 'ERR'), ('=1)', 'ERR'), ('=Z1', 'ERR'), ('=A33', 'ERR'), ('=A0', 'ERR'), ('=', 'ERR'), ('=FOO(A1)', 'ERR'), ('=SUM(A1', 'ERR'), ('=1 2', 'ERR'),
+                ('=1+', 'ERR'), ('=(1', 'ERR'), ('=1)', 'ERR'), ('=Z1', '0.00'), ('=IV254+1', '1.00'), ('=A255', 'ERR'), ('=IW1', 'ERR'), ('=J', 'ERR'), ('=AAA1', 'ERR'), ('=A999', 'ERR'), ('=A0', 'ERR'), ('=', 'ERR'), ('=FOO(A1)', 'ERR'), ('=SUM(A1', 'ERR'), ('=1 2', 'ERR'),
                 ('=4634.17*4634.17', 'ERR'), ('=4634*4634', 'ERR'), ('=46.34*46.34', '2147.40'), ('=123456.78/1.5', '82304.52'), ('=1000000/3.33', '########')]
         fix = {'=4634*4634': '########'}
         cols = 'ABCDEFGH'
@@ -391,16 +408,16 @@ def main():
         fresh()
         st, d, b = run(cf, b'', [(BAR, b'11\r22'), ('\x1b[K2', ESC), ('A2 ', b'33' + UP), ('A1 11', RIGHT + b'44\t55' + LEFT),
                                  ('B1 44', LEFT + LEFT + UP + b'\x05'), ('> 11', b'\x7f1\x7f7\r'), ('17.00', UP + b'\x08'),
-                                 ('A1 ', DOWN * 40), ('A32 ', RIGHT * 12), ('H32 ', UP * 40), ('H1 ', LEFT * 12),
+                                 ('A1 ', DOWN * 40), ('A41 ', RIGHT * 12), ('M41 ', UP * 45), ('M1 ', LEFT * 14),
                                  ('A1 ', b'\t' + b'x' * 70 + b'\r'), ('xxxxxxxxx', UP), ('B1 xxx', b'\x1b[3~'), (IDLE, b'\x1b[5~\x1b[H\x1bx\x03' + ESC), ('Quit without', b'N'),
-                                 ('B1 ', ESC), ('Quit without', b'Y')])
+                                 ('A1 ', ESC), ('Quit without', b'Y')])
         if b'B1 ' + b'x' * 60 + b'\x1b' not in d: e.append('not 60 characters')
         if st != 'stop': e.append('%s %r' % (st, d[-200:]))
         # the screen just before the last Esc
         s = Screen(d[d.find(b'\x1b[2J'):d.rfind(b'\x1b[2J')])
         for k, w in (('A1', '         '), ('A2', '    33.00'), ('B1', '         '), ('C1', '    55.00')):
             if s.cell(k) != w: e.append('%s: %r' % (k, s.cell(k)))
-        if s.mark() != ['B1']: e.append('the mark: %s' % s.mark())
+        if s.mark() != ['A1']: e.append('the mark (PgUp, Home): %s' % s.mark())
         if d.rfind(b'\x1b[2J') < 0: e.append('did not leave')
         report('Enter, Tab, arrows take an entry; Esc drops it; ^E edits; Backspace and Delete empty; the edges stop; 60 characters at most', e)
 
@@ -453,12 +470,12 @@ def main():
         cells = {'B1': '=A32*2'}                  # (B1 first: the sheet typed ends at H32, the view at the bottom)
         cells.update({'A%d' % r: str(r) for r in range(1, 33)})
         cells.update({'B32': '=SUM(A1:A32)', 'H32': '=AVG(A1:A32)'})
-        st, d, b = run(cf, b'', chunks(cells) + [(IDLE, b'\x13'), ('Save as: ', b'BIG\r'), ('Saved.', b'x' + UP * 31)],
+        st, d, b = run(cf, b'', chunks(cells) + [(IDLE, b'\x13'), ('Save as: ', b'BIG\r'), ('Saved.', b'x' + UP * 32)],
                        cap=4_000_000_000)
         s = Screen(d[d.find(b'\x1b[2J'):])
         s32 = Screen(d[d.find(b'\x1b[2J'):d.rfind(b'Saved.')])
         if '-v' in sys.argv: print('\n'.join(s32.row(r) for r in range(1, 25)))
-        if [s32.label(y) for y in (3, 22)] != [13, 32]: e.append('at the bottom, rows %r' % [s32.label(y) for y in (3, 22)])
+        if [s32.label(y) for y in (3, 22)] != [14, 33]: e.append('at the bottom, rows %r' % [s32.label(y) for y in (3, 22)])
         if s.label(3) != 1 or s.cell('B1') != '    64.00' or s.mark() != ['H1']: e.append('back up: row %r, B1 %r, %s' % (s.label(3), s.cell('B1'), s.mark()))
         for k, w in (('B32', '   528.00'), ('H32', '    16.50'), ('A21', '    21.00')):
             if s32.cell(k) != w: e.append('at the bottom %s: %r' % (k, s32.cell(k)))
@@ -487,7 +504,7 @@ def main():
                b'Rent,500,"monthly, due 1st"\r\n'
                b'Food,  120.5,"say ""cheap"""\r\n'           # spaces before a field; a "" in quotes
                b',,\r\n'                                     # an empty row: a row all the same
-               b'Total,=B2+B3,,,,,,,I is past H\r\n'
+               b'Total,=B2+B3,,,,,,,In column I\r\n'
                b'Last,7\r\n'
                b'Big,"1,234.50","-12,000","3,4x",","\r\n')      # numbers with commas: numbers; others text
         fresh({'DATA.CSV': CSV})
@@ -501,7 +518,7 @@ def main():
         f = later_file('COPY.CLC') or b''
         for ln in (b'C2 monthly, due 1st\n', b'C3 say "cheap"\n', b'B5 =B2+B3\n', b'B6 7\n', b'B7 1234.50\n', b'C7 -12000\n'):
             if ln not in f: e.append('COPY.CLC: no %r in %r' % (ln, f[:200]))
-        if b'I is past H' in f: e.append('a field past H kept')
+        if b'I5 In column I\n' not in f: e.append('column I')
         if later_file('DATA.CSV') != CSV: e.append('the CSV was changed')
         # the values out
         fresh()
@@ -529,9 +546,115 @@ def main():
         report('CSV (CSV2CLC, from LTCALC and alone): Excel\'s (a mark, CR LF, quotes, "", spaces, past H, 1,234.50 a number) '
                'read in, no name yet, ^A keeps it as a sheet; CSV2CLC alone makes NAME.CLC, never over one; the values written out (two decimals, ERR, quotes when needed, CR LF), the formulas kept', e)
 
+    # 11. the big sheet: A-IV by 1-254 (2026-12-24)
+    if not only or '11' in only or 'far' in only:
+        e = []
+        far = {'A1': '=IV254*2', 'IV254': '21', 'AA100': '5', 'Z100': '=AA100+1', 'IA1': '=SUM(A1:IV254)-A1', 'I254': '=SUM(A253:B254)'}
+        # each cell gone to with ^G, typed; emptied again; the far one changed: A1 follows
+        steps = [(BAR, b'')]
+        for k, v in far.items(): steps += [(IDLE, b'\x07'), ('Go to cell: ', k.lower().encode() + b'\r'), (k + ' ', v.encode() + b'\r')]
+        steps += [(IDLE, b'\x07'), ('Go to cell: ', b'IW1\r'), ('No such cell', b'\x07'), ('Go to cell: ', b'IV254\r'), ('IV254 21', DOWN + RIGHT + b'30' + UP), ('IV253 ', b'\x13'),
+                  ('Save as: ', b'FAR\r'), ('Saved.', b'\x1b[1~'), ('A1 =IV254*2', b'\x1b[6~'), ('A21 ', b'\x1b[6~'), ('A41 ', b'\x1b[5~'), ('A21 ', b'\x1b[5~'), ('A1 =IV254*2', ESC)]
+        fresh()
+        st, d, b = run(cf, b'', steps, cap=6_000_000_000)
+        if st != 'stop': e.append('far cells: %s %r' % (st, d[-300:]))
+        s = Screen(d[d.find(b'\x1b[2J'):d.rfind(b'Saved.')])
+        if [s.label(y) for y in (3, 22)] != [235, 254] or s.left() != 248 or s.row(3).split() != ['IO', 'IP', 'IQ', 'IR', 'IS', 'IT', 'IU', 'IV']: e.append('the far corner: %r' % s.row(3))
+        if s.cell('IV254') != '    30.00' or s.mark() != ['IV253']: e.append('IV254 %r %s' % (s.cell('IV254'), s.mark()))
+        s = Screen(d[d.find(b'\x1b[2J'):d.rfind(b'\x1b[2J')])
+        if s.cell('A1') != '    60.00' or s.mark() != ['A1']: e.append('A1 %r %s' % (s.cell('A1'), s.mark()))
+        f = later_file('FAR.CLC')
+        w = b'A1 =IV254*2\nIA1 =SUM(A1:IV254)-A1\nZ100 =AA100+1\nAA100 5\nI254 =SUM(A253:B254)\nIV254 30\n'
+        if f != w: e.append('FAR.CLC %r' % f)
+        # the loop IA1 (it is in its own range) shows ERR; Z100 6.00 at the left edge of a view
+        st, d, b = run(cf, b'FAR', [(BAR, b'\x07'), ('Go to cell: ', b'IA1\r'), ('IA1 =', b'\x07'), ('Go to cell: ', b'Z100\r'), ('Z100 =', ESC)], cap=4_000_000_000)
+        s = Screen(d[d.find(b'\x1b[2J'):d.rfind(b'\x1b[2J')])
+        if s.cell('Z100') != '     6.00' or s.cell('AA100') != '     5.00': e.append('Z100 %r AA100 %r' % (s.cell('Z100'), s.cell('AA100')))
+        if b'ERR' not in d: e.append('IA1 is a loop: no ERR')
+        report('Cells as far as IV254: ^G there, typed, the edges stop, a formula in A1 follows, IW1 refused; Home, PgUp, PgDn; saved in order, opened again', e)
+    if not only or '11' in only or any(x in only for x in ('spread', 'tall', 'wide', 'block')):
+        e = []
+        # 256 cells anywhere, against the model: every value (as CSV would need 65,024 fields, each is looked at with ^G)
+        for shape, (nr, nc, r0, c0) in {'spread': (254, 256, 0, 0), 'tall': (250, 1, 0, 2), 'wide': (1, 256, 6, 0), 'a block': (16, 16, 100, 60)}.items():
+            if only and '11' not in only and shape.split()[-1] not in only: continue
+            rnd = random.Random(shape)
+            pos = [(r, c) for r in range(nr) for c in range(nc)]
+            pick = sorted(rnd.sample(pos, min(len(pos), 250)))
+            nm = [colname(c + c0) + str(r + r0 + 1) for r, c in pick]
+            cells = {}
+            for i, k in enumerate(nm):
+                x = rnd.random()
+                cells[k] = str(rnd.randint(1, 999)) if x < .8 or i < 5 else '=%s+%s' % (rnd.choice(nm[:i]), rnd.choice(nm)) if x < .97 else '=SUM(%s:%s)' % (rnd.choice(nm), rnd.choice(nm))
+            lines = ['%s %s\n' % kv for kv in cells.items()]
+            order = lines[:]; rnd.shuffle(order)
+            text = ''.join(order).encode()
+            if len(text) > 4176: e.append('%s: the test file is %d bytes' % (shape, len(text))); continue
+            want = Sheet(dict(cells)).solve()
+            look = rnd.sample([k for k in nm if cells[k].startswith('=')], 12) + rnd.sample(nm, 6)
+            fresh({'S.CLC': text})
+            steps = [(BAR, b'')]
+            for k in look: steps += [(IDLE, b'\x07'), ('Go to cell: ', k.encode() + b'\r')]
+            steps += [(IDLE, ESC)]
+            st, d, b = run(cf, b'S', steps, cap=9_000_000_000)
+            if st != 'stop': e.append('%s: %s %r' % (shape, st, d[-200:])); continue
+            at = 0
+            for k in look:
+                at = d.index(b'Go to cell: ' , at) + 5
+                j = d.find(b'Go to cell: ', at); s = Screen(d[d.find(b'\x1b[2J'):j if j > 0 else d.rfind(b'\x1b[2J')])
+                if s.cell(k) != cellshow(want[k]) or s.mark() != [k]: e.append('%s: %s %r shows %r, want %r, at %s' % (shape, k, cells[k], s.cell(k), cellshow(want[k]), s.mark()))
+            # every cell once more: the slots in the Elf2K's own memory
+            m = b.last; ROW, COL, V0 = 0x7700, 0x7800, SY['V0']
+            seen = {}
+            for i in range(256):
+                if m[ROW + i] in (0, 255): continue
+                k = colname(m[COL + i]) + str(m[ROW + i]); v = int.from_bytes(bytes(m[V0 + 256 * j + i] for j in range(4)), 'big'); v -= (v >> 31) << 32
+                seen[k] = 'ERR' if m[SY['TYP'] + i] & 7 == 4 else v
+            if seen != want: e.append('%s: in memory %d cells, %d wrong' % (shape, len(seen), sum(seen.get(k) != want[k] for k in want)))
+            print('    %-8s %d cells, %d bytes' % (shape, len(cells), len(text)))
+        report('Sheets of 250 cells spread anywhere, in one column, one row and a block: every value is the model\'s', e)
+    if not only or '11' in only or 'full' in only:
+        e = []
+        # 257 cells: said, and the prompt; from ^O: an empty sheet with no name
+        fresh({'MANY.CLC': b''.join(b'%s%d 1\n' % (colname(i % 7).encode(), i // 7 + 1) for i in range(257))})
+        st, d, b = run(cf, b'MANY', [])
+        if b'cannot be opened' not in d: e.append('257 cells: %r' % d[-100:])
+        st, d, b = run(cf, b'', [(BAR, b'\x0f'), ('Open: ', b'MANY\r'), ('over 256 filled cells', ESC)])
+        s = Screen(d[d.rfind(b'\x1b[2J', 0, d.rfind(b'\x1b[2J')):d.rfind(b'\x1b[2J')])
+        if '(no name) ' not in s.row(24) or s.cell('A1').strip(): e.append('257 from ^O: %r' % s.row(24))
+        report('257 cells: said', e)
+        e = []
+        # slots given back: 300 cells typed and emptied by turns in a full sheet
+        full = b''.join(b'%s%d 1\n' % (colname(i % 16).encode(), i // 16 + 1) for i in range(256))
+        fresh({'F.CLC': full})
+        steps = [(BAR, b'\x07'), ('Go to cell: ', b'T3\r'), ('T3 ', b'5\r')]
+        for k in range(20): steps += [(IDLE if k else 'sheet is full', b'\x07'), ('Go to cell: ', b'%s%d\r' % (colname(k % 16).encode(), k // 16 + 1)), (IDLE, b'\x08'), (IDLE, b'\x07'), ('Go to cell: ', b'AB%d\r' % (200 + k)), (IDLE, b'7\r')]
+        steps += [(IDLE, b'\x07'), ('Go to cell: ', b'E2\r'), (IDLE, b'\x08'), (IDLE, b'\x07'), ('Go to cell: ', b'D2\r'), (IDLE, b'=SUM(A1:IV253)\r'), (IDLE, b'\x13'), ('Saved.', ESC)]
+        st, d, b = run(cf, b'F', steps, cap=2_500_000_000)
+        f = (later_file('F.CLC') or b'').decode().split('\n')[:-1]
+        gone = ['%s%d' % (colname(k % 16), k // 16 + 1) for k in range(20)]
+        want = [l for l in full.decode().split('\n')[:-1] if l.split()[0] not in gone + ['E2']] + ['AB%d 7' % (200 + k) for k in range(20)]
+        want.insert(0, 'D2 =SUM(A1:IV253)')
+        if f != want or st != 'stop': e.append('%s, %d lines, want %d: %r' % (st, len(f), len(want), [x for x in f if x not in want][:5]))
+        s = Screen(d[d.find(b'\x1b[2J'):d.rfind(b'\x1b[2J')])
+        report('A full sheet (256): one more refused; 20 emptied and 20 others typed by turns, saved in order', e)
+    if not only or '11' in only or 'csv' in only:
+        # a CSV 30 fields wide, 200 rows down
+        e = []
+        fresh({'W.CSV': b','.join(b'%d' % i for i in range(1, 31)) + b'\r\n' * 199 + b'x,"=SUM(A1:AD1)"\r\n'})
+        st, d, b = run(cf, b'W.CSV', [(BAR, b'\x01'), ('Save as: ', b'W\r'), ('Saved.', b'\x01'), ('Save as: ', b'W2.CSV\r'), ('no room for', ESC)], cap=4_000_000_000)
+        f = later_file('W.CLC') or b''
+        if b'AD1 30\n' not in f or b'Z1 26\nAA1 27\n' not in f or not f.endswith(b'A200 x\nB200 =SUM(A1:AD1)\n'): e.append('W.CLC %r' % f[-120:])
+        f = later_file('W2.CSV') 
+        if f is not None: e.append('W2.CSV: %d bytes, more than fits' % len(f))
+        fresh({'N.CLC': b'C1 5\nAB2 =C1*2\n'})
+        st, d, b = run(cf, b'N', [(BAR, b'\x01'), ('Save as: ', b'N.CSV\r'), ('as CSV', ESC)])
+        if later_file('N.CSV') != b',,5.00' + b',' * 25 + b'\r\n' + b',' * 27 + b'10.00\r\n': e.append('N.CSV %r' % later_file('N.CSV'))
+        report('CSV: 30 fields wide and 200 rows down read in; values written out to column AB; too much for the room said', e)
+
     # 10. ^R / ^L: rows and columns inserted and deleted, the formulas following (2026-11-24)
     if not only or '10' in only:
         e = []
+        # (the lines stay in the order the file had them)
         BASE = b'A1 1\nB1 =A3*2\nA2 2\nC2 =A2\nA3 3\nA4 =SUM(A1:A3)\nD5 =A2+1\n'
         def go(tag, sheet, keys, want, shows=()):
             fresh({'T.CLC': sheet})
@@ -547,20 +670,20 @@ def main():
         go('row 2 deleted', BASE, [DOWN + b'\x12', ('Row:', b'd')],
            b'A1 1\nB1 =A2*2\nA2 3\nA3 =SUM(A1:A2)\nD4 =A0+1\n', [('A3', '4.00'), ('B1', '6.00'), ('D4', 'ERR')])
         go('a column inserted at B', BASE + b'E1 =B1+1\n', [RIGHT + b'\x0c', ('Column:', b'I')],
-           b'A1 1\nC1 =A3*2\nF1 =C1+1\nA2 2\nD2 =A2\nA3 3\nA4 =SUM(A1:A3)\nE5 =A2+1\n', [('C1', '6.00'), ('F1', '7.00'), ('B1', '')])
+           b'A1 1\nC1 =A3*2\nA2 2\nD2 =A2\nA3 3\nA4 =SUM(A1:A3)\nE5 =A2+1\nF1 =C1+1\n', [('C1', '6.00'), ('F1', '7.00'), ('B1', '')])
         go('column C deleted', BASE + b'E1 =B1+1\nF2 =SUM(A1:E1)\n', [RIGHT + RIGHT + b'\x0c', ('Column:', b'D')],
-           b'A1 1\nB1 =A3*2\nD1 =B1+1\nA2 2\nE2 =SUM(A1:D1)\nA3 3\nA4 =SUM(A1:A3)\nC5 =A2+1\n', [('D1', '7.00'), ('E2', '14.00')])
-        fresh({'T.CLC': BASE + b'H1 x\n'})
-        st, d, b = run(cf, b'T', [(BAR, b'\x0c'), ('Column:', b'I'), ('Column H is not empty', b'\x12'), ('Row:', ESC), (IDLE, ESC)])
-        if b'Column H is not empty' not in d or st != 'stop' or later_file('T.CLC') != BASE + b'H1 x\n':
-            e.append('column H not empty: %s %r' % (st, d[-200:]))
+           b'A1 1\nB1 =A3*2\nA2 2\nA3 3\nA4 =SUM(A1:A3)\nC5 =A2+1\nD1 =B1+1\nE2 =SUM(A1:D1)\n', [('D1', '7.00'), ('E2', '14.00')])
+        fresh({'T.CLC': BASE + b'IV1 x\n'})
+        st, d, b = run(cf, b'T', [(BAR, b'\x0c'), ('Column:', b'I'), ('Column IV is not empty', b'\x12'), ('Row:', ESC), (IDLE, ESC)])
+        if b'Column IV is not empty' not in d or st != 'stop' or later_file('T.CLC') != BASE + b'IV1 x\n':
+            e.append('column IV not empty: %s %r' % (st, d[-200:]))
         report('^R / ^L: a row inserted (formulas follow: =SUM(A1:A3) -> A1:A4), a row deleted (a range shrinks, a reference '
-               'to it =A0: ERR), a column inserted and deleted; refused when column H holds something; Esc: nothing', e)
+               'to it =A0: ERR), a column inserted and deleted; refused when column IV holds something; Esc: nothing', e)
 
     # 7. the sheet full, and how much is sent
     if not only or '7' in only:
         e = []
-        room = 0x6BFE - build.assemble('ltcalc')[1]['POOL']
+        room = 0x65FE - build.assemble('ltcalc')[1]['POOL']
         pad = b''.join(b'%s%d %s\n' % (bytes([65 + i % 8]), i // 8 + 1, b'y' * 58) for i in range(room // 64 - 1))
         pad += b'H20 ' + b'y' * (room - len(pad) - 12) + b'\n'
         fresh({'FULL.CLC': pad})

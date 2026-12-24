@@ -6,6 +6,8 @@
 ;     1, heading, 0                                   - a group's name (the list only)
 ;     2, NAME[,OTHER...], 0, summary, 0, body, 0      - a command (lines end with LF)
 ;     0                                               - the end
+;   HELP name looks the name up in HELP.IDX (found the same way; hlpseek.inc says what is in it) and reads only that
+;   command's record from its part; no HELP.IDX, or one that does not go with these parts: the parts read in order.
 ;   A screen (22 lines) at a time: a key goes on, Q (Ctrl-C, Esc) stops.
         CPU     1802
         INCL    "ltos.inc"
@@ -25,8 +27,6 @@ START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's r
         LOAD    RD, LINES
         LDI     0
         STR     RD
-        SEP     R4              ; the pages
-        DW      LDTEXT
         LDN     RF
         LBZ     LIST
 ; ---- HELP name: the word, in upper case, -> WORD
@@ -55,6 +55,115 @@ HW1A:   GLO     RC
         LBNZ    HW1
 HW2:    LDI     0
         STR     RD
+; ---- HELP.IDX: which part has it, and where
+        LOAD    RF, IDXN
+        SEP     R4
+        DW      LDONE
+        LBDF    SLOW            ; (no index)
+        LOAD    RD, LPTR        ; two 0s after it: one that is not an index stops there (a part 0)
+        LDA     RD
+        PHI     RA
+        LDN     RD
+        PLO     RA
+        INC     RA
+        LDI     0
+        STR     RA
+        INC     RA
+        STR     RA
+        LOAD    RA, TEXT
+IX1:    LDN     RA
+        LBZ     NOHELP
+        SEP     R4
+        DW      NMATCH
+        LBDF    IX2
+        LDA     RA              ; not this command: past its part (1-7, or it is no index) and offset
+        LBZ     SLOW
+        SMI     8
+        LBDF    SLOW
+        INC     RA
+        INC     RA
+        LBR     IX1
+IX2:    LDA     RA              ; its part: the file's name -> RF
+        PLO     RB
+        LOAD    RD, IOFF        ; its offset, kept
+        LDA     RA
+        STR     RD
+        INC     RD
+        LDN     RA
+        STR     RD
+        LOAD    RF, DATN
+        GLO     RB
+        XRI     1
+        LBZ     IX3
+        LOAD    RF, DAT2N+4
+        GLO     RB
+        ADI     '0'
+        STR     RF
+        LOAD    RF, DAT2N
+IX3:    SEP     R4
+        DW      LFIND
+        LBDF    SLOW
+        SEP     R4
+        DW      KS_FOPEN
+        LOAD    RD, IOFF
+        LDA     RD
+        PHI     RA
+        LDN     RD
+        PLO     RA
+        SEP     R4
+        DW      HSEEK
+        LBDF    SLOW
+        LOAD    RA, TEXT        ; its record -> TEXT: to its third 0 (names, summary, page)
+        LDI     3
+        PLO     RB
+IX4:    GHI     RC
+        LBNZ    IX5
+        GLO     RC
+        LBNZ    IX5
+        GHI     RA              ; the next sector (RA, RB kept)
+        STXD
+        GLO     RA
+        STXD
+        GLO     RB
+        STXD
+        SEP     R4
+        DW      KS_FREAD
+        LOAD    RF, KS_DATBUF
+        IRX
+        LDXA
+        PLO     RB
+        LDXA
+        PLO     RA
+        LDX
+        PHI     RA
+        LBDF    SLOW
+        LBR     IX4
+IX5:    GHI     RA              ; (not past $6BFF: the kernel's buffers)
+        XRI     HIGH(PTOP)
+        LBZ     SLOW
+        DEC     RC
+        LDA     RF
+        STR     RA
+        INC     RA
+        LBNZ    IX4
+        DEC     RB
+        GLO     RB
+        LBNZ    IX4
+        LOAD    RA, TEXT        ; is it that command's?
+        LDN     RA
+        XRI     2
+        LBNZ    SLOW
+        GHI     RA
+        PHI     R8
+        GLO     RA
+        PLO     R8
+        INC     RA
+        SEP     R4
+        DW      NMATCH
+        LBDF    SHOW
+; ---- the parts from the first one on
+SLOW:   SEP     R4
+        DW      LDTEXT
         LOAD    RA, TEXT        ; look for it
 FS1:    LDN     RA
         LBZ     FSE
@@ -65,32 +174,10 @@ FS1:    LDN     RA
         GLO     RA
         PLO     R8
         INC     RA
-FSN:    LOAD    RC, WORD        ; one of its names (they end with ',' or 0)
-FM1:    LDA     RA
-        PLO     R9
-        LBZ     FME
-        XRI     ','
-        LBZ     FME
-        LDA     RC
-        STR     R2
-        GLO     R9
-        XOR
-        LBZ     FM1
-FMS:    LDA     RA              ; not this name: past it
-        LBZ     FNX
-        XRI     ','
-        LBNZ    FMS
-        LBR     FSN
-FME:    LDN     RC              ; the name ended: did the word end too?
-        LBNZ    FME2
-        GLO     R9
-        LBZ     SHOW
-FMK:    LDA     RA              ; (past the other names)
-        LBNZ    FMK
-        LBR     SHOW
-FME2:   GLO     R9
-        LBNZ    FSN
-FNX:    SEP     R4              ; not this command: past its summary and body
+        SEP     R4
+        DW      NMATCH
+        LBDF    SHOW
+        SEP     R4              ; not this command: past its summary and body
         DW      SKIPS
         SEP     R4
         DW      SKIPS
@@ -162,7 +249,9 @@ SH2:    GHI     R7
         DW      PSTR
 SH9:    SEP     R5
 ; ---- the list
-LIST:   LOAD    RA, TITLE
+LIST:   SEP     R4              ; the pages
+        DW      LDTEXT
+        LOAD    RA, TITLE
         SEP     R4
         DW      PSTR
         LOAD    RA, TEXT
@@ -225,6 +314,36 @@ LIE:    SEP     R4              ; the end of HELP.HLP: on with HELP2.HLP (RA = T
         DW      NXPART
         LBNF    LI1
         LBR     LI9
+
+; NMATCH: RA at a command's names (they end with ',' or 0): DF = 1 if WORD is one of them. RA past their 0. Uses R9 RC.
+NMATCH: LOAD    RC, WORD
+FM1:    LDA     RA
+        PLO     R9
+        LBZ     FME
+        XRI     ','
+        LBZ     FME
+        LDA     RC
+        STR     R2
+        GLO     R9
+        XOR
+        LBZ     FM1
+FMS:    LDA     RA              ; not this name: past it
+        LBZ     FM8
+        XRI     ','
+        LBNZ    FMS
+        LBR     NMATCH
+FME:    LDN     RC              ; the name ended: did the word end too?
+        LBNZ    FME2
+        GLO     R9
+        LBZ     FM9
+FMK:    LDA     RA              ; (past the other names)
+        LBNZ    FMK
+FM9:    SMI     0
+        SEP     R5
+FME2:   GLO     R9
+        LBNZ    NMATCH
+FM8:    ADI     0
+        SEP     R5
 
 ; PSTR: the text at RA (LF: a new line) up to its 0; RA ends past the 0.  SKIPS: RA past a 0-ended text.
 PSTR:   LDA     RA
@@ -347,7 +466,12 @@ LDONE:  LOAD    RD, LPTR
         INC     RD
         LDI     LOW(TEXT)
         STR     RD
-        LOAD    RD, DNP
+        SEP     R4
+        DW      LFIND
+        LBNF    LD2
+        SEP     R5              ; (DF = 1)
+; LFIND: the file named at RF found, here, in the root or in /BIN (as HELP.PRG is): DF = 0; not there: DF = 1
+LFIND:  LOAD    RD, DNP
         GHI     RF
         STR     RD
         INC     RD
@@ -362,7 +486,7 @@ LDONE:  LOAD    RD, LPTR
         STR     RC
         SEP     R4
         DW      DNFIND
-        LBNF    LD2
+        LBNF    LF9
         LOAD    RD, KS_WDIR     ; ... the root ...
         LDI     0
         STR     RD
@@ -370,7 +494,7 @@ LDONE:  LOAD    RD, LPTR
         STR     RD
         SEP     R4
         DW      DNFIND
-        LBNF    LD2
+        LBNF    LF9
         LOAD    RD, DNP         ; ... /BIN, then its folders
         LDA     RD
         PHI     RF
@@ -380,7 +504,7 @@ LDONE:  LOAD    RD, LPTR
         PHI     RD
         SEP     R4
         DW      BINFN
-        LBDF    LD9
+LF9:    SEP     R5
 LD2:    SEP     R4
         DW      KS_FOPEN
 LD3:    SEP     R4
@@ -441,10 +565,12 @@ DNFIND: LOAD    RD, DNP         ; FINDN of the name at DNP
         DW      KS_FINDN
         SEP     R5
         INCL    "binfn.inc"
+        INCL    "hlpseek.inc"
 OLD:    SEP     R4
         DW      K_PIN
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
         SEP     R5
+IDXN:   DB      'HELP    IDX'
 DATN:   DB      'HELP    HLP'
 DAT2N:  DB      'HELP2   HLP'    ; (its digit set by NXPART)
 TITLE:  DB      'LTOS 0.5 - the commands.  HELP name tells more about one.',0AH,0
@@ -455,5 +581,6 @@ ARGS:   DS      2
 LPTR:   DS      2
 DNP:    DS      2
 PART:   DS      1
+IOFF:   DS      2
 TEXT:                           ; HELP.HLP goes here
         END

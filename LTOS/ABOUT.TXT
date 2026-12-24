@@ -73,7 +73,7 @@ it, backs it up and checks it.
 
 OFFICE
 ------
-  LTCALC     a spreadsheet in 1802 code: 8 columns by 32 rows, formulas
+  LTCALC     a spreadsheet in 1802 code: 256 columns, 254 rows, formulas
              (SUM AVG MIN MAX COUNT), insert and delete rows and columns;
              its files are plain text; reads and writes CSV
   CSV2CLC    makes a CSV file from a PC or Mac spreadsheet into a sheet

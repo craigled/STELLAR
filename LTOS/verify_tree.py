@@ -49,7 +49,7 @@ def main():
             yield from VC.CF.typed(c)
             got = b''
             while True:
-                got += yield from VC.CF.until([b'LTOS> ', b'Q stops --'], 30.0)
+                got += yield from VC.CF.until([b'LTOS> ', b'Q stops --'], 120.0)     # (over 200 files in the root: sorting them takes over 30 s)
                 if got.endswith(b'Q stops --'): yield ('send', b' '); continue
                 break
             outs[c] = got.decode('latin1')

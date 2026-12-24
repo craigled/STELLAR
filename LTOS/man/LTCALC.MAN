@@ -1,8 +1,9 @@
 LTCALC - A SMALL SPREADSHEET
 ============================
 
-LTCALC is a small spreadsheet in 1802 code. A sheet has 8 columns, A to H,
-and 32 rows: 256 cells. A cell holds a number, a piece of text, or a
+LTCALC is a small spreadsheet in 1802 code. A sheet has 256 columns, A to
+IV, and 254 rows; up to 256 of its cells can have something in them, in any
+places. A cell holds a number, a piece of text, or a
 formula that works something out from other cells, and every formula is
 worked out again as soon as a cell it uses changes.
 
@@ -44,17 +45,19 @@ Press ^S to save, then Esc to leave.
    2 Food       120.00
    3 Total      570.00
 
-The column letters run across the top, the row numbers down the left. The
+The column letters run across the top (after Z come AA, AB ... AZ, BA and
+so on to IV), the row numbers down the left. The
 cell under the cursor is highlighted, and the line above the sheet shows
 everything that cell holds: its number, its text, or its formula in full.
 
 Each column is 8 characters wide, with a space between columns. The screen
-shows 20 rows at a time; moving below row 20 (or back above the top) moves
-the view with you.
+is a window on the sheet: 8 columns and 20 rows of it. Go past an edge and
+the window moves with you: a row at a time up or down, half a screen at a
+time left or right.
 
 The bottom line reminds you of the main keys:
 
-  ^S save  ^A save as  ^O open  ^E edit  Esc quit
+  ^S save  ^A save as  ^O open  ^E edit  ^G go to  Esc quit
 
 
 3. MOVING AND TYPING
@@ -63,6 +66,9 @@ The bottom line reminds you of the main keys:
   Arrows       move to the next cell
   Tab          move right
   Enter        move down
+  PgUp PgDn    20 rows up or down
+  Home         cell A1
+  ^G           go to a cell: type its name, such as AB120, and Enter
 
 To fill a cell, move to it and type. What you type replaces what the cell
 held. Arrows, Tab or Enter finish it and move on; Esc drops what you typed
@@ -127,8 +133,8 @@ ERR in a cell means the formula could not be worked out:
 Formulas follow the move: if a row is inserted above row 2, =SUM(A1:A3)
 becomes =SUM(A1:A4). A formula that named a deleted cell shows ERR.
 
-Inserting is refused if it would push something off the sheet: when row 32
-or column H is not empty, LTCALC says so and does nothing.
+Inserting is refused if it would push something off the sheet: when row
+254 or column IV is not empty, LTCALC says so and does nothing.
 
 
 7. SAVING AND OPENING
@@ -152,9 +158,9 @@ read. Copy a .CSV file onto the card (XFER, or the card tool), then:
 
   LTCALC SALES.CSV         (or ^O and the name)
 
-reads it in: each line of the file is a row, its fields go in A to H.
-Numbers with commas, such as 1,234.50, come in as numbers. Anything past
-column H or row 32 is left out. The sheet has no name yet: save it with
+reads it in: each line of the file is a row, its fields go in A, B, C and
+on. Numbers with commas, such as 1,234.50, come in as numbers. Anything past
+column IV or row 254 is left out. The sheet has no name yet: save it with
 ^A as a sheet (SALES saves SALES.CLC).
 
 To send a sheet back to a PC or Mac, press ^A and give a name ending in
@@ -189,20 +195,24 @@ So TYPE shows it, NANO edits it, and GREP and AWK work on it:
 10. LIMITS AND MESSAGES
 -----------------------
 
-  8 columns (A-H) by 32 rows: 256 cells
+  256 columns (A-IV) by 254 rows: 65,024 places for a cell
+  256 filled cells at a time, anywhere among them
   numbers to 21,474,836.47 either way, with two decimals
   about 4,000 bytes for all the cells' contents together
 
   "The sheet is full."
-        The cells hold all the text memory has room for.
-  "Row 32 is not empty: nothing done."  (and "Column H ...")
+        256 cells are filled, or they hold all the text memory has room
+        for. Empty one, or start a second sheet.
+  "No such cell."
+        ^G goes from A1 to IV254.
+  "Row 254 is not empty: nothing done."  (and "Column IV ...")
         Inserting would push it off: empty it first.
   "No room to do that."
         Not enough memory to move the rows or columns.
   "There is no such file."
         Check the name (with ^O, or LTCALC NAME).
   "That file cannot be opened as a sheet."
-        It is not a .CLC sheet or a .CSV file.
+        It is too big: over 256 filled cells, or over about 4,100 bytes.
   "Not saved: the card or the folder may be full."
         Free some room (FREE shows how much), then ^S again.
 
@@ -216,6 +226,8 @@ meanwhile are kept, not lost.
   Arrows Tab Enter   move (and finish what you typed)
   Esc                drop what you typed; on its own, leave
   Backspace          empty the cell
+  PgUp PgDn Home     a screenful up or down; cell A1
+  ^G                 go to a cell
   ^E                 edit the cell
   ^S                 save
   ^A                 save as (a name ending .CSV: save the values as CSV)

@@ -183,7 +183,7 @@ The root directory only, for now; any FAT16 card up to 2 GB (32-bit sector numbe
 | Command | |
 |---|---|
 | (the prompt) | LTOS's own line editor (GETLN, 2026-10-20): left / right arrows, Home / End, Backspace / Delete anywhere, the up arrow = the last line (HIST at $7600), Ctrl-C. Keys come from the UART itself (the BIOS's line input echoed an arrow's ESC [ D into the line); typing at the end is done inline, so a line pasted at full speed arrives whole. RM / DEL, REN, CLS and CD became programs (RM.PRG, DEL.PRG, REN.PRG, CLS.PRG, CD.PRG) to make the room - `verify_edit.py` |
-| `HELP [command]` or `?` | `HELP.PRG`: every command, a line each, by group (paged); `HELP DIR` shows just DIR's page. The text is `help.txt` (build.py makes `out/helptext.inc`, and `HELP.TXT` = the list) - `verify_help.py` |
+| `HELP [command]` or `?` | `HELP.PRG`: every command, a line each, by group (paged); `HELP DIR` shows just DIR's page. The text is `help.txt` (build.py makes `out/helptext.inc`, and `HELP.TXT` = the list) - `verify_help.py` `HELP name` (and `MAN name`, for a command with no manual) finds its page in `/HELP.IDX`, an index build.py makes (`hlpseek.inc`), and reads only that page; with no index, or one that does not match, it reads the parts in order. |
 | `VER` | LTOS's version, the kernel's size, how the BIOS booted it, the card's name and size, where `STELLAR.BIN` is |
 | `CLS` | clears the screen |
 | `POS x y` | (POS.PRG, `pos.asm`) the cursor to column x, row y (`POS 1 1` the top left): ESC [ y ; x H to the output (2026-11-02) |
@@ -289,7 +289,7 @@ LTOS card - not an image, so a 32 MB card's files go back on an 8 MB card and th
 A backup is the card's folders on the Mac plus MANIFEST.json (each path, size, date, hidden or not, and the card's
 DISKINFO). Each file's size is checked against DIR. Restore makes the folders, sends every file (replacing), hides the
 hidden ones again (files; HIDE takes no folders), then checks DIR's sizes and runs FSCK. It leaves the card's own LTOS
-as it is - /STELLAR.BIN, /BIN's .PRG and .OVL, /*.HLP, /NANO.OVL go with its kernel - unless --all. So for a new
+as it is - /STELLAR.BIN, /BIN's .PRG and .OVL, /*.HLP, /HELP.IDX, /NANO.OVL go with its kernel - unless --all. So for a new
 card: install LTOS, elfser.py system, then restore. Files get the date they are written. About 1.5 KB a second, plus
 a few seconds a file for XFER to start.
 

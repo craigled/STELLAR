@@ -48,6 +48,7 @@ def main():
     T.DOCS = LP.OUT = os.path.join(work, 'docs'); os.makedirs(T.DOCS)
     T.START = os.path.join(work, 'here'); os.makedirs(T.START)
     MS.MAC = os.path.join(work, 'mac'); os.makedirs(MS.MAC)
+    MS.mac_running = lambda: False                # (a real elf2k open on this Mac: SYNC would refuse, rightly)
     open(os.path.join(MS.MAC, 'card.img'), 'wb').write(V.image(cf, NB))
     open(os.path.join(T.START, 'mac.txt'), 'wb').write(b'from the Mac\n')
     open(os.path.join(T.START, 'OLD.TXT'), 'wb').write(b'the Mac\'s newer one\n')

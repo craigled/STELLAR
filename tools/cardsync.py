@@ -40,7 +40,7 @@ STATE = '.cardsync'
 EMMA = {'launcher': os.path.expanduser('~/Library/Application Support/LTOS-Emma02/Emma 02/Elf2K/ltos-card.ide'),
         'home': os.path.expanduser('~/Emma 02/Elf2K/ltos-card.ide')}
 NAME83 = re.compile(r'[A-Z0-9_~$!#%&\'()@^`{}-]{1,8}(\.[A-Z0-9_~$!#%&\'()@^`{}-]{1,3})?')
-JUNK_DIRS = ('FSEVE~', 'SPOTL~', 'TRASH~', 'TEMPO~')    # the Mac's own folders, as 8.3 names
+JUNK_DIRS = ('FSEVE~', 'SPOTL~', 'TRASH~', 'TEMPO~', 'FSEV~', 'SPOT~', 'TRAS~')    # the Mac's own folders, as 8.3 names
 
 
 def junk(name):

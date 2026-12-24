@@ -125,7 +125,7 @@ def arrange_image(path, say=print, check=True):
 
 
 # ---- read-only (PROTECT) on an image file: LTOS's manuals and help, as every card LTOS makes has them
-PROTECTED = ('/MAN/*.MAN', '/HELP.TXT', '/HELP*.HLP')
+PROTECTED = ('/MAN/*.MAN', '/HELP.TXT', '/HELP*.HLP', '/HELP.IDX')
 
 
 def protect_image(path, pats=PROTECTED, say=print, check=True):

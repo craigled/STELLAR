@@ -25,6 +25,10 @@ card made on the Mac:
 12. The same for an .STL, a program in parts (its .OVL files to /LIB, old ones replaced, it runs from the root), one
     whose /BIN copy is protected (said, not asked), and in /BIN itself (not asked).
 
+13. ^K, compile all, in /ALL (good and bad .C, .SC and .ASM files, and others): Enter: each compiled in turn, one that
+    fails does not stop the rest, "Compiled: 3, failed: 3 ..." on row 22, Build: the first mistake, ^J goes to it; ".sc": those
+    alone; "c": all right; CC's own .ASM not assembled twice; a wrong word, Esc and a folder with none said; and 48 files.
+
     python3 LTOS/verify_ide.py [-v] [scenario numbers]
 """
 import json, os, re, shutil, subprocess, sys, tempfile, glob
@@ -462,6 +466,45 @@ def main():
         if p.count('(Y/N)') != 2: e.append('asked %d times, want 2' % p.count('(Y/N)'))
         if '9p' not in p[p.rfind('LTOS> BG'):] or 'No problems found.' not in p: e.append('BG at the root, FSCK: %r' % p[-700:])
         report('GOOD.STL and BG.PRG with its parts (/LIB) moved, BG runs from the root; a protected one said, in /BIN not asked; FSCK clean', e)
+
+    if chosen(13):
+        ASMG = b'        ORG 2FFAH\n        DW 3000H,1,3000H\nX:      SEP 5\n        END\n'
+        SRC = {'A.C': b'void main() { print("a"); }\n', 'B.C': HELLO, 'D.SC': GOOD, 'F.SC': GUESS, 'H.ASM': ASMG, 'J.ASM': b'        ORG 3000H\n        FOO 5\n        END\n',
+               'N.H': b'const N = 1;\n', 'T.BAS': b'\x01', 'R.TXT': b'x'}
+        def pute(m):
+            os.makedirs(os.path.join(m, 'ALL')); os.makedirs(os.path.join(m, 'NONE')); os.makedirs(os.path.join(m, 'FULL'))
+            for f, d in SRC.items(): open(os.path.join(m, 'ALL', f), 'wb').write(d)
+            open(os.path.join(m, 'NONE', 'N.H'), 'wb').write(b'\n')
+            for i in range(50): open(os.path.join(m, 'FULL', 'LONGNM%02d.ASM' % i), 'wb').write(ASMG)
+        imge, _ = P2.mac(img, pute)
+        runs = {'all': [('LTOS> ', 'CD ALL\r'), ('/ALL> ', 'IDE\r'), ('Quit', '\x0b'), ('Esc: no', '\r'), ('Compiled:', ''), ('Quit', '\x0a'),
+                        ('NANO 1.1', '\x03'), ('Line 3', '\x18'), ('Quit', '\x0b'), ('Esc: no', '.sc\r'), ('Compiled:', ''), ('Quit', '\x18'),
+                        ('/ALL> ', 'RM B.C\r'), ('/ALL> ', 'IDE\r'), ('Quit', '\x0b'), ('Esc: no', 'c\r'), ('Compiled:', ''), ('Quit', '\x18'),
+                        ('/ALL> ', 'FSCK\r'), ('/ALL> ', '')],
+                'words': [('LTOS> ', 'CD NONE\r'), ('/NONE> ', 'IDE\r'), ('Quit', '\x0b'), ('Esc: no', 'bas\r'), ('or Enter for all three.', '\x0b'),
+                          ('Esc: no', '\x1b'), ('@2', '\x0b'), ('Esc: no', '*.c\r'), ('No such file here to compile.', '\x18'), ('/NONE> ', '')],
+                '50': [('LTOS> ', 'CD FULL\r'), ('/FULL> ', 'IDE\r'), ('Quit', '\x0b'), ('Esc: no', 'asm\r'), ('Compiled:', ''), ('Quit', '\x18'), ('/FULL> ', '')]}
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor(3) as ex: got = dict(zip(runs, ex.map(lambda k: steps(imge, runs[k]), runs)))
+        e = []
+        for k, (t, stuck, out) in got.items():
+            if v: print('----', k, plain(t)[-6000:])
+            if stuck: e.append('%s: stuck at %r: %r' % (k, stuck, plain(t)[-800:]))
+        t, stuck, out = got['all']; p = plain(t)
+        said = re.findall(r'Compiled: [^\x1b\r]*', t)
+        if said != ['Compiled: 3, failed: 3 B.C F.SC J.ASM', 'Compiled: 1, failed: 1 F.SC', 'Compiled: 1, failed: 0', 'Compiled: 1, failed: 0']: e.append('said %r' % said)
+        if 'B.C line 3:' not in p or 'FAILED' not in p: e.append('the first mistake: %r' % re.findall(r'\S+ line \d+:', p))
+        if '(Y/N)' in p: e.append('asked to move a program')
+        if 'No problems found.' not in p: e.append('FSCK')
+        g = files(out, ['ALL/A.PRG', 'ALL/D.STL', 'ALL/H.PRG', 'ALL/B.PRG', 'ALL/F.STL', 'ALL/J.PRG'])
+        if [bool(x) for x in g.values()] != [True] * 3 + [False] * 3: e.append('made: %s' % [k for k, x in g.items() if x])
+        t, stuck, out = got['50']
+        if 'Compiled: 48, failed: 0 (the 48 listed only)' not in t: e.append('50 files: %r' % re.findall(r'Compiled: [^\x1b\r]*', t))
+        g = files(out, ['FULL/LONGNM%02d.PRG' % i for i in range(50)])
+        if sum(map(bool, g.values())) != 48: e.append('50 files: %d made' % sum(map(bool, g.values())))
+        g = files(out, ['_IDE.SH'])['_IDE.SH']
+        if len(g) > 1023: e.append('the script: %d bytes, past its 1 KB' % len(g))
+        report('^K: compile all, a kind alone, the first mistake kept, the counts right; wrong words said; 48 long names', e)
 
     print('\nIDE: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok

@@ -532,8 +532,9 @@ change the show:
   H:GAMES       a heading
   L:Breakout    a name under it
   (empty line)  the end of the group: a longer pause
-Esc, Ctrl-X or Ctrl-C stops it. Timed by the clock card's DS12887, like
-SLEEP (without a clock, a loop timed for 1.79 MHz).
+Esc, Ctrl-X or Ctrl-C stops it. SPLASH.DEF: about 6,000 bytes at most.
+Written in Tiny C: /SRC/SPLASH.C. To change the program and make it again:
+CD /SRC, NANO SPLASH.C, CC SPLASH, ASM SPLASH, then MV it to /BIN/SYSTEM.
 @SQUEEZE Take the deleted entries out of a folder
 Usage:  SQUEEZE           the root folder
         SQUEEZE /BIN      any folder (/BIN/GAMES, . for this one ...)
@@ -835,6 +836,8 @@ that does it, coming back when it ends:
   ^E Enter  edit the file in NANO          ^A  a new file (NANO makes it)
   ^B        build: MAKE (a MAKEFILE here, or the .MK chosen), else
             CC + ASM (.C), SC (.SC), ASM (.ASM)
+  ^K        compile all: type C, SC, ASM, or Enter for all three. Each
+            such file in turn; one that fails does not stop the rest
   ^J        go to the build's first mistake: NANO opens on its line
   ^O        the build's whole output       ^R  run (NAME, or RCBASIC)
   ^D        debug: asks the line to stop at (Enter: main()), builds
@@ -1015,9 +1018,10 @@ A contact over 3,840 bytes is kept as it is but not searched.
 Usage:  CSV2CLC NAME.CSV
 
 Makes NAME.CLC beside it (never over a NAME.CLC already there): row n of
-the CSV is row n of the sheet, its fields A-H. Quotes, "" and CR LF as Excel
-and Numbers write them; 1,234.50 comes in as a number; past H, row 32 or 60
-characters is left out. 6,000 bytes at most. LTCALC NAME.CSV uses it too.
+the CSV is row n of the sheet, its fields from A. Quotes, "" and CR LF as
+Excel and Numbers write them; 1,234.50 comes in as a number; past IV, row
+254 or 60 characters is left out. 6,000 bytes at most. LTCALC NAME.CSV
+uses it too.
 @DEROFF Take the formatting out of an EROFF / nroff file
 Usage:  DEROFF [-w] name
 
@@ -1054,8 +1058,9 @@ Bold and italic show in elfprint's PDF; on the screen they are left out.
 @LTCALC A small spreadsheet
 Usage:  LTCALC [name]
 
-8 columns (A-H) by 32 rows: 256 cells. The screen shows 20 rows at a time
-and moves as the cursor goes past them. A name with no extension gets .CLC.
+256 columns (A-IV) by 254 rows, any 256 cells of them filled. The screen
+shows 8 columns and 20 rows and moves as the cursor goes past an edge. A
+name with no extension gets .CLC.
 Type in a cell: a number, text, or a formula that starts with =
 
     =A1+B1*2     =(A1-B2)/3     =SUM(A1:A10)     =AVG(A1:A3,C1:C3)
@@ -1067,19 +1072,21 @@ too big, dividing by 0, or a cell that needs itself.
 
 Arrows, Tab and Enter move, and finish what you typed. Esc drops what you
 typed, or leaves. Backspace empties a cell. ^E edits it. ^S saves, ^A saves
-under a new name, ^O opens another sheet.
+under a new name, ^O opens another sheet. ^G goes to a cell (AB120), PgUp
+and PgDn 20 rows, Home to A1.
 ^R then I inserts a row above the cursor's, D deletes its row; ^L then I
 inserts a column left of the cursor's, D deletes its column. Formulas follow
 (=SUM(A1:A3) becomes A1:A4); one naming a deleted cell shows ERR. Not if
-row 32 or column H would be pushed off (it says so).
+row 254 or column IV would be pushed off (it says so).
 
 The file is plain text, one line for each cell, such as A3 =A1+A2, so TYPE,
 GREP, AWK and NANO can all read it.
 
 CSV (from a spreadsheet on a PC or Mac): open NAME.CSV (LTCALC DATA.CSV, or
-^O): CSV2CLC reads it in, row by row, its fields in A-H, 1,234.50 a number;
-save it with ^A as a sheet. ^A with a name ending .CSV writes the values
-(two decimals, a formula's result) - the sheet keeps its formulas and name.
+^O): CSV2CLC reads it in, row by row, its fields from A on, 1,234.50 a
+number; save it with ^A as a sheet. ^A with a name ending .CSV writes the
+values (two decimals, a formula's result) - the sheet keeps its formulas
+and name.
 @LTPLAN,LTPSYNC A planner: projects, their tasks, and TODO
 Usage:  LTPLAN [NAME] | -n NAME [title] | -l [NAME] | -d NAME n | -c NAME
         -r NAME | -a NAME | -t OLD NEW [date] | -s

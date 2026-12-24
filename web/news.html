@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=273">
+<link rel="stylesheet" href="css/site.css?v=274">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,18 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">24 Dec</span><div><span class="k">better</span><strong>LTCALC: a much bigger sheet</strong>.
+      A sheet now has 256 columns (A to IV) and 254 rows, and any 256 of its cells can be filled. <code>^G</code> goes
+      to a cell, Page Up and Page Down move 20 rows, and Home goes back to A1. <code>CSV2CLC</code> reads the wider
+      files too.</div></li>
+    <li><span class="d">24 Dec</span><div><span class="k">better</span><strong>IDE: compile everything in a folder</strong>.
+      <code>^K</code> in the <code>IDE</code> compiles every C, SC or ASM file in the folder, or all three kinds. One that
+      fails does not stop the rest.</div></li>
+    <li><span class="d">24 Dec</span><div><span class="k">better</span><strong>HELP and MAN open a page faster</strong>.
+      A small index, <code>HELP.IDX</code>, takes them straight to the right place on the card.</div></li>
+    <li><span class="d">24 Dec</span><div><span class="k">better</span><strong>SPLASH is written in Tiny C</strong>.
+      Its source is <code>/SRC/SPLASH.C</code>, so you can change it and compile it on the 1802 itself.
+      <code>HELP SPLASH</code> has the steps.</div></li>
     <li><span class="d">24 Dec</span><div><span class="k">better</span><strong>XRAY: lessons where you type the program</strong>.
       <code>XRAY</code> now starts with a menu. Beside the nine lessons to watch there is a guided one, <em>Blink the Q
       light</em>: read a few pages, type the four bytes yourself, each one checked, then run them. Lessons are text files
@@ -616,6 +628,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=273"></script>
+<script src="js/nav.js?v=274"></script>
 </body>
 </html>
