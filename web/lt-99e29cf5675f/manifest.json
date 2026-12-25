@@ -292,15 +292,15 @@
   },
   {
    "path": "/BIN/MV.PRG",
-   "size": 1591,
-   "sha": "2a1bd7a708a14779911308d8c6b7413c1f605c736bd8bdb8a7b7023aa57f81f4",
+   "size": 1915,
+   "sha": "b37584d6eaed28d9b2a0078406a5d4ebc610b5f2d9ae57ef26d8c1a8c409b7b3",
    "kind": "system",
    "group": "Programs",
    "what": "Move or rename files",
    "minmb": 0,
    "protect": false,
-   "obj": "o/2a1bd7a708a14779911308d8.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/b37584d6eaed28d9b2a00784.gz",
+   "since": "2026-12-25 18:15"
   },
   {
    "path": "/BIN/RM.PRG",
@@ -1894,15 +1894,15 @@
   },
   {
    "path": "/HELP.HLP",
-   "size": 12344,
-   "sha": "f2f6ec29cd5a08c5c51405c54f3cdc62b7e445b62f2d7e8e72c9b87a046aab4d",
+   "size": 12450,
+   "sha": "e411c8bacfe60317f7f7f97d97c1e29a1f7b3e94616e04ef4c7089e6cf5d6547",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/f2f6ec29cd5a08c5c51405c5.gz",
-   "since": "2026-12-24 16:43"
+   "obj": "o/e411c8bacfe60317f7f7f97d.gz",
+   "since": "2026-12-25 18:15"
   },
   {
    "path": "/HELP2.HLP",
@@ -1979,14 +1979,14 @@
   {
    "path": "/HELP.IDX",
    "size": 1484,
-   "sha": "d3e0bd55bc496b9ba79768662320de8185f29539baa49ca437ab6b9fb6d10216",
+   "sha": "32f7c4595aafe919ecee7386baf5aa3b13d1a878d513011acfc817f1b777ec08",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/d3e0bd55bc496b9ba7976866.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/32f7c4595aafe919ecee7386.gz",
+   "since": "2026-12-25 18:15"
   },
   {
    "path": "/MUSIC/BIRTHDAY.MUS",
@@ -3817,7 +3817,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-24 16:43",
+ "made": "2026-12-25 18:15",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

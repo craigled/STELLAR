@@ -3,6 +3,7 @@
 ; mv.asm - MV.PRG: MV from to - a file or a folder to another folder, and / or a new name.
 ;   MV A.TXT DOCS        into DOCS (a folder there), keeping its name
 ;   MV A.TXT DOCS/B.TXT  into DOCS as B.TXT        MV DOCS/B.TXT ..   up a level
+;   (a file there already: asked, Y replaces it; not a folder, or a protected file)
 ;   MV *.STL GAMES       every file that matches, into the folder GAMES (each named as it goes; one with a
 ;                        name GAMES has already is left where it is)
 ; The entry moves; the data stays where it is. A folder moved: its '..' entry points at its new folder. A folder
@@ -72,7 +73,64 @@ NOF:    LOAD    RD, SNM         ; (the kernel's "There is no file" prints FNAME)
         SEP     R4
         DW      CP11
         LBR     KS_NOFILE
-TAKEN:  SEP     R4
+; the new name is taken (MOVE1 has found it: RF -> its entry): a file over a file is asked about, as COPY does; a folder,
+; or the file itself (MV A.TXT A.TXT), is refused. MOVE1 has checked the file to move first, so nothing is deleted
+; for a move that cannot be.
+TAKEN:  LOAD    RD, KS_DATTR    ; a folder has the name, or a folder is moved
+        LDN     RD
+        STR     R2
+        LOAD    RD, ENT+11
+        LDN     RD
+        OR
+        ANI     10H
+        LBNZ    TK9
+        SEP     R4              ; the same folder and the same name: the file itself
+        DW      SAMED
+        LBNF    TK2
+        LOAD    RD, SNM1
+        LOAD    RC, DNM
+        LDI     11
+        PLO     RB
+TK1:    LDA     RD
+        STR     R2
+        LDA     RC
+        XOR
+        LBNZ    TK2
+        DEC     RB
+        GLO     RB
+        LBNZ    TK1
+        LBR     TK9
+TK2:    SEP     R4
+        DW      FINDD
+        LBDF    KS_CARDF
+        SEP     R4              ; read-only (PROTECT): said, left
+        DW      PROTQ
+        LBDF    DONE
+        SEP     R4              ; (the question on the screen, even with the output in a file)
+        DW      K_TTYON
+        LOAD    RD, DNM
+        SEP     R4
+        DW      KS_PFNAMD
+        SEP     R4
+        DW      K_PIN
+        DB      ' is already on the card - replace it? (Y/N) ',0
+        SEP     R4
+        DW      K_YESNO
+        LBNF    K_MAIN
+        SEP     R4
+        DW      FINDD
+        LBDF    KS_CARDF
+        SEP     R4
+        DW      KS_DELENT
+        LBDF    KS_CARDF
+        LBR     M1              ; the name is free now
+FINDD:  LOAD    RD, DDIR        ; DNM in DDIR, as KS_FINDN finds it
+        LOAD    RC, KS_WDIR
+        SEP     R4
+        DW      CP2
+        LOAD    RD, DNM
+        LBR     KS_FINDN
+TK9:    SEP     R4
         DW      K_PIN
         DB      'There is already a ',0
         LOAD    RD, DNM
@@ -169,6 +227,7 @@ MW9:    LOAD    RD, NDONE
         SEP     R5
 
         INCL    "move1.inc"
+        INCL    "protq.inc"
 
 USE:    SEP     R4
         DW      K_PIN

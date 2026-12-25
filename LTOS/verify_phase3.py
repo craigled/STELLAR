@@ -130,7 +130,7 @@ def main():
         P1.load_image(cf, img)
         shorts = P2.root_names(img)
         l1 = [x for x in shorts if x.startswith('LON') and '~' in x and x.endswith('TXT')]   # (LONGNA~1.TXT or LONG~1A2.TXT)
-        keys = (b'REN TEST.BIN T2.BIN\r' b'MV T2.BIN PROG.PRG\r' b'REN NOPE.BIN N2.BIN\r' b'REN ' + l1[0].encode() + b' ONE.TXT\r'
+        keys = (b'REN TEST.BIN T2.BIN\r' b'MV T2.BIN PROG.PRG\rN' b'REN NOPE.BIN N2.BIN\r' b'REN ' + l1[0].encode() + b' ONE.TXT\r'
                 b'RM BIG.BIN\r' b'RM *.TXT\rN' b'DEL ' + l1[1].encode() + b'\r' b'RM DOCS\r' b'RM NOPE.*\r' b'RM *.*\rY' b'DIR\r' b'MON\r')
         b, st, t = session(cf, keys, rtc=clock())
         img = V.image(cf, n); e = []
@@ -139,7 +139,7 @@ def main():
         rc, fr = P2.fsck_free(img)
         if rc != 0: e.append('fsck_msdos %d' % rc)
         if lfn_orphans(img): e.append('%d long-name pieces left without their file' % lfn_orphans(img))
-        for w, c in (('Renamed.', 'REN TEST.BIN T2.BIN\r'), ('There is already a PROG.PRG', 'MV T2.BIN PROG.PRG\r'),
+        for w, c in (('Renamed.', 'REN TEST.BIN T2.BIN\r'), ('PROG.PRG is already on the card - replace it? (Y/N) N', 'MV T2.BIN PROG.PRG\r'),
                      ('There is no file NOPE.BIN', 'REN NOPE.BIN N2.BIN\r'), ('Renamed.', 'REN ' + l1[0] + ' ONE.TXT\r'),
                      ('Deleted.', 'RM BIG.BIN\r'), ('%d files match - delete them all? (Y/N) N' % (2 + len([x for x, _ in build.samples() if x[8:] == b'TXT'])), 'RM *.TXT\r'),
                      ('Deleted.', 'DEL ' + l1[1] + '\r'), ('No file matches.', 'RM DOCS\r'), ('No file matches.', 'RM NOPE.*\r'),

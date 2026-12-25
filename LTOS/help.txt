@@ -144,6 +144,8 @@ Usage:  MV from to
 
 Moves files to another folder, gives a new name, or both. A folder can be
 moved too (not into itself). Wildcards move several files into a folder.
+A file there with that name: MV asks before replacing it (with a wildcard,
+that one is left where it is).
 
   MV A.TXT DOCS            into DOCS
   MV B.TXT ..              up one folder

@@ -184,7 +184,7 @@ def main():
         cf, e2k, st = P1.installed_full(mem, n)
         keys = (b'SAVE A.BIN 5000 50FF\rMKDIR D\rMKDIR E\rMV A.BIN D\rMV D/A.BIN D/B.BIN\rCD D\rMV B.BIN ..\rCD /\r'
                 b'MV E D\rCD D/E\rCD ..\rCD /\rMV D D/E\rMV NOPE.BIN D\rSAVE C.BIN 5000 500F\rMV B.BIN D/E/\r'
-                b'MV C.BIN D/E/B.BIN\rMON\r')
+                b'MV C.BIN D/E/B.BIN\rNMON\r')
         b, st, t = P3.session(cf, keys, rtc=P3.clock(), ram=ram)
         e = []
         p, o = out_of(t, 'CD /', 1)
@@ -194,7 +194,7 @@ def main():
         o = out_of(t, 'MV NOPE.BIN D')[1]
         if not o or 'There is no file NOPE.BIN' not in o: e.append('MV NOPE.BIN D: %r' % o)
         o = out_of(t, 'MV C.BIN D/E/B.BIN')[1]
-        if not o or 'There is already a B.BIN' not in o: e.append('MV onto a taken name: %r' % o)
+        if not o or 'B.BIN is already on the card - replace it? (Y/N) N' not in o: e.append('MV onto a taken name: %r' % o)
         if st != 'stop': e.append('MON: %s' % st)
         img = V.image(cf, n)
         rc, _ = P2.fsck_free(img)
@@ -207,7 +207,7 @@ def main():
             if fl.get(k) != v: e.append('the Mac: %s = %r' % (k, fl.get(k) if not isinstance(fl.get(k), bytes) else fl.get(k)[:16]))
         if '-v' in sys.argv and mb == 8: print(t[-3000:])
         report('%d MB: MV into a folder, renamed in one, up with .., a folder into another (its .. follows), into '
-               'itself / a missing file / a taken name refused; fsck and the Mac agree' % mb, e)
+               'itself / a missing file refused, a taken name asked (N: left); fsck and the Mac agree' % mb, e)
 
     # ---- wildcards: COPY *.DAT D, MV *.DAT E - into folders only, a name already there is left alone
     for mb in (8, 32):

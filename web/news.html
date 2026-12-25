@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=274">
+<link rel="stylesheet" href="css/site.css?v=275">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,10 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">25 Dec</span><div><span class="k">better</span><strong>MV asks before it replaces a file</strong>.
+      If the new name is taken, <code>MV</code> now asks <code>replace it? (Y/N)</code>, as <code>COPY</code> does.
+      A folder or a protected file is never replaced, and <code>MV *.TXT DOCS</code> leaves alone any file
+      <code>DOCS</code> already has. (Tested in the simulator so far, not yet on the real Elf2K.)</div></li>
     <li><span class="d">24 Dec</span><div><span class="k">better</span><strong>LTCALC: a much bigger sheet</strong>.
       A sheet now has 256 columns (A to IV) and 254 rows, and any 256 of its cells can be filled. <code>^G</code> goes
       to a cell, Page Up and Page Down move 20 rows, and Home goes back to A1. <code>CSV2CLC</code> reads the wider
@@ -628,6 +632,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=274"></script>
+<script src="js/nav.js?v=275"></script>
 </body>
 </html>
