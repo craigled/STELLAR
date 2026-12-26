@@ -11,7 +11,7 @@ You don't need any hardware to try them:
 - In a browser: https://stellar-1802.dev
 - In the Emma 02 emulator: see "Running on Emma 02" below.
 
-Current versions: STELLAR firmware V0061.37, LTOS 0.5.
+Current versions: STELLAR firmware V0061.37, LTOS 0.6.
 
 ## STELLAR
 
@@ -179,6 +179,7 @@ STELLAR is a project started back in 2020 (Covid days) to make the 1802 micropro
 - **Later in October:** LTOS gained folders, the line editor, its tools, FSCK and XFER, then AWK, the shell with scripts, EROFF, Lite-Writer 3 and NANO. V0061.36 added one-shot absolute addressing and register-based array access, and LTOS 0.5 became the main line. Stellar C gained multitasking, and LTOS joined the website.
 - **November:** Every command got worked examples on the Opcodes page. A review of the test programs led to V0061.37, which uses all 32 bits of the Math Accumulator everywhere, converts 8 digits both ways, and fixes indirect jumps. LTOS gained DELETE, EMPTY, RUNNING and progress dots, and now runs on Emma 02.
 - **Later in November:** LTOS gained a spreadsheet, PLAY, MORSE, MAKE, an assembler (ASM), CRON, the LC file manager and three games in 1802 code; the Elf2K card tool came for Mac, Windows and Linux. On 28 November RCBASIC arrived, and CC, a C compiler that runs on the Elf2K itself.
+- **December:** LTOS gained manuals (MAN), logins, an IDE, a new word processor in 1802 code, SAY and XRAY. On 26 December LTOS 0.6 brought pipes between commands, such as `DIR /BIN | GREP PRG | WC`.
 
 The website keeps the full list, by date, on its [What's new](https://stellar-1802.dev/news.html) page.
 
@@ -203,7 +204,6 @@ The website keeps the full list, by date, on its [What's new](https://stellar-18
 
 - Long file names, read at least, for files from other computers.
 - A full-screen file browser, and an UNDELETE that restores from /TRASH.
-- Pipes between commands, such as `SORT FILE | UNIQ`.
 - More awk: decimals in AWK, as SAWK has on STELLAR.
 - Networking or remote access to the Elf2K over its serial port, perhaps through a Wi-Fi bridge.
 - Run LTOS programs and STELLAR apps side by side.

@@ -120,13 +120,14 @@ def main():
         yield from key(b'\r', 15.0)                             # STELLAR runs it; Esc ends it; LTOS again, LC -r
         yield from key(b'\x1b', 90.0, ['Esc quit'])
         yield from recv(4.0)
-        if 'LTOS 0.5' not in st['acc'][-6000:]: errs.append('BOUNCE: LTOS did not start again (%r)' % st['acc'][-200:])
+        if 'LTOS 0.6' not in st['acc'][-6000:]: errs.append('BOUNCE: LTOS did not start again (%r)' % st['acc'][-200:])
         yield from lc_back('BOUNCE.STL (back through the kernel)', 'BOUNCE.STL', right='/DOCS', waitkey=False)
         mark = bytes(st['b'].c.M[0x7EF8:0x7EFA])
         if mark[:2] == b'LC': errs.append('the mark still there: %r' % mark)
         yield from goto('NOTE.TXT')                             # E: NANO edits it, ^X: LC again, no key
         yield from key(b'E', 25.0, ['NANO 1.1'])
         if 'NANO 1.1' not in st['acc'][-3000:]: errs.append('E on NOTE.TXT: no NANO (%r)' % st['acc'][-200:])
+        yield from recv(3.0)                                    # (NANO still draws after its title: a key now is lost)
         yield from key(b'X\x0f', 15.0, ['bytes to'])
         yield from key(b'\x18', 25.0, ['Esc quit'])
         yield from lc_back('E on NOTE.TXT (NANO, ^O, ^X)', 'NOTE.TXT', right='/DOCS', waitkey=False)

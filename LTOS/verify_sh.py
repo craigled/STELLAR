@@ -161,7 +161,7 @@ def main():
               'V.TXT here', 'NOPE.TXT not here', 'DOCS a folder', 'IN.TXT in DOCS', 'TOUCHED.TXT empty',
               'TOUCHED.TXT made', 'X=1\r\n', 'X is now []', 'no newline - then this\r\n']:
         if w not in ver: e.append('MIXED: no %r' % w)
-    if not fl.get('V.TXT', b'').startswith(b'LTOS 0.5'): e.append('V.TXT: %r' % fl.get('V.TXT', b'')[:40])
+    if not fl.get('V.TXT', b'').startswith(b'LTOS 0.6'): e.append('V.TXT: %r' % fl.get('V.TXT', b'')[:40])
     if fl.get('E.TXT') != b'the end\n': e.append('E.TXT: %r' % fl.get('E.TXT'))
     if fl.get('TOUCHED.TXT') != b'': e.append('TOUCHED.TXT: %r' % fl.get('TOUCHED.TXT'))
     report('outside commands: VER > V.TXT, CAT, AWK (over SH: SH.PRG loaded again, the script goes on), an unknown '

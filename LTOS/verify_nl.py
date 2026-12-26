@@ -20,7 +20,7 @@ T = (b'alpha\r\n\r\n  \r\nbeta\ngamma\r\n' + b''.join(b'line %03d of a file long
      + b'\r\n\r\nthe last line, with no LF')
 TWO = b'\n\n'
 CASES = ['', '-b a', '-b n', '-bt', '-n ln', '-n rz', '-nrn', '-w 3', '-w4', '-w 1 -v 98', '-s :', "-s ' -> '",
-         '-s ". "', '-v 5 -i 10', '-ba -nrz -w4', '-b a -n ln -w 2 -s |', '-v 9995 -i 2 -b a', '-v 65530 -i 1 -n rz -w 7',
+         '-s ". "', '-v 5 -i 10', '-ba -nrz -w4', '-b a -n ln -w 2 -s "|"', '-v 9995 -i 2 -b a', '-v 65530 -i 1 -n rz -w 7',
          '-B A -N RZ', '-w 40']
 FILES = [('T.TXT', T)] * len(CASES) + [('EMPTY.TXT', b''), ('TWO.TXT', TWO), ('TWO.TXT', TWO)]
 OPTS = CASES + ['', '', '-b a']

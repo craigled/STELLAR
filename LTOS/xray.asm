@@ -20,7 +20,7 @@
 ;   An instruction's code runs at the main level (reached by LBR) and ends with SEP R4 / DW SAY / its text: SAY keeps where the
 ;   text is (it is written out later, if the screen is on) and goes to XDONE. A bad address: TRAP, from any depth.
 ;   Low-level output uses RC RD RF only; R7 = an address or a 16-bit value, R8 R9 RB the caller's.
-; Only the kernel's fixed calls are used (kapi.inc): XRAY.PRG runs on any LTOS 0.5. verify_xray.py checks it against
+; Only the kernel's fixed calls are used (kapi.inc): XRAY.PRG runs on any LTOS from 0.5 on. verify_xray.py checks it against
 ; cpu1802.py, instruction by instruction.
         CPU     1802
         INCL    "ltos.inc"

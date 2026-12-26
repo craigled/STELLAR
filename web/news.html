@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=276">
+<link rel="stylesheet" href="css/site.css?v=277">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,17 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">26 Dec</span><div><span class="k">LTOS</span><strong>LTOS 0.6: pipes</strong>.
+      <code>DIR /BIN | GREP PRG | WC</code> sends what one command prints into the next, at the prompt and in a script.
+      The last command can end with <code>&gt; FILE</code> or <code>&gt;&gt; FILE</code>. LTOS runs one program at a time,
+      so each step goes through a hidden file on the card, deleted at the end: a pipe saves typing, not time. To use a
+      <code>|</code> as plain text, put it in quotes. <code>HELP PIPE</code> has the rest.</div></li>
+    <li><span class="d">26 Dec</span><div><span class="k">LTOS</span><strong>Moving a card to 0.6</strong>.
+      The kernel is new, so the card needs the new kernel and every program: use the card tool&rsquo;s Update. A program
+      you built on the card with <code>CC</code> or <code>ASM</code> has to be built again.</div></li>
+    <li><span class="d">26 Dec</span><div><span class="k">fix</span><strong>LTWRITER: no junk last file</strong>.
+      With no settings file on the card, <code>LTWRITER</code> could write a line of junk as the last file you opened.
+      (Tested in the simulator so far, not yet on the real Elf2K.)</div></li>
     <li><span class="d">26 Dec</span><div><span class="k">fix</span><strong>A command that fails no longer empties your file</strong>.
       <code>SORT NOPE.TXT &gt; LIST.TXT</code>, with no <code>NOPE.TXT</code> on the card, used to empty
       <code>LIST.TXT</code> and put the error message in it. Now about 40 commands check their options and their file
@@ -645,6 +656,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=276"></script>
+<script src="js/nav.js?v=277"></script>
 </body>
 </html>

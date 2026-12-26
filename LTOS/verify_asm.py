@@ -23,7 +23,7 @@ FEW = ['hello', 'touch', 'cal', 'deroff', 'sleep']
 ALL = ['apps', 'cat', 'cls', 'copy', 'date', 'delete', 'deroff', 'dir', 'diskinfo', 'eartest', 'empty', 'fetch',
        'find', 'free', 'fsck', 'getstr', 'grep', 'help', 'hexd', 'hide', 'memverse', 'mkdir', 'mv', 'nl', 'play', 'pos',
        'recv', 'ren', 'rm', 'rmdir', 'running', 'send', 'sort', 'squeeze', 'sysrx', 'tail', 'time', 'tree', 'type',
-       'uniq', 'ver', 'wc', 'xfer', 'hello', 'touch', 'pwd', 'cd', 'echo', 'head', 'sleep', 'cal', 'morse', 'stellar']
+       'uniq', 'pipe', 'ver', 'wc', 'xfer', 'hello', 'touch', 'pwd', 'cd', 'echo', 'head', 'sleep', 'cal', 'morse', 'stellar']
 FEAT = os.path.join(HERE, 'asm_feat.src')
 # each: the file, its text, what ASM says (line: words) - a18 must call each a mistake too
 BAD = [('B1', '        ORG 3000H\n        LDI 300\n        END\n', '2: a value out of range'),

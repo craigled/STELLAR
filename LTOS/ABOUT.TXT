@@ -1,4 +1,4 @@
-ABOUT LTOS 0.5 - LiteOS for the COSMAC 1802
+ABOUT LTOS 0.6 - LiteOS for the COSMAC 1802
 ===========================================
 
 LTOS turns an RCA COSMAC 1802 computer with a CompactFlash card into a
@@ -60,6 +60,7 @@ THE EVERYDAY COMMANDS
   TYPE CAT HEAD TAIL HEX NL HEXEDIT  looking at files (HEXEDIT: change bytes)
   COPY MV REN DELETE EMPTY RM HIDE   copying, moving, deleting
   WC GREP SORT UNIQ SED AWK TR FILE  text tools, as Unix has them
+  DIR | GREP TXT | WC                pipes: one feeds the next (HELP PIPE)
   FREE DISKINFO FSCK SQUEEZE         the card: room, details, checks
   DATE TIME CAL                      the clock, and a calendar
   ECHO SLEEP GETSTR FETCH POS CLS    for scripts and the screen

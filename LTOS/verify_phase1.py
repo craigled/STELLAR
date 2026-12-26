@@ -130,7 +130,7 @@ def main():
         add_system(cf)                                          # VER.PRG and the rest
         for how, fn, reg in (('ROM BOOT', 'boot_rom', '3'), ('BIOS 1.0.6', 'boot_106', '0')):
             b = V.Elf2K(cf, keys=SESSION); st = getattr(b, fn)(cap=200_000_000); t = b.text()
-            want = ['LTOS: loading the kernel %sdone.\r\n' % ('.' * s0[0x32]), 'LTOS 0.5 - LiteOS for the Elf2K.  Type HELP',
+            want = ['LTOS: loading the kernel %sdone.\r\n' % ('.' * s0[0x32]), 'LTOS 0.6 - LiteOS for the Elf2K.  Type HELP',
                     '  MON         Back to the monitor', 'Kernel:     $0300-$%04X' % kend,
                     'the boot sector started with R%s' % reg, 'Card:       SanDisk SDCFB-128',
                     'Size:       %d MB' % mb, 'STELLAR.BIN at sector $%04X' % stl,
@@ -138,7 +138,7 @@ def main():
                     'Unknown command: foo  (see HELP)', '\x1b[2J\x1b[H', '^C',
                     'Putting STELLAR back from STELLAR.BIN ... done.', 'STELLAR is as it was before LTOS.']
             miss = [w for w in want if w not in t]
-            if t.count('LTOS 0.5 - LiteOS for the Elf2K\r\n') != 1: miss.append('VER once')
+            if t.count('LTOS 0.6 - LiteOS for the Elf2K\r\n') != 1: miss.append('VER once')
             if t.count('  DIR         List the files in a folder') != 2: miss.append('HELP and ? both')
             if '0390 ' not in t or '03A0 ' in t or '008F ' in t: miss.append('DUMP: DUMP alone should go on $80 bytes from $0320')
             if miss: e.append('%s: missing %s' % (how, miss))
@@ -171,7 +171,7 @@ def main():
         return r
     cf.command = glitch
     b = V.Elf2K(cf, keys=b'MON\r'); st = b.boot_rom(cap=200_000_000); t = b.text()
-    if '?' not in t or 'LTOS 0.5 - LiteOS' not in t: e.append('one misread: %r' % t[-200:])
+    if '?' not in t or 'LTOS 0.6 - LiteOS' not in t: e.append('one misread: %r' % t[-200:])
     report('a damaged kernel sector: three tries, then "FAILED (read/sum)"; a silent card: the same, no hang; '
            'ONE misread: "?", loaded again, LTOS starts', e)
 
@@ -196,7 +196,7 @@ def main():
     rc, got = mac_read(V.image(cf, n), 'HELLO.TXT')
     if rc != 0 or got != hello: e.append('the Mac: fsck %d, HELLO.TXT %s' % (rc, 'kept' if got == hello else 'LOST'))
     b = V.Elf2K(cf, keys=b'VER\rMON\r'); st = b.boot_rom(cap=200_000_000)
-    if 'LTOS 0.5 - LiteOS' not in b.text() or st != 'stop': e.append('after U: %r' % b.text()[-200:])
+    if 'LTOS 0.6 - LiteOS' not in b.text() or st != 'stop': e.append('after U: %r' % b.text()[-200:])
     cf3 = CV.CF(sectors=n); cf3.log.clear()
     e3 = V.Elf2K(cf3, keys=b'U')
     for a, b_ in mem.items(): e3.c.M[a] = b_

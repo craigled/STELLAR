@@ -65,7 +65,7 @@ def main():
     print('    the whole system: about %d s on the Elf2K (%d bytes)' % (u.board.steps / 85000, len(data)))
     if st != 'stop' or u.result is not True: e.append('%s %r %r' % (st, u.result, t[-200:]))
     if ' files saved.' not in t or 'NOT saved' in t: e.append(t[-200:])
-    if 'LTOS 0.5' not in t.split('files saved.')[-1]: e.append('VER after it: %r' % t[-200:])
+    if 'LTOS 0.6' not in t.split('files saved.')[-1]: e.append('VER after it: %r' % t[-200:])
     check(img, e)
     report('A fresh card: %d files from one LTOS-ALL.PAK' % len(want), e)
 

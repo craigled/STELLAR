@@ -88,6 +88,17 @@ SHMAIN: LOAD    RD, K_STAMP     ; built for this kernel? (it uses the kernel's r
         LDN     RD
         XRI     LOW(KS_STAMPV)
         LBNZ    OLD
+        LOAD    RD, K_PIPEF     ; a script as a pipe's command: no (its own commands would end the step)
+        LDN     RD
+        SHL
+        LBNF    SMP
+        SEP     R4
+        DW      K_TTYON
+        SEP     R4
+        DW      K_PIN
+        DB      'A script cannot be one of the commands of a pipe.',0DH,0AH,0
+        LBR     ST2
+SMP:
         LOAD    RD, K_SHHOOK    ; a script running already?
         LDN     RD
         LBZ     SM0
@@ -1068,7 +1079,7 @@ DC6:    LOAD    RD, RANCMD      ; (a command ran: set -e looks at it; an outside
         SEP     R4              ; NAME=value?
         DW      ISASG
         LBNF    ASSIGN
-        SEP     R4              ; the words (DF = 1: a '>' - the kernel does that: ECHO.PRG for echo)
+        SEP     R4              ; the words (DF = 1: a '>' or '|' - the kernel does that: ECHO.PRG for echo)
         DW      SPLIT
         LBDF    EXTERN
         LOAD    RD, ARGC
@@ -4039,8 +4050,10 @@ SP3:    LDA     RF
         LBZ     SPO
         GLO     RA
         XRI     '>'
+        LBZ     SPK
+        XRI     '>' XOR '|'     ; (a pipe: the kernel's too)
         LBNZ    SPC
-        LDI     1
+SPK:    LDI     1
         PHI     RB
 SPC:    GLO     RA
         STR     RD

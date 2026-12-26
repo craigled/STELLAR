@@ -7,7 +7,7 @@
 Run on the Mac (the card is made the way the LTOS tests make theirs: the installer's F run in the Python Elf2K,
 then the files added through a mounted copy of the image).
 
-The card: LTOS 0.5 installed (kernel, boot sector, STELLAR.BIN), every system program in /BIN with HELP.HLP,
+The card: LTOS 0.6 installed (kernel, boot sector, STELLAR.BIN), every system program in /BIN with HELP.HLP,
 STELLAR apps in /BIN as NAME.STL, scripts in the root (TEST.SH, DEMO.SH), documents in /DOCS.
 """
 import os, sys, json, shutil, struct
@@ -48,7 +48,7 @@ echo "3"
 exit
 '''
 
-README = b'''LTOS 0.5 - LiteOS for the Elf2K, running in your browser.
+README = b'''LTOS 0.6 - LiteOS for the Elf2K, running in your browser.
 
 The real kernel, shell and programs, on an emulated RCA 1802 with a CF card.
 Some things to try:
@@ -61,7 +61,7 @@ Some things to try:
   NANO DOCS/BOOK.TXT        a small editor; Shift+arrow selects (^G: keys)
   GALAXIA           a game (Esc quits)     ZPLAY /GAMES/ZORK1   Zork I
   EROFF EROFF.RF    a small nroff: plain text made into pages
-  SORT -n -r DOCS/SALES.TXT    SORT, UNIQ, WC, GREP ... - HELP has them all
+  DIR /BIN | GREP PRG | WC     a pipe (HELP PIPE): SORT, UNIQ, AWK ... too
   AWK '{ s += $2 } END { print s }' DOCS/SALES.TXT
   PLAY -s 3 /MUSIC/ODE      music on Q: press Sound, clock Elf2K (3 MHz)
   CONTACTS  an address book   LTPLAN  a planner   SC PRIMES  Tiny Stellar C

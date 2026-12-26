@@ -1,5 +1,5 @@
 .\" EROFF.RF - a tour of EROFF: EROFF EROFF.RF > EROFF.TXT, then elfprint -p EROFF.TXT on the Mac
-.he 'LTOS 0.5'EROFF'Page %'
+.he 'LTOS 0.6'EROFF'Page %'
 .fo ''- % -''
 .ll 64
 .ce 2

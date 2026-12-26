@@ -99,7 +99,7 @@ fixed calls use the kernel's own routines through `out/ksyms.inc`, which `build.
 ```
 LBA 0          the MBR: LTOS's boot code ($0100-$02BD in RAM) + the partition table at $1BE + 55 AA
 LBA 1-63       empty (the usual gap before the first partition)
-LBA 64         the partition's boot record (the BPB): a normal FAT16 one, OEM name "LTOS0.5"
+LBA 64         the partition's boot record (the BPB): a normal FAT16 one, OEM name "LTOS0.6"
 LBA 65-95      the reserved sectors: the kernel (21 sectors at most) - FAT16 skips them as "reserved"
 then           FAT 1, FAT 2, the root folder (512 entries, 32 sectors), then the data clusters
 ```
@@ -343,6 +343,15 @@ waits for the next minute with a job, writes the job's commands to `/_CRONJOB.SH
 Esc or Ctrl-C ends the mode. **MAKE** works the same way: it decides everything first, writes `/_MAKE.SH`, and
 hands it to SH.
 
+**Pipes** (`DIR /BIN | GREP PRG | WC`) don't use SH. Every text tool takes its file last, so each command is run as a
+plain line, through two files that take turns: `DIR /BIN > /_PIPE1.TMP`, then `GREP PRG /_PIPE1.TMP > /_PIPE2.TMP`,
+and so on. When a line has a `|` outside quotes (`M1X`), the kernel runs PIPE.PRG with the whole line. PIPE checks it, puts
+the first command at LINE and the rest at LINE's end with a checksum, sets bit 7 of `K_PIPEF` (`$0346`) and has the
+kernel run it. MAIN sees that bit before it looks at `K_SHHOOK`, and runs PIPE again for the next command. So a pipe is one
+command to a script, to `$(...)`, to MAKE and to CRON, and SH isn't loaded between the steps. The bit is cleared as MAIN
+sees it, so a missing PIPE.PRG can't loop. A file is hidden while it's written, so DIR doesn't list it. SH refuses to
+run as one of the commands, because its own commands would end the step.
+
 ## 12. Living with STELLAR
 
 STELLAR, the Elf2K's virtual machine, is firmware that runs **from RAM** at `$0000-$2EFF`. Booting LTOS writes the
@@ -499,5 +508,6 @@ with a check in the boot sector so that a card made for one board says so on the
 | 5 Dec | SQUEEZE for any folder; the card tool squeezes after updates |
 | 6 Dec | `/LIB` for programs' parts, `/MAN` for manuals |
 | 7 Dec | A mistyped sentence says "Unknown command" instead of "Too many apps" |
+| 26 Dec | **0.6**: pipes - `\|` in the kernel, PIPE.PRG |
 
 The full list, with every program, is on the website's [What's new](https://stellar-1802.dev/news.html) page.

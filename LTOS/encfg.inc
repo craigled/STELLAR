@@ -117,6 +117,9 @@ CFGRD:
         LDI     0
         STR     RD
         LOAD    RD, CFGLP
+        IF      LTW             ; (LOAD leaves its low byte in D: NANO's is 0 already, LTWRITER's is 40H)
+        LDI     0
+        ENDI
         STR     RD
         IF      LTW = 0
         LOAD    RD, CMOFF       ; (LOAD leaves its low byte in D)

@@ -10,7 +10,7 @@
 ;   I  the line the other way up   C  clear the counts   Esc  quit
 ;   -e N the EF line (3)  -i the other way up  -f Hz the test tone 200-2000 (700)  -c MHz the clock (3.58)
 ; Sound = the EF line LOW (B3), as the SparkFun detector through an NPN, or a module that pulls it low.
-; Only the kernel's fixed calls: it works with any LTOS 0.5.
+; Only the kernel's fixed calls: it works with any LTOS from 0.5 on.
         CPU     1802
         INCL    "ltos.inc"
         INCL    "kapi.inc"

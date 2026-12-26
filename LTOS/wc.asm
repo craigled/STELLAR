@@ -155,7 +155,24 @@ WC9:    LOAD    RD, CL
         DW      KS_ADDM32
         SEP     R4
         DW      KS_ST32
-        SEP     R4
+        LOAD    RD, K_PIPEF     ; in a pipe its file has no name to show
+        LDN     RD
+        SHL
+        LBNF    WCNM
+        LOAD    RF, NAMEP
+        LDA     RF
+        PHI     RD
+        LDN     RF
+        PLO     RD
+        LOAD    RF, PIPEN
+WCP1:   LDN     RF
+        LBZ     WCNL
+        LDA     RF
+        STR     R2
+        LDA     RD
+        XOR
+        LBZ     WCP1
+WCNM:   SEP     R4
         DW      K_PIN
         DB      '  ',0
         LOAD    RF, NAMEP
@@ -165,7 +182,7 @@ WC9:    LOAD    RD, CL
         PLO     RD
         SEP     R4
         DW      KS_PFNAMD
-        SEP     R4
+WCNL:   SEP     R4
         DW      NEWLN
 WCN:    LOAD    RD, FI          ; the next file
         LDN     RD
@@ -204,6 +221,7 @@ WCN:    LOAD    RD, FI          ; the next file
         DW      NEWLN
 WC99:   SEP     R5
 
+PIPEN:  DB      '_PIPE',0
 USE:    SEP     R4
         DW      K_PIN
         DB      'WC names - lines, words and bytes (WC *.TXT, WC DOCS)',0DH,0AH,0

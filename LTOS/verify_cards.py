@@ -50,18 +50,18 @@ class SlowResetCF(CV.CF):
 
 
 class KeptWrongCF(CV.CF):
-    """Keeps "7C 00 A8" as "7C A8 00 A8" (the rest moved up one); its buffer gives back the last sector written
+    """Keeps PAT ("7C 00 A8") as "7C A8 00 A8" (the rest moved up one); its buffer gives back the last sector written
     right, until another sector is read."""
     PAT = b'\x7C\x00\xA8'
     def __init__(s, **kw):
-        super().__init__(**kw); s.cache = None
+        super().__init__(**kw); s.cache = None; s.spoilt = 0
     def write(s, r, v):
         before = s.log[-1] if s.log else None
         super().write(r, v)
         if s.log and s.log[-1] is not before and s.log[-1][0] == 'write':
             lba = s.log[-1][1]; d = s.disk[lba]; s.cache = (lba, d)
             i = d.find(s.PAT)
-            if i >= 0: s.disk[lba] = (d[:i + 1] + d[i + 2:i + 3] + d[i + 1:])[:512]
+            if i >= 0: s.spoilt += 1; s.disk[lba] = (d[:i + 1] + d[i + 2:i + 3] + d[i + 1:])[:512]
     def command(s, v):
         if v == 0x20 and s.cache and s.lba() != s.cache[0]: s.cache = None
         r = super().command(v)
@@ -113,7 +113,10 @@ def main():
 
     # 3. kept wrong
     e = []
+    at = next(i for i in range(len(kimg) - 2) if i % 512 < 510 and kimg[i:i + 2] == b'\x7C\x00' and kimg[i + 2])
+    KeptWrongCF.PAT = kimg[at:at + 3]                             # a "7C 00 xx" that is all in one of this kernel's sectors
     cf = KeptWrongCF(sectors=N); t = install(mem, cf)
+    if not cf.spoilt: e.append('the card kept everything right: this test tested nothing')
     if 'VERIFY FAILED' not in t or 'The card is ready' in t: e.append('install: %r' % t[-400:])
     if '-v' in sys.argv: print(t)
     report('a card that keeps "7C 00 A8" wrong but gives its buffer back (before: "read back right", then the boot '

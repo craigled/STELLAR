@@ -10,7 +10,7 @@
 ; Timing (PARIS): a dot 1.2 s / WPM; a dash 3 dots; the gap inside a letter 1, between letters 3, between words 7.
 ; Everything is counted in half-periods of the tone, so pitch and time come from the one clock.
 ; The characters are Firmware-Math/morse_table.py's (morse_gen.py -> morsetab.inc), the same as the STELLAR apps'.
-; Esc (or Ctrl-C) stops sending, and ends receiving. Only the kernel's fixed calls: it works with any LTOS 0.5.
+; Esc (or Ctrl-C) stops sending, and ends receiving. Only the kernel's fixed calls: it works with any LTOS from 0.5 on.
         CPU     1802
         INCL    "ltos.inc"
         INCL    "kapi.inc"

@@ -146,7 +146,7 @@
     var line = queue.shift(), k = [];
     for (var i = 0; i < line.length; i++) k.push(line.charCodeAt(i));
     k.push(13); m.keys(k); quietAt = now;
-    if (waitSaid) { waitSaid = false; status('Running LTOS 0.5 at ' + speed.label + '.'); }
+    if (waitSaid) { waitSaid = false; status('Running LTOS 0.6 at ' + speed.label + '.'); }
   }
   var last = performance.now(), shown = 0;
   function frame(now) {
@@ -172,7 +172,7 @@
       if (now - lastSave > 2000) { lastSave = now; save(); }
       if (now - shown > 1000) {
         shown = now;
-        if (!halted && /Booting/.test(statusEl.textContent) && m.instr > 200000) status('Running LTOS 0.5 at ' + speed.label + '.');
+        if (!halted && /Booting/.test(statusEl.textContent) && m.instr > 200000) status('Running LTOS 0.6 at ' + speed.label + '.');
       }
     } catch (e) { halted = true; status('The emulator stopped (' + e.message + '). Press Boot to start again.'); }
   }
@@ -194,7 +194,7 @@
     showSpeed();
     if (chosen) try { localStorage.setItem('ltos-clock', s.label); } catch (e) {}   // only a clock the visitor picked
     if (qAudio && qAudio.enabled && s.ips !== ELF2K) status('Sound is muted at ' + s.label + ': it plays at the Elf2K clock only.');
-    else if (/^Running LTOS|^Sound is/.test(statusEl.textContent)) status('Running LTOS 0.5 at ' + s.label + '.');
+    else if (/^Running LTOS|^Sound is/.test(statusEl.textContent)) status('Running LTOS 0.6 at ' + s.label + '.');
   }
   function showSpeed() {
     var pc = host.percent;

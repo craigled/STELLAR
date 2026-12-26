@@ -7,6 +7,8 @@ This is the source of LTOS, under GPL-3.0-or-later (see `COPYING` at the top of 
 - It assembles with the A18 cross-assembler. `build.py` looks for it at `../Firmware-Math/scratchpad/a18`; change `A18` there to where yours is.
 - The tests (`verify_*.py`, `run_tests.py`) also use a Python 1802 simulator and firmware tools that are not in this folder, and the Elf2K ROM, which is not included (see `rom/README.txt`).
 
+> **LTOS 0.6** (2026-12-26): pipes (`DIR | GREP TXT | WC`).
+>
 > **LTOS 0.5** (2026-10-28): what was the LTOS-SH fork (`PLANS/LTOS-SH-shell-plan.md`) is LTOS now; the 0.4 system
 > it was copied from is `../LTOS-0.4/`. New since 0.4: `>`, `>>`, `> NUL` for every command (`redir.asm`); scripts -
 > SH.PRG (`sh.asm`: variables, if, loops, functions, case, `$(command)` ...; `HELP SH`, `HELP SCRIPTS`, `HELP LOOPS`,
@@ -57,6 +59,7 @@ Paths use `/` (never `\`): `GAMES/SNAKE.PRG`, `/HELP.TXT` (from the root), `..` 
 | `CD [path]` | go into a folder (`CD ..`, `CD /`, `CD GAMES/OLD`); no path: print where you are |
 | `MKDIR path` | a new folder (its `.` and `..` entries, a zeroed cluster) - `MKDIR.PRG` |
 | `RMDIR path` | an empty folder goes (not the one you are in) - `RMDIR.PRG` |
+| `cmd \| cmd \| ...` | a pipe: what one command prints is the next one's file (PIPE.PRG, `HELP PIPE`); a `>` only on the last |
 | `MV from to` | to a folder (`MV A.TXT DOCS`, `MV B.TXT ..`), a new name, or both (`MV A.TXT DOCS/B.TXT`); a folder moved: its `..` follows; not into itself - `MV.PRG` |
 | `REN old new` | a new name in the same folder |
 | `DIR [path]` | `DIR GAMES` lists the folder; `DIR GAMES/*.BIN` |

@@ -24,4 +24,5 @@ K_RDIR   EQU    033EH           ; (a byte) 0: the output goes to the screen; 1 a
 K_STAT   EQU    033FH           ; (a byte) the exit status of the command (0 = all right)
 K_EXEC   EQU    0340H           ; (LBR to it) run the command line at LINE (up to 255), then MAIN as after any command
 K_SHHOOK EQU    0343H           ; (3 bytes) 0: no script; else LBR hh ll - MAIN goes there after a command
+K_PIPEF  EQU    0346H           ; (a byte) bit 7: a pipe's command is running (PIPE.PRG)
 PTOP     EQU    6C00H           ; programs end below here (LTOS's buffers start)

@@ -85,7 +85,7 @@ def main():
     P1.load_image(cf, bytes(img))
     b, st, t = P3.session(cf, b'FREE\rVER\rMON\r', rtc=P3.clock())
     e = []
-    if 'Not for this kernel - install LTOS again.' not in P2.session_out(t, 'FREE\r') or 'LTOS 0.5' not in P2.session_out(t, 'VER\r'):
+    if 'Not for this kernel - install LTOS again.' not in P2.session_out(t, 'FREE\r') or 'LTOS 0.6' not in P2.session_out(t, 'VER\r'):
         e.append(repr(t[-400:]))
     report('a FREE.PRG built for another kernel refuses to run (VER, built for this one, runs)', e)
     # 4b: STELLAR [file] - the firmware loaded through its FAT chain, started as the monitor's RUN does

@@ -3,6 +3,8 @@
 """NANO and LTWRITER with a name that is not on the card (a name typed wrong), in the simulator: left with nothing saved,
 no file is made (attach.asm, NN4); saved - even empty, with ^O - it is; an empty file that was there stays; in a folder too;
 opened wrong again and again, the folder does not fill with deleted entries. fsck is clean.
+With no settings file on the card and memory full of other programs' leftovers, neither editor offers a last file, and the
+settings file it then writes names the file opened and nothing else (encfg.inc, CFGRD).
 
     python3 LTOS/verify_newfile.py [-v] [card image]    (a card with LTOS on it, not changed: a copy with this ATTACH.PRG)
 """
@@ -69,6 +71,18 @@ def main():
             t, stuck, out = I.steps(img, go('WRONG.TXT', ('', Q)) * k + [('LTOS> ', '')]); n.append(dead(bytes(out)))
             if stuck or any(f.upper().endswith('WRONG.TXT') for f in X.files(bytes(out))): n.append('stuck %r or there' % stuck)
         report('%s: opened wrong four times: no more deleted entries than after one (%s)' % (ed, n), [] if len(n) == 2 and n[0] == n[1] else [n])
+    cfg = lambda im: {a.replace(os.sep, '/').upper(): d for a, d in X.files(im).items() if a.upper().endswith(('NANO.CFG', 'LTWRITER.CFG'))}
+    for ed, up in (('NANO', 'NANO 1.'), ('LTWRITER', ' LTWRITER ')):
+        fill = [('LTOS> ', x + '\r') for x in ('MKDIR CFG', 'HELP MV', 'SORT HELP.HLP > NUL', 'AWK 1 HELP4.HLP > NUL', 'MAN NOPE')]
+        t, stuck, out = I.steps(img, fill + [('LTOS> ', ed + '\r'), ('File name', ''), (': ', '\r'), ('LTOS> ', '')])
+        e = ['stuck at %r: %r' % (stuck, t[-300:])] if stuck else []
+        if cfg(img): e.append('a settings file is on the test card: %r' % cfg(img))
+        if '(Enter:' in t: e.append('a last file offered: %r' % t[-200:])
+        t, stuck, out = I.steps(img, fill + [('LTOS> ', ed + ' OLD.TXT\r'), (up, Q), ('LTOS> ', '')])
+        if stuck: e.append('stuck at %r: %r' % (stuck, t[-300:]))
+        c = list(cfg(bytes(out)).values())
+        if len(c) != 1 or [l for l in c[0].split(b'\n') if l.split(b'=')[0] + b'=' in (b'LAST=', b'RECENT=')] != [b'LAST=/OLD.TXT']: e.append('settings written: %r' % c)
+        report('%s with no settings file, after other programs: no last file offered; the settings written name OLD.TXT alone' % ed, e)
     print('NEWFILE: %s' % ('ALL PASS' if ok else 'FAILURES')); return ok
 
 

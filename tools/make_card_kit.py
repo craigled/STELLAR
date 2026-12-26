@@ -108,7 +108,7 @@ def main():
         if not os.path.exists(os.path.join(TOP, p)): raise SystemExit('Missing %s - build it first.' % p)
     b = T.Build()
     built = time.strftime('%Y-%m-%d %H:%M', time.localtime(os.path.getmtime(T.INSTALL)))
-    readme = README.format(ltos='0.5', built=built, fw=b.fw_version).replace('\n', '\r\n')
+    readme = README.format(ltos='0.6', built=built, fw=b.fw_version).replace('\n', '\r\n')
     stamp = time.localtime()[:6]
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         def add(name, data, exe=False):

@@ -19,7 +19,7 @@ START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's r
 ; ---- VER
         SEP     R4
         DW      KS_PIN
-        DB      'LTOS 0.5 - LiteOS for the Elf2K',0DH,0AH
+        DB      'LTOS 0.6 - LiteOS for the Elf2K',0DH,0AH
         DB      'Free software, GPL-3.0-or-later: HELP LICENSE',0DH,0AH
         DB      'Kernel:     $0300-$',0
         LOAD    RD, KS_KEND-1

@@ -67,7 +67,7 @@ START0:
         STR     RD
         SEP     R4
         DW      PIN
-        DB      0DH,0AH,'LTOS installer - LTOS 0.5',0DH,0AH,0
+        DB      0DH,0AH,'LTOS installer - LTOS 0.6',0DH,0AH,0
         SEP     R4
         DW      CHKIMG          ; did INSTALL.HEX load as it was built?
         SEP     R4

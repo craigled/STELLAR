@@ -33,9 +33,9 @@ async function session(check) {
   e = [];
   r = await call('boot');
   if (r.data.stop !== 'waiting' || cursorLine(r) !== 'LTOS>') e.push('ended: ' + r.data.stop + ' ' + tail(r));
-  if (!r.text.includes('LTOS 0.5 - LiteOS for the Elf2K')) e.push('no banner: ' + tail(r));
+  if (!r.text.includes('LTOS 0.6 - LiteOS for the Elf2K')) e.push('no banner: ' + tail(r));
   if (!(r.data.elapsed_cycles > 0) || r.data.elapsed_seconds !== +(r.data.elapsed_cycles / 375000).toFixed(3)) e.push('time: ' + JSON.stringify(r.data));
-  check('boot: LTOS 0.5 at its prompt, waiting for a key, the time counted in cycles', e);
+  check('boot: LTOS 0.6 at its prompt, waiting for a key, the time counted in cycles', e);
 
   e = [];
   r = await call('command', { line: 'DIR /BIN' });

@@ -579,7 +579,7 @@ OLD:    SEP     R4
 IDXN:   DB      'HELP    IDX'
 DATN:   DB      'HELP    HLP'
 DAT2N:  DB      'HELP2   HLP'    ; (its digit set by NXPART)
-TITLE:  DB      'LTOS 0.5 - the commands.  HELP name tells more about one.',0AH,0
+TITLE:  DB      'LTOS 0.6 - the commands.  HELP name tells more about one.',0AH,0
         INCL    "hold.inc"
 PEND:
 LINES:  DS      1

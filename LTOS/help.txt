@@ -121,7 +121,7 @@ sign). A screen at a time:
   space   the next screen        Enter   one more line
   Q       stop (Ctrl-C and Esc too)
 
-  0000  4C 54 4F 53 20 30 2E 35 ... (18 bytes)  LTOS 0.5 ... (the 18)
+  0000  4C 54 4F 53 20 30 2E 36 ... (18 bytes)  LTOS 0.6 ... (the 18)
 @HEXEDIT Change a file's bytes, in hex
 Usage:  HEXEDIT name             (12,288 bytes at most)
 
@@ -298,7 +298,7 @@ file, SORT it first (below). -c: each with how many times it came in a
 row. -d: only the lines that came more than once.
 
   UNIQ LOG.TXT
-  SORT WORDS.TXT > S.TXT ; UNIQ -c S.TXT
+  SORT WORDS.TXT | UNIQ -c
 @WC Count lines, words and bytes
 Usage:  WC names
 
@@ -1428,7 +1428,7 @@ Ctrl-C (or Esc) between lines stops it. HELP SCRIPTS: what can go in one.
   test / [ ]:  -z -n text   a = b  a != b   -eq -ne -lt -le -gt -ge
                -e -f -d -s name (there, a file, a folder, not empty)  !
   true  false  exit [n]  set (the variables; -x, +x)  unset NAME
-Any other line is a command, as typed at the prompt (> files too).
+Any other line is a command, as typed at the prompt (> files, | pipes).
 HELP LOOPS: while, for, arithmetic and the rest.
 
   read -p "Folder? " F
@@ -1470,6 +1470,25 @@ Any command's output can go to a file instead of the screen:
 The file is written when the command ends. A > inside quotes is just
 text: GREP "a > b" X.TXT. Questions (replace it? Y/N) and errors still
 show on the screen. Lines in the file end with LF, as on Linux.
+HELP PIPE: one command's output straight into the next ( | ).
+@PIPE Pipes: what one command prints, the next one reads
+Usage:  command | command | ...
+
+  DIR /BIN | GREP PRG           only the lines with PRG in them
+  DIR /BIN | TYPE               a screen at a time
+  CAT A.TXT B.TXT | SORT | UNIQ > ALL.TXT
+  ECHO $NAME | TR a-z A-Z       (in a script)
+
+The next command must be one that takes a file's name last: GREP SORT
+UNIQ WC HEAD TAIL NL TR SED AWK CAT TYPE ... Leave its name out.
+Only the last command can have a > or >>.
+The commands run one after another, through two files on the card that
+are deleted at the end, so a pipe is no quicker than doing it by hand.
+
+A command that fails stops the pipe (GREP finding nothing does not).
+Ctrl-C or Esc stops it between commands.
+Not in a pipe: scripts, and programs that draw a screen or ask for keys.
+A | in quotes is just text: GREP "a|b" X.TXT.
 @ECHO Show a line of text
 Usage:  ECHO [-n] words
 

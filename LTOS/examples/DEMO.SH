@@ -1,4 +1,4 @@
-# DEMO.SH - a tour of the LTOS 0.5 shell
+# DEMO.SH - a tour of the LTOS shell
 # Try:  DEMO Craig      or, to see each line run:  SH -x DEMO Craig
 
 WHO=$1

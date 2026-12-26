@@ -136,7 +136,7 @@ def main():
     for c, w in (('HELLO hi', 'HELLO.SH, not HELLO.PRG: hi\r\n'), ('STWRITER', 'STWRITER.SH, not STWRITER.STL\r\n'),
                  ('DOCS/T a b', 'DOCS/T.SH 2\r\n'), ('VER > NUL', ''), ('VER', None),
                  ('NOPE', 'Unknown command: NOPE  (see HELP)\r\n'), ('HELLO.SH x', 'HELLO.SH, not HELLO.PRG: x\r\n')):
-        if w is None: w = T.out(t, c) if T.out(t, c).startswith('LTOS 0.5') else 'LTOS 0.5 ...'
+        if w is None: w = T.out(t, c) if T.out(t, c).startswith('LTOS 0.6') else 'LTOS 0.6 ...'
         if T.out(t, c) != w: e.append('%s: %r, want %r' % (c, T.out(t, c), w))
     if 'HELLO.SH' in T.out(t, 'HELLO.PRG') or not T.out(t, 'HELLO.PRG'): e.append('HELLO.PRG: %r' % T.out(t, 'HELLO.PRG'))
     report('a name alone: NAME.SH before NAME.PRG (in the same folder too) and before NAME.STL, the nearer folder first; a path; an extension typed; '

@@ -80,7 +80,7 @@ function runTo(m, stop, cap, done) {
   const st = runTo(m, 0xFFFF, 600_000_000, () => /DIR\r?\n[\s\S]*LTOS> $/.test(m.text())), t = m.text(), e = [];
   const dir = t.slice(t.lastIndexOf('LTOS> DIR'));
   if (!t.includes('G  A  L  A  X  I  A') || !t.includes('Thanks for playing STELLAR GALAXIA.')) e.push('Galaxia: ' + JSON.stringify(t.slice(-400)));
-  if (t.split('LTOS 0.5 - LiteOS').length < 3) e.push('LTOS did not come back after Esc');
+  if (t.split('LTOS 0.6 - LiteOS').length < 3) e.push('LTOS did not come back after Esc');
   if (!dir.includes('NEW') || dir.includes('README')) e.push('DIR after RM / ECHO: ' + JSON.stringify(dir.slice(0, 400)));
   report('RM README.TXT, ECHO > NEW.TXT, GALAXIA, Esc back to LTOS, DIR', e);
   const e2 = [];

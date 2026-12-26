@@ -13,7 +13,7 @@
 ;   T n             the tempo, 32-255 quarter notes a minute (120 at the start).
 ;   MN ML MS        normal (each note 7/8 of its length, then quiet), legato (all of it), staccato (3/4).
 ;   ; text          to the end of the line: printed as it is reached (a title, the words).
-; Any key stops it. It uses only the kernel's fixed calls (kapi.inc), so it works with any LTOS 0.5 kernel.
+; Any key stops it. It uses only the kernel's fixed calls (kapi.inc), so it works with any kernel from LTOS 0.5 on.
 ;
 ; The tone: TONE (at $3000, so its short branches stay in one page) toggles Q every half-period of
 ; 42 + 6 x K machine cycles, 8 more when a running fraction carries - see play_gen.py, which makes the table for

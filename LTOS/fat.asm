@@ -498,7 +498,7 @@ DN2:    LOAD    RD, DLEFT       ; take the entry at DPTR; DPTR += 32
         BZ      DNOK
         LOAD    RC, DNALL       ; hidden or system: only for FINDN
         LDN     RC
-        LBZ     DNX
+        BZ      DNX
 DNOK:   LOAD    RD, PAT         ; the pattern: 11 bytes, '?' matches anything
         GHI     RF
         PHI     RC
@@ -514,7 +514,7 @@ DN3:    LDA     RD
         STR     R2
         LDN     RC
         XOR
-        LBNZ    DNX
+        BNZ     DNX
 DN4:    INC     RC
         DEC     RB
         GLO     RB
@@ -652,12 +652,12 @@ FR1:    LOAD    RD, FCLUS       ; a sane cluster?
         SMI     2
         GHI     RC
         SMBI    0
-        LBNF    FRBAD           ; under 2
+        BNF     FRBAD           ; under 2
         GLO     RC
         SMI     0F7H
         GHI     RC
         SMBI    0FFH
-        LBDF    FRBAD           ; $FFF7 and up
+        BDF     FRBAD           ; $FFF7 and up
         SEP     R4
         DW      CL2LBA
         LOAD    RD, FSEC
@@ -780,7 +780,7 @@ PPATH:  SEP     R4              ; (PARSE's work; PARSE keeps RA round it)
         STR     R9
         LDN     RF
         XRI     '/'
-        BNZ     PZ1
+        LBNZ    PZ1
         INC     RF              ; '/': from the root
         LOAD    RC, WDIR
         LDI     0
@@ -796,18 +796,18 @@ PZ1:    LOAD    RC, PPRD
         LDN     RC
         PLO     RD
         LDN     RF              ; an empty part: the path ends at a folder
-        LBZ     PZE
+        BZ      PZE
         XRI     ' '
-        LBZ     PZE
+        BZ      PZE
         SEP     R4
         DW      DOTS            ; '.' or '..'?
         BNF     PZ2
         SEP     R4
         DW      PNAME
-        LBDF    PZBAD
+        BDF     PZBAD
 PZ2:    LDN     RF
         XRI     '/'
-        LBNZ    PZNAME          ; the last part: a name
+        BNZ     PZNAME          ; the last part: a name
         INC     RF              ; a folder: into it
         LOAD    RC, PPSL
         LDI     1
@@ -825,7 +825,7 @@ PZ2:    LDN     RF
         PHI     RF
         LDN     RC
         PLO     RF
-        LBNF    PZ1
+        BNF     PZ1
         LOAD    RC, PPRD
         LDA     RC
         PHI     RD
@@ -908,31 +908,31 @@ FOLDIN: LDN     RD
         LDN     RD
         DEC     RD
         XRI     '.'
-        BNZ     FOOK            ; '.'
+        LBNZ    FOOK            ; '.'
         LOAD    RC, WDIR        ; '..'
         LDA     RC
         STR     R2
         LDN     RC
         OR
-        BZ      FOOK
+        LBZ     FOOK
         LOAD    RC, 0           ; a folder's first sector: '..' is its second entry
         SEP     R4
         DW      DIRRD
-        BDF     FONO
+        LBDF    FONO
         LOAD    RF, DIRBUF+32
         LDA     RF
         XRI     '.'
-        BNZ     FONO
+        LBNZ    FONO
         LDN     RF
         XRI     '.'
-        BNZ     FONO
+        LBNZ    FONO
         LOAD    RF, DIRBUF+32+26
         SEP     R4
         DW      GETLE16         ; RC = the parent (0: the root)
-        BR      FOSET
+        LBR     FOSET
 FO5:    SEP     R4
         DW      FINDN
-        BDF     FONO
+        LBDF    FONO
         LOAD    RD, DATTR
         LDN     RD
         ANI     10H

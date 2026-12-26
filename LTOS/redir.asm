@@ -25,11 +25,19 @@ RVAR:   LDA     R6
 REDIR:  LOAD    RD, KSTAT       ; every command starts as all right
         LDI     0
         STR     RD
+        LDI     '>'
+        SEP     R4
+        DW      QFIND
+        LBNZ    RE3
+        SHR                     ; no '>': nothing to do (DF = 0)
+        SEP     R5
+; QFIND: LINE's first D (a character) outside quotes -> D = 1, RF past it; or D = 0: none
+QFIND:  PLO     RC
         LOAD    RF, LINE
         LDI     0
         PLO     RB              ; RB.0 = the quote the scan is in (0: none)
 RE1:    LDA     RF
-        BZ      RENO            ; no '>': nothing to do
+        BZ      QF9
         PHI     RB
         GLO     RB
         BZ      RE2
@@ -44,15 +52,16 @@ RE2:    GHI     RB
         BZ      REQ
         XRI     27H XOR 22H
         BZ      REQ
-        XRI     22H XOR '>'
+        GLO     RC
+        STR     R2
+        GHI     RB
+        XOR
         BNZ     RE1
-        BR      RE3
+        LDI     1
+QF9:    SEP     R5
 REQ:    GHI     RB              ; a quote opens
         PLO     RB
         BR      RE1
-RENO:   LDI     0
-        SHR
-        SEP     R5
 RE3:    GHI     RF              ; RC = the '>' (RF is past it) ...
         PHI     RC
         GLO     RF
@@ -60,14 +69,14 @@ RE3:    GHI     RF              ; RC = the '>' (RF is past it) ...
         DEC     RC
 RE3A:   GLO     RC              ; ... and back over the spaces before it: the line is cut there
         XRI     LOW(LINE)
-        LBNZ    RE3B
+        BNZ     RE3B
         GHI     RC
         XRI     HIGH(LINE)
-        LBZ     RE3C
+        BZ      RE3C
 RE3B:   DEC     RC
         LDN     RC
         XRI     ' '
-        LBZ     RE3A
+        BZ      RE3A
         INC     RC
 RE3C:   SEP     R4
         DW      RVAR
@@ -128,7 +137,7 @@ RE7:    GHI     RA              ; a name: back to its start, then into RNAME
         DB      RNAME - RVARS
         SEP     R4
         DW      PARSE           ; WDIR = its folder
-        BDF     REPB
+        LBDF    REPB
         SEP     R4              ; a wildcard is not a name
         DW      RVAR
         DB      RNAME - RVARS
@@ -136,7 +145,7 @@ RE7:    GHI     RA              ; a name: back to its start, then into RNAME
         PLO     RB
 RE7A:   LDA     RD
         XRI     '?'
-        BZ      REPN
+        LBZ     REPN
         DEC     RB
         GLO     RB
         BNZ     RE7A
@@ -165,7 +174,7 @@ RECA:   LDA     RF              ; the line's rest, its 0 too
         DW      RVAR
         DB      RISF - RVARS
         LDN     RD              ; a file: open it (KRDIR 1); NUL: KRDIR 2
-        BZ      REN2
+        LBZ     REN2
         SEP     R4
         DW      ROPEN
         LBDF    REBAD
@@ -186,7 +195,7 @@ REPB:   XRI     2               ; PARSE's D: 2 no such folder, 3 a folder; else 
 REPN:   SEP     R4
         DW      PIN
         DB      'That is not a file name.',0DH,0AH,0
-        LBR     REBAD
+        BR      REBAD
 REPF:   SEP     R4
         DW      PIN
         DB      'There is no such folder.',0DH,0AH,0
@@ -251,7 +260,7 @@ RO1:    LDA     RC
         DEC     RB
         GLO     RB
         BNZ     RO1
-        BR      RO3
+        LBR     RO3
 RO2:    SEP     R4              ; a free entry (a folder may grow by a cluster for it)
         DW      DSLOT
         BNF     RO2A
@@ -281,7 +290,7 @@ RO2C:   LDI     0
         INC     RD
         DEC     RB
         GLO     RB
-        BNZ     RO2C
+        LBNZ    RO2C
         SEP     R4
         DW      RVAR
         DB      RNEWF - RVARS
@@ -487,7 +496,7 @@ RO6:    SEP     R4              ; RLBA = its sector, RSLEFT = the sectors from t
         STR     R2
         LDN     RD
         OR
-        LBZ     RWCWD
+        BZ      RWCWD
         SEP     R4
         DW      RVAR
         DB      RLBA - RVARS
@@ -496,7 +505,7 @@ RO6:    SEP     R4              ; RLBA = its sector, RSLEFT = the sectors from t
         LOAD    RF, OBUF
         SEP     R4
         DW      IDERD
-        LBDF    ROCF
+        BDF     ROCF
         SEP     R4              ; RPTR = OBUF + it
         DW      RVAR
         DB      ROFF - RVARS
@@ -588,14 +597,14 @@ KOUT:   STXD                    ; the character (for the end)
         STXD
         LOAD    RD, KRDIR
         LDN     RD
-        BZ      KOS             ; the screen
+        LBZ     KOS             ; the screen
         LOAD    RD, TTYF
         LDN     RD
-        BNZ     KOS
+        LBNZ    KOS
         LOAD    RD, KRDIR
         LDN     RD
         XRI     1
-        BNZ     KOX             ; nowhere
+        LBNZ    KOX             ; nowhere
         GLO     RE
         XRI     0DH
         BZ      KOX             ; CR LF -> LF
@@ -832,7 +841,7 @@ RW1:    LOAD    R9, 0FFFFH      ; it ends the chain ...
         BR      RW3
 RW2:    SEP     R4
         DW      FATPUT
-        LBDF    RWERR
+        BDF     RWERR
 RW3:    SEP     R4              ; RPREV = it; RLBA = its first sector, RSLEFT = its sectors
         DW      RVAR
         DB      RNEWC - RVARS

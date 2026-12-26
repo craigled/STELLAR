@@ -18,7 +18,7 @@ CHECKS = '''u8 a[300], b[20]; u16 bad;
 void is(u16 got, u16 want) { if (got != want) { bad++; printu(got); print(" not "); printu(want); print("\\n"); } }
 void main() { u16 i, j;
  is(len(a),0); copy(a,"LTOS"); is(len(a),4); is(same(a,"LTOS"),1); is(same(a,"LTOs"),0); is(same(a,"LTO"),0); is(same("LTO",a),0); is(same("",""),1); is(same("",a),0);
- copy(a + len(a), " 0.5"); print(a); is(len(a),8); copy(b,a); is(same(a,b),1); copy(b,""); is(len(b),0); is(peek(b+1),'T');
+ copy(a + len(a), " 0.6"); print(a); is(len(a),8); copy(b,a); is(same(a,b),1); copy(b,""); is(len(b),0); is(peek(b+1),'T');
  poke(a+1,0x1FF); is(a[1],255); is(peek(a+1),255); is(peek(a),'L'); is(peek(a+2),'O');
  for (i = 0; i < 299; i++) a[i] = 'x'; a[299] = 0; is(len(a),299);
  j = 0xA5C3; for (i = 0; i < 16; i++) { is(lshift(0xA5C3,i),j); j += j; } is(lshift(1,16),0); is(lshift(1,256),0); is(rshift(1,65535),0);
@@ -38,7 +38,7 @@ def main():
         nonlocal ok
         print('%s: %s%s' % (label, 'OK' if good else 'FAIL', '' if good else ' %r' % got)); ok &= good
     got = run('CHK', CHECKS)                                        # (its text, then how many checks were wrong)
-    report('peek poke len copy same lshift rshift', got == 'LTOS 0.50', got)
+    report('peek poke len copy same lshift rshift', got == 'LTOS 0.60', got)
     got = run('RND', 'void main() { u16 i; seed(0); for (i = 0; i < 3000; i++) { printu(random(6)); putc(32); } }')
     v, w, x = [int(n) for n in got.split()], [], 1802
     for _ in range(3000):
