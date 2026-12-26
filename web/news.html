@@ -56,8 +56,7 @@
       The kernel is new, so the card needs the new kernel and every program: use the card tool&rsquo;s Update. A program
       you built on the card with <code>CC</code> or <code>ASM</code> has to be built again.</div></li>
     <li><span class="d">26 Dec</span><div><span class="k">fix</span><strong>LTWRITER: no junk last file</strong>.
-      With no settings file on the card, <code>LTWRITER</code> could write a line of junk as the last file you opened.
-      (Tested in the simulator so far, not yet on the real Elf2K.)</div></li>
+      With no settings file on the card, <code>LTWRITER</code> could write a line of junk as the last file you opened.</div></li>
     <li><span class="d">26 Dec</span><div><span class="k">fix</span><strong>A command that fails no longer empties your file</strong>.
       <code>SORT NOPE.TXT &gt; LIST.TXT</code>, with no <code>NOPE.TXT</code> on the card, used to empty
       <code>LIST.TXT</code> and put the error message in it. Now about 40 commands check their options and their file
