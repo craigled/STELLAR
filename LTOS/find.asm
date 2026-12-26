@@ -15,7 +15,9 @@ PMAXL   EQU     120
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -60,7 +62,9 @@ FA2:    LOAD    RD, UPAT        ; the name: 11 bytes, * -> ?s
         STR     RD
         INC     RD
         STR     RD
-FA3:    LOAD    RD, KS_WDIR     ; from the root: PATH = "/"
+FA3:    SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        LOAD    RD, KS_WDIR     ; from the root: PATH = "/"
         LDI     0
         STR     RD
         INC     RD
@@ -154,6 +158,7 @@ OLD:    SEP     R4
         SEP     R5
         INCL    "tools.inc"
         INCL    "walk.inc"
+        INCL    "hold.inc"
 PEND:
 LINES:  DS      1               ; LINES, FOUND: in this order
 FOUND:  DS      2

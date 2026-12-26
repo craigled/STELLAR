@@ -24,7 +24,7 @@
       nothing deleted; a document with CR LF and a last line with no line end. ^K of over 512 bytes marked: said so.
   31. Esc, a pause, then a capital: the same as the small letter (Alt-I, as ^G writes it): A D I J K L M N O V Z;
       Alt-/ Alt-\\; ESC A-D sent at once are still the arrows; Esc twice, then a letter: typed.
-  29. An empty new file opened and left four times: the root has no more deleted entries than after one open
+  29. A new name opened and left four times: no file made, the root has no more deleted entries than after one open
       (ATTACH counts it as laid out); then opened, typed and saved.
 
     python3 LTOS/verify_ltwriter.py [-v] [scenario numbers]
@@ -459,12 +459,12 @@ def main():
         e = []
         st, t, rc, fl, d1 = opens(1); check_end(e, st, rc, t)
         st, t, rc, fl, d4 = opens(4); check_end(e, st, rc, t)
-        if fl.get('E0.TXT') != b'': e.append('E0.TXT %r after 4 opens' % fl.get('E0.TXT'))
+        if 'E0.TXT' in fl: e.append('E0.TXT %r after 4 opens, nothing saved' % fl.get('E0.TXT'))
         if d4 != d1: e.append('deleted root entries: %d after one open, %d after four' % (d1, d4))
         st, t, rc, fl, d5 = opens(3, b'hello there')
         check_end(e, st, rc, t)
         if fl.get('E0.TXT') != b'hello there': e.append('E0.TXT %r after typing' % fl.get('E0.TXT'))
-        report('an empty file opened again and again: no deleted entries left each time (%d, %d); then typed and saved' % (d1, d4), e)
+        report('a new name opened again and again, nothing saved: no file, no deleted entries left each time (%d, %d); then typed and saved' % (d1, d4), e)
 
     if chosen(30):
         import random

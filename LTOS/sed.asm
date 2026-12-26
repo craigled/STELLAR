@@ -44,7 +44,9 @@ OP_LOOP EQU     12              ; slot offset (2): back round, unless that group
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -2802,7 +2804,9 @@ FU1:    GLO     RC
         STR     RD
         SEP     R5
 ; ==== running it
-RUN:    SEP     R4           ; the first line, read ahead
+RUN:    SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        SEP     R4           ; the first line, read ahead
         DW      NEXTL
 CYCLE:  SEP     R4
         DW      GETL
@@ -3735,6 +3739,7 @@ RP3:    SMI     1               ; group n
         INCL    "tools.inc"
         INCL    "flist.inc"
         INCL    "getb.inc"
+        INCL    "hold.inc"
 PEND:
 ; ---- the data (the program clears what it needs)
 DATA    EQU     ((PEND + 255) / 256) * 256

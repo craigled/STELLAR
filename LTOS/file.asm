@@ -21,7 +21,9 @@ XSCANS  EQU     16              ; and looked at for a listing's lines (8 KB)
         DW      PRGORG, PEND - PRGORG, START
         ORG     PRGORG
         DB      'VER:1.0',0
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -35,7 +37,9 @@ START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's r
         LDN     RF
         LBZ     USAGE
 ; ---- each name on the line
-ARG:    SEP     R4
+ARG:    SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        SEP     R4
         DW      K_SKIPSP
         LDN     RF
         LBZ     AEND
@@ -1209,6 +1213,7 @@ MAGIC:  DB      0, 4, 89H, 'PNG', 'PNG image', 0
         DB      8, 4, 'WAVE', 'WAV sound', 0
         DB      0, 4, 7FH, 'ELF', 'ELF program', 0
         DB      0FFH
+        INCL    "hold.inc"
 ARGP:   DS      2
 NEXTA:  DS      2
 NFOUND: DS      1

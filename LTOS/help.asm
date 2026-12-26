@@ -17,7 +17,9 @@
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -200,7 +202,9 @@ NOHELP: SEP     R4
         DB      '. HELP alone lists the commands.',0DH,0AH,0
         SEP     R5
 ; ---- one command: NAME, OTHER - summary, then its page
-SHOW:   GHI     RA              ; R7 = the summary
+SHOW:   SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        GHI     RA              ; R7 = the summary
         PHI     R7
         GLO     RA
         PLO     R7
@@ -251,6 +255,8 @@ SH9:    SEP     R5
 ; ---- the list
 LIST:   SEP     R4              ; the pages
         DW      LDTEXT
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
         LOAD    RA, TITLE
         SEP     R4
         DW      PSTR
@@ -574,6 +580,7 @@ IDXN:   DB      'HELP    IDX'
 DATN:   DB      'HELP    HLP'
 DAT2N:  DB      'HELP2   HLP'    ; (its digit set by NXPART)
 TITLE:  DB      'LTOS 0.5 - the commands.  HELP name tells more about one.',0AH,0
+        INCL    "hold.inc"
 PEND:
 LINES:  DS      1
 WORD:   DS      13

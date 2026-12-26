@@ -43,7 +43,9 @@ LNMAX   EQU     120
         LBR     VLIST           ; OVLA + 6: -l
 
 ; ==== -l: the projects to the output
-VLIST:  SEP     R4
+VLIST:  SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        SEP     R4
         DW      VSCAN
         LOAD    RD, NP
         LDN     RD

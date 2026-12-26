@@ -15,7 +15,9 @@
         DW      PRGORG, PEND - PRGORG, START
         ORG     PRGORG
         DB      'VER:1.0',0
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -138,7 +140,9 @@ OLD:    SEP     R4
         SEP     R5
 
 ; ---- one month: D = it (0-11); the title "November 2026" centred in 20, the days' names, six weeks
-MONTHV: STR     R2
+MONTHV: SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        STR     R2
         LOAD    RD, CMON
         LDN     R2
         STR     RD
@@ -195,7 +199,9 @@ MV3:    SEP     R4
         SEP     R5
 
 ; ---- a whole year: the year centred over 60, then four rows of three months, a blank line between rows
-YEARV:  SEP     R4
+YEARV:  SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        SEP     R4
         DW      SETUP
         SEP     R4
         DW      CLEAR
@@ -946,6 +952,7 @@ MNAMES: DB      'January',0,'February',0,'March',0,'April',0,'May',0,'June',0,'J
         DB      'September',0,'October',0,'November',0,'December',0
 WDN:    DB      'Su Mo Tu We Th Fr Sa',0
         INCL    "rtc.inc"
+        INCL    "hold.inc"
 CLOCK:  DB      0               ; 1: the clock answered
 TYEAR:  DS      2               ; TYEAR TMON TDAY: today, in this order
 TMON:   DS      1

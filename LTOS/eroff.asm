@@ -18,7 +18,9 @@ NOTI    EQU     0FFH            ; TI: no temporary indent
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -35,6 +37,8 @@ START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's r
         DW      KS_NAMEARG      ; (not there, a folder ...: the kernel says so, back to the prompt)
         SEP     R4
         DW      KS_FOPEN
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
         LOAD    RF, INIT        ; the state, from INIT (a rerun starts clean)
         LOAD    RD, VARS
         LDI     VARSN
@@ -3035,6 +3039,7 @@ INIT:   DB      65              ; LL
         DW      KBUF            ; KPTR
         DB      0               ; DSAV
         DB      0,0,0,0,0,0,0,0,0,0     ; NUMS
+        INCL    "hold.inc"
 PEND:
 
 VARS:

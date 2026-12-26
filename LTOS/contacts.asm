@@ -58,7 +58,9 @@ LBUF    EQU     6B00H           ; a line typed (VMAX + 1)
         DW      PRGORG, PEND - PRGORG, START
         ORG     PRGORG
         DB      'VER:1.0',0
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -317,7 +319,9 @@ AR96:   SEP     R4              ; the book's name
         SMI     1
         LBZ     REWR
 ; ==== a search (MODE 1) or names (4)
-SEARCH: LOAD    RD, ROWS        ; rows: the columns' widths
+SEARCH: SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        LOAD    RD, ROWS        ; rows: the columns' widths
         LDN     RD
         LBZ     SE0
         SEP     R4
@@ -2414,6 +2418,7 @@ COLTAB: DB      4,'NAME',0,'NAME',0,7,'ADDRESS',0,'ADDRESS',0,5,'ADDRESS2',0,'AD
         DB      7,'COUNTRY',0,'COUNTRY',0,3,'TEL',0,'TEL',0,5,'EMAIL',0,'EMAIL',0
         DB      4,'BDAY',0,'BDAY',0,4,'NOTE',0,'NOTE',0,0
 NOVAL:  DB      0
+        INCL    "hold.inc"
 PEND:
 ; ---- the variables (0 at the start)
 VARS:

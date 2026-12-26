@@ -16,7 +16,9 @@ BITS    EQU     4000H           ; bit i (of byte i / 8, bit i mod 8) = 1: 2i + 1
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -101,6 +103,8 @@ TW1:    LOAD    R7, FROM + 1    ; to - from: no borrow
         SMB
         LBNF    USE
 ; ---- the sieve: RC = the last byte of BITS used ((to - 1) / 2 / 8); bytes cleared
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
         GHI     RD              ; (to - 1) / 16 = to / 16 (to odd or even, the same byte)
         PHI     RC
         GLO     RD
@@ -582,6 +586,7 @@ DA9:    ADI     0               ; DF = 0
 
         ORG     ($ + 7) AND 0FFF8H
 MASKT:  DB      1, 2, 4, 8, 10H, 20H, 40H, 80H
+        INCL    "hold.inc"
 PEND:
 VARS:
 OPTC:   DS      1

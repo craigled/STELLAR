@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=275">
+<link rel="stylesheet" href="css/site.css?v=276">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,19 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">26 Dec</span><div><span class="k">fix</span><strong>A command that fails no longer empties your file</strong>.
+      <code>SORT NOPE.TXT &gt; LIST.TXT</code>, with no <code>NOPE.TXT</code> on the card, used to empty
+      <code>LIST.TXT</code> and put the error message in it. Now about 40 commands check their options and their file
+      first: <code>LIST.TXT</code> is left alone and the message is on the screen.</div></li>
+    <li><span class="d">26 Dec</span><div><span class="k">fix</span><strong>No empty file from a mistyped name</strong>.
+      Open a name that is not on the card in <code>NANO</code> or <code>LTWRITER</code> and leave without saving, and no
+      file is made. The first save makes it.</div></li>
+    <li><span class="d">26 Dec</span><div><span class="k">fix</span><strong>AWK2C&rsquo;s programs compile and run again</strong>.
+      <code>CC</code> refused them, and some skipped their first file. Put a program you made with <code>AWK2C</code>
+      through <code>AWK2C</code>, <code>CC</code> and <code>ASM</code> once more.</div></li>
+    <li><span class="d">26 Dec</span><div><span class="k">fix</span><strong>The Bible download works with the newest LTOS</strong>.
+      Its <code>VERSE</code> and <code>SEARCH</code> were for the kernel before 23 December, and said
+      <code>Not for this kernel</code>.</div></li>
     <li><span class="d">25 Dec</span><div><span class="k">better</span><strong>MV asks before it replaces a file</strong>.
       If the new name is taken, <code>MV</code> now asks <code>replace it? (Y/N)</code>, as <code>COPY</code> does.
       A folder or a protected file is never replaced, and <code>MV *.TXT DOCS</code> leaves alone any file
@@ -632,6 +645,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=275"></script>
+<script src="js/nav.js?v=276"></script>
 </body>
 </html>

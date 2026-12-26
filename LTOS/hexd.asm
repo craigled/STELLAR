@@ -15,7 +15,9 @@ PAGE    EQU     22              ; lines a screen
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -28,6 +30,8 @@ START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's r
         DW      KS_NAMEARG
         SEP     R4
         DW      KS_FOPEN
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
         LOAD    RD, VARS        ; OFS (3), SREM (2), LINES, WIDE, EOFF, BROKE: 0
         LDI     9
         PLO     RB
@@ -333,6 +337,7 @@ OLD:    SEP     R4
         DW      K_PIN
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
         SEP     R5
+        INCL    "hold.inc"
 PEND:
 VARS:                           ; (not in the file)
 OFS:    DS      3               ; the offset (big-endian)

@@ -37,7 +37,9 @@ O_LNO   EQU     14              ;  lines before the window (2)
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -99,6 +101,8 @@ OPT9:   LDN     RF
         LOAD    RD, FSB
         SEP     R4
         DW      KSAVE
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
         LOAD    RD, OPTB
         LDN     RD
         LBNZ    BIN
@@ -1647,6 +1651,7 @@ CIDX:   DW      0
 CSBUF:  DW      0
 ROWA:   DB      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 ROWB:   DB      0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        INCL    "hold.inc"
 PEND:
 SBA:    DS      512             ; each file's sector
 SBB:    DS      512

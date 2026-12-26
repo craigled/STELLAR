@@ -13,7 +13,9 @@ WIDTH   EQU     76              ; columns of text
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -35,6 +37,8 @@ START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's r
         LDN     RD
         OR
         LBZ     NONE
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
         SEP     R4              ; DF = 1: no clock (the numbers stay 0)
         DW      RTCGET
         LOAD    RA, 1802H
@@ -379,6 +383,7 @@ PR1:    LDA     RF
 PR9:    SEP     R5
 FNAME:  DB      '/BIBLE/MEMVERSE.TXT',0
         INCL    "rtc.inc"
+        INCL    "hold.inc"
 PEND:
 TARGET: DS      2
 IDX:    DS      2

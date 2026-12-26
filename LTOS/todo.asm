@@ -477,7 +477,7 @@ LS1:    SEP     R4              ; those to show (all, or due then)
         SEP     R4
         DW      PIN
         DB      '.',0DH,0AH,0
-        LBR     FAILST
+        LBR     FAILA           ; (an answer: the file is emptied)
 LS10:   LOAD    RD, OMODE       ; the list to the output
         LDI     0
         STR     RD
@@ -544,7 +544,10 @@ USAGE:  SEP     R4
         DB      '        TODO -l                    the list, numbered',0DH,0AH
         DB      '        TODO -d n | -r n | -c      task n done | remove it | clear the done',0DH,0AH
         DB      '        -b file                    another list (not /TODO.TXT)',0DH,0AH,0
-FAILST: LOAD    RD, K_STAT
+FAILST: LOAD    RD, K_RDIR      ; a failure: "> NAME" left as it was (nothing is printed to it before one)
+        LDI     0
+        STR     RD
+FAILA:  LOAD    RD, K_STAT
         LDI     1
         STR     RD
         LBR     K_MAIN
@@ -2902,7 +2905,7 @@ SUMMARY: SEP    R4
         DB      ' done',0
         LOAD    RD, NOVER
         LDN     RD
-        BZ      SU9
+        LBZ     SU9
         SEP     R4
         DW      PIN
         DB      ', ',0
@@ -3003,10 +3006,10 @@ PT9:    GLO     RA
         DW      TSTR
         LOAD    RD, PFORM
         LDN     RD
-        BNZ     PTF
+        LBNZ    PTF
         LOAD    RD, OMODE       ; to the output: (overdue) (today)
         LDN     RD
-        BNZ     PTX
+        LBNZ    PTX
         LOAD    RD, DST
         LDN     RD
         XRI     2
@@ -3014,10 +3017,10 @@ PT9:    GLO     RA
         SEP     R4
         DW      PIN
         DB      '  (overdue)',0
-        BR      PTX
+        LBR     PTX
 PTA:    LDN     RD
         XRI     1
-        BNZ     PTX
+        LBNZ    PTX
         SEP     R4
         DW      PIN
         DB      '  (today)',0
@@ -3095,7 +3098,7 @@ RG6:    GLO     RE
         BZ      RG7
         DEC     R9
         GLO     R9
-        BNZ     RG2
+        LBNZ    RG2
 RG7:    GLO     RB              ; 12-hour: 12 -> 0, then PM + 12
         ANI     02H
         BNZ     RG8

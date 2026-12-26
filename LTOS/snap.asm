@@ -23,7 +23,9 @@ TABE    EQU     TAB+8000        ;  documents' names, 11 bytes each (TABE is belo
         DW      PRGORG, PEND - PRGORG, START
         ORG     PRGORG
         DB      'VER:1.0',0
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -130,7 +132,7 @@ AR5:    LOAD    RD, OPT
         LDN     RD
         XRI     'L'
         LBZ     LISTD
-        LOAD    RD, K_RDIR      ; SNAP uses the kernel's one writer itself
+        LOAD    RD, HOLDV       ; (K_RDIR, held back: hold.inc) SNAP uses the kernel's one writer itself
         LDN     RD
         LBNZ    BUSY
         LOAD    RD, OPT
@@ -262,6 +264,8 @@ LD1:    LDI     0
         LDN     RD
         OR
         LBZ     NOVERS
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
         SEP     R4
         DW      PDOC
         SEP     R4
@@ -429,6 +433,8 @@ LA3:    LOAD    RD, LPTR
         LBNZ    LA4
         LDI     1
         STR     RD
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
         SEP     R4
         DW      K_PIN
         DB      'Document      Versions  The latest            Bytes',0DH,0AH,0
@@ -479,7 +485,11 @@ LA9:    LOAD    RD, HEADF
         LDN     RD
         LBZ     LNONE
         SEP     R5
-LNONE:  SEP     R4
+LNONE:  SEP     R4              ; an answer, not a failure: the file emptied (GOUTO), this on the screen
+        DW      GOUTO
+        SEP     R4
+        DW      K_TTYON
+        SEP     R4
         DW      K_PIN
         DB      'No versions yet. To save one: SNAP MYDOC.TXT',0DH,0AH,0
         LBR     FAIL
@@ -1168,6 +1178,7 @@ DOT:    SEP     R4
 DOCSN:  DB      'DOCS       '
 SNAPN:  DB      'SNAPS      '
 TABF:   DB      0
+        INCL    "hold.inc"
 PEND:
 OPT:    DS      1               ; 0 save, 'L', 'R'
 RNUM:   DS      2               ; -r: the version (0: the latest). It follows OPT

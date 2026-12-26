@@ -66,7 +66,9 @@ VEND    EQU     7BC0H
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -124,7 +126,9 @@ MAN2:   LOAD    RD, NPARTS      ; a HELP page: one part
         LOAD    RD, HELPM
         LDI     1
         STR     RD
-MAN3:   LOAD    RD, OUTF
+MAN3:   SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        LOAD    RD, OUTF
         LDN     RD
         LBZ     VIEW
 ; ---- to a file: every part, as CAT puts text out
@@ -1121,12 +1125,15 @@ NQ9:    SMI     0
         SEP     R5
 
         INCL    "ttyio.inc"
+        INCL    "hold.inc"
 CEND:
 
 ; ==== MAN alone: the manuals in /MAN, in order: "  NAME        its title  (n parts)" - this code lies where a manual's
 ;   text goes (none is shown by it)
         ORG     TXT
-MLIST:  LOAD    RD, NAME        ; /MAN itself: a path into it (/MAN/X.MAN) sets WDIR
+MLIST:  LOAD    RD, NAME        ; /MAN itself: a path into it (/MAN/X.MAN) sets WDIR. (HELPLD looks for this LOAD's
+        SEP     R4              ;  first byte, $F8, to know the code here is whole: nothing may come before it)
+        DW      GOUTO           ; the output from here on: where the line said (hold.inc; keeps RD)
         LDI     'X'
         STR     RD
         LDI     1
@@ -1558,7 +1565,7 @@ ZV:     LDI     0
         DEC     RC
         GLO     RC
         LBNZ    ZV
-        LOAD    RD, K_RDIR      ; the output a file (or NUL): the text out, no screen
+        LOAD    RD, HOLDV       ; the output a file (or NUL; held, hold.inc): the text out, no screen
         LDN     RD
         PLO     RE              ; (LOAD changes D)
         LOAD    RD, OUTF

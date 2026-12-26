@@ -28,7 +28,9 @@ MAXR    EQU     40              ; a word list's pieces on the card at most
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -140,6 +142,8 @@ SL1:    LOAD    RF, KJVP        ; /BIBLE/KJV.DIC: if it is there
         LBNZ    NOF
         SEP     R4
         DW      KS_FOPEN
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
 ; ---- the file, a sector at a time
 RD1:    SEP     R4
         DW      KS_FREAD        ; RC = its bytes in DATBUF
@@ -1376,6 +1380,7 @@ SPC:    DB      0
 RWP:    DW      0
 RCNT:   DW      0
 NR:     DB      0
+        INCL    "hold.inc"
 NM11:   DS      11
 KEYW:   DS      8
 DIRA:   DW      0

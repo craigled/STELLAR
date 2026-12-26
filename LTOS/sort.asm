@@ -15,7 +15,9 @@
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -238,7 +240,9 @@ KP5:    LDI     0
         SEP     R5
 
 ; ---- the Shell sort: the addresses at PTRB .. (NL of them), gaps NL/2, NL/4 ... 1
-SRT:    LOAD    RD, NL          ; GAP = NL / 2
+SRT:    SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        LOAD    RD, NL          ; GAP = NL / 2
         LDA     RD
         SHR
         PHI     RA
@@ -698,6 +702,7 @@ OU6:    LOAD    RD, II + 1      ; I + 1
         STR     RD
         LBR     OU1
 OU9:    SEP     R5
+        INCL    "hold.inc"
 PEND:
 OPTR:   DS      1               ; OPTR, OPTN, OPTU, LEN: in this order
 OPTN:   DS      1

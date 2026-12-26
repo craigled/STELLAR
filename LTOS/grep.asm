@@ -17,7 +17,9 @@ PMAX    EQU     60
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -109,7 +111,9 @@ AR8:    GLO     RB
         DW      K_PIN
         DB      'No file matches.',0DH,0AH,0
         LBR     ST2
-GF0:    LOAD    RD, K_STAT      ; the exit status (as grep's): 1 until a line has the text
+GF0:    SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        LOAD    RD, K_STAT      ; the exit status (as grep's): 1 until a line has the text
         LDI     1
         STR     RD
         LOAD    RD, FI
@@ -338,6 +342,7 @@ OLD:    SEP     R4
         INCL    "tools.inc"
         INCL    "flist.inc"
         INCL    "getb.inc"
+        INCL    "hold.inc"
 PEND:
 LINES:  DS      1               ; LINES, FCASE, FNUM: in this order
 FCASE:  DS      1

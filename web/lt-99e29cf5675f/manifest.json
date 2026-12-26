@@ -40,15 +40,15 @@
   },
   {
    "path": "/BIN/TYPE.PRG",
-   "size": 367,
-   "sha": "f8e05544a83ac5be711b3b126b3fa5aacd0d342eb13a3c6e53600e8db87730a7",
+   "size": 430,
+   "sha": "e1e36fe106d4b3cc139800ab6fa7b7d787ad7227521ce97e3a93141b65dbbdcb",
    "kind": "system",
    "group": "Programs",
    "what": "Show a text file",
    "minmb": 0,
    "protect": false,
-   "obj": "o/f8e05544a83ac5be711b3b12.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/e1e36fe106d4b3cc139800ab.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/HELP.TXT",
@@ -76,15 +76,15 @@
   },
   {
    "path": "/BIN/DIR.PRG",
-   "size": 1875,
-   "sha": "78d8f65f04fb0ce787006cbf43decfbc464e6ffa90ac35bcea6a2ce4b9213cd6",
+   "size": 1938,
+   "sha": "c16aa6004b625fce4edc157f02358c7650c11da06adad84f7f9ba3e7ba6f98d7",
    "kind": "system",
    "group": "Programs",
    "what": "List the files in a folder",
    "minmb": 0,
    "protect": false,
-   "obj": "o/78d8f65f04fb0ce787006cbf.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/c16aa6004b625fce4edc157f.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/SAVE.PRG",
@@ -172,15 +172,15 @@
   },
   {
    "path": "/BIN/HEX.PRG",
-   "size": 846,
-   "sha": "7dea72e5cf50697a23f9cebe5acdec63b8c12efe81914868d96d8d9b0c4ff453",
+   "size": 909,
+   "sha": "1329dc8b5c480ca66a83188004e2039e36bd90f7fc01d3cf40623bc03fce9469",
    "kind": "system",
    "group": "Programs",
    "what": "Show a file in hex and text",
    "minmb": 0,
    "protect": false,
-   "obj": "o/7dea72e5cf50697a23f9cebe.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/1329dc8b5c480ca66a831880.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/HELLO.PRG",
@@ -208,15 +208,15 @@
   },
   {
    "path": "/BIN/STELLAR.PRG",
-   "size": 3334,
-   "sha": "c38cf449f7a76cda716f0d6b0096ea1fedd42b65d7e4c8dad2db796f35a31f1f",
+   "size": 3331,
+   "sha": "1fc2e425c3c4737ddbf717c89d5a3eb8ad71680f0e0c0b507d570d8f61037b15",
    "kind": "system",
    "group": "Programs",
    "what": "Start STELLAR, with apps from the card",
    "minmb": 0,
    "protect": false,
-   "obj": "o/c38cf449f7a76cda716f0d6b.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/1fc2e425c3c4737ddbf717c8.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/APPS.PRG",
@@ -364,51 +364,51 @@
   },
   {
    "path": "/BIN/WC.PRG",
-   "size": 1080,
-   "sha": "fe9e3b17f98104ffc1e437453fc1ffd67c1ca80606fa11a1bdb478144a39b448",
+   "size": 1143,
+   "sha": "bada0f65c48e52f7e9a669c843a759c50bd9d94c20bfa8f3e49ae68195d7f783",
    "kind": "system",
    "group": "Programs",
    "what": "Count lines, words and bytes",
    "minmb": 0,
    "protect": false,
-   "obj": "o/fe9e3b17f98104ffc1e43745.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/bada0f65c48e52f7e9a669c8.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/GREP.PRG",
-   "size": 1374,
-   "sha": "cba0c533df7f1a2726761f448e6f92e0c5569f8f6aac4ec5bc051968c00549a7",
+   "size": 1437,
+   "sha": "377e21b7b15672734c611d38b729aba45d3c90b4bb7f41ba3a84303c8e9631b8",
    "kind": "system",
    "group": "Programs",
    "what": "Find the lines with some text",
    "minmb": 0,
    "protect": false,
-   "obj": "o/cba0c533df7f1a2726761f44.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/377e21b7b15672734c611d38.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/FIND.PRG",
-   "size": 1173,
-   "sha": "dc1f982d305000815ba5dd4914b30b99ad5ca946f3f515de8b27b1d5c1961e99",
+   "size": 1236,
+   "sha": "9bc80a297c7c15a368473895adb0e0f3b734737aad17969a0681aebb3970a253",
    "kind": "system",
    "group": "Programs",
    "what": "Find a file anywhere on the card",
    "minmb": 0,
    "protect": false,
-   "obj": "o/dc1f982d305000815ba5dd49.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/9bc80a297c7c15a368473895.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/TREE.PRG",
-   "size": 3024,
-   "sha": "ac1559f60de52aff11cd5f0d08cc7d984e8eee390825b71c65b3e4c7f951651d",
+   "size": 3090,
+   "sha": "2b5b82143190f087067492b81f59da20f9a3b643157da8c9c2df7ef8d3136899",
    "kind": "system",
    "group": "Programs",
    "what": "The folders as a tree",
    "minmb": 0,
    "protect": false,
-   "obj": "o/ac1559f60de52aff11cd5f0d.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/2b5b82143190f087067492b8.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/SEND.PRG",
@@ -448,15 +448,15 @@
   },
   {
    "path": "/BIN/AWK.PRG",
-   "size": 13155,
-   "sha": "249db4e5c9d5a32b71fcdf3a2ebf79c4f8c9862dea69eec925986de385357474",
+   "size": 13221,
+   "sha": "b9205774a3d180f1c4cb334aa44c0b22650e5d3335e7f8bd89c342a45804cb2c",
    "kind": "system",
    "group": "Programs",
    "what": "Pick out and add up fields (awk, whole numbers)",
    "minmb": 0,
    "protect": false,
-   "obj": "o/249db4e5c9d5a32b71fcdf3a.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/b9205774a3d180f1c4cb334a.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/ECHO.PRG",
@@ -472,39 +472,39 @@
   },
   {
    "path": "/BIN/CAT.PRG",
-   "size": 858,
-   "sha": "83fa1c9eac6e7848e86b19f8738da0876b70d514b9ee9bbba20e62a53b3832a1",
+   "size": 921,
+   "sha": "54013f09aa1b7ec42354543c9aabbbb082c7e81cf480f37e0daa5016724b4521",
    "kind": "system",
    "group": "Programs",
    "what": "Show files one after another",
    "minmb": 0,
    "protect": false,
-   "obj": "o/83fa1c9eac6e7848e86b19f8.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/54013f09aa1b7ec42354543c.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/HEAD.PRG",
-   "size": 426,
-   "sha": "1beb1594036d0957d90c758dca1fec1a625300972770429c9a636d0abeead48b",
+   "size": 489,
+   "sha": "ca33e78f93a8b93e63b210886aebad9d9f2c83b96c2faf437bd9fd05d68c811b",
    "kind": "system",
    "group": "Programs",
    "what": "The first lines of a file",
    "minmb": 0,
    "protect": false,
-   "obj": "o/1beb1594036d0957d90c758d.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/ca33e78f93a8b93e63b21088.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/TAIL.PRG",
-   "size": 586,
-   "sha": "996538339d915ce934a467f7d5aca7b012d072166c7eff79295be9ac0abd177b",
+   "size": 649,
+   "sha": "648dda036fd88d4fd8f5dc06f69f90a191f9dd59390ea417aee60163aee47bda",
    "kind": "system",
    "group": "Programs",
    "what": "The last lines of a file",
    "minmb": 0,
    "protect": false,
-   "obj": "o/996538339d915ce934a467f7.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/648dda036fd88d4fd8f5dc06.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/TOUCH.PRG",
@@ -532,15 +532,15 @@
   },
   {
    "path": "/BIN/OFFICE/EROFF.PRG",
-   "size": 5876,
-   "sha": "17cee3a1c7846e8bc547d049ec6abee49a4297fa4d6bae5d62ad4286292b5561",
+   "size": 5939,
+   "sha": "e107a82cdae896e19b7fcb628331f98d35555bc9ad33f615843de5949a2a8d1c",
    "kind": "system",
    "group": "Office",
    "what": "Format text into pages (a small nroff, with -ms's best bits)",
    "minmb": 0,
    "protect": false,
-   "obj": "o/17cee3a1c7846e8bc547d049.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/e107a82cdae896e19b7fcb62.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/PWD.PRG",
@@ -556,75 +556,75 @@
   },
   {
    "path": "/BIN/SORT.PRG",
-   "size": 1393,
-   "sha": "bdd145b0f913d4b05cb8f74afb2a0a6c8468aa56a64901102cd24460d03d29c7",
+   "size": 1456,
+   "sha": "fda529da46f09f584448e05f6f67214891168155c3e1366a634e7a230719089f",
    "kind": "system",
    "group": "Programs",
    "what": "Put a file's lines in order",
    "minmb": 0,
    "protect": false,
-   "obj": "o/bdd145b0f913d4b05cb8f74a.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/fda529da46f09f584448e05f.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/UNIQ.PRG",
-   "size": 623,
-   "sha": "2fc962016ed1275df474cbed2b592a1037b95119ac41355e169a06c861e16bb8",
+   "size": 686,
+   "sha": "49dc903b402614d02c9c6ef7e072ec727b4490c8d63a5758bc0be95e179ca1ca",
    "kind": "system",
    "group": "Programs",
    "what": "Leave out repeated lines",
    "minmb": 0,
    "protect": false,
-   "obj": "o/2fc962016ed1275df474cbed.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/49dc903b402614d02c9c6ef7.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/DIFF.PRG",
-   "size": 3577,
-   "sha": "f75f9ef9c37b02c5f5f9a3a2fbddcf309b7bcfb903604b3758bf03e12dae3447",
+   "size": 3640,
+   "sha": "8c7ec05d0c0a1466fd34fdf82dbbb33eae702e12634a67f6b56aa4d04c246fcf",
    "kind": "system",
    "group": "Programs",
    "what": "Show how two files differ",
    "minmb": 0,
    "protect": false,
-   "obj": "o/f75f9ef9c37b02c5f5f9a3a2.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/8c7ec05d0c0a1466fd34fdf8.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/TR.PRG",
-   "size": 1300,
-   "sha": "290e5c748b12225b9b56bb10dda52c989757500bf5e5457155017a34a67ea5a2",
+   "size": 1363,
+   "sha": "b3a2d18cfc31b2f2c9134f25bd956013e828f4199ad75cef8ca05fdbad385b58",
    "kind": "system",
    "group": "Programs",
    "what": "Change or delete characters (as Unix tr)",
    "minmb": 0,
    "protect": false,
-   "obj": "o/290e5c748b12225b9b56bb10.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/b3a2d18cfc31b2f2c9134f25.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/PRIMEGEN.PRG",
-   "size": 1070,
-   "sha": "409c61d4b1a05d16985f5cf628238b77b9ce73546aa94fb27dda18492485ad92",
+   "size": 1135,
+   "sha": "c8f81faa87930454489322053c65351e39da67f45da05bd1cdb8fb56bc3898db",
    "kind": "system",
    "group": "Programs",
    "what": "The prime numbers up to a number (a sieve, in 1802 code)",
    "minmb": 0,
    "protect": false,
-   "obj": "o/409c61d4b1a05d16985f5cf6.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/c8f81faa8793045448932205.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/MAN.PRG",
-   "size": 4449,
-   "sha": "50a450c128bfb8821775723d4d6fa0863b8ebefd2aa9867a8770a2daca3c8f4d",
+   "size": 4452,
+   "sha": "885b403f725402e30357f525559d65b7a0446d039ed5e7a49b4796264707dee3",
    "kind": "system",
    "group": "Programs",
    "what": "The manuals in /MAN: a list, or one of them in pages",
    "minmb": 0,
    "protect": false,
-   "obj": "o/50a450c128bfb8821775723d.gz",
-   "since": "2026-12-24 16:43"
+   "obj": "o/885b403f725402e30357f525.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/HEXEDIT.PRG",
@@ -640,27 +640,27 @@
   },
   {
    "path": "/BIN/ATTACH.PRG",
-   "size": 2549,
-   "sha": "694a5ef8a1846aa397153ab81940a45e372c7a2c8d3d8b8a60ba1a593bcd05d1",
+   "size": 2492,
+   "sha": "1edd5c7faca257434af930a464f31fe918138419d5c22721a3306115f622d78b",
    "kind": "system",
    "group": "Programs",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/694a5ef8a1846aa397153ab8.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/1edd5c7faca257434af930a4.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/HELP.PRG",
-   "size": 1519,
-   "sha": "a857843804eadd26ddb410a80be315ec8156bd120243b5d8585e596c06aab1d1",
+   "size": 1585,
+   "sha": "0f9e62b4e10e00815e12277a0cd9c1946912d27c9fc9f5262c8d72052599be62",
    "kind": "system",
    "group": "Programs",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/a857843804eadd26ddb410a8.gz",
-   "since": "2026-12-24 16:43"
+   "obj": "o/0f9e62b4e10e00815e12277a.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/OFFICE/NANO.PRG",
@@ -772,15 +772,15 @@
   },
   {
    "path": "/BIN/MEMVERSE.PRG",
-   "size": 1423,
-   "sha": "a9ca53f50376d5bf13b64bdde915b572ce01bea2bc75eb99099a10bd23b9a859",
+   "size": 1492,
+   "sha": "2223e7d37a92c61572bbc5b1e280ac9313e2d71df9977f826f814d20bd0fabbc",
    "kind": "system",
    "group": "Programs",
    "what": "A verse from /BIBLE/MEMVERSE.TXT",
    "minmb": 0,
    "protect": false,
-   "obj": "o/a9ca53f50376d5bf13b64bdd.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/2223e7d37a92c61572bbc5b1.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/TIMER.PRG",
@@ -808,27 +808,27 @@
   },
   {
    "path": "/BIN/OFFICE/CSV2CLC.PRG",
-   "size": 1546,
-   "sha": "967d71f1f4b9d1d7e50e74de3a1c1320eb943926a582a30b1dcd8644264ebcaa",
+   "size": 1609,
+   "sha": "0e4a371f4a1c256e0c78d9a388717963d795de9a759c47f71963f881e55b6571",
    "kind": "system",
    "group": "Office",
    "what": "Make a CSV file into an LTCALC sheet",
    "minmb": 0,
    "protect": false,
-   "obj": "o/967d71f1f4b9d1d7e50e74de.gz",
-   "since": "2026-12-24 16:43"
+   "obj": "o/0e4a371f4a1c256e0c78d9a3.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/SED.PRG",
-   "size": 7343,
-   "sha": "5a2032a787ed87eaf56df8822dd95054dcd3272c40b2cab12be7d27096db7523",
+   "size": 7406,
+   "sha": "0928243b459d59c83fb2192a5ffcd3aadf92ec5e9020d4d3848ab876dfe9a85d",
    "kind": "system",
    "group": "Programs",
    "what": "Edit a file's lines by script: the stream editor",
    "minmb": 0,
    "protect": false,
-   "obj": "o/5a2032a787ed87eaf56df882.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/0928243b459d59c83fb2192a.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/SAWK.PRG",
@@ -976,15 +976,15 @@
   },
   {
    "path": "/BIN/SAY.PRG",
-   "size": 10626,
-   "sha": "434a8970fddc66c039e790471d2427446819a1cff829188f3e121b7bf8f96e50",
+   "size": 10656,
+   "sha": "fe35ae5a5ff8ada792eac39acfaa0802df35ea85d0c440acb1beb5b93eb15730",
    "kind": "system",
    "group": "Programs",
    "what": "Say words on the speaker (Q)",
    "minmb": 0,
    "protect": false,
-   "obj": "o/434a8970fddc66c039e79047.gz",
-   "since": "2026-12-21 21:12"
+   "obj": "o/fe35ae5a5ff8ada792eac39a.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/LIB/SAY1.OVL",
@@ -1012,15 +1012,15 @@
   },
   {
    "path": "/BIN/NL.PRG",
-   "size": 1205,
-   "sha": "4fe20b638d481ae0031e35360fc4061fb71bd296db0f540694541665aab3ea06",
+   "size": 1268,
+   "sha": "8fb6ce73d6fc570e7a79295bb498b215968cdd2d88e737aa4e928f8cd34f8339",
    "kind": "system",
    "group": "Programs",
    "what": "Number the lines of a file",
    "minmb": 0,
    "protect": false,
-   "obj": "o/4fe20b638d481ae0031e3536.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/8fb6ce73d6fc570e7a79295b.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/MORSE.PRG",
@@ -1048,15 +1048,15 @@
   },
   {
    "path": "/BIN/OFFICE/CAL.PRG",
-   "size": 2486,
-   "sha": "4a56e1c93b906af5884105ff5637fd7eebc0c39d326681c6e2338678261ec6bc",
+   "size": 2552,
+   "sha": "6589713c0b68007a0d12f245fbe001fb3b5124bc1138de4ec470c6449917ffdb",
    "kind": "system",
    "group": "Office",
    "what": "A calendar",
    "minmb": 0,
    "protect": false,
-   "obj": "o/4a56e1c93b906af5884105ff.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/6589713c0b68007a0d12f245.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/SLEEP.PRG",
@@ -1072,27 +1072,27 @@
   },
   {
    "path": "/BIN/OFFICE/DEROFF.PRG",
-   "size": 1121,
-   "sha": "c1c6e37ea2ef907c50922b7bc765127f614942c8b4e0539ce4085a7f7770aa74",
+   "size": 1184,
+   "sha": "e2d5f51238163a9a74d13cf7ef2c8340bd29c5a80266a52db1fc7bee7671eddc",
    "kind": "system",
    "group": "Office",
    "what": "Take the formatting out of an EROFF / nroff file",
    "minmb": 0,
    "protect": false,
-   "obj": "o/c1c6e37ea2ef907c50922b7b.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/e2d5f51238163a9a74d13cf7.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/FILE.PRG",
-   "size": 2846,
-   "sha": "669b8d992fc653df5f6c8c9a7ba12afa97c8aca530d0bffed76b0039c9fc66fa",
+   "size": 2909,
+   "sha": "185a75347e938510754434bb555df9379846b4c49986172ba355defacf6a7915",
    "kind": "system",
    "group": "Programs",
    "what": "What kind of file it is, from what is in it",
    "minmb": 0,
    "protect": false,
-   "obj": "o/669b8d992fc653df5f6c8c9a.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/185a75347e938510754434bb.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/MAKE.PRG",
@@ -1384,51 +1384,51 @@
   },
   {
    "path": "/BIN/AWK2C.PRG",
-   "size": 9813,
-   "sha": "f7d0964a33449cd8f5eae9618c00b2dc051ff2576711b11a659a102eff37c696",
+   "size": 9878,
+   "sha": "68c0306cc7e0ef822cc64f33b963a15549e7421636ca795a66e7cfa215b07418",
    "kind": "system",
    "group": "Programs",
    "what": "An awk program made into a .PRG: AWK2C, CC, then ASM",
    "minmb": 0,
    "protect": false,
-   "obj": "o/f7d0964a33449cd8f5eae961.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/68c0306cc7e0ef822cc64f33.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/LIB/AWK2C.LIB",
-   "size": 12788,
-   "sha": "acf815c1cf11675bda5ca40f4eea2a77ebb23e44267e71f809f100ab004f3404",
+   "size": 12791,
+   "sha": "469e2622adcf294806c6511b5a915201b3e6eaa1e0bf631ead361e9560d97fdb",
    "kind": "system",
    "group": "Libraries",
    "what": "An awk program made into a .PRG: AWK2C, CC, then ASM",
    "minmb": 0,
    "protect": false,
-   "obj": "o/acf815c1cf11675bda5ca40f.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/469e2622adcf294806c6511b.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/LIB/AWK2C2.LIB",
-   "size": 12793,
-   "sha": "9dfaa41514add8d64c5dc2c4951699c8b955d29c3bb726eb1ae2daff8bad8cf1",
+   "size": 12784,
+   "sha": "f5d9c421a9d1da6110cb3218be108cb3e5ee09a12eee4207897c851283a9094a",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/9dfaa41514add8d64c5dc2c4.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/f5d9c421a9d1da6110cb3218.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/LIB/AWK2C3.LIB",
-   "size": 12504,
-   "sha": "716f86a18114012c4b8063bf4c2b61ee767a6eaf467e6e04aa7caefe584e11da",
+   "size": 12579,
+   "sha": "66d156c3bb9326f4c21206ab8ce8bc9e347896e690de10e5f118ef072693e709",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/716f86a18114012c4b8063bf.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/66d156c3bb9326f4c21206ab.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/RCBASIC.PRG",
@@ -1456,39 +1456,39 @@
   },
   {
    "path": "/BIN/OFFICE/CONTACTS.PRG",
-   "size": 5993,
-   "sha": "4e8265823616abbd187d1627094784c8aa67c07c31604e7b5039d907f12bb1c4",
+   "size": 6056,
+   "sha": "5c8a5ba35c0b9c0d47ab0b4b1cb149111d00953e7b0a739750ecf9093a4f5c89",
    "kind": "system",
    "group": "Office",
    "what": "An address book",
    "minmb": 0,
    "protect": false,
-   "obj": "o/4e8265823616abbd187d1627.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/5c8a5ba35c0b9c0d47ab0b4b.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/OFFICE/TODO.PRG",
-   "size": 8139,
-   "sha": "c86fea4b9b581c474732176398f443005aff7da91b6d2227ec3c243532fd8ccd",
+   "size": 8154,
+   "sha": "82cdb01b47840d7535c9ddf889035eb5e08197ec13c847d29e5ecb044f77e263",
    "kind": "system",
    "group": "Office",
    "what": "A to-do list",
    "minmb": 0,
    "protect": false,
-   "obj": "o/c86fea4b9b581c4747321763.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/82cdb01b47840d7535c9ddf8.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/OFFICE/LTPLAN.PRG",
-   "size": 9854,
-   "sha": "59a3e8b424a0670356984b5e969eb50d0e293c47e59efbab0fb4f3c8b4dc6118",
+   "size": 9914,
+   "sha": "1ffe486174dd2f251daf08672afbad11df25976982cef2dd3bb8b1a4445789c9",
    "kind": "system",
    "group": "Office",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/59a3e8b424a0670356984b5e.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/1ffe486174dd2f251daf0867.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/OFFICE/LTPSYNC.PRG",
@@ -1624,51 +1624,51 @@
   },
   {
    "path": "/LIB/LTPLAN0.OVL",
-   "size": 2977,
-   "sha": "2a6ce8898617ba385ac576daae6d05615e84861325e22a05269cf96115033cc4",
+   "size": 2980,
+   "sha": "34abcf5fef64a29f37c4273560a26454e0ed7642ea0e31da169348d24f26a27a",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/2a6ce8898617ba385ac576da.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/34abcf5fef64a29f37c42735.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/LIB/LTPLAN1.OVL",
-   "size": 2166,
-   "sha": "1cc5a1219791bf5550f8f7d4f08d649d0e3b10ee60e73d5a1d1052f006de1457",
+   "size": 2169,
+   "sha": "50555185701fc1b575f4757281632b0be0d0748b2a72d9655f48896814c7943c",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/1cc5a1219791bf5550f8f7d4.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/50555185701fc1b575f47572.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/LIB/LTPLAN2.OVL",
-   "size": 1849,
-   "sha": "6815be447e329d98c67e60a1b2383faee40f3533b44382371e1916abf517e5b5",
+   "size": 1852,
+   "sha": "a1dd372dddf7c75880e0e2bc8a7e1e7482ea5881a291f33b41726672a69426bf",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/6815be447e329d98c67e60a1.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/a1dd372dddf7c75880e0e2bc.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/LIB/LTPLAN3.OVL",
-   "size": 1011,
-   "sha": "32f3d2244fa45a1d921e9f96ea5be3786d25a81364c6deaf572ae6a9634c2b6e",
+   "size": 1014,
+   "sha": "038b94111fd713470ea678a27e8db694e1f64f2fa51e44b42767565397a01a2e",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/32f3d2244fa45a1d921e9f96.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/038b94111fd713470ea678a2.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/SYSTEM/SPLASH.PRG",
@@ -1702,15 +1702,15 @@
   },
   {
    "path": "/BIN/OFFICE/SNAP.PRG",
-   "size": 3769,
-   "sha": "d188af7ec90e84b55075990efcae2400c4f6b3ebda9112356139e102f4028d4d",
+   "size": 3841,
+   "sha": "c8a370f982db58c8d756f4efa2c9114e7b681d6394819462eab5ea015c6263bf",
    "kind": "system",
    "group": "Office",
    "what": "Versions of a document: save them, put them back",
    "minmb": 0,
    "protect": false,
-   "obj": "o/d188af7ec90e84b55075990e.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/c8a370f982db58c8d756f4ef.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/SYSTEM/LOGIN.PRG",
@@ -1750,15 +1750,15 @@
   },
   {
    "path": "/BIN/OFFICE/NOTE.PRG",
-   "size": 4313,
-   "sha": "3e088cb897722c20c1e65055b381972198fe9c90079a3794e480330219c5d5d9",
+   "size": 4336,
+   "sha": "7df6662654ff8260f9887716ecc1f77a87f142465239f56fcc37f03284566421",
    "kind": "system",
    "group": "Office",
    "what": "Quick notes, each with its date",
    "minmb": 0,
    "protect": false,
-   "obj": "o/3e088cb897722c20c1e65055.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/7df6662654ff8260f9887716.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/OFFICE/LTWRITER.PRG",
@@ -1882,15 +1882,15 @@
   },
   {
    "path": "/BIN/SPELL.PRG",
-   "size": 3469,
-   "sha": "a27fac92a027394fa132f567aa23f71a7ebe2b584d3c80dfd63790d605a43eaa",
+   "size": 3532,
+   "sha": "e3679be8e63cbe83846367c6d4ab3a388970b28ff018d0f0b689fdf1e5c2fec0",
    "kind": "system",
    "group": "Programs",
    "what": "The words in a file that are not in the word lists",
    "minmb": 0,
    "protect": false,
-   "obj": "o/a27fac92a027394fa132f567.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/e3679be8e63cbe83846367c6.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/HELP.HLP",
@@ -1930,15 +1930,15 @@
   },
   {
    "path": "/HELP4.HLP",
-   "size": 12814,
-   "sha": "ac393771d81cc63359bfb3590612cb48dd7c8c5a8e7b34ba2a80a9cd7a027db8",
+   "size": 12834,
+   "sha": "69d0b959c0956ee189de333c02de3193d701a5abfb11be3a0d0717db9d91779b",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/ac393771d81cc63359bfb359.gz",
-   "since": "2026-12-24 16:43"
+   "obj": "o/69d0b959c0956ee189de333c.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/HELP5.HLP",
@@ -1979,14 +1979,14 @@
   {
    "path": "/HELP.IDX",
    "size": 1484,
-   "sha": "32f7c4595aafe919ecee7386baf5aa3b13d1a878d513011acfc817f1b777ec08",
+   "sha": "6fadb1eb62894a689829e8d9e00a1a57e3d978b9cd4749836d4739b9d06b1c07",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/32f7c4595aafe919ecee7386.gz",
-   "since": "2026-12-25 18:15"
+   "obj": "o/6fadb1eb62894a689829e8d9.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/MUSIC/BIRTHDAY.MUS",
@@ -2194,15 +2194,15 @@
   },
   {
    "path": "/SRC/NOTE.C",
-   "size": 3137,
-   "sha": "c2f72af225676ac0f47f63be9eb1234207ffd818f7e99ca83d41d4e27a508d99",
+   "size": 3324,
+   "sha": "828879b5ec3ea0b583b58ee45f40d433828974b91904a36f8f4f6fe4e50cf189",
    "kind": "system",
    "group": "Examples",
    "what": "Notes kept in a file: an example of FILE.LIB, for CC",
    "minmb": 0,
    "protect": false,
-   "obj": "o/c2f72af225676ac0f47f63be.gz",
-   "since": "2026-12-22 20:01"
+   "obj": "o/828879b5ec3ea0b583b58ee4.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/SRC/OXO.SC",
@@ -2866,27 +2866,27 @@
   },
   {
    "path": "/BIN/VERSE.PRG",
-   "size": 4600,
-   "sha": "be6c943df74f4eb68249be22a1b2b189abb29041bcb31cf3acf12d95be79840d",
+   "size": 4675,
+   "sha": "3d9b9aae4f03f6e7241fd7f45b45f102388e1a9dd033d451a46f8d680f4d92fb",
    "kind": "bible",
    "group": "Bible",
    "what": "The Bible at the prompt (King James Version)",
    "minmb": 25,
    "protect": false,
-   "obj": "o/be6c943df74f4eb68249be22.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/3d9b9aae4f03f6e7241fd7f4.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIN/SEARCH.PRG",
-   "size": 4599,
-   "sha": "1047e5b6c36d910ae2efe1885b28409734655b16335fec2f92cabe3c6857b492",
+   "size": 4674,
+   "sha": "dfb44720920544694e2f33cff597dcd63a28735292d8c850945cd2f4d32699c7",
    "kind": "bible",
    "group": "Bible",
    "what": "Words in the Bible (King James Version)",
    "minmb": 25,
    "protect": false,
-   "obj": "o/1047e5b6c36d910ae2efe188.gz",
-   "since": "2026-12-23 14:29"
+   "obj": "o/dfb44720920544694e2f33cf.gz",
+   "since": "2026-12-26 10:26"
   },
   {
    "path": "/BIBLE/KJV.IDX",
@@ -3817,7 +3817,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-25 18:15",
+ "made": "2026-12-26 10:26",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

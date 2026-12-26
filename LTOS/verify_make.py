@@ -170,11 +170,11 @@ def main():
            'no ), not a rule, usage - each said, $? 1', e)
     e = []
     k = 4 + len(BAD)
-    chk(k, ['TYPE nothere.txt ...'], 1, 'MAKE -o (FAILS)')
+    chk(k, ['TYPE nothere.txt ...', 'There is no file NOTHERE.TXT'], 1, 'MAKE -o (FAILS)')   # (TYPE's message: on the screen, hold.inc)
     chk(k + 1, [''], 1, 'MAKE -o (MISS)')
     chk(k + 2, ['ECHO fine', 'fine'], 0, 'MAKE -f GOOD > /O3.TXT')
     got = files(['O1.TXT', 'O2.TXT', 'O3.TXT'])
-    want = {'O1.TXT': b'TYPE nothere.txt\r\nThere is no file NOTHERE.TXT\r\nMAKE: T failed - stopped.\r\n',
+    want = {'O1.TXT': b'TYPE nothere.txt\r\nMAKE: T failed - stopped.\r\n',
             'O2.TXT': b'MAKE: no rule to make C (needed by B).\r\n', 'O3.TXT': b''}
     for f, w in want.items():
         g = got[f][0] if got[f] else None

@@ -12,7 +12,9 @@
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -58,6 +60,8 @@ OPT9:   LDN     RF
         DW      KS_NAMEARG      ; (not there, a folder ...: the kernel says so, back to the prompt)
         SEP     R4
         DW      KS_FOPEN
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
 ; ---- the file a sector at a time; each line to ONE
 RD1:    SEP     R4
         DW      KS_FREAD        ; RC = its bytes in DATBUF
@@ -259,6 +263,7 @@ PP5:    SEP     R4
         DW      K_PCRLF
         SEP     R5
 TENS:   DW      10, 100, 1000, 10000, 0
+        INCL    "hold.inc"
 PEND:
 OPTC:   DS      1               ; OPTC, OPTD, HAVE, LEN: in this order
 OPTD:   DS      1

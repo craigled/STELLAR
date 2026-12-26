@@ -342,32 +342,13 @@ SS3:    LOAD    RD, C1          ; C1 = S x 256; the next file written starts the
         LOAD    RD, NONM        ; no name yet: nothing more is written - the entry is only the note's
         LDN     RD
         LBNZ    NN4
-; ---- 4: the file again: copied to its clusters from C1 on (COPYF), or a new one (empty); its entry at T
+; ---- 4: the file again: copied to its clusters from C1 on (COPYF), its entry at T. A new one: nothing is written yet,
+;      as with no name - the editor's first save writes its entry, so one left with nothing saved (a name typed
+;      wrong) leaves no file (2026-12-25; an empty file used to be made here)
         LOAD    RD, COPYF
         LDN     RD
-        LBNZ    CY0
-        LOAD    RD, KS_WSRC     ; (no bytes: WLEN = LEN = 0)
-        LDI     0
-        STR     RD
-        INC     RD
-        STR     RD
-        LOAD    RD, LEN
-        LOAD    RC, KS_WLEN
-        SEP     R4
-        DW      CP2
-        LOAD    RD, KS_PFXN
-        LDI     0
-        STR     RD
-        LOAD    RD, KS_WATTR
-        LDI     20H
-        STR     RD
-        LOAD    RD, ANAME
-        LOAD    RC, KS_FNAME
-        SEP     R4
-        DW      CP11
-        SEP     R4
-        DW      KS_WFILE2
-        LBDF    KS_WERR
+        LBZ     NN4
+        LBR     CY0
 S4E:    LOAD    RD, TSEC        ; the entry, as written (stamped now): the note's +17, for ^W
         LDA     RD
         PHI     RC
@@ -752,7 +733,7 @@ CY9A:   INC     RC
 ; ---- no name yet (STELLAR STWRITER with no document): Lite-Writer asks for one at its first ^W
 ;   NAMESB: the 11-byte names in the folder, then a 0 (STELLAR.PRG's job copies them to LWNAMES, where
 ;   Lite-Writer checks the name typed against them); T and S are found as for a new file, but no entry is
-;   written - the note's +17 is an entry with no name yet (spaces), 0 bytes, stamped now.
+;   written - the note's +17 is an entry with no name yet (spaces), 0 bytes, stamped now. (NN4: a new file with a name too.)
 NN0:    LOAD    RD, NONM
         LDI     1
         STR     RD
@@ -802,10 +783,11 @@ NN2A:   LDA     RF
 NN3:    LDI     0
         STR     RA
         LBR     S2
-NN4:    LOAD    RF, NOTEB+17    ; the entry: the name 11 spaces, a file, made / used / written now, 0 bytes
+NN4:    LOAD    RF, NOTEB+17    ; the entry: the name (none: 11 spaces), a file, made / used / written now, 0 bytes
+        LOAD    RD, ANAME
         LDI     11
         PLO     RB
-NN5:    LDI     ' '
+NN5:    LDA     RD
         STR     RF
         INC     RF
         DEC     RB

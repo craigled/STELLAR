@@ -22,7 +22,9 @@ WMAX    EQU     63
         DW      PRGORG, PEND - PRGORG, START
         ORG     PRGORG
         DB      'VER:1.0',0
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -70,6 +72,8 @@ ONAME:  SEP     R4
         DW      KS_NAMEARG      ; (not there, a folder ...: the kernel says so, back to the prompt)
         SEP     R4
         DW      KS_FOPEN
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
 RD1:    SEP     R4
         DW      KS_FREAD        ; RC = its bytes in DATBUF
         LBDF    RDEND
@@ -547,6 +551,7 @@ OLD:    SEP     R4
         SEP     R5
 REQS:   DB      'TSEQshnhip',0
 DROPS:  DB      '&%c|^',0
+        INCL    "hold.inc"
 WORDS:  DS      1               ; WORDS SKIP LEN (2) WLEN: in this order
 SKIP:   DS      1               ; 1 in a .TS table, 2 in a .EQ equation
 LEN:    DS      2

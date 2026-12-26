@@ -47,6 +47,8 @@ RP0:    LDI     0
         LOAD    RD, OMODE
         GLO     R7
         STR     RD
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
         SEP     R4
         DW      PHEAD
         SEP     R4

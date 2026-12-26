@@ -73,6 +73,9 @@ WAI1:    LDI     0
         LBNZ    WAI1
         GHI     RC
         LBNZ    WAI1
+        LOAD    RD, OPENF       ; no file open yet (not in ZBEG..ZEND: what was in RAM there, or the first file is not read)
+        LDI     0
+        STR     RD
         LOAD    RD, VARS        ; the program's variables: 0
         LOAD    RC, VMAX * 8
 WAI2:    LDI     0

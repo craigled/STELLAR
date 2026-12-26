@@ -47,6 +47,11 @@ BAD = [('AWK2C', {}, 'AWK2C [-F c] [-v x=val] NAME'),
        ('AWK2C CTRL', {'CTRL.AWK': 'BEGIN { print "a\x01b" }\n'}, 'a text C cannot hold')]
 
 
+# JUNK.PRG: $3040-$6BFF and $7700-$7BFF filled with $A5, as an earlier program may leave them (OPENF was not cleared, so a
+# program run after ASM or AWK took its first file as open already and read nothing)
+JUNK = bytes.fromhex('3000001E3000F830BFF840AFF8A55F1F9FFB6C3A06F877BFF8A55F1F9FFB7C3A12C00309')
+
+
 def card(files):
     kimg, _ = build.kernel(); mem, _, _ = build.build(kimg)
     cf, e2k, st = P1.installed(mem, 16384, b'F')
@@ -106,19 +111,23 @@ def main():
     for n, _, _, _ in EX:
         if cs[n] is None: continue
         try:
-            prg, sy = tsn.assemble(tsn.compile_text(cs[n]), os.path.join(d, n))
-            files[n + '.PRG'] = prg
+            asm = tsn.compile_text(cs[n]); prg, sy = tsn.assemble(asm, os.path.join(d, n))
+            # ASM leaves the last variables (DS: AWSP .. OPENF, if no "text" comes after them) out of the file; a18 + tsn put
+            # zeros there - cut, to be as ASM's
+            k = 6 + sy['AWSP' if re.search(r'OPENF:\s+DS\s+1\s+_BSS:', asm) else '_BSS'] - 0x3000
+            files[n + '.PRG'] = prg[:2] + bytes([(k - 6) >> 8, (k - 6) & 255]) + prg[4:k]
             print('    %-6s %5d bytes of C, .PRG %5d bytes, to $%04X' % (n, len(cs[n]), len(prg), sy['_BEND']))
         except (tsn.Error, SystemExit) as x: e.append('%s: %s' % (n, x))
     report('each NAME.C compiles (tsn + a18 = CC + ASM)', e)
-    rcmds = [('%s %s' % (n, args)).strip() for n, _, _, args in EX]
+    files['JUNK.PRG'] = JUNK                                          # each after a program that leaves RAM full of $A5
+    rcmds = [c for n, _, _, args in EX for c in ('JUNK', ('%s %s' % (n, args)).strip())]
     if not quick:
         for n, t in awk2clib.files(): files['LIB/' + n] = t
         files['LIB/CC.LIB'] = open(os.path.join(HERE, 'cc.lib'), 'rb').read()
         files['BIN/CC.PRG'] = build.prg('cc'); files['BIN/ASM.PRG'] = build.prg('asm'); files['LIB/CC1.OVL'] = build.cc_ovl()
         files['BIN/AWK2C.PRG'] = a2c
-        files['CHAIN.AWK'] = EX[0][1]
-        rcmds += ['AWK2C CHAIN', 'CC CHAIN', 'ASM CHAIN', 'CHAIN T.TXT']
+        files['CHAIN.AWK'] = '$2 > max { max = $2; who = $1 }\nEND { print who, max }\n'      # (no text in it: OPENF not in the file)
+        rcmds += ['AWK2C CHAIN', 'CC CHAIN', 'ASM CHAIN', 'JUNK', 'CHAIN T.TXT']
     res2, _ = VS.webrun(card(files), rcmds)
     e = ['stuck at %s' % res2['_stuck']] if res2.get('_stuck') else []
     for n, _, fl, args in EX:
@@ -128,7 +137,7 @@ def main():
         else: print('    %-6s %d lines, the same' % (n, len(w)))
     report("each program's output is AWK's", e)
     if not quick:
-        w = res.get('AWK -f SUM.AWK T.TXT')
+        w = ['bob 12']
         e = [] if res2.get('CHAIN T.TXT') == w else ['CHAIN T.TXT: %r, wanted %r; CC %r ASM %r' % (
             res2.get('CHAIN T.TXT'), w, res2.get('CC CHAIN'), res2.get('ASM CHAIN'))]
         report('on the Elf2K itself: AWK2C, CC, ASM, run', e)

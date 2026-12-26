@@ -9,7 +9,9 @@
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -24,6 +26,8 @@ START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's r
         DW      KS_NAMEARG      ; (not there, a folder ...: the kernel says so, back to the prompt)
         SEP     R4
         DW      KS_FOPEN
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
         LOAD    RD, NOTNL
         LDI     0
         STR     RD
@@ -68,6 +72,7 @@ OLD:    SEP     R4
 USAGE:  DB      'HEAD [-n N] name - the first N lines (10)',0DH,0AH,0
         INCL    "lines.inc"
         INCL    "numarg.inc"
+        INCL    "hold.inc"
 PEND:
 NLEFT:  DS      2
 NOTNL:  DS      1

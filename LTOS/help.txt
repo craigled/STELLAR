@@ -872,7 +872,7 @@ names are looked at first, and their own rules run first.
 Each command is shown, then run; one that fails stops MAKE ($? 1).
   -n          show the commands, run nothing
   -o file     each command and its output added to the file (IDE); the
-              screen shows each command as it starts
+              screen shows each command as it starts, and why one failed
   NAME=value  a variable, over the MAKEFILE's
 HELP MAKEFILE: what goes in one.
 

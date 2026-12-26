@@ -27,7 +27,9 @@ TROWS   EQU     19              ; the tasks' rows on the screen (4-22)
         LBR     TTEXT           ; OVLA + 6: -c
 
 ; ==== -c: as text
-TTEXT:  LOAD    RD, OMODE
+TTEXT:  SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        LOAD    RD, OMODE
         LDI     0
         STR     RD
         SEP     R4

@@ -82,7 +82,9 @@ HIGHE   EQU     7C00H
         DW      PRGORG, PEND - PRGORG, START
         ORG     PRGORG
         DB      'VER:0.1',0
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -4071,6 +4073,7 @@ WD2:    SMI     7
 CUM7:   DB      0, 3, 3, 6, 1, 4, 6, 2, 5, 0, 3, 5      ; the days before each month, mod 7
 DIM:    DB      31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
 
+        INCL    "hold.inc"
 PEND:
 ; ---- the variables (0 at the start; not in the file)
 VARS:

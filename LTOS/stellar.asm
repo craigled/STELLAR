@@ -807,13 +807,13 @@ NOAPP:  SEP     R4              ; (RD -> the line's first word)
         DW      K_PIN
         DB      'Unknown command: ',0
 NA3:    LDN     RD
-        LBZ     NA4
+        BZ      NA4
         XRI     ' '
-        LBZ     NA4
+        BZ      NA4
         LDA     RD
         SEP     R4
         DW      F_TYPE
-        LBR     NA3
+        BR      NA3
 NA4:    SEP     R4
         DW      K_PIN
         DB      '  (see HELP)',0DH,0AH,0
@@ -826,14 +826,21 @@ NA9:    SEP     R4
         DW      K_PIN
         DB      ' is not on the card.',0DH,0AH,0
         SEP     R5
-; E127: an error - on the screen (the output in a file too), status 127, as sh's. RD kept.
-E127:   SEP     R4
-        DW      K_TTYON
-        LDI     HIGH(K_STAT)
+; E127: an error - on the screen (K_RDIR 0: a "> NAME" is left as it was, as hold.inc's), status 127, as sh's. E1:
+;       status 1. RD kept.
+E1:     LDI     1
+        LSKP
+E127:   LDI     127
+        STXD
+        LDI     HIGH(K_RDIR)
         PHI     RF
-        LDI     LOW(K_STAT)
+        LDI     LOW(K_RDIR)
         PLO     RF
-        LDI     127
+        LDI     0
+        STR     RF
+        INC     RF              ; K_STAT
+        IRX
+        LDX
         STR     RF
         SEP     R5
 ; SHTRY: the first app's name as NAME.SH - in its folder, else the root, else /BIN (a name typed alone): found,
@@ -943,9 +950,9 @@ AUTOSH: LOAD    RD, NAPPS
         LOAD    RD, KS_LINE
 AUS1:   LDN     RD
         XRI     ' '
-        LBNZ    AUS2
+        BNZ     AUS2
         INC     RD
-        LBR     AUS1
+        BR      AUS1
 AUS2:   LOAD    RF, ARG0
         LDA     RF
         STR     R2
@@ -977,10 +984,7 @@ AUS2:   LOAD    RF, ARG0
         LBR     SHTRY
 AUS9:   SEP     R5
 NOTSTL: SEP     R4
-        DW      K_TTYON
-        LOAD    RD, K_STAT
-        LDI     1
-        STR     RD
+        DW      E1
         SEP     R4
         DW      CPNAME
         SEP     R4
@@ -1006,6 +1010,8 @@ AP1X:   XRI     2               ; (BADF: 2 - too many apps; 1 - an argument it c
 MANY:   SEP     R4
         DW      AUTOSH
         SEP     R4
+        DW      E1
+        SEP     R4
         DW      K_PIN
         DB      'Too many apps or blocks at once.',0DH,0AH,0
         SEP     R5
@@ -1027,6 +1033,8 @@ BADN:   LOAD    RD, BADF
 BADN2:  SEP     R4
         DW      AUTOSH
         SEP     R4
+        DW      E1
+        SEP     R4
         DW      K_PIN
         DB      'STELLAR [-M] [firmware.BIN] [app ...] [document]',0DH,0AH,0
         SEP     R5
@@ -1034,9 +1042,9 @@ BADN2:  SEP     R4
 AUTOQ:  LOAD    RD, KS_LINE
 AQ1:    LDN     RD
         XRI     ' '
-        LBNZ    AQ2
+        BNZ     AQ2
         INC     RD
-        LBR     AQ1
+        BR      AQ1
 AQ2:    LOAD    RF, ARG0
         LDA     RF
         STR     R2

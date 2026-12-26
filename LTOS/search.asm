@@ -27,7 +27,9 @@ NBYTE   EQU     3888            ; the map: 31,102 verses, a bit each
         DW      PRGORG, PEND - PRGORG, START
         ORG     PRGORG
         DB      'VER:1.0',0
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -339,7 +341,9 @@ WL7:    LOAD    RD, CUR
         LBNZ    CT1
         GHI     RD
         LBZ     NONE
-CT1:    LOAD    RA, TOTAL
+CT1:    SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        LOAD    RA, TOTAL
         GHI     RD
         STR     RA
         INC     RA
@@ -505,7 +509,11 @@ MANYL:  SEP     R4
         DW      K_PIN
         DB      ' - give more letters.',0DH,0AH,0
         LBR     FAIL
-NOWORD: LOAD    RD, ISP
+NOWORD: SEP     R4              ; an answer, not a failure: the file emptied (GOUTO), this on the screen
+        DW      GOUTO
+        SEP     R4
+        DW      K_TTYON
+        LOAD    RD, ISP
         LDN     RD
         LBNZ    NW2
         SEP     R4
@@ -523,7 +531,11 @@ NW3:    SEP     R4
         DW      K_PIN
         DB      '.',0DH,0AH,0
         LBR     FAIL
-NONE:   SEP     R4
+NONE:   SEP     R4              ; an answer, not a failure: the file emptied (GOUTO), this on the screen
+        DW      GOUTO
+        SEP     R4
+        DW      K_TTYON
+        SEP     R4
         DW      K_PIN
         DB      'No verse has them all.',0DH,0AH,0
 FAIL:   LOAD    RD, K_STAT      ; (from any depth: back to the prompt, $? = 1)
@@ -2074,6 +2086,7 @@ TXTN:   DB      'KJV.TXT',0
         DS      6
 MAGW:   DB      'BWRD'
 MAGI:   DB      'BIDX'
+        INCL    "hold.inc"
 PEND:
 ARGS:   DS      2
 NAMEB:  DS      9

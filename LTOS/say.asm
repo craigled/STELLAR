@@ -122,6 +122,14 @@ SPK9:   REQ
         SEP     R5
 
 START:  SEX     R2
+        LOAD    RD, K_RDIR      ; the output held back (as hold.inc's HOLDO, shorter: the voices need the room): only
+        LDN     RD              ;  -l has some. What it was is kept in TBUF, which -l does not use
+        STR     R2
+        LDI     0
+        STR     RD
+        LOAD    RD, TBUF
+        LDN     R2
+        STR     RD
         REQ
         LOAD    RD, C100        ; 1.79 MHz unless -s
         LDI     HIGH(179)
@@ -129,13 +137,14 @@ START:  SEX     R2
         INC     RD
         LDI     LOW(179)
         STR     RD
-        INC     RD              ; NBAD = 0, SAID = 0
+        INC     RD              ; NBAD = 0, SAID = 0, NN, LOADED = 0 (no OVL loaded): in this order
         LDI     0
         STR     RD
         INC     RD
         STR     RD
-        LOAD    RD, LOADED      ; no OVL loaded
-        LDI     0
+        INC     RD
+        STR     RD
+        INC     RD
         STR     RD
 OPT:    SEP     R4              ; the options: -s MHz, -l
         DW      K_SKIPSP
@@ -528,7 +537,13 @@ OVB2:   SEP     R4
 OVNAME: DB      '/LIB/SAY1.OVL',0
 
 ; ---- SAY -l: the words
-LIST:   LOAD    RB, WTAB
+LIST:   LOAD    RD, TBUF        ; the output from here on: where the line said
+        LDN     RD
+        STR     R2
+        LOAD    RD, K_RDIR
+        LDN     R2
+        STR     RD
+        LOAD    RB, WTAB
 LI1:    LDA     RB
         STR     R2
         LDA     RB
@@ -660,7 +675,7 @@ NU9:    SEP     R5
         INCL    "saydata.inc"
 PEND:
 ; ---- the variables
-C100:   DS      2               ; the clock in MHz x 100  (C100, NBAD, SAID in this order: START)
+C100:   DS      2               ; the clock in MHz x 100  (C100 ... LOADED in this order: START)
 NBAD:   DS      1               ; 1: a word not known ($? 1)
 SAID:   DS      1               ; 1: a word said (a gap before the next)
 NN:     DS      1               ; n

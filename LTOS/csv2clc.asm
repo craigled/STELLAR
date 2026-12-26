@@ -21,7 +21,9 @@ OBUF    EQU     5000H
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -147,6 +149,8 @@ CV2:    LOAD    RD, NAME11
         SEP     R4
         DW      K_SAVER
         LBDF    NOSAVE
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
         SEP     R4
         DW      K_PIN
         DB      'Saved the sheet: LTCALC opens it.',0DH,0AH,0
@@ -591,6 +595,7 @@ PUTF:   STXD
 PF9:    IRX
         SEP     R5
 
+        INCL    "hold.inc"
 PEND:
 LMODE:  DS      1               ; 1: -L (from LTCALC)
 NAME11: DS      11

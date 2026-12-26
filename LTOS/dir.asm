@@ -13,7 +13,9 @@
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -144,7 +146,9 @@ DI1E:   GHI     RA
         STR     RD
         INC     RD
         STR     RD
-DI2:    LOAD    RD, KS_NFILES   ; NFILES (2) and TOTAL (4), NREC (2) and MISS (2): zero
+DI2:    SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        LOAD    RD, KS_NFILES   ; NFILES (2) and TOTAL (4), NREC (2) and MISS (2): zero
         LDI     6
         PLO     RB
 DI3:    LDI     0
@@ -778,6 +782,7 @@ OLD:    SEP     R4
 ; the flags: letter, its place in FLAGS, its value
 FLTAB:  DB      'a',0,1, 'e',0,2, 's',0,3, 't',0,4, 'r',1,1, 'w',2,1, 'p',3,1, 'h',4,1, 0
 ZERO:   DB      0
+        INCL    "hold.inc"
 PEND:
 FLAGS:                          ; (not in the file: after PEND)
 MODE:   DS      1               ; 0 as on the card, 1 -a, 2 -e, 3 -s, 4 -t

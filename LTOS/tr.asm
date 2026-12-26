@@ -29,7 +29,9 @@ F_SQZ   EQU     4
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -261,6 +263,8 @@ RUN:    LOAD    RD, NAMEP
         DW      KS_NAMEARG      ; (not there, a folder ...: the kernel says so, back to the prompt)
         SEP     R4
         DW      KS_FOPEN
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
 RD1:    SEP     R4
         DW      KS_FREAD        ; RC = its bytes in DATBUF
         LBDF    REOF
@@ -562,6 +566,7 @@ CLT:    DB      'upper',0,'A','Z',0
         DB      'punct',0,'!','/',':','@','[',60H,'{','~',0
         DB      'xdigit',0,'0','9','A','F','a','f',0
         DB      0
+        INCL    "hold.inc"
 PEND:
 VARS:
 OPTC:   DS      1

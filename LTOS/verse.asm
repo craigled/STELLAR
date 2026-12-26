@@ -27,7 +27,9 @@ ISIZE   EQU     3072            ; the most index head (the names; KJV.IDX's: 1,6
         DW      PRGORG, PEND - PRGORG, START
         ORG     PRGORG
         DB      'VER:1.0',0
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -755,7 +757,9 @@ TX3:    LOAD    RD, HAVE        ; LBUF has the first verse
         LDI     1
         STR     RD
 ; ---- show NLEFT verses
-SHOWN:  LOAD    RD, FIRST
+SHOWN:  SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        LOAD    RD, FIRST
         LDI     1
         STR     RD
 SH1:    LOAD    RD, NLEFT
@@ -865,7 +869,9 @@ SH7:    LOAD    RD, FIRST
 DONE:   SEP     R5
 
 ; ---- the book's chapters
-CHAPS:  LOAD    RD, BNAME
+CHAPS:  SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        LOAD    RD, BNAME
         LDA     RD
         PHI     RF
         LDN     RD
@@ -894,6 +900,8 @@ OPTION: INC     RF
         DW      UPPER
         XRI     'L'
         LBNZ    USAGE
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
         LOAD    RD, BOOK1
         LDA     RD
         PHI     RB
@@ -2030,6 +2038,7 @@ PR1:    LDA     RF
 PR9:    SEP     R5
 IDXN:   DB      '/BIBLE/KJV.IDX',0
         DS      6               ; (room for an 8-letter name)
+        INCL    "hold.inc"
 PEND:
 ARGS:   DS      2
 NAMEB:  DS      9

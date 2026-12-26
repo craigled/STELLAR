@@ -199,8 +199,11 @@ def main():
         def put(m):
             d = os.path.join(m, 'BIBLE'); os.makedirs(d, exist_ok=True)
             for k, v in files.items(): open(os.path.join(d, k), 'wb').write(v)
+            os.makedirs(os.path.join(m, 'BIN'), exist_ok=True)      # (VERSE is not in LTOS's own files: build.bible_files)
+            open(os.path.join(m, 'BIN', 'VERSE.PRG'), 'wb').write(build.prg('verse'))
         return P2.mac(base, put)[0]
     img = with_bible({'KJV.TXT': TXT, 'KJV.IDX': IDX})
+    no_bible = with_bible({})                       # (VERSE.PRG alone, /BIBLE empty)
 
     def check(got, cases, e):
         for c, want in cases:
@@ -245,8 +248,8 @@ def main():
            'right elsewhere' % (old, new), e)
 
     # 4. no Bible; an index with no text
-    for files, label in (({}, 'no /BIBLE at all'), ({'KJV.IDX': IDX}, 'KJV.IDX but no KJV.TXT')):
-        P1.load_image(cf, with_bible(files) if files else base)
+    for files, label in (({}, 'nothing in /BIBLE'), ({'KJV.IDX': IDX}, 'KJV.IDX but no KJV.TXT')):
+        P1.load_image(cf, with_bible(files) if files else no_bible)
         cases = [('VERSE JOHN 3:16', ['The Bible is not on this card: VERSE needs /BIBLE/KJV.IDX and its text.'])]
         st, got = session(cf, cases)
         e = [] if st == 'stop' else ['the session: %s' % st]

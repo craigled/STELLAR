@@ -10,7 +10,9 @@
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -26,6 +28,8 @@ START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's r
 ; ---- 1. its lines: NTOT = the LFs, + 1 if the last byte is not an LF
         SEP     R4
         DW      KS_FOPEN
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
         LOAD    RD, NTOT        ; NTOT, NOTNL: 0
         LDI     0
         STR     RD
@@ -141,6 +145,7 @@ OLD:    SEP     R4
 USAGE:  DB      'TAIL [-n N] name - the last N lines (10)',0DH,0AH,0
         INCL    "lines.inc"
         INCL    "numarg.inc"
+        INCL    "hold.inc"
 PEND:
 NLEFT:  DS      2
 NTOT:   DS      2               ; NTOT, NOTNL: in this order

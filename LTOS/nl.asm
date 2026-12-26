@@ -17,7 +17,9 @@ TAB     EQU     09H
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -211,6 +213,8 @@ ONAME:  SEP     R4
         DW      KS_NAMEARG      ; (not there, a folder ...: the kernel says so, back to the prompt)
         SEP     R4
         DW      KS_FOPEN
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
         LOAD    RD, BOL
         LDI     1
         STR     RD
@@ -462,6 +466,7 @@ OLD:    SEP     R4
 PWRS:   DB      098H, 096H, 080H, 00FH, 042H, 040H, 001H, 086H, 0A0H, 000H, 027H, 010H  ; 10,000,000 1,000,000 100,000 10,000
         DB      000H, 003H, 0E8H, 000H, 000H, 064H, 000H, 000H, 00AH, 000H, 000H, 001H  ; 1,000 100 10 1
         INCL    "numarg.inc"
+        INCL    "hold.inc"
 PEND:
 BMODE:  DS      1               ; 'A' 'T' 'N'      (START sets these seven in order)
 NFMT:   DS      1               ; 'L' 'R' 'Z'

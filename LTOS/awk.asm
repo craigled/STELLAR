@@ -148,7 +148,12 @@ OPUSHV  EQU     41              ; + where (2), length: a -v value (a text that m
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:
+        IF      AWK2C = 0       ; (AWK2C prints only its mistakes: with MAKE -o they go to the log, for the IDE)
+        SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        ENDI
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -717,7 +722,9 @@ RF1:    SEP     R4
         DW      K_PIN
         DB      'No file matches.',0DH,0AH,0
         SEP     R5
-RB0:    LOAD    RD, OMODE
+RB0:    SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        LOAD    RD, OMODE
         LDN     RD
         LBZ     RB1
         SEP     R4
@@ -959,6 +966,10 @@ EMSG:   LDI     0
         LOAD    RD, EMFL
         GLO     RE
         STR     RD
+        IF      AWKRUN
+        SEP     R4              ; (on the screen, with the output in a file too)
+        DW      K_TTYON
+        ENDI
         SEP     R4
         DW      K_PIN
         DB      0DH,0AH,'AWK: ',0
@@ -4582,7 +4593,7 @@ SPCH:   DB      '()|',0
 
         IF      AWK2C
 ; ======== AWK2C: the steps (STEPB to EMP) written as C - NAME.C, for CC with AWK2C.LIB (awk2clib.asm). A step is
-;   a call (awo, awv, awn, aws); a jump is "pc = n; continue;" in run()'s loop, n the place (from STEPB) of the
+;   a call (awo, awv, awn, aws); a jump is "pc = n; continue;" in awrun()'s loop, n the place (from STEPB) of the
 ;   step it goes to, each such place an "if (pc == n) {" - pass 1 marks them (LBM: a bit each), pass 2 writes.
 CWRITE: LOAD    RD, LBM         ; no place marked yet
         LOAD    RC, STEPN / 8
@@ -4656,7 +4667,7 @@ CW2:    SEP     R4
         DB      'extern void awv(u16, u16);',0DH,0AH
         DB      'extern void awn(u16, u16);',0DH,0AH
         DB      'extern void aws(u16, u16);',0DH,0AH
-        DB      'void run(u16 pc) {',0DH,0AH
+        DB      'void awrun(u16 pc) {',0DH,0AH
         DB      '  awo(0);',0DH,0AH
         DB      '  while (1) {',0DH,0AH,0
         LOAD    RA, SENT        ; pass 1: where the parts start, where the jumps go
@@ -4924,7 +4935,7 @@ CW22:   PLO     RD
         DW      CDEC
         SEP     R4
         DW      CPUT
-        DB      ')) {',0DH,0AH,'    run(',0
+        DB      ')) {',0DH,0AH,'    awrun(',0
         LOAD    R7, SENT
         LDI     3
         PLO     R9
@@ -4940,13 +4951,13 @@ CW23:   LDA     R7
         LBNZ    CW24
         SEP     R4
         DW      CPUT
-        DB      ');',0DH,0AH,'    while (awline()) { run(',0
+        DB      ');',0DH,0AH,'    while (awline()) { awrun(',0
         LBR     CW23
 CW24:   XRI     2 XOR 1
         LBNZ    CW25
         SEP     R4
         DW      CPUT
-        DB      '); }',0DH,0AH,'    run(',0
+        DB      '); }',0DH,0AH,'    awrun(',0
         LBR     CW23
 CW25:   SEP     R4
         DW      CPUT
@@ -7283,6 +7294,7 @@ PPAREN: LOAD    RD, NOGT
 NORP:   SEP     R4
         DW      EMSGN
         DB      'a ) is missing',0
+        INCL    "hold.inc"
 PEND:
 ; ---- the variables (from ZBEG to ZEND: set to 0 at the start)
 ; >>LIB

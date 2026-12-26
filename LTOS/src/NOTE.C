@@ -10,6 +10,7 @@ extern u16 fputs(u16 text);
 extern u16 fputu(u16 n);
 extern u16 fclose();
 extern void exit(u16 n);
+extern void poke(u16 a, u16 v);                 // (STD.LIB: FILE.LIB brings it)
 
 u8 ln[256];
 u16 at;                                         // where num() and date() read in ln
@@ -85,6 +86,7 @@ void main() {
     if (ln[at]) b = date();
     skip();
     if (!a || !b || ln[at]) {
+        poke(0x33E, 0);                         // to the screen, with > NAME too: NAME stays as it was
         print("NOTE -l date [date]: 2026-12-20, 12-20 or T (today)\r\n");
         exit(1);
     }

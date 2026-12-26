@@ -9,7 +9,9 @@
         ORG     PRGORG - 6
         DW      START, PEND - START, START
         ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+START:  SEP     R4              ; the output held back until there is some (hold.inc)
+        DW      HOLDO
+        LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
         LDA     RD
         XRI     HIGH(KS_STAMPV)
         LBNZ    OLD
@@ -32,6 +34,8 @@ START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's r
         LBNZ    KS_ISDIR
         SEP     R4
         DW      KS_FOPEN
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
         LDI     0
         PLO     R9              ; R9.0 = lines on this screen
         PHI     R9              ; R9.1 = 1 if the last thing printed was not a new line
@@ -113,5 +117,6 @@ OLD:    SEP     R4
         DW      K_PIN
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
         SEP     R5
+        INCL    "hold.inc"
 PEND:
         END

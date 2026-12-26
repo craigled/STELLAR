@@ -29,7 +29,9 @@ USAGE3: SEP     R4
         DB      '        LTPLAN -s                 TODO and the projects in step (LTPSYNC)',0DH,0AH,0
         LBR     FAILST
 ; ==== -l NAME (MODE 1)
-LISTP3: LOAD    RD, OMODE       ; to the output
+LISTP3: SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        LOAD    RD, OMODE       ; to the output
         LDI     0
         STR     RD
         SEP     R4
