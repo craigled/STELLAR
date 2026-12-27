@@ -1,0 +1,11 @@
+1:CAL:Show this month:A:CAL
+2:CONTACTS:Your address book:B:CONTACTS
+3:LTWRITER:Word processing:C:LTWRITER
+4:LTCALC:Simple spreadsheet:D:LTCALC
+5:LTPLAN:Project planner:E:LTPLAN
+6:NANO:Simple editor:F:NANO
+7:TODO:Your to-do list:G:TODO
+8:IDE:Programming Environment:H:IDE
+9:LC:LTOS File Commander:I:LC
+0:MEMVERSE:Scripture Verse for the day:J:MEMVERSE
+Esc:Quit:::

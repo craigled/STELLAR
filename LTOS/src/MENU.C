@@ -1,77 +1,101 @@
-// MENU.C - a menu of programs: a key picks one, and run() starts it.
-// Written by Craig Ledbetter, Dec 2026
-//   Compile using CC MENU, ASM MENU, then run MENU.
-// run("line") ends this program and runs the line as if it had been typed.
-// It does not come back: the new program loads over this one, and when it
-// ends LTOS shows its prompt (so you will have to type MENU again). A MENU.SH can come back.
+// MENU.C - A simple flexible menu app that uses a text file called MENU.DEF that lists, 
+// describes and instructs the menu app what to present to a user as far as available apps
+// and commands in the LTOS system. 
+// Lines consist of text, separated by a colon ':' delimeter:  1:CAL:Show this month:A:CAL
+// The number (part 1 of the line) runs the app in part 5; the letter (part 4) shows its 
+// manual page: MAN CAL
+// By Craig Ledbetter, Dec 2026
 
-u16 k;
+extern "STD.LIB";
+extern void copy(u16 to, u16 from);     // strcpy
+extern u16 len(u16 t);                  // strlen
+extern void exit(u16 n);                // ends the program, with status n
 
-void printsp(u16 c, u16 n) {
+u8 ln[128];                             // a line of the file
+u8 part[41];                            // one part of it
+u8 cmd[46];                             // MAN and the app's name
+
+void cls() {                            // Vt100 Escape sequence to clear the screen
+    print("\e[2J\e[H");
+}
+
+void printsp(u16 c, u16 n) {		// Prints a set number of specified characters
     while(n > 0) {
         putc(c);
         n--;
     }
 }
 
-void cls() {
-    print("\e[2J\e[H");
+void field(u16 n) {                     // part n (1 to 5) of ln -> part
+    u16 i = 0, j = 0, k = 1;
+    while (ln[i] && k < n) { if (ln[i] == ':') k++; i++; }
+    while (ln[i] && ln[i] != ':' && j < 40) { part[j] = ln[i]; i++; j++; }
+    part[j] = 0;
+}
+
+void man() {                            // runs MAN for the app in part; never comes back
+    copy(cmd, "MAN ");                  // strcpy(cmd, "MAN ")
+    copy(cmd + len(cmd), part);         // strcat(cmd, part)
+    run(cmd);
+}
+
+void col(u16 n, u16 wide) {             // shows part n, filled out to wide
+    u16 w = 0;
+    field(n);
+    print(part);
+    while (part[w]) w++;
+    while (w < wide) { putc(' '); w++; }
 }
 
 void main() {
+    u16 c = 0, letter = 0;
     cls();
-    print("\r\n\n");
-    printsp(' ',10);
-    printsp('=',6);
-    print(" 1802 LTOS APP MENU ");
-    printsp('=',6);
-    print("\r\n\n");
-    printsp(' ',5);
-    print("   APP                               HELP\r\n");
-    printsp(' ',5);
-    print("1  CAL       Show this month         A\r\n");
-    printsp(' ',5);
-    print("2  CONTACTS  Your address book       B\r\n");
-    printsp(' ',5);
-    print("3  LTWRITER  Word processing         C\r\n");
-    printsp(' ',5);
-    print("4  LTCALC    Simple spreadsheet      D\r\n");
-    printsp(' ',5);
-    print("5  LTPLAN    Project planner         E\r\n");
-    printsp(' ',5);
-    print("6  NANO      Simple editor           F\r\n");
-    printsp(' ',5);
-    print("7  TODO      Your to-do list         G\r\n");
-    printsp(' ',5);
-    print("8  IDE       Programming Environment H\r\n");
-    printsp(' ',5);
-    print("9  LC        LTOS File Commander     I\r\n");
-    printsp(' ',5);
-    print("Q  quit\r\n\nChoice? ");
-    while (1) {
-        k = getc();
-        if (k >= 'a' && k <= 'z') k = k - 'a' + 'A';
-        if (k == 'Q' || k == 27) { print("\r\n"); return; }
-             print("\r\n\n");
-             if (k == '1') run("CAL");
-             if (k == '2') run("CONTACTS");
-             if (k == '3') run("LTWRITER");
-             if (k == '4') run("LTCALC");
-             if (k == '5') run("LTPLAN");
-             if (k == '6') run("NANO");
-             if (k == '7') run("TODO");
-             if (k == '8') run("IDE");
-             if (k == '9') run("LC");
 
-             if (k == 'A') run("MAN CAL");
-             if (k == 'B') run("MAN CONTACTS");
-             if (k == 'C') run("MAN LTWRITER");
-             if (k == 'D') run("MAN LTCALC");
-             if (k == 'E') run("MAN LTPLAN");
-             if (k == 'F') run("MAN NANO");
-             if (k == 'G') run("MAN TODO");
-             if (k == 'H') run("MAN IDE");
-             if (k == 'I') run("MAN LC");
-        
+    print("\r\n\n");                    // Display Title Heading
+    printsp(' ',19);
+    printsp('=',10);
+    print(" 1802 LTOS APP MENU ");
+    printsp('=',9);
+    print("\r\n\n");
+    printsp(' ',19);
+    print("APP");
+    printsp(' ',32);
+    print("HELP\r\n");
+
+    if (!fopen("/BIN/MENU.DEF")) { 
+        print("There is no /BIN/MENU.DEF\r\n"); 
+        exit(1); 
+    }
+
+    while (fgets(ln) != 65535) {                // First thing, list all the lines as a menu
+        printsp(' ',15);
+        col(1, 4);
+        col(2, 10);
+        col(3, 26); 
+        col(4, 1); 
+        print("\r\n");
+    }
+
+    while (1) {
+        print("\r\n");
+        printsp(' ',15);
+        print("Your choice: ");
+        c = getc();
+        print("\r\n");
+        if (c == 27) exit(0);                    // Esc
+        if (c >= 'a' && c <= 'z') c -= 32;      // Convert a -> A
+        fopen("/BIN/MENU.DEF");                      // back to the top
+        while (fgets(ln) != 65535) {
+            field(4); 
+            letter = part[0];
+            field(1);
+            if (part[0] == c || letter == c) {  // its number or its letter
+                field(5);
+                if (part[0] == 0) exit(1);       // no program: Quit
+                if (letter == c) man();         // the letter: its manual
+                run(part);                      // the number: runs it; never comes back
+            }
+        }
+        print("No such choice");
     }
 }

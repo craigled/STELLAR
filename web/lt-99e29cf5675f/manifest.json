@@ -1713,6 +1713,30 @@
    "since": "1980-01-01 00:00"
   },
   {
+   "path": "/BIN/MENU.DEF",
+   "size": 374,
+   "sha": "edfe62490403ffdf52b34206bf4eaeb7190414c7b084e64296a77d1be75d7f8d",
+   "kind": "system",
+   "group": "Programs",
+   "what": "What the menu /SRC/MENU.C shows: its programs, a line each",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/edfe62490403ffdf52b34206.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/README.1ST",
+   "size": 6923,
+   "sha": "aa97b30953b3a3a265f8cb668a6ce0b340e6b022b5e4888eceebeb0179464860",
+   "kind": "system",
+   "group": "Help and documents",
+   "what": "Read this first: the best parts of LTOS and STELLAR, and what to type",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/aa97b30953b3a3a265f8cb66.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
    "path": "/BIN/OFFICE/SNAP.PRG",
    "size": 3841,
    "sha": "45e2155bd6ec75ea4e5e05cff48627b493aba0bac1743d22e7b01e4b4f4e59e0",
@@ -2182,15 +2206,15 @@
   },
   {
    "path": "/SRC/MENU.C",
-   "size": 2582,
-   "sha": "0329f8312d7e4b0bbc466b6d44c13ee3f5e93a37ba4e2f443e92546fd60ffc71",
+   "size": 3365,
+   "sha": "2363a4e0d06d7f0567c35d32080f269fdad59f42aa483775aa16e214cd87f037",
    "kind": "system",
    "group": "Examples",
-   "what": "",
+   "what": "A menu of programs, read from /BIN/MENU.DEF: an example for CC",
    "minmb": 0,
    "protect": false,
-   "obj": "o/0329f8312d7e4b0bbc466b6d.gz",
-   "since": "2026-12-19 12:42"
+   "obj": "o/2363a4e0d06d7f0567c35d32.gz",
+   "since": "2026-12-27 19:20"
   },
   {
    "path": "/SRC/MOONLAND.SC",
@@ -3829,7 +3853,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-27 19:03",
+ "made": "2026-12-27 19:20",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

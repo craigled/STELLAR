@@ -118,10 +118,11 @@ def main():
             i.create_system = 3                                   # Unix: the permissions above are kept on a Mac
             z.writestr(i, data)
         add('README.txt', readme.encode('ascii'))
+        add('README.1ST', open(os.path.join(TOP, 'LTOS', 'README.1ST'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
         for p, exe in FILES:
             add(p, open(os.path.join(TOP, p), 'rb').read(), exe)
     print('%s: %d files, %d KB  (LTOS kernel stamp $%04X, %d system files, STELLAR V00%s)'
-          % (out, len(FILES) + 1, os.path.getsize(out) // 1024, b.stamp, len(b.files), b.fw_version))
+          % (out, len(FILES) + 2, os.path.getsize(out) // 1024, b.stamp, len(b.files), b.fw_version))
 
 
 if __name__ == '__main__':

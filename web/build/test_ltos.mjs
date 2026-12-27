@@ -81,7 +81,7 @@ function runTo(m, stop, cap, done) {
   const dir = t.slice(t.lastIndexOf('LTOS> DIR'));
   if (!t.includes('G  A  L  A  X  I  A') || !t.includes('Thanks for playing STELLAR GALAXIA.')) e.push('Galaxia: ' + JSON.stringify(t.slice(-400)));
   if (t.split('LTOS 0.6 - LiteOS').length < 3) e.push('LTOS did not come back after Esc');
-  if (!dir.includes('NEW') || dir.includes('README')) e.push('DIR after RM / ECHO: ' + JSON.stringify(dir.slice(0, 400)));
+  if (!dir.includes('NEW') || /README +TXT/.test(dir) || !/README +1ST/.test(dir)) e.push('DIR after RM / ECHO: ' + JSON.stringify(dir.slice(0, 400)));
   report('RM README.TXT, ECHO > NEW.TXT, GALAXIA, Esc back to LTOS, DIR', e);
   const e2 = [];
   if (!m.cf.dirty.size) e2.push('nothing written');
