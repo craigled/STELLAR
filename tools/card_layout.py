@@ -126,10 +126,12 @@ def arrange_image(path, say=print, check=True):
 
 # ---- read-only (PROTECT) on an image file: LTOS's manuals and help, as every card LTOS makes has them
 PROTECTED = ('/MAN/*.MAN', '/HELP.TXT', '/HELP*.HLP', '/HELP.IDX')
+EDITABLE = ('/BIN/*.DEF', '/SRC/*')                      # for people to change (MENU.DEF: Craig 2026-12-27): never read-only
 
 
 def protect_image(path, pats=PROTECTED, say=print, check=True):
-    """The read-only bit (LTOS's PROTECT) on every file matching pats (fnmatch, card paths). -> the paths set."""
+    """The read-only bit (LTOS's PROTECT) on every file matching pats (fnmatch, card paths), and off
+    the EDITABLE ones. -> the paths set."""
     import cardsync as CS, fnmatch
     im = CS.Image(path, check=check)
     if CS.run(im.open(say)) is None: return None
@@ -140,6 +142,10 @@ def protect_image(path, pats=PROTECTED, say=print, check=True):
             folder, name = p.rsplit('/', 1)
             o, found = im.entry(folder or '/', name)
             if found and not im.img[o + 11] & 0x10: im.img[o + 11] |= 0x01; done.append(p)
+        elif any(fnmatch.fnmatch(p.upper(), x) for x in EDITABLE):
+            folder, name = p.rsplit('/', 1)
+            o, found = im.entry(folder or '/', name)
+            if found and not im.img[o + 11] & 0x10: im.img[o + 11] &= 0xFE
     tmp = path + '.protect-tmp'
     with open(tmp, 'wb') as f: f.write(im.img)
     shutil.copymode(path, tmp); os.replace(tmp, path)
