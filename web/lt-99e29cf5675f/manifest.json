@@ -1714,15 +1714,15 @@
   },
   {
    "path": "/BIN/MENU.DEF",
-   "size": 374,
-   "sha": "edfe62490403ffdf52b34206bf4eaeb7190414c7b084e64296a77d1be75d7f8d",
+   "size": 373,
+   "sha": "fc352caa29540179a2acf48bad551b35f54bae842191c575a7ccd6eaec8b4cd1",
    "kind": "system",
    "group": "Programs",
    "what": "What the menu /SRC/MENU.C shows: its programs, a line each",
    "minmb": 0,
    "protect": false,
-   "obj": "o/edfe62490403ffdf52b34206.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/fc352caa29540179a2acf48b.gz",
+   "since": "2026-12-27 20:36"
   },
   {
    "path": "/README.1ST",
@@ -2206,15 +2206,15 @@
   },
   {
    "path": "/SRC/MENU.C",
-   "size": 3365,
-   "sha": "2363a4e0d06d7f0567c35d32080f269fdad59f42aa483775aa16e214cd87f037",
+   "size": 3366,
+   "sha": "f98d5c647818b623f967f1bbaaec3ca47b75ce5f3c3e23e259e3c4762e38101a",
    "kind": "system",
    "group": "Examples",
    "what": "A menu of programs, read from /BIN/MENU.DEF: an example for CC",
    "minmb": 0,
    "protect": false,
-   "obj": "o/2363a4e0d06d7f0567c35d32.gz",
-   "since": "2026-12-27 19:20"
+   "obj": "o/f98d5c647818b623f967f1bb.gz",
+   "since": "2026-12-27 20:25"
   },
   {
    "path": "/SRC/MOONLAND.SC",
@@ -3853,7 +3853,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-27 19:20",
+ "made": "2026-12-27 20:36",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

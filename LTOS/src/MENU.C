@@ -53,13 +53,13 @@ void main() {
 
     print("\r\n\n");                    // Display Title Heading
     printsp(' ',19);
-    printsp('=',10);
+    printsp('=',11);
     print(" 1802 LTOS APP MENU ");
-    printsp('=',9);
+    printsp('=',11);
     print("\r\n\n");
     printsp(' ',19);
     print("APP");
-    printsp(' ',32);
+    printsp(' ',34);
     print("HELP\r\n");
 
     if (!fopen("/BIN/MENU.DEF")) { 
@@ -71,7 +71,7 @@ void main() {
         printsp(' ',15);
         col(1, 4);
         col(2, 10);
-        col(3, 26); 
+        col(3, 28); 
         col(4, 1); 
         print("\r\n");
     }

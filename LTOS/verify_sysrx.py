@@ -60,43 +60,47 @@ def main():
         code = P2.fsck_free(img)
         if code[0]: e.append('fsck %r' % (code,))
 
-    e = []
-    u, st, t, img = go(fresh, [('LTOS> ', b'VER\r'), ('LTOS> ', b"SED -n '1p' /HELP.TXT\r")])
-    print('    the whole system: about %d s on the Elf2K (%d bytes)' % (u.board.steps / 85000, len(data)))
-    if st != 'stop' or u.result is not True: e.append('%s %r %r' % (st, u.result, t[-200:]))
-    if ' files saved.' not in t or 'NOT saved' in t: e.append(t[-200:])
-    if 'LTOS 0.6' not in t.split('files saved.')[-1]: e.append('VER after it: %r' % t[-200:])
-    check(img, e)
-    report('A fresh card: %d files from one LTOS-ALL.PAK' % len(want), e)
+    parts = [int(x) for x in sys.argv[1:] if x.isdigit()] or [1, 2, 3]     # 1: fresh and again, 2: damaged frames, 3: a sender that stops
+    if 1 in parts:
+        e = []
+        u, st, t, img = go(fresh, [('LTOS> ', b'VER\r'), ('LTOS> ', b"SED -n '1p' /HELP.TXT\r")])
+        print('    the whole system: about %d s on the Elf2K (%d bytes)' % (u.board.steps / 85000, len(data)))
+        if st != 'stop' or u.result is not True: e.append('%s %r %r' % (st, u.result, t[-200:]))
+        if ' files saved.' not in t or 'NOT saved' in t: e.append(t[-200:])
+        if 'LTOS 0.6' not in t.split('files saved.')[-1]: e.append('VER after it: %r' % t[-200:])
+        check(img, e)
+        report('A fresh card: %d files from one LTOS-ALL.PAK' % len(want), e)
 
-    e = []
-    old, _ = P2.mac(img, lambda m: open(os.path.join(m, 'LIB', 'CC.LIB'), 'wb').write(b';@OLD\r\n' * 300))   # an older CC.LIB
-    u, st, t, img2 = go(old, first=b'\r')
-    if u.result is not True or 'NOT saved' in t: e.append('%r %r' % (u.result, t[-200:]))
-    check(img2, e)
-    report('Again over the same card: every file replaced (an older /LIB/CC.LIB too)', e)
+        e = []
+        old, _ = P2.mac(img, lambda m: open(os.path.join(m, 'LIB', 'CC.LIB'), 'wb').write(b';@OLD\r\n' * 300))   # an older CC.LIB
+        u, st, t, img2 = go(old, first=b'\r')
+        if u.result is not True or 'NOT saved' in t: e.append('%r %r' % (u.result, t[-200:]))
+        check(img2, e)
+        report('Again over the same card: every file replaced (an older /LIB/CC.LIB too)', e)
 
-    e = []
-    def sendf(k, d): return bytes([d[0] ^ 0x40]) + d[1:] if k in (5, 40) and len(d) > 100 else (d[:300] if k == 70 and len(d) > 100 else d)
-    lost = [False]
-    def recvf(k, b):
-        if k == 30 and not lost[0]: lost[0] = True; return None
-        return b
-    u, st, t, img3 = go(fresh, sendf=sendf, recvf=recvf, music=False)
-    if u.result is not True: e.append('%r %r' % (u.result, t[-200:]))
-    check(img3, e, music=False)
-    report('Damaged frames, one cut short, a lost ACK: sent again, every file right (no /MUSIC, /SRC, /MAN: the songs, examples and manuals in the root)', e)
+    if 2 in parts:
+        e = []
+        def sendf(k, d): return bytes([d[0] ^ 0x40]) + d[1:] if k in (5, 40) and len(d) > 100 else (d[:300] if k == 70 and len(d) > 100 else d)
+        lost = [False]
+        def recvf(k, b):
+            if k == 30 and not lost[0]: lost[0] = True; return None
+            return b
+        u, st, t, img3 = go(fresh, sendf=sendf, recvf=recvf, music=False)
+        if u.result is not True: e.append('%r %r' % (u.result, t[-200:]))
+        check(img3, e, music=False)
+        report('Damaged frames, one cut short, a lost ACK: sent again, every file right (no /MUSIC, /SRC, /MAN: the songs, examples and manuals in the root)', e)
 
-    e = []
-    def stop():
-        yield from E.xstart(quiet)
-        yield ('send', E.xframe(0, data[:512]))
-        yield ('recv', 1, 5.0)
-        return True
-    P1.load_image(cf, fresh)
-    u, st, t = X.run(cf, b'SYSRX\r', stop(), later=[('Stopped.', b''), ('LTOS> ', b'MON\r')], cap=3_000_000_000)
-    if st != 'stop' or 'Stopped.' not in t: e.append('%s %r' % (st, t[-160:]))
-    report('A sender that stops: SYSRX gives up and is back at the prompt', e)
+    if 3 in parts:
+        e = []
+        def stop():
+            yield from E.xstart(quiet)
+            yield ('send', E.xframe(0, data[:512]))
+            yield ('recv', 1, 5.0)
+            return True
+        P1.load_image(cf, fresh)
+        u, st, t = X.run(cf, b'SYSRX\r', stop(), later=[('Stopped.', b''), ('LTOS> ', b'MON\r')], cap=3_000_000_000)
+        if st != 'stop' or 'Stopped.' not in t: e.append('%s %r' % (st, t[-160:]))
+        report('A sender that stops: SYSRX gives up and is back at the prompt', e)
     print('SYSRX: %s' % ('ALL PASS' if ok else 'FAILURES'))
     return ok
 
