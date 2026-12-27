@@ -14,50 +14,32 @@
 
     python3 LTOS/verify_phase2.py [-v]
 """
-import os, sys, re, subprocess, tempfile, shutil, time
+import os, sys, re, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import verify_phase0 as V
 import verify_phase1 as P1
 import cftest_verify as CV
 import opcode_sweep as S
-import build
+import build, testtmp
 
 
 def mac(img, actions):
     """Mount the image's partition read-write on the Mac, run actions(mountpoint). -> the new image bytes."""
-    d = tempfile.mkdtemp(); p = os.path.join(d, 'card.img'); open(p, 'wb').write(img)
-    r = subprocess.run(['hdiutil', 'attach', '-imagekey', 'diskimage-class=CRawDiskImage', '-nomount', p],
-                       capture_output=True, text=True)
-    disk = r.stdout.split()[0]; mnt = os.path.join(d, 'mnt'); os.mkdir(mnt)
-    try:
-        subprocess.run(['diskutil', 'mount', '-mountPoint', mnt, disk + 's1'], capture_output=True, text=True)
+    with testtmp.card(img) as c:
+        mnt = os.path.join(c.dir, 'mnt'); os.mkdir(mnt)
+        subprocess.run(['diskutil', 'mount', '-mountPoint', mnt, c.disk + 's1'], capture_output=True, text=True)
         assert os.path.ismount(mnt)
         out = actions(mnt)
-        subprocess.run(['sync'])
-        for k in range(10):                                     # a busy volume (Spotlight) refuses at first;
-            if subprocess.run(['diskutil', 'unmount', mnt], capture_output=True).returncode == 0: break
-            time.sleep(1)                                       #  a forced detach would lose the writes
-        else:
-            subprocess.run(['diskutil', 'unmount', 'force', mnt], capture_output=True)
-    finally:
-        subprocess.run(['hdiutil', 'detach', disk, '-force'], capture_output=True)
-    data = open(p, 'rb').read(); shutil.rmtree(d, ignore_errors=True)
-    return data, out
+        P1.unmount(mnt); c.eject()
+        return open(c.path, 'rb').read(), out
 
 
 def fsck_free(img):
-    d = tempfile.mkdtemp(); p = os.path.join(d, 'card.img'); open(p, 'wb').write(img)
-    r = subprocess.run(['hdiutil', 'attach', '-imagekey', 'diskimage-class=CRawDiskImage', '-nomount', p],
-                       capture_output=True, text=True)
-    disk = r.stdout.split()[0]
-    try:
-        f = subprocess.run(['fsck_msdos', '-n', disk + 's1'], capture_output=True, text=True, errors='replace')
+    with testtmp.card(img) as c:
+        f = subprocess.run(['fsck_msdos', '-n', c.disk + 's1'], capture_output=True, text=True, errors='replace')
         m = re.search(r'(\d+) files?, (\d+) KiB free \((\d+) clusters\)', f.stdout + f.stderr)
         return f.returncode, (int(m.group(2)), int(m.group(3))) if m else None
-    finally:
-        subprocess.run(['hdiutil', 'detach', disk, '-force'], capture_output=True)
-        shutil.rmtree(d, ignore_errors=True)
 
 
 def geometry(img):

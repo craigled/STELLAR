@@ -68,7 +68,7 @@ def main():
     files['EMPTY'] = b''
     files['LONG'] = b'b' * 300 + b'\n' + b'a' * 300 + b'\n' + b'b' * 300 + b'X\n'
     files['WORDS'] = b'\n'.join(sorted((b'w%03d' % rng.randrange(200)) for _ in range(400))[::-1]) + b'\n'
-    big = b''.join(b'line number %05d of a file too big to sort in memory\n' % i for i in range(400))
+    big = b''.join(b'line number %05d of a file too big to sort in memory\n' % (i * 7 % 400) for i in range(400))
     files['BIG'] = big
     runs = []                                         # (command, the .OUT name, want)
     for k, d in files.items():
@@ -98,7 +98,7 @@ def main():
             if bad <= 8: print('  %s: got %r\n      want %r' % (c, g[:300] if g else g, want[:300]))
     print('UNIQ, SORT: %d runs on %d files - %s' % (len(runs), len(files) - 1, 'OK' if not bad else '%d FAIL' % bad))
     ok &= not bad
-    # PWD, SORT of a file too big, the usage lines - a prompt at a time
+    # PWD, SORT of a file too big for memory, the usage lines - a prompt at a time
     b, st, t = P3.session(cf, b'PWD\r', rtc=P3.clock(), later=[
         ('LTOS> ', b'CD DOCS/OLD\r'), ('LTOS /DOCS/OLD> ', b'PWD\r'), ('LTOS /DOCS/OLD> ', b'CD /\r'),
         ('LTOS> ', b'SORT BIG.TXT\r'), ('LTOS> ', b'SORT\r'), ('LTOS> ', b'UNIQ -x A.TXT\r'), ('LTOS> ', b'MON\r')])
@@ -107,11 +107,11 @@ def main():
     if P2.session_out(t, 'PWD\r').strip() != '/': e.append('PWD at the root: %r' % P2.session_out(t, 'PWD\r'))
     i = t.index('LTOS /DOCS/OLD> PWD')
     if '/DOCS/OLD' not in t[i + 19:i + 40]: e.append('PWD in /DOCS/OLD: %r' % t[i:i + 60])
-    o = P2.session_out(t, 'SORT BIG.TXT\r')             # the message once, then the prompt: no lines sorted
-    if o.count('Too big to sort') != 1 or 'line number' in o: e.append('SORT BIG.TXT: %r' % o[:300])
+    o = P2.session_out(t, 'SORT BIG.TXT\r')             # (a merge on the card; verify_anysize.py has the rest)
+    if not o.replace('\r', '').endswith(sort(big).decode()): e.append('SORT BIG.TXT: %r ... %r' % (o[:200], o[-200:]))
     if 'SORT [-r]' not in P2.session_out(t, 'SORT\r'): e.append('SORT alone: %r' % P2.session_out(t, 'SORT\r'))
     if 'UNIQ [-c]' not in P2.session_out(t, 'UNIQ -x A.TXT\r'): e.append('UNIQ -x: %r' % P2.session_out(t, 'UNIQ -x A.TXT\r'))
-    print('PWD (root, /DOCS/OLD); SORT of a %d-byte file says it is too big; the usage lines: %s'
+    print('PWD (root, /DOCS/OLD); SORT of a %d-byte file, too big for memory; the usage lines: %s'
           % (len(big), 'OK' if not e else 'FAIL')); [print('    ' + x) for x in e]
     ok &= not e
     print('\nPWD, SORT, UNIQ: %s' % ('ALL PASS' if ok else 'FAIL'))

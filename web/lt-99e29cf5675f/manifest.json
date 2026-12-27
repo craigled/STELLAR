@@ -160,15 +160,15 @@
   },
   {
    "path": "/BIN/COPY.PRG",
-   "size": 1225,
-   "sha": "f7fb1ade45f36fe5a4e0fd491b9643835d01fc18b4c7a51ca626622880c35c5e",
+   "size": 1786,
+   "sha": "f356f53461113e2de773851060e6ee75d7babdcf975c88a8c31a2e2c16e41d6c",
    "kind": "system",
    "group": "Programs",
    "what": "Copy files",
    "minmb": 0,
    "protect": false,
-   "obj": "o/f7fb1ade45f36fe5a4e0fd49.gz",
-   "since": "2026-12-26 18:48"
+   "obj": "o/f356f53461113e2de7738510.gz",
+   "since": "2026-12-27 19:03"
   },
   {
    "path": "/BIN/HEX.PRG",
@@ -556,15 +556,15 @@
   },
   {
    "path": "/BIN/SORT.PRG",
-   "size": 1456,
-   "sha": "bbb4ecb79f6269561566bf1f6533149da24f3af39cf197f53d2a610e72b48dbf",
+   "size": 3229,
+   "sha": "ac448ba0710cac48373152ec0d828531436eff9ed2530b097e2cead8382a2137",
    "kind": "system",
    "group": "Programs",
    "what": "Put a file's lines in order",
    "minmb": 0,
    "protect": false,
-   "obj": "o/bbb4ecb79f6269561566bf1f.gz",
-   "since": "2026-12-26 18:48"
+   "obj": "o/ac448ba0710cac48373152ec.gz",
+   "since": "2026-12-27 19:03"
   },
   {
    "path": "/BIN/UNIQ.PRG",
@@ -1906,15 +1906,15 @@
   },
   {
    "path": "/HELP.HLP",
-   "size": 12436,
-   "sha": "e761f33caf22fbff861ddc7216948e515144fca44a25a5184e3fe9fce6589950",
+   "size": 12628,
+   "sha": "3ee8a9db95f86e55b2ee446b6e1522d702a4650760334d4feb81e33307265c15",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/e761f33caf22fbff861ddc72.gz",
-   "since": "2026-12-26 18:48"
+   "obj": "o/3ee8a9db95f86e55b2ee446b.gz",
+   "since": "2026-12-27 19:03"
   },
   {
    "path": "/HELP2.HLP",
@@ -1991,14 +1991,14 @@
   {
    "path": "/HELP.IDX",
    "size": 1492,
-   "sha": "d0daa985c4939d7636d7536736356d79209237c8ec7233032c98637bcc3307a1",
+   "sha": "1cf4b218b968ae19c71de193447443ee85ef1c5d674c5191ec8d5a53e4dfe2a3",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/d0daa985c4939d7636d75367.gz",
-   "since": "2026-12-26 18:48"
+   "obj": "o/1cf4b218b968ae19c71de193.gz",
+   "since": "2026-12-27 19:03"
   },
   {
    "path": "/MUSIC/BIRTHDAY.MUS",
@@ -3829,7 +3829,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-26 18:48",
+ "made": "2026-12-27 19:03",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

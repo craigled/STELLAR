@@ -12,13 +12,13 @@ harness): the kernel and its commands.
 
     python3 LTOS/verify_phase1.py
 """
-import time, os, sys, re, subprocess, tempfile, shutil
+import time, os, sys, re, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import verify_phase0 as V
 import cftest_verify as CV
 import opcode_sweep as S
-import build
+import build, testtmp
 
 PAGES = b' ' * (build.help_list().count('\n') // 22)   # a key for each pause: after every 22 lines, the last too
 SESSION = (b'help\r' + PAGES + b'?\r' + PAGES + b'VER\r' b'DUMP 300 20\r' b'dump\r' b'foo bar\r' b'CLS\r' b'DUMP 7FX\x08 10\r'
@@ -72,40 +72,32 @@ def load_image(cf, data):
 
 def mac_add_file(img, name, content):
     """Mount the image's partition read-write on the Mac and put a file on it. -> the new image bytes."""
-    d = tempfile.mkdtemp(); p = os.path.join(d, 'card.img'); open(p, 'wb').write(img)
-    r = subprocess.run(['hdiutil', 'attach', '-imagekey', 'diskimage-class=CRawDiskImage', '-nomount', p],
-                       capture_output=True, text=True)
-    disk = r.stdout.split()[0]; mnt = os.path.join(d, 'mnt'); os.mkdir(mnt)
-    try:
-        m = subprocess.run(['diskutil', 'mount', '-mountPoint', mnt, disk + 's1'], capture_output=True, text=True)
+    with testtmp.card(img) as c:
+        mnt = os.path.join(c.dir, 'mnt'); os.mkdir(mnt)
+        m = subprocess.run(['diskutil', 'mount', '-mountPoint', mnt, c.disk + 's1'], capture_output=True, text=True)
         assert os.path.ismount(mnt), m.stdout + m.stderr
-        open(os.path.join(mnt, name), 'wb').write(content)
-        subprocess.run(['sync'])
-        for k in range(10):
-            if subprocess.run(['diskutil', 'unmount', mnt], capture_output=True).returncode == 0: break
-            time.sleep(1)
-        else:
-            subprocess.run(['diskutil', 'unmount', 'force', mnt], capture_output=True)
-    finally:
-        subprocess.run(['hdiutil', 'detach', disk, '-force'], capture_output=True)
-    data = open(p, 'rb').read(); shutil.rmtree(d, ignore_errors=True)
-    return data
+        with open(os.path.join(mnt, name), 'wb') as f: f.write(content)
+        unmount(mnt); c.eject()
+        return open(c.path, 'rb').read()
+
+
+def unmount(mnt):
+    """Unmount a card that was written to: a busy volume (Spotlight) refuses at first, and a forced one would lose the writes."""
+    subprocess.run(['sync'])
+    for k in range(10):
+        if subprocess.run(['diskutil', 'unmount', mnt], capture_output=True).returncode == 0: return
+        time.sleep(1)
+    subprocess.run(['diskutil', 'unmount', 'force', mnt], capture_output=True)
 
 
 def mac_read(img, name):
-    d = tempfile.mkdtemp(); p = os.path.join(d, 'card.img'); open(p, 'wb').write(img)
-    r = subprocess.run(['hdiutil', 'attach', '-imagekey', 'diskimage-class=CRawDiskImage', '-nomount', p],
-                       capture_output=True, text=True)
-    disk = r.stdout.split()[0]; mnt = os.path.join(d, 'mnt'); os.mkdir(mnt); out = None
-    try:
-        f = subprocess.run(['fsck_msdos', '-n', disk + 's1'], capture_output=True, text=True, errors='replace')
-        subprocess.run(['diskutil', 'mount', 'readOnly', '-mountPoint', mnt, disk + 's1'], capture_output=True)
+    with testtmp.card(img) as c:
+        mnt = os.path.join(c.dir, 'mnt'); os.mkdir(mnt); out = None
+        f = subprocess.run(['fsck_msdos', '-n', c.disk + 's1'], capture_output=True, text=True, errors='replace')
+        subprocess.run(['diskutil', 'mount', 'readOnly', '-mountPoint', mnt, c.disk + 's1'], capture_output=True)
         if os.path.exists(os.path.join(mnt, name)): out = open(os.path.join(mnt, name), 'rb').read()
         subprocess.run(['diskutil', 'unmount', mnt], capture_output=True)
         return f.returncode, out
-    finally:
-        subprocess.run(['hdiutil', 'detach', disk, '-force'], capture_output=True)
-        shutil.rmtree(d, ignore_errors=True)
 
 
 def main():

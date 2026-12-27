@@ -15,8 +15,9 @@ Names are paths or patterns, as for DIR. With > it joins files:
 @COPY Copy files
 Usage:  COPY from to
 
-Copies a file (up to about 17 KB). "to" can be a new name, a folder, or both.
-Wildcards copy several files into a folder.
+Copies a file of any size. "to" can be a new name, a folder, or both. If the
+name is taken it asks first, and the old file stays whole until the copy is
+done. Wildcards copy several files into a folder.
 
   COPY A.TXT B.TXT
   COPY A.TXT DOCS          into the folder DOCS, same name
@@ -248,8 +249,9 @@ Usage:  SORT [-r] [-n] [-u] name
 The lines in order, by their characters (a shorter line first when it
 starts the other). -n: by the number at the start of each line (spaces,
 then - and digits; none counts as 0). -r: the other way round. -u: a line
-the same as the one before it left out. The whole file is held in memory,
-about 13 KB at most.
+the same as the one before it left out. A file of any size: one too big for
+memory (over about 12 KB) is sorted in pieces on the card, which needs room
+for a copy of it (two copies for a file over 100 KB).
 
   SORT NAMES.TXT
   SORT -n -r SCORES.TXT > TOP.TXT

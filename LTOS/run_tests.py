@@ -12,12 +12,29 @@ end; each one's output in out/tests/NAME.txt.
 import os, sys, time, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-ALL = ['diskinfo', 'phase1', 'phase2', 'phase3', 'phase4', 'phase5', 'lw3', 'enano', 'dir', 'help', 'hex', 'cfprogs', 'tools', 'awk', 'eroff', 'uniqsort', 'diff', 'apps',
+import testtmp
+ALL = ['diskinfo', 'phase1', 'phase2', 'phase3', 'phase4', 'phase5', 'lw3', 'enano', 'dir', 'help', 'hex', 'cfprogs', 'tools', 'awk', 'eroff', 'uniqsort', 'anysize', 'diff', 'apps',
        'update', 'recv', 'xfer', 'edit', 'redir', 'pipe', 'hold', 'newfile', 'cards', 'sh', 'sh3', 'sh4', 'input', 'trash', 'running', 'memverse', 'hide', 'ltcalc', 'sed', 'sysrx', 'squeeze', 'play', 'say', 'tomus', 'nl', 'morse', 'eartest', 'cal', 'sleep', 'deroff', 'file', 'make', 'asm', 'sc', 'contacts', 'cardfiles', 'fmtdate', 'binsub', 'bigcard', 'cron', '1802', 'raw', 'tree', 'cosmo', 'atman', 'descend', 'scex', 'lc', 'rcbasic', 'cc', 'ide', 'cfmt', 'dbg', 'timer', 'todo', 'ltplan', 'protect', 'mv', 'lib', 'runfit', 'tr', 'primegen', 'man', 'hexedit', 'mandocs', 'std', 'filelib', 'asmparts', 'ovl', 'zplay', 'snap', 'splash', 'login', 'arrows', 'xray']
 OWNBUILD = ('update',)
 
 
+def stop(p):
+    """Ask a test to stop, so it can eject its card images; kill it if it does not."""
+    p.terminate()
+    try: p.wait(20)
+    except subprocess.TimeoutExpired: p.kill(); p.wait()
+
+
 def main():
+    run = {}
+    try: return tests(run)
+    finally:                                                    # (Ctrl-C, or told to stop: the tests stop too)
+        for p, f, ts in run.values(): p.terminate()
+        for p, f, ts in run.values(): stop(p)
+        testtmp.sweep()                                         # what a killed one left
+
+
+def tests(run):
     args = sys.argv[1:]
     limit = 30
     if '--limit' in args:
@@ -34,7 +51,7 @@ def main():
     print(r.stdout.strip())
     od = os.path.join(HERE, 'out', 'tests'); os.makedirs(od, exist_ok=True)
     env = dict(os.environ, LTOS_PREBUILT='1')
-    todo = list(names); run = {}; res = {}
+    todo = list(names); res = {}
     while todo or run:
         while todo and len(run) < cores:
             n = todo.pop(0)
@@ -45,7 +62,7 @@ def main():
         time.sleep(2)
         for n, (p, f, ts) in list(run.items()):
             if p.poll() is None and time.time() - ts > limit * 60:
-                p.kill(); p.wait(); res[n] = 'TIMED OUT (%g min)' % limit
+                stop(p); res[n] = 'TIMED OUT (%g min)' % limit
             if p.poll() is not None:
                 f.close(); del run[n]
                 res.setdefault(n, 'ALL PASS' if p.returncode == 0 else 'FAIL')

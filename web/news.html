@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=277">
+<link rel="stylesheet" href="css/site.css?v=278">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,14 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">27 Dec</span><div><span class="k">LTOS</span><strong>COPY and SORT take files of any size</strong>.
+      <code>COPY</code> stopped at about 17 KB and <code>SORT</code> at about 13 KB. Now <code>COPY</code> works a piece
+      at a time, and <code>SORT</code> sorts a big file in pieces on the card and merges them. On the real Elf2K a 50 KB
+      file took 9 seconds to copy and 2 minutes 43 seconds to sort. Sorting a big file needs free room on the card for a
+      copy of it, or two copies over about 100 KB.</div></li>
+    <li><span class="d">27 Dec</span><div><span class="k">fix</span><strong>COPY into a folder by its name</strong>.
+      <code>COPY A.TXT DOCS</code> puts <code>A.TXT</code> in <code>DOCS</code>, as <code>HELP COPY</code> always said.
+      If the name is taken, <code>COPY</code> asks first, and the old file stays whole until the new one is written.</div></li>
     <li><span class="d">26 Dec</span><div><span class="k">LTOS</span><strong>LTOS 0.6: pipes</strong>.
       <code>DIR /BIN | GREP PRG | WC</code> sends what one command prints into the next, at the prompt and in a script.
       The last command can end with <code>&gt; FILE</code> or <code>&gt;&gt; FILE</code>. LTOS runs one program at a time,
@@ -655,6 +663,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=277"></script>
+<script src="js/nav.js?v=278"></script>
 </body>
 </html>

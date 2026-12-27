@@ -17,13 +17,13 @@ card is reported and nothing hangs.
 
     python3 LTOS/verify_phase0.py
 """
-import os, sys, subprocess, tempfile, re, shutil
+import os, sys, subprocess, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'Firmware-Math'))
 from cpu1802 import CPU
 import opcode_sweep as S
 import cftest_verify as CV
-import build
+import build, testtmp
 
 ROM = os.path.join(HERE, 'rom', 'Elf2K-v120.hex')
 STUB = 0x7E80                       # the monitor's CALL, played by: SEP R4 / DW 3000 / IDL
@@ -173,31 +173,25 @@ def writes(cf):
 
 def mac_check(img_bytes):
     """Attach the image as a disk, fsck_msdos its partition, mount it, read STELLAR.BIN. -> (ok, notes, data)"""
-    d = tempfile.mkdtemp(); p = os.path.join(d, 'card.img'); open(p, 'wb').write(img_bytes)
-    notes, data, ok = [], None, False
-    r = subprocess.run(['hdiutil', 'attach', '-imagekey', 'diskimage-class=CRawDiskImage', '-nomount', p],
-                       capture_output=True, text=True)
-    if r.returncode: return False, ['hdiutil attach: ' + r.stderr.strip()], None
-    devs = re.findall(r'(/dev/disk\d+(?:s\d+)?)\s+(\S+)?', r.stdout)
-    disk = devs[0][0]; part = [x for x, t in devs if re.search(r's\d+$', x)]
+    notes, data = [], None
     try:
-        notes.append('partitions: ' + ', '.join('%s %s' % (x, t) for x, t in devs))
-        if not part: notes.append('no partition seen'); return False, notes, None
-        f = subprocess.run(['fsck_msdos', '-n', part[0]], capture_output=True, text=True)
-        notes.append('fsck_msdos: ' + ' | '.join(l.strip() for l in (f.stdout + f.stderr).split('\n') if l.strip()))
-        mnt = os.path.join(d, 'mnt'); os.mkdir(mnt)
-        m = subprocess.run(['mount', '-t', 'msdos', '-o', 'rdonly', part[0], mnt], capture_output=True, text=True)
-        if m.returncode:
-            m = subprocess.run(['diskutil', 'mount', '-mountPoint', mnt, 'readOnly', part[0]], capture_output=True, text=True)
-        files = os.listdir(mnt) if os.path.ismount(mnt) else []
-        notes.append('files: %s' % sorted(files))
-        if 'STELLAR.BIN' in files: data = open(os.path.join(mnt, 'STELLAR.BIN'), 'rb').read()
-        ok = f.returncode == 0 and data is not None
-        if os.path.ismount(mnt): subprocess.run(['umount', mnt], capture_output=True)
-        return ok, notes, data
-    finally:
-        subprocess.run(['hdiutil', 'detach', disk, '-force'], capture_output=True)
-        shutil.rmtree(d, ignore_errors=True)
+        with testtmp.card(img_bytes) as c:
+            devs = re.findall(r'(/dev/disk\d+(?:s\d+)?)\s+(\S+)?', c.out)
+            part = [x for x, t in devs if re.search(r's\d+$', x)]
+            notes.append('partitions: ' + ', '.join('%s %s' % (x, t) for x, t in devs))
+            if not part: notes.append('no partition seen'); return False, notes, None
+            f = subprocess.run(['fsck_msdos', '-n', part[0]], capture_output=True, text=True)
+            notes.append('fsck_msdos: ' + ' | '.join(l.strip() for l in (f.stdout + f.stderr).split('\n') if l.strip()))
+            mnt = os.path.join(c.dir, 'mnt'); os.mkdir(mnt)
+            m = subprocess.run(['mount', '-t', 'msdos', '-o', 'rdonly', part[0], mnt], capture_output=True, text=True)
+            if m.returncode:
+                m = subprocess.run(['diskutil', 'mount', '-mountPoint', mnt, 'readOnly', part[0]], capture_output=True, text=True)
+            files = os.listdir(mnt) if os.path.ismount(mnt) else []
+            notes.append('files: %s' % sorted(files))
+            if 'STELLAR.BIN' in files: data = open(os.path.join(mnt, 'STELLAR.BIN'), 'rb').read()
+            if os.path.ismount(mnt): subprocess.run(['umount', mnt], capture_output=True)
+            return f.returncode == 0 and data is not None, notes, data
+    except RuntimeError as e: return False, notes + [str(e)], None
 
 
 def main():

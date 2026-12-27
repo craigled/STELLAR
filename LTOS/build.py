@@ -814,6 +814,7 @@ def kernel():
         f.write('MS_MSOK EQU     0%04XH\nMS_MSOKN EQU    %d\n' % (ss['MSOK'], ss['MSGO'] - ss['MSOK']))
     mem, syms = assemble('kernel')
     end = syms['KEND']
+    assert syms['FREADX'] == syms['FREAD'] + 6, 'wkeep.inc\'s FREADX'
     assert end <= 0x0300 + KSECMAX * 512, 'the kernel runs to $%04X - more than %d sectors' % (end, KSECMAX)
     assert syms['KV1END'] <= 0x2E00 and syms['KVEND'] <= 0x3000, 'the kernel\'s variables run to $%04X, into $2E00-$2EFF (STLCHK compares it)' % max(syms['KV1END'], syms['KVEND'])
     tm, dt = fat_now()                                         # DATEV: files' date when there is no clock

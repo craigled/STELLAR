@@ -22,7 +22,7 @@ import build
 PROGS = {'HEX': 'hexd'}                                             # (the others: their own names)
 NAMES = '''SORT UNIQ NL TR HEAD TAIL TYPE HEX DEROFF EROFF SPELL WC CAT GREP FILE SED AWK DIFF DIR TREE FIND CAL PRIMEGEN MAN HELP
 VERSE SEARCH CSV2CLC SAY MEMVERSE SNAP CONTACTS TODO LTPLAN STELLAR NOTE'''.split()
-FAILS = '''SORT NOPE.TXT|SORT|SORT -z A.TXT|SORT BIG.TXT|SORT D|SORT X/Y/Z.TXT|UNIQ NOPE.TXT|UNIQ|UNIQ -z A.TXT|NL NOPE.TXT|NL|NL -z A.TXT
+FAILS = '''SORT NOPE.TXT|SORT|SORT -z A.TXT|SORT D|SORT X/Y/Z.TXT|UNIQ NOPE.TXT|UNIQ|UNIQ -z A.TXT|NL NOPE.TXT|NL|NL -z A.TXT
 TR a b NOPE.TXT|TR|TR a|SED p NOPE.TXT|SED|SED q9z A.TXT|SED -f NOPE.TXT A.TXT|AWK 1 NOPE.TXT|AWK|AWK '{' A.TXT|AWK -f NOPE.AWK A.TXT
 GREP x NOPE.TXT|GREP|GREP x|WC NOPE.TXT|WC|HEAD NOPE.TXT|HEAD|TAIL NOPE.TXT|TAIL|CAT NOPE.TXT|CAT|TYPE NOPE.TXT|TYPE|TYPE D|HEX NOPE.TXT|HEX
 DIFF A.TXT NOPE.TXT|DIFF NOPE.TXT A.TXT|DIFF A.TXT|DIFF|EROFF NOPE.TXT|EROFF|DEROFF NOPE.TXT|DEROFF|FILE|SPELL NOPE.TXT|SPELL
@@ -32,7 +32,7 @@ SAY -s x|MEMVERSE|NOSUCH A.TXT'''.replace('\n', '|').split('|')
 A, BIG = b'one\ntwo\nthree\n', b''.join(b'line number %05d of a file too big to sort in memory\n' % i for i in range(400))
 SCR = b'SORT A.TXT\nSORT NOPE.TXT > S1.TXT\nSORT A.TXT > S2.TXT\nX=$(SORT NOPE.TXT)\necho "[$X]"\n'
 # (command, the file, what is in it after: None = as it was; words on the screen)
-MORE = [('SORT BIG.TXT > BIG.TXT', 'BIG.TXT', None, 'Too big to sort'), ('SED q9z A.TXT > A.TXT', 'A.TXT', None, 'bad script'),
+MORE = [('SED q9z A.TXT > A.TXT', 'A.TXT', None, 'bad script'),
         ('SORT NOPE.TXT >> M1.TXT', 'M1.TXT', None, 'There is no file'), ('SORT A.TXT >> M2.TXT', 'M2.TXT', b'old\none\nthree\ntwo\n', ''),
         ('SORT NOPE.TXT > NEW.TXT', 'NEW.TXT', b'', 'There is no file'), ('SORT NOPE.TXT > NUL', 'M1.TXT', None, 'There is no file'),
         ('SORT A.TXT > A2.TXT', 'A2.TXT', b'one\nthree\ntwo\n', ''), ('GREP zebra A.TXT > M3.TXT', 'M3.TXT', b'', ''),

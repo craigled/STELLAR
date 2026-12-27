@@ -1,12 +1,3 @@
-## Building this source
-
-How LTOS is designed, and why: [`DESIGN.md`](DESIGN.md). Every source file starts with a header saying what it does.
-
-This is the source of LTOS, under GPL-3.0-or-later (see `COPYING` at the top of this repository).
-
-- It assembles with the A18 cross-assembler. `build.py` looks for it at `../Firmware-Math/scratchpad/a18`; change `A18` there to where yours is.
-- The tests (`verify_*.py`, `run_tests.py`) also use a Python 1802 simulator and firmware tools that are not in this folder, and the Elf2K ROM, which is not included (see `rom/README.txt`).
-
 > **LTOS 0.6** (2026-12-26): pipes (`DIR | GREP TXT | WC`).
 >
 > **LTOS 0.5** (2026-10-28): what was the LTOS-SH fork (`PLANS/LTOS-SH-shell-plan.md`) is LTOS now; the 0.4 system
@@ -19,7 +10,7 @@ This is the source of LTOS, under GPL-3.0-or-later (see `COPYING` at the top of 
 # LTOS - LiteOS for the Elf2K
 
 A small disk operating system in native 1802 code, on a bootable FAT16 CompactFlash card. The plan:
-[`PLANS/Elf2K-DOS-plan.md`](../PLANS/Elf2K-DOS-plan.md). Built for Craig's Elf2K: Monitor V87, BIOS 1.0.6.
+[`PLANS/Elf2K-DOS-plan.md`](../PLANS/Elf2K-DOS-plan.md). How it is designed, and why: [`DESIGN.md`](DESIGN.md). Built for Craig's Elf2K: Monitor V87, BIOS 1.0.6.
 
 | File | |
 |---|---|
@@ -127,7 +118,7 @@ Paths use `/` (never `\`): `GAMES/SNAKE.PRG`, `/HELP.TXT` (from the root), `..` 
 | `SAVE name a b [x]` | memory a-b (hex) to a file; with x, a program (the 6-byte header) starting at x; asks before replacing |
 | `RM names` / `DEL` | delete; wildcards; asks first when several match; folders left alone |
 | `REN old new` | rename (MV: phase 5) |
-| `COPY from to` | (COPY.PRG on the card) a file up to ~17 KB |
+| `COPY from to` | (COPY.PRG on the card) a file of any size; a folder as `to`: into it, by the same name |
 | `HEX name` | (HEX.PRG) any file, any size (a sector at a time): 18 bytes a line - offset, hex, text - in 79 columns (6-digit offsets from 64 KB); space: a screen, Enter: a line, Q: stop - `verify_hex.py` |
 | `WC names` | (WC.PRG) lines, words and bytes of each file (paths, patterns, a folder); several: a total |
 | `GREP [-i] [-n] text names` | (GREP.PRG) the lines with the text; -i any case, -n line numbers; "quoted text"; several files: the name first |
