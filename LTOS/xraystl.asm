@@ -762,7 +762,7 @@ LEC4:   LDN     R8
         XRI     0AH
         BZ      LEC9
         XRI     0AH XOR ' '
-        BZ      LEC8
+        BZ      LEC7            ; (the space between two bytes is shown too)
         GLO     RB
         BNZ     LEC7
 LEC5:   GLO     RB
@@ -798,7 +798,7 @@ LEC6A:  STR     R2
 LEC7:   LDN     R8
 LEC7A:  SEP     R4
         DW      TXB
-LEC8:   INC     R8
+        INC     R8
         BR      LEC4
 LEC9:   LDI     VTP             ; the bytes into memory
         PLO     RA
@@ -2813,8 +2813,8 @@ FR1:    LDI     0
         SEP     R4
         DW      PSTR
         LBR     TITLE
-FRT:    DB      1BH,'[0m',1BH,'[2J',1BH,'[3;2H',1BH,'[1mPROGRAM',1BH,'[3;36HMACHINE',1BH,'[3;60HREGISTERS'
-        DB      1BH,'[13;2HMEMORY',1BH,'[13;36HCALLS GO BACK TO',1BH,'[13;58HSCREEN',1BH,'[0m'
+FRT:    DB      1BH,'[0m',1BH,'[2J',1BH,'[3;2H',1BH,'[1mPROGRAM',1BH,'[3;37HMACHINE',1BH,'[3;60HREGISTERS'
+        DB      1BH,'[13;2HMEMORY',1BH,'[13;37HCALLS GO BACK TO',1BH,'[13;58HSCREEN',1BH,'[0m'
         DB      1BH,'[24;1H',1BH,'[7m Space',1BH,'[0m step ',1BH,'[7m B',1BH,'[0m back ',1BH,'[7m R',1BH,'[0m run ',1BH,'[7m + -',1BH,'[0m speed '
         DB      1BH,'[7m 0',1BH,'[0m restart ',1BH,'[7m L',1BH,'[0m lessons ',1BH,'[7m ?',1BH,'[0m keys ',1BH,'[7m Esc',1BH,'[0m quit',0
 HLPT:   DB      1BH,'[0m',1BH,'[13;1H',1BH,'[J'
@@ -2945,12 +2945,12 @@ FC1:    SHL
         LDN     RF
         PLO     R8
         SEP     R5
-FTAB:   DB      SACC,2,4,42
-        DB      SMA,3,5,42
-        DB      SREM,2,6,42
-        DB      SDA,4,7,42
-        DB      STF,1,8,42
-        DB      SCF,1,9,42
+FTAB:   DB      SACC,2,4,43
+        DB      SMA,3,5,43
+        DB      SREM,2,6,43
+        DB      SDA,4,7,43
+        DB      STF,1,8,43
+        DB      SCF,1,9,43
 ; CHG: DF = 1: field RB changed in the last step
 CHG:    GLO     RB
         PLO     RC
@@ -3019,7 +3019,7 @@ FD1:    LDI     VFULL
         PLO     RA
         LDN     RA
         BZ      FD2
-        LDI     36
+        LDI     37
         PLO     R8
         SEP     R4
         DW      ATR8
@@ -3145,7 +3145,7 @@ CALLS:  LDI     SCSN
         LBZ     RETN
 CA0:    LDI     14
         PHI     R8
-        LDI     36
+        LDI     37
         PLO     R8
         LDI     SCSN
         PLO     RA
@@ -3378,7 +3378,7 @@ LR1:    LDI     ' '
         LBNF    LR2
         SEP     R4
         DW      TPIN
-        DB      '                                 ',0
+        DB      '                                  ',0
         BR      LR9
 LR2:    SEP     R4
         DW      DECODE
@@ -3406,13 +3406,16 @@ LR3:    LDI     VLEN
 LR4:    SEP     R4
         DW      TPIN
         DB      '  ',0
-LR5:    INC     RB
+LR5:    LDI     ' '             ; a space after each byte
+        SEP     R4
+        DW      TXB
+        INC     RB
         GLO     RB
         XRI     4
         BNZ     LR3
         SEP     R4
         DW      TPIN
-        DB      '                    ',1BH,'[19D',0
+        DB      '                 ',1BH,'[17D',0
         SEP     R4
         DW      INSTR
 LR9:    SEP     R4

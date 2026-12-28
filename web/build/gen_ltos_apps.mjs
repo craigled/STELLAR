@@ -55,7 +55,7 @@ export const APPS = [
     desc: 'An address book in a plain text file: add, search any field, edit, delete, list in rows.',
     shot: [['CONTACTS -r' + R, 8]] },
   { name: 'LTCALC', group: 'Office', run: ['LTCALC /DOCS/BUDGET'],
-    desc: 'A spreadsheet: 256 cells, formulas with SUM, AVG, MAX, decimals; CSV in and out.',
+    desc: 'A spreadsheet: 256 cells, formulas with SUM, AVG, MAX, decimals; CSV in and out. Ctrl-B draws the column you are in as bars.',
     shot: [['LTCALC /DOCS/BUDGET' + R, 10]] },
   { name: 'CHART', group: 'Office', run: ['CHART /DOCS/SALES.TXT'],
     desc: 'Bars, or a line, from the numbers in a file: a CSV from LTCALC, or what another command prints.',

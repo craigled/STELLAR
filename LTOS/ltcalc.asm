@@ -63,66 +63,8 @@ KPGDN   EQU     85H
 KHOME   EQU     86H
 
         ORG     PRGORG - 6
-        DW      START, PEND - START, START
-        ORG     PRGORG
-START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
-        LDA     RD
-        XRI     HIGH(KS_STAMPV)
-        LBNZ    OLD
-        LDN     RD
-        XRI     LOW(KS_STAMPV)
-        LBNZ    OLD
-        SEP     R4
-        DW      KS_MNTCHK
-        LOAD    RD, VPG         ; the variables all 0: no name, the key ring empty ...
-STZ:    LDI     0
-        STR     RD
-        INC     RD
-        GLO     RD
-        BNZ     STZ
-        SEP     R4
-        DW      K_SKIPSP
-        LDN     RF
-        BZ      ST5             ; no name
-        XRI     '-'             ; -C: the sheet CSV2CLC made of a CSV
-        BNZ     ST1
-        INC     RF
-        LDN     RF
-        ANI     0DFH
-        XRI     'C'
-        BNZ     ST5
-        LOAD    RD, CSVM
-        LDI     1
-        STR     RD
-        LOAD    RF, TMPCSV
-ST1:    GHI     RF              ; (the name as typed kept, for a CSV)
-        STXD
-        GLO     RF
-        STXD
-        LOAD    RD, TMP11
-        SEP     R4
-        DW      KS_NAMEP
-        SEP     R4
-        DW      DEFEXT
-        IRX
-        LDXA
-        PLO     RF
-        LDX
-        PHI     RF
-        SEP     R4              ; NAME.CSV: CSV2CLC makes it a sheet
-        DW      ISCSV
-        BDF     ST2
-        SEP     R4
-        DW      XCSV
-        SEP     R4
-        DW      K_PIN
-        DB      'There is no such file.',0DH,0AH,0
-        LBR     K_MAIN
-ST2:    LOAD    RD, CSVM
-        LDN     RD
-        BNZ     ST3
-        SEP     R4
-        DW      KEEPNM
+        DW      PRGORG, PEND - PRGORG, START
+        ORG     PRGORG          ; (START, used once, is at the end: the pool goes over it)
 ST3:    SEP     R4
         DW      LOADFILE
         LOAD    RD, LRC
@@ -194,7 +136,7 @@ ML1:    SEP     R4
         LBZ     WIPE
         GLO     RC
         XRI     05H             ; ^E
-        BZ      EDITC
+        LBZ      EDITC
         GLO     RC
         XRI     13H             ; ^S
         LBZ     SAVEK
@@ -213,6 +155,9 @@ ML1:    SEP     R4
         GLO     RC
         XRI     07H             ; ^G: go to a cell
         LBZ     GOKEY
+        GLO     RC
+        XRI     02H             ; ^B: the column as bars
+        LBZ     BARS
         GLO     RC
         XRI     KPGUP
         LBZ     MVPGUP
@@ -325,15 +270,15 @@ WIPE:   LOAD    RD, INLEN
 MVUP:   SEP     R4
         DW      CURP
         GHI     RA
-        BZ      MVSTAY
+        LBZ      MVSTAY
         SMI     1
 MVROW:  PHI     RA
-        BR      MVTO
+        LBR      MVTO
 MVDOWN: SEP     R4
         DW      CURP
         GHI     RA
         XRI     NROW - 1
-        BZ      MVSTAY
+        LBZ      MVSTAY
         GHI     RA
         ADI     1
         BR      MVROW
@@ -348,12 +293,12 @@ MVPGDN: SEP     R4              ; a screenful down
         DW      CURP
         GHI     RA
         ADI     SROWS
-        BDF     MVEND
+        LBDF     MVEND
         PHI     RA
         SMI     NROW
         BNF     MVTO
 MVEND:  LDI     NROW - 1
-        BR      MVROW
+        LBR      MVROW
 MVHOME: LOAD    RA, 0
         BR      MVTO
 MVRIGHT: SEP    R4
@@ -413,6 +358,31 @@ GOKEY:  LOAD    R8, QGO
         BZ      MVTO
 GK1:    LOAD    R8, MNOCELL
         LBR     KMSG
+; ---- ^B: the cursor's column as bars: /LIB/LTCALC.OVL (ltcalcb.asm) into the kernel's two file buffers ($7200-$75FF: 1,024
+;   bytes, whole sectors, so read straight there), and to it. Looked for first: K_LOADF of a file that is not there would leave LTCALC, and what is not saved with it.
+BARS:   LOAD    RF, BARFN
+        LOAD    RD, TMP11
+        SEP     R4
+        DW      KS_PARSE
+        BDF     BAR9
+        LOAD    RD, TMP11
+        SEP     R4
+        DW      KS_FINDN
+        BDF     BAR9
+        LOAD    RF, BARFN
+        LOAD    RA, KS_DATBUF
+        LOAD    RC, 1024
+        SEP     R4
+        DW      K_LOADF
+        LOAD    RD, KS_DATBUF     ; is it this LTCALC's?
+        LDA     RD
+        XRI     HIGH(POOL)
+        BNZ     BAR9
+        LDN     RD
+        XRI     LOW(POOL)
+        LBZ     KS_DATBUF + 2
+BAR9:   LOAD    R8, MNOBAR
+        LBR     KMSG
 ; ---- Esc: leave, asking first if there is something unsaved
 QUIT:   LOAD    RD, CHG
         LDN     RD
@@ -430,11 +400,11 @@ QT5:    SEP     R4
 ; ---- ^S: saved under its name (none yet: ^A's question). ^A: saved under a new name
 SAVEK:  LOAD    RD, NAMED
         LDN     RD
-        BNZ     SV5
+        LBNZ     SV5
 SAVEAS: LOAD    R8, QSAVE
         SEP     R4
         DW      ASKNAME
-        BDF     KCANCEL
+        LBDF     KCANCEL
         LOAD    RD, TMP11       ; there already?
         SEP     R4
         DW      KS_FINDN
@@ -651,7 +621,7 @@ CX8:    LOAD    RD, MAXC        ; the last column in use: the row's end
         LDN     RD
         ADI     1
         STR     RD
-        BR      CX4
+        LBR      CX4
 CX9:    LDI     0DH             ; the row's end: CR LF
         SEP     R4
         DW      PUTO
@@ -667,7 +637,7 @@ CXDONE: LOAD    RD, CFULL
         LDN     RD
         BZ      CXD1
         LOAD    R8, MCSVBIG
-        BR      KMSG
+        LBR      KMSG
 CXD1:   LOAD    RD, FSTART      ; RA = its start, RC = its length
         LDA     RD
         PHI     RA
@@ -953,7 +923,7 @@ XR13:   GHI     RA              ; (its row from 1)
         PLO     RA
         LDX
         PHI     RA
-        BR      XR14
+        LBR      XR14
 XR13A:  GHI     RA              ; the pair: RA the first, RC the second
         ADI     1
         PHI     RC
@@ -977,10 +947,10 @@ XR13A:  GHI     RA              ; the pair: RA the first, RC the second
         PLO     RA
         SEP     R4
         DW      PUTREF
-        BR      XR14B
+        LBR      XR14B
 XR14:   SEP     R4              ; one reference
         DW      RCMOVE
-        BNF     XR14A
+        LBNF     XR14A
         LOAD    RA, 0           ; it is gone: A0, ERR
 XR14A:  SEP     R4
         DW      PUTREF
@@ -1281,7 +1251,7 @@ XF1:    LDA     RC
         XRI     ' '
         SEP     R4
         DW      PUTO
-        BR      XF1
+        LBR      XF1
 XF3:    IRX
         LDXA
         PLO     RC
@@ -1296,7 +1266,7 @@ MNORM:  DB      'No room to do that.',0
 ; ---- ^O: another sheet (the one here is kept if that one cannot be opened)
 OPENK:  LOAD    RD, CHG
         LDN     RD
-        BZ      OK2
+        LBZ      OK2
         LOAD    R8, QLOSE
         SEP     R4
         DW      ASKYN
@@ -1336,14 +1306,12 @@ OK5:    SEP     R4
         SEP     R4
         DW      REDRAW
         LBR     MAINL
-OLD:    SEP     R4
-        DW      K_PIN
-        DB      'LTCALC does not match this LTOS: RECV SYSTEM again.',0DH,0AH,0
-        LBR     K_MAIN
 QQUIT:  DB      'Quit without saving? Y/N ',0
 QSAVE:  DB      'Save as: ',0
 QOPEN:  DB      'Open: ',0
 QGO:    DB      'Go to cell: ',0
+MNOBAR: DB      'Update LTOS: ^B needs its own '
+BARFN:  DB      '/LIB/LTCALC.OVL',0
 MNOCELL: DB     'No such cell.',0
 QREPL:  DB      'Replace that file? Y/N ',0
 QLOSE:  DB      'Lose your changes? Y/N ',0
@@ -1392,16 +1360,16 @@ LETT:   DB      'A',KUP,'B',KDOWN,'C',KRIGHT,'D',KLEFT,'H',KHOME,0
 DIGT:   DB      '3',7FH,'5',KPGUP,'6',KPGDN,'1',KHOME,0
 ; ---- printing. TPIN: the text after the call. TSTR: the text at R8. EOL: to the line's end. CLS: the whole screen
 TPIN:   LDA     R6
-        BZ      TP9
+        LBZ      TP9
         SEP     R4
         DW      TXB
         BR      TPIN
 TP9:    SEP     R5
 TSTR:   LDA     R8
-        BZ      TP9
+        LBZ      TP9
         SEP     R4
         DW      TXB
-        BR      TSTR
+        LBR      TSTR
 EOL:    SEP     R4
         DW      TPIN
         DB      1BH,'[K',0
@@ -1454,7 +1422,7 @@ MESSAGE: LOAD   RC, 0201H
         DW      GOTO
         SEP     R4
         DW      TSTR
-        BR      EOL
+        LBR      EOL
 ; ASKYN: the question at R8 on row 2, a key: DF = 1 if Y
 ASKYN:  SEP     R4
         DW      MESSAGE
@@ -1529,13 +1497,13 @@ ASKLN:  LOAD    RD, ARROK
 DEFEXT: LOAD    RD, TMP11 + 8
         LDA     RD
         XRI     ' '
-        BNZ     DE9
+        LBNZ     DE9
         LDA     RD
         XRI     ' '
-        BNZ     DE9
+        LBNZ     DE9
         LDN     RD
         XRI     ' '
-        BNZ     DE9
+        LBNZ     DE9
         LOAD    RD, TMP11 + 8
         LDI     'C'
         STR     RD
@@ -1671,7 +1639,7 @@ RDH:    LDI     3
         ADI     9
         PHI     RA
         SMI     GCOL + 4 + 9 * SCOLS
-        BNF     RDH
+        LBNF     RDH
         LOAD    RD, VTOP        ; the row numbers: VTOP + 1 on
         LDN     RD
         ADI     1
@@ -1828,10 +1796,10 @@ PC0:    PHI     RB              ; RB.1 = 1: something may be in it
         STR     R2
         GHI     RA
         SM
-        BNF     PC9
+        LBNF     PC9
         PHI     RC
         SMI     SROWS
-        BDF     PC9
+        LBDF     PC9
         GHI     RC
         ADI     GROW
         PHI     RC
@@ -1962,13 +1930,13 @@ CTT:    SEP     R4              ; text: its first eight characters
 CT4:    LDA     R8
         PLO     RB
         SMI     20H
-        BNF     CT9
+        LBNF     CT9
         GLO     RB
         STR     RD
         INC     RD
         DEC     RC
         GLO     RC
-        BNZ     CT4
+        LBNZ     CT4
         SEP     R5
 ; SHOWCUR: row 1: the current cell's name and what is in it. Row 2: its value
 SHOWCUR: LOAD   RD, SHOWP
@@ -2093,7 +2061,7 @@ SA5:    LOAD    RD, CHG
         DW      TXB
 SA6:    SEP     R4
         DW      TPIN
-        DB      '   ^S save  ^A save as  ^O open  ^E edit  ^G go to  Esc quit',0
+        DB      ' ^S save  ^A save as  ^O open  ^E edit  ^G go to  ^B bars Esc quit',0
         LBR     EOL
 ; NAMEIT: the cell RA (its row from 1, or 0; its column from 0) as a name and a space -> NBUF, NLEN its length
 NAMEIT: LOAD    RF, NBUF
@@ -2220,14 +2188,14 @@ FIND:   SEP     R4
 FS1:    LDN     RD
         LBZ     FS8             ; never used: it is not here
         XOR
-        BNZ     FS3
+        LBNZ     FS3
         LDI     HIGH(COL)
         PHI     RD
         GLO     RA
         STR     R2
         LDN     RD
         XOR
-        BZ      FS9
+        LBZ      FS9
         LDI     HIGH(ROW)
         PHI     RD
         GHI     RA
@@ -2266,7 +2234,7 @@ AL1:    LDN     RD
         SMI     1
         PHI     RC
         BNZ     AL1
-        BR      FS8
+        LBR      FS8
 AL2:    GHI     RA
         ADI     1
         STR     RD
@@ -2274,7 +2242,7 @@ AL2:    GHI     RA
         PHI     RD
         GLO     RA
         STR     RD
-        BR      FS9
+        LBR      FS9
 ; FREE: slot R7.0 given back. One with a free slot after it is free itself, and so are the emptied ones before it
 FREE:   GLO     R7
         PLO     RD
@@ -2421,14 +2389,14 @@ SV1:    LDA     RF
         PHI     RD
         DEC     RC
         GLO     RC
-        BNZ     SV1
+        LBNZ     SV1
         SEP     R5
 ; SETCELL: cell CUR = INB (INLEN bytes; 0: emptied), all that follows from it worked out and shown.
 ; DF = 1: no room (it said so, nothing changed).
 SETCELL:
         LOAD    RD, INLEN
         LDN     RD
-        BZ      SE2
+        LBZ      SE2
         PLO     RC              ; room for the line, its name and LF?
         ADI     7
         PLO     RC
@@ -2587,7 +2555,7 @@ ADJ:    LOAD    RD, PH
         LDI     0               ; (256 cells: 0, counted down)
         PLO     RB
 AJ1:    LDN     RD              ; (empty)
-        BZ      AJ2
+        LBZ      AJ2
         LDN     RF              ; DF = 1: its address >= RA
         STR     R2
         GLO     RA
@@ -2596,7 +2564,7 @@ AJ1:    LDN     RD              ; (empty)
         STR     R2
         GHI     RA
         SDB
-        BNF     AJ2
+        LBNF     AJ2
         LDN     RF
         STR     R2
         GLO     RC
@@ -2611,7 +2579,7 @@ AJ2:    INC     RD
         INC     RF
         DEC     RB
         GLO     RB
-        BNZ     AJ1
+        LBNZ     AJ1
         SEP     R5
 ; INSERT: the line for cell R7.0 (its name, INB, LF) into the pool, before the next cell's
 INSERT: SEP     R4              ; (it is the current one)
@@ -2748,10 +2716,10 @@ RI8:    LDA     R8
         BR      RI8
 RI85:   LOAD    R8, INB
 RI9:    LDA     R8
-        BZ      RI95
+        LBZ      RI95
         STR     RD
         INC     RD
-        BR      RI9
+        LBR      RI9
 RI95:   LDI     0AH
         STR     RD
         SEP     R5
@@ -2760,15 +2728,15 @@ CLASS:  SEP     R4
         DW      SRCP
         LDN     R8
         XRI     '='
-        BNZ     CL1
+        LBNZ     CL1
         LDI     K_FORM + F_WAIT + F_DIRTY + F_CHG
-        BR      CLK
+        LBR      CLK
 CL1:    LOAD    RD, MSIGN       ; a number? [+-] digits [. digits], and nothing after
         LDI     0
         STR     RD
         LDN     R8
         XRI     '-'
-        BNZ     CL2
+        LBNZ     CL2
         LDI     80H
         STR     RD
         INC     R8
@@ -2885,11 +2853,11 @@ LO3:    LOAD    RD, KS_LDEND    ; the top
         LBNZ    LO4
         GHI     RA
         XRI     HIGH(POOL)
-        BZ      LO5
+        LBZ      LO5
 LO4:    DEC     RA              ; a last line with no LF gets one
         LDA     RA
         XRI     0AH
-        BZ      LO5
+        LBZ      LO5
         LDI     0AH
         STR     RA
         INC     RA
@@ -2949,7 +2917,7 @@ LO62:   GLO     RC
         DW      CLASS
 LO65:   SEP     R4
         DW      NEXTLN
-        BR      LO6
+        LBR      LO6
 LO7:    SEP     R4
         DW      RECALC
         LOAD    RD, CSVM        ; LTCALC -C (a CSV CSV2CLC made into /_CSV.CLC): a sheet with no name yet, not saved
@@ -3037,13 +3005,13 @@ XCCMD:  DB      'CSV2CLC -L ',0
 ; SPINT: while SPON, the spinner (spin.inc) turned every 32nd call - a long read or recalculation is seen to work
 SPINT:  LOAD    RD, SPON
         LDN     RD
-        BZ      SPT9
+        LBZ      SPT9
         LOAD    RD, SPK
         LDN     RD
         ADI     1
         STR     RD
         ANI     1FH
-        BZ      SPIN
+        LBZ      SPIN
 SPT9:   SEP     R5
 SPK:    DB      0
         INCL    "spin.inc"
@@ -3134,7 +3102,7 @@ RC5:    GLO     R7
         PHI     RD
         LDN     RD
         SHL
-        BNF     RC8             ; not waiting
+        LBNF     RC8             ; not waiting
         SEP     R4              ; (a key typed meanwhile is kept)
         DW      RXPOLL
         SEP     R4
@@ -3142,7 +3110,7 @@ RC5:    GLO     R7
         LOAD    RD, ECODE
         LDN     RD
         XRI     2
-        BZ      RC8             ; it needs one still waiting
+        LBZ      RC8             ; it needs one still waiting
         LOAD    RD, PROG
         LDI     1
         STR     RD
@@ -3161,10 +3129,10 @@ RC7:    PLO     RC
         DW      SETK
 RC8:    INC     R7
         GLO     R7
-        BNZ     RC5
+        LBNZ     RC5
         LOAD    RD, PROG
         LDN     RD
-        BNZ     RC4
+        LBNZ     RC4
         LDI     0               ; what still waits is a loop
         PLO     R7
 RC9:    GLO     R7
@@ -3433,10 +3401,10 @@ PREF:   SEP     R4
         LBNF    PR1
         PLO     RB
         SMI     26
-        BDF     PR1
+        LBDF     PR1
         GLO     RA
         SMI     9
-        BDF     PRX
+        LBDF     PRX
         GLO     RA
         ADI     1
         SHL                     ; * 2, + * 8, + * 16
@@ -3455,14 +3423,14 @@ PREF:   SEP     R4
         STR     R2
         GLO     RB
         ADD
-        BDF     PRX             ; (past IV)
+        LBDF     PRX             ; (past IV)
         PLO     RA
         INC     R8
 PR1:    LDN     R8              ; the row: up to three digits
         SMI     '0'
-        BNF     PRX
+        LBNF     PRX
         SMI     10
-        BDF     PRX
+        LBDF     PRX
         LDI     0
         PHI     RA
         LDI     3
@@ -3571,7 +3539,7 @@ FN2:    LDA     RF
         STR     R2
         LDA     RB
         XOR
-        BNZ     FN3
+        LBNZ     FN3
         DEC     RC
         GLO     RC
         BNZ     FN2
@@ -3585,7 +3553,7 @@ FN2:    LDA     RF
         INC     R8
         GLO     RC
         XRI     5
-        BNZ     FN5
+        LBNZ     FN5
         LDA     R8              ; COUNT's last two
         ANI     0DFH
         XRI     'N'
@@ -3594,12 +3562,12 @@ FN2:    LDA     RF
         ANI     0DFH
         XRI     'T'
         LBNZ    EVERR
-        BR      FN5
+        LBR      FN5
 FN3:    INC     RB              ; the next one's name
         DEC     RC
         GLO     RC
-        BNZ     FN3
-        BR      FN1
+        LBNZ     FN3
+        LBR      FN1
 FN5:    SEP     R4
         DW      PEEK
         GLO     RF
@@ -3885,9 +3853,9 @@ FG2:    LOAD    RD, R1V
         STR     R2
         GLO     RC
         ADD
-        BDF     FG2A
+        LBDF     FG2A
         SMI     24
-        BDF     FG2A
+        LBDF     FG2A
         LDI     1               ; walked
         LSKP
 FG2A:   LDI     2               ; the slots, from 0
@@ -4174,7 +4142,7 @@ ADDBA:  LOAD    RD, ACC
         LOAD    RD, ACC         ; the one value with no opposite is out of range too
         LDA     RD
         XRI     80H
-        BNZ     AD9
+        LBNZ     AD9
         LDA     RD
         BNZ     AD9
         LDA     RD
@@ -4300,7 +4268,7 @@ MC1:    LOAD    RD, MY          ; nothing left in MY: done
         STR     R2
         LDN     RD
         OR
-        BZ      MC9
+        LBZ      MC9
         ADI     0
         LOAD    RD, MY          ; its low bit
         LDN     RD
@@ -4883,6 +4851,71 @@ POWT:   DB      000H,0CAH,09AH,03BH     ; 1,000,000,000 and on down, the low byt
         DB      064H,000H,000H,000H
         DB      00AH,000H,000H,000H
         DB      001H,000H,000H,000H
+; ---- the start: read in with the program, then the pool's (nothing here may run once ST3 has opened the sheet)
+POOL:
+START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's routines directly)
+        LDA     RD
+        XRI     HIGH(KS_STAMPV)
+        LBNZ    OLD
+        LDN     RD
+        XRI     LOW(KS_STAMPV)
+        LBNZ    OLD
+        SEP     R4
+        DW      KS_MNTCHK
+        LOAD    RD, VPG         ; the variables all 0: no name, the key ring empty ...
+STZ:    LDI     0
+        STR     RD
+        INC     RD
+        GLO     RD
+        BNZ     STZ
+        SEP     R4
+        DW      K_SKIPSP
+        LDN     RF
+        LBZ      ST5             ; no name
+        XRI     '-'             ; -C: the sheet CSV2CLC made of a CSV
+        BNZ     ST1
+        INC     RF
+        LDN     RF
+        ANI     0DFH
+        XRI     'C'
+        LBNZ     ST5
+        LOAD    RD, CSVM
+        LDI     1
+        STR     RD
+        LOAD    RF, TMPCSV
+ST1:    GHI     RF              ; (the name as typed kept, for a CSV)
+        STXD
+        GLO     RF
+        STXD
+        LOAD    RD, TMP11
+        SEP     R4
+        DW      KS_NAMEP
+        SEP     R4
+        DW      DEFEXT
+        IRX
+        LDXA
+        PLO     RF
+        LDX
+        PHI     RF
+        SEP     R4              ; NAME.CSV: CSV2CLC makes it a sheet
+        DW      ISCSV
+        LBDF     ST2
+        SEP     R4
+        DW      XCSV
+        SEP     R4
+        DW      K_PIN
+        DB      'There is no such file.',0DH,0AH,0
+        LBR     K_MAIN
+ST2:    LOAD    RD, CSVM
+        LDN     RD
+        LBNZ     ST3
+        SEP     R4
+        DW      KEEPNM
+        LBR     ST3
+OLD:    SEP     R4
+        DW      K_PIN
+        DB      'LTCALC does not match this LTOS: RECV SYSTEM again.',0DH,0AH,0
+        LBR     K_MAIN
 PEND:
 ; ---- the data: not in the file (the program clears what it needs)
 DATA    EQU     PTOP - 600H
@@ -4892,7 +4925,7 @@ V0      EQU     DATA + 200H     ; (V0-V3 follow each other)
 V1      EQU     DATA + 300H
 V2      EQU     DATA + 400H
 V3      EQU     DATA + 500H
-POOL    EQU     PEND            ; the lines: from the code's end to POOLE
+; (POOL, the lines: from the code's end, where the start was, to POOLE)
 ROW     EQU     7700H           ; ... and above LTOS's buffers: the slot's row (from 1; 0 never used, GONE emptied)
 COL     EQU     7800H           ; its column (from 0)
 PL      EQU     7900H

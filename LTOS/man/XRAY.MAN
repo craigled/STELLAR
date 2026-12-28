@@ -221,8 +221,8 @@ TYPE /LESSONS/XRAY/QLIGHT.LSN shows a longer one.
 
 9  STELLAR IN SLOW MOTION
 
-XRAY -m STELLAR shows the other machine in this computer: STELLAR, the
-16-bit one made of software. You see its sixteen registers, Acc, MA, DA,
+XRAY -m STELLAR shows the other machine in this computer: STELLAR, a
+programming layer on top of the 1802. You see its sixteen registers, Acc, MA, DA,
 the Test flag and Carry, the program with its opcodes named, the CALLs
 waiting to go back, and what the program prints.
 
@@ -235,7 +235,7 @@ In a lesson you read a page or two, then type the program in, byte by
 byte. Enter types the next bytes for you. Then the keys are:
 
   Space, Enter, Down, Right   one instruction
-  B, Up, Left                 one back (the last 64)
+  B, Up, Left                 one back (16 at most)
   R                           run; any key stops it
   + and -                     the speed, 1 to 9
   0                           from the start again
@@ -260,13 +260,13 @@ bytes at most:
   A:0000
   C:CD
   H:START
-  C:11 01 0003
+  C:11 01 00 03
   H:R1 = 3
   C:43 01
   H:R1 - 1
   C:8C 01
   H:is R1 zero?
-  C:A1 0005
+  C:A1 00 05
   H:no: go to 0005
   C:00
   H:HALT

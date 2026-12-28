@@ -9,9 +9,9 @@ C:CD
 H:START
 C:CB
 H:SERIN: wait for a key
-C:81 0051
+C:81 00 51
 H:TESTAI: is Acc = 0051, a Q?
-C:A0 0010
+C:A0 00 10
 H:IFTRUEI: if so, go to 0010
 C:CA 3C
 H:SEROUTI: print <
@@ -19,7 +19,7 @@ C:C9
 H:SEROUT: print the key
 C:CA 3E
 H:SEROUTI: print >
-C:B0 0001
+C:B0 00 01
 H:GAL: go to 0001
 C:00
 H:HALT

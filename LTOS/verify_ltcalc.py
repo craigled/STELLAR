@@ -278,6 +278,7 @@ def main():
     def put(m):
         d = os.path.join(m, 'BIN'); os.makedirs(d, exist_ok=True)
         open(os.path.join(d, 'LTCALC.PRG'), 'wb').write(prg)
+        os.makedirs(os.path.join(m, 'LIB'), exist_ok=True); open(os.path.join(m, 'LIB', 'LTCALC.OVL'), 'wb').write(build.ltcalc_ovl())
     base, _ = P2.mac(base, put)
 
     def fresh(files=None):
@@ -679,6 +680,74 @@ def main():
             e.append('column IV not empty: %s %r' % (st, d[-200:]))
         report('^R / ^L: a row inserted (formulas follow: =SUM(A1:A3) -> A1:A4), a row deleted (a range shrinks, a reference '
                'to it =A0: ERR), a column inserted and deleted; refused when column IV holds something; Esc: nothing', e)
+
+    # 12. ^B: a column as bars (2026-12-28)
+    if not only or '12' in only:
+        e = []
+        def bars(cells, c, first=0):
+            """What ^B must show of column c: its pages, each a list of (row, name, number, columns of the bar, the line's column)."""
+            v = Sheet(dict(cells)).solve(); rows = []
+            nums = {r: v.get('%s%d' % (c, r)) for r in range(1, 255)}
+            nums = {r: x for r, x in nums.items() if isinstance(x, int) or x == 'ERR'}
+            real = [x for x in nums.values() if x != 'ERR']
+            big = max([1] + [abs(x) for x in real]); neg = any(x < 0 for x in real)
+            for r, x in nums.items():
+                k = v.get('%s%d' % ('B' if c == 'A' else 'A', r))
+                nm = '' if k is None else k[:8].strip() if isinstance(k, str) and k != 'ERR' else cellshow(k).strip()
+                if x == 'ERR': rows.append((r, nm, 'ERR', [], None)); continue
+                q = (2 * abs(x) * 100 + big) // (2 * big); n = max((q + 2) // 4 if neg else (q + 1) // 2, 1 if x else 0)
+                ax = 52 if neg else 27
+                rows.append((r, nm, show(x), list(range(ax - n, ax)) if x < 0 else list(range(ax + 1, ax + 1 + n)), ax))
+            return [rows[i:i + 20] for i in range(0, len(rows), 20)]
+        def look(tag, cells, c, head, extra=b''):
+            pages = bars(cells, c); name = c + '1'
+            fresh({'B.CLC': extra + ''.join('%s %s\n' % kv for kv in cells.items()).encode()})
+            steps = [(BAR, b'\x07'), ('Go to cell: ', name.encode() + b'\r'), (IDLE, b'\x02')]
+            steps += [('Space: more', b' ')] * (len(pages) - 1) + [('Any key', b'q'), (BAR, b''), (IDLE, ESC)]
+            st, d, b = run(cf, b'B', steps, cap=6_000_000_000)
+            if st != 'stop': e.append('%s: %s %r' % (tag, st, d[-300:])); return
+            clear = [m.start() for m in re.finditer(rb'\x1b\[2J', d)]
+            k0 = len(clear) - 2 - len(pages)                    # (the sheet; drawn again if ^G moved the view; the pages; the sheet; LTCALC left)
+            for p, want in enumerate(pages):
+                a = clear[k0 + p]; s = Screen(d[a:clear[k0 + p + 1]])
+                if s.row(1) != head: e.append('%s: heading %r, want %r' % (tag, s.row(1), head))
+                got = []
+                for y in range(3, 23):
+                    t = s.row(y)
+                    if not t: continue
+                    ax = t.find('|', 26)
+                    got.append((int(t[:4]), t[4:12].strip(), t[12:25].strip() if ax >= 0 else t[12:].strip(), [k + 1 for k in range(80) if s.rev[y - 1][k]], ax + 1 if ax >= 0 else None))
+                if '-v' in sys.argv: print('\n'.join(''.join('#' if s.rev[y][x] else s.c[y][x] for x in range(80)).rstrip() for y in range(24)))
+                if got != want: e.append('%s, page %d: %r' % (tag, p + 1, [(g, w) for g, w in zip(got + [None] * 20, want + [None] * 20) if g != w][:3]))
+            s = Screen(d[clear[-2]:clear[-1]])
+            if s.mark() != [name] or BAR not in s.row(24) or '*' in s.row(24): e.append('%s: back at the sheet: %s %r' % (tag, s.mark(), s.row(24)))
+        S = {'A1': 'Item', 'B1': 'Cost', 'C1': 'Qty', 'D1': 'Total', 'A2': 'Paper', 'B2': '4.25', 'C2': '3', 'D2': '=B2*C2', 'A3': 'Ink, a long name', 'B3': '18.50', 'C3': '2', 'D3': '=B3*C3',
+             'A4': 'Stamps', 'B4': '0.73', 'C4': '20', 'D4': '=B4*C4', 'A5': 'Bad', 'D5': '=1/0', 'A6': 'Nothing', 'D6': '0', 'A7': 'Tiny', 'D7': '0.01'}
+        look('formulas', S, 'D', 'Column D: Total')
+        fresh({'LONGNAME.CLC': b'A1 5\n'})
+        st, d, b = run(cf, b'LONGNAME', [(BAR, b'6\r'), (IDLE, b'\x07'), ('Go to cell: ', b'A1\r'), (IDLE, b'\x02'), ('Any key', b'q'), (BAR, b''), (IDLE, ESC), ('Quit', b'Y')])
+        s = Screen(d[d.rfind(b'\x1b[2J', 0, d.rfind(b'\x1b[2J')):d.rfind(b'\x1b[2J')])
+        if not s.row(24).startswith('LONGNAME.CLC*') or not s.row(24).endswith('Esc quit') or len(s.row(24)) > 79: e.append('the last line with a long name: %r' % s.row(24))
+        look('minus', {'A1': '7', 'A2': '-14', 'A3': '-0.01', 'A4': '0', 'B1': 'seven', 'B2': '55.5'}, 'A', 'Column A')
+        look('the biggest there are', {'IV1': '21474836.47', 'IV2': '-21474836.47', 'IV3': '10737418.24', 'IV254': '1', 'A254': 'the last'}, 'IV', 'Column IV')
+        look('all 0', {'C2': '0', 'C9': '=C2'}, 'C', 'Column C')
+        rnd = random.Random(12)
+        look('three pages', {'B1': 'Many', **{'B%d' % r: '%.2f' % rnd.uniform(-90, 100) for r in range(2, 47)}, 'A20': '20'}, 'B', 'Column B: Many')
+        look('20 rows: one page', {'B%d' % r: str(r) for r in range(1, 21)}, 'B', 'Column B')
+        # nothing to draw; Esc on a page that is not the last; what is not saved is still there; the part missing, or another LTCALC's
+        fresh({'B.CLC': ''.join('B%d %d\n' % (r, r) for r in range(1, 30)).encode()})
+        st, d, b = run(cf, b'B', [(BAR, b'\x02'), ('No numbers in this column', RIGHT + b'5\r'), (IDLE, b'\x02'), ('Space: more', ESC), (BAR, b''), (IDLE, b'\x13'), ('Saved.', ESC)], cap=4_000_000_000)
+        f = later_file('B.CLC') or b''
+        if st != 'stop' or not f.startswith(b'B1 5\nB2 2\n') or f.count(b'\n') != 29 or b'Any key' in d: e.append('Esc, saved after: %s %r' % (st, f[:40]))
+        for tag, ovl in (('missing', None), ('old', b'\0' * 1024)):
+            def put2(m):
+                p = os.path.join(m, 'LIB', 'LTCALC.OVL'); os.remove(p)
+                if ovl: open(p, 'wb').write(ovl)
+                open(os.path.join(m, 'B.CLC'), 'wb').write(b'A1 5\n')
+            P1.load_image(cf, P2.mac(base, put2)[0])
+            st, d, b = run(cf, b'B', [(BAR, b'8\r\x02'), ('needs its own /LIB/LTCALC.OVL', b'\x13'), ('Saved.', ESC)])
+            if st != 'stop' or later_file('B.CLC') != b'A1 8\n': e.append('its part %s: %s %r' % (tag, st, d[-200:]))
+        report('^B: a column as bars (each length against the sums here): formulas, ERR, minus numbers, the biggest, 0s, pages; back to the sheet, nothing lost; its part missing or old', e)
 
     # 7. the sheet full, and how much is sent
     if not only or '7' in only:

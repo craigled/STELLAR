@@ -9,13 +9,13 @@ T:So it is always two steps: first test, then go.
 A:0000
 C:CD
 H:START
-C:11 01 0000
+C:11 01 00 00
 H:LOADXI: R1 = 0
 C:42 01
 H:INCX: add 1 to R1
-C:86 01 0005
+C:86 01 00 05
 H:TESTXI: is R1 = 5?
-C:A1 0005
+C:A1 00 05
 H:IFFALSEI: if not, go to 0005
 C:00
 H:HALT

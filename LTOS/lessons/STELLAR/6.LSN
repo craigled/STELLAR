@@ -10,19 +10,19 @@ D:050A0F14
 A:0000
 C:CD
 H:START
-C:11 01 0000
+C:11 01 00 00
 H:LOADXI: R1 = 0: the first one
-C:2E 01 0030
+C:2E 01 00 30
 H:READIDX: Acc = the byte at 0030 + R1
-C:4E 0001
+C:4E 00 01
 H:ADDAI: add 1 to Acc
-C:2F 01 0040
+C:2F 01 00 40
 H:WRITEIDX: put it at 0040 + R1
 C:42 01
 H:INCX: the next one
-C:86 01 0004
+C:86 01 00 04
 H:TESTXI: all four done?
-C:A1 0005
+C:A1 00 05
 H:IFFALSEI: if not, go to 0005
 C:00
 H:HALT

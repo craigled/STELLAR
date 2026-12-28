@@ -7,11 +7,11 @@ T:Here the part at 0010 doubles R1. It is called twice: 3, 6, 12.
 A:0000
 C:CD
 H:START
-C:11 01 0003
+C:11 01 00 03
 H:LOADXI: R1 = 3
-C:BD 0010
+C:BD 00 10
 H:CALL: do the part at 0010
-C:BD 0010
+C:BD 00 10
 H:CALL: and again
 C:00
 H:HALT

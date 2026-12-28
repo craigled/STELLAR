@@ -1,20 +1,24 @@
 N:A program that says hello
-T:STELLAR is a computer made of software: the 1802 plays the part of a
-T:16-bit machine, with its own instructions, called opcodes.
+T:STELLAR is a programming layer on top of the 1802 computer. It is an
+T:enhanced computer on top of the 1802 computer with a completely new set of
+T:commands/opcodes. It can operate as a single Machine, or up to 4 Virtual
+T:Machines simultaneously on the single 1802 microprocessor. It all depends
+T:on the program being run.
 T:
-T:A program is bytes in memory, from 0000 on. The first is always CD, START.
-T:PRINTSTR prints a text. A register, R1, points at it: R1 holds the address
-T:where the text begins. The text ends with a 00.
-T:HALT, 00, ends the program, and F0 00 00 after it marks where the code
-T:stops, because START looks through the program before it runs.
+T:A STELLAR program starts at memory location 0000. The first byte is always
+T:CD, which tells the machine to START. The first command you will use is
+T:PRINTSTR, which prints a series of characters as text. A register, R1,
+T:points at the text: R1 holds the address where the text begins. The text
+T:ends with a 00. F0 00 00 at the end marks where the code stops.
 
 T:The text HELLO is at 0020 already. Now the program:
+T:(Press ENTER to step through the Program)
 A:0020
 D:48454C4C4F00
 A:0000
 C:CD
 H:START
-C:11 01 0020
+C:11 01 00 20
 H:LOADXI: put 0020 in R1
 C:C1 01
 H:PRINTSTR: print where R1 points

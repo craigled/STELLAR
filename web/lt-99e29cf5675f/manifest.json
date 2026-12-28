@@ -808,15 +808,33 @@
   },
   {
    "path": "/BIN/OFFICE/LTCALC.PRG",
-   "size": 9614,
-   "sha": "3d959cac71a894df97de4b1d3e3309b1d26300615c9d6d4a565ca9ff525bf686",
+   "size": 9818,
+   "sha": "db71aba44470451396c4940fa67343300aca208ec50d2bb39edae133897596c2",
    "kind": "system",
    "group": "Office",
    "what": "A small spreadsheet",
    "minmb": 0,
    "protect": false,
-   "obj": "o/3d959cac71a894df97de4b1d.gz",
-   "since": "2026-12-26 18:48"
+   "needs": [
+    "/LIB/LTCALC.OVL"
+   ],
+   "obj": "o/db71aba44470451396c4940f.gz",
+   "since": "2026-12-28 17:50"
+  },
+  {
+   "path": "/LIB/LTCALC.OVL",
+   "size": 1024,
+   "sha": "41f2dd1d20c89e2bec062cd27d88292ab5e12c69a563936144bb772b82f14d3a",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "LTCALC's ^B: a column as bars",
+   "minmb": 0,
+   "protect": false,
+   "needs": [
+    "/BIN/OFFICE/LTCALC.PRG"
+   ],
+   "obj": "o/41f2dd1d20c89e2bec062cd2.gz",
+   "since": "1980-01-01 00:00"
   },
   {
    "path": "/BIN/OFFICE/CSV2CLC.PRG",
@@ -1288,27 +1306,27 @@
   },
   {
    "path": "/BIN/XRAYSTL.PRG",
-   "size": 10745,
-   "sha": "a60ab028bf5473efcaa1ead415d632aedbe54d074910286408c94b70841cb60a",
+   "size": 10748,
+   "sha": "7691c0a37f27dca27859dbb75e1f1eda193f8f94a6b464890657a0f3ddd7aef1",
    "kind": "system",
    "group": "Programs",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/a60ab028bf5473efcaa1ead4.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/7691c0a37f27dca27859dbb7.gz",
+   "since": "2026-12-28 17:50"
   },
   {
    "path": "/LIB/XRAYSTL.LIB",
-   "size": 6524,
-   "sha": "ef91abc9db1d5fe670862e796d4a20c60bbd4e1c4d1705be65ab57c490a47d63",
+   "size": 6819,
+   "sha": "b1e984b8c8c486ac0369b6c69d5b21fb5c780ddd67c02d66778643f45f1600ff",
    "kind": "system",
    "group": "Libraries",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/ef91abc9db1d5fe670862e79.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/b1e984b8c8c486ac0369b6c6.gz",
+   "since": "2026-12-28 17:50"
   },
   {
    "path": "/BIN/ASM.PRG",
@@ -2074,15 +2092,15 @@
   },
   {
    "path": "/HELP5.HLP",
-   "size": 12378,
-   "sha": "5a7e655ad5818693c009fde1169015293ed711d1c8c5cb976df50607d5512aae",
+   "size": 12585,
+   "sha": "81c4249f262ce86161f8687ad726ce6e0b1a091e66569f15c875472790e3219a",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/5a7e655ad5818693c009fde1.gz",
-   "since": "2026-12-28 08:14"
+   "obj": "o/81c4249f262ce86161f8687a.gz",
+   "since": "2026-12-28 17:50"
   },
   {
    "path": "/HELP6.HLP",
@@ -2111,26 +2129,26 @@
   {
    "path": "/HELP.IDX",
    "size": 1522,
-   "sha": "1df2f8576f168bf7e5877e361163cb114adce26e8b834f0f659ee690444addba",
+   "sha": "1948e8e9a996f00a582d927cc6e69caa52126ad8f5586974546c379c959b5567",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/1df2f8576f168bf7e5877e36.gz",
-   "since": "2026-12-28 08:14"
+   "obj": "o/1948e8e9a996f00a582d927c.gz",
+   "since": "2026-12-28 17:50"
   },
   {
    "path": "/HELP2.IDX",
-   "size": 10295,
-   "sha": "f0b21c315d8279d11386fa8fdcbb64536809f5bd6bc3c298c3db5e0f94596242",
+   "size": 10312,
+   "sha": "64b80f9db89ca1ffe0d5a6c5b39ffbb6cffe8b8f30462922f14ce277e35ee0d3",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/f0b21c315d8279d11386fa8f.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/64b80f9db89ca1ffe0d5a6c5.gz",
+   "since": "2026-12-28 17:50"
   },
   {
    "path": "/MUSIC/BIRTHDAY.MUS",
@@ -2950,15 +2968,15 @@
   },
   {
    "path": "/MAN/LTCALC.MAN",
-   "size": 7810,
-   "sha": "39a9766c915a08fd1f9bb3f2fa49f4d4c32ff769a224c091ab9d0780ed331030",
+   "size": 9088,
+   "sha": "40e7779ca8d2535efef60d55738da302afbfc2aef1e8f345031fe252482dcad8",
    "kind": "system",
    "group": "Manuals",
    "what": "A small spreadsheet",
    "minmb": 0,
    "protect": true,
-   "obj": "o/39a9766c915a08fd1f9bb3f2.gz",
-   "since": "2026-12-24 16:43"
+   "obj": "o/40e7779ca8d2535efef60d55.gz",
+   "since": "2026-12-28 17:50"
   },
   {
    "path": "/MAN/LTPLAN.MAN",
@@ -3094,15 +3112,15 @@
   },
   {
    "path": "/MAN/XRAY.MAN",
-   "size": 10857,
-   "sha": "a94d880c03fe7fcf1b245846b070107350c24ffd17c28385df5a285fe4a3ba78",
+   "size": 10865,
+   "sha": "9e6e0d6c483c259ed7ab6b31a831401f3ec3fd4d7d3f2ff85a06c003d5702fb7",
    "kind": "system",
    "group": "Manuals",
    "what": "Watch an 1802 work, from the inside: lessons, or your own code",
    "minmb": 0,
    "protect": true,
-   "obj": "o/a94d880c03fe7fcf1b245846.gz",
-   "since": "2026-12-28 08:14"
+   "obj": "o/9e6e0d6c483c259ed7ab6b31.gz",
+   "since": "2026-12-28 17:50"
   },
   {
    "path": "/MAN/ZPLAY.MAN",
@@ -4081,7 +4099,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-28 08:14",
+ "made": "2026-12-28 17:50",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

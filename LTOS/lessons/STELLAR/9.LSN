@@ -9,9 +9,9 @@ D:48494748455220004C4F5745522000005945532100
 A:0000
 C:CD
 H:START
-C:11 01 0000
+C:11 01 00 00
 H:R1 = 0
-C:2E 01 0040
+C:2E 01 00 40
 H:Acc = the letter
 C:21 02
 H:R2 = Acc
@@ -21,21 +21,21 @@ C:21 03
 H:R3 = the key
 C:87 23
 H:is R2 = R3?
-C:A0 0025
+C:A0 00 25
 H:yes: go to 0025
-C:11 04 0048
+C:11 04 00 48
 H:R4: HIGHER
 C:89 32
 H:is R3 less than R2?
-C:A0 0020
+C:A0 00 20
 H:yes: go to 0020
-C:11 04 0050
+C:11 04 00 50
 H:no: R4: LOWER
 C:C1 04
 H:print it
-C:B0 000B
+C:B0 00 0B
 H:the next key
-C:11 04 0058
+C:11 04 00 58
 H:R4: YES!
 C:C1 04
 H:print it

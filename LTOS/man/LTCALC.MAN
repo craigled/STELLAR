@@ -16,9 +16,10 @@ Contents
   6. Rows and columns
   7. Saving and opening
   8. CSV: sheets from a PC or Mac
-  9. The sheet file
- 10. Limits and messages
- 11. All the keys
+  9. Charts: a column as bars
+ 10. The sheet file
+ 11. Limits and messages
+ 12. All the keys
 
 
 1. A FIRST LOOK
@@ -175,8 +176,33 @@ It never writes over a .CLC already there. A CSV file can be up to 6,000
 bytes.
 
 
-9. THE SHEET FILE
------------------
+9. CHARTS: A COLUMN AS BARS
+---------------------------
+
+Put the cursor anywhere in a column of numbers and press ^B:
+
+  Column B: Cost
+
+  2   Rent         450.00 |##################################################
+  3   Food         120.00 |#############
+  4   Phone         35.50 |####
+
+(The bars are solid blocks on the screen.) Each line is a row with a number
+in it: the row, its name, the number and its bar. The names are column A's;
+with the cursor in column A, column B's. Row 1's text is the heading. The
+longest bar is 50 characters. If there is a minus number, the bars start
+from the middle: minus ones go left and the others right, 25 at most. A
+formula that failed says ERR and has no bar.
+
+A page is 20 rows. Space goes on to the next page; Esc, or any key on the
+last page, comes back to the sheet. Nothing is saved or changed.
+
+For a chart on paper, or a line graph, save the sheet as CSV (^A, SALES.CSV)
+and use the CHART command: CHART -l -c 3 SALES.CSV
+
+
+10. THE SHEET FILE
+------------------
 
 A sheet is plain text, one line for each cell that holds something:
 
@@ -192,7 +218,7 @@ So TYPE shows it, NANO edits it, and GREP and AWK work on it:
   GREP = BUDGET.CLC          every formula in the sheet
 
 
-10. LIMITS AND MESSAGES
+11. LIMITS AND MESSAGES
 -----------------------
 
   256 columns (A-IV) by 254 rows: 65,024 places for a cell
@@ -209,6 +235,10 @@ So TYPE shows it, NANO edits it, and GREP and AWK work on it:
         Inserting would push it off: empty it first.
   "No room to do that."
         Not enough memory to move the rows or columns.
+  "No numbers in this column."
+        ^B needs a column with at least one number.
+  "Update LTOS: ^B needs its own /LIB/LTCALC.OVL"
+        The chart is a file of its own, and it is missing or old.
   "There is no such file."
         Check the name (with ^O, or LTCALC NAME).
   "That file cannot be opened as a sheet."
@@ -220,7 +250,7 @@ A sheet with many formulas takes a moment after each change. Keys you type
 meanwhile are kept, not lost.
 
 
-11. ALL THE KEYS
+12. ALL THE KEYS
 ----------------
 
   Arrows Tab Enter   move (and finish what you typed)
@@ -229,6 +259,7 @@ meanwhile are kept, not lost.
   PgUp PgDn Home     a screenful up or down; cell A1
   ^G                 go to a cell
   ^E                 edit the cell
+  ^B                 the column as bars
   ^S                 save
   ^A                 save as (a name ending .CSV: save the values as CSV)
   ^O                 open another sheet or a .CSV file

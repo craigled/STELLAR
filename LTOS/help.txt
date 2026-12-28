@@ -1168,7 +1168,7 @@ Bold and italic show in elfprint's PDF; on the screen they are left out.
   EROFF EROFF.RF > EROFF.TXT
                   then on the PC/Mac/Linux: elfprint -p EROFF.TXT
 @LTCALC A small spreadsheet
-+table calculate sum numbers excel budget
++table calculate sum numbers excel budget chart graph bars
 Usage:  LTCALC [name]
 
 256 columns (A-IV) by 254 rows, any 256 cells of them filled. The screen
@@ -1187,6 +1187,8 @@ Arrows, Tab and Enter move, and finish what you typed. Esc drops what you
 typed, or leaves. Backspace empties a cell. ^E edits it. ^S saves, ^A saves
 under a new name, ^O opens another sheet. ^G goes to a cell (AB120), PgUp
 and PgDn 20 rows, Home to A1.
+^B draws the numbers of the cursor's column as bars, 20 rows a page. The
+names beside them are column A's. Esc comes back to the sheet.
 ^R then I inserts a row above the cursor's, D deletes its row; ^L then I
 inserts a column left of the cursor's, D deletes its column. Formulas follow
 (=SUM(A1:A3) becomes A1:A4); one naming a deleted cell shows ERR. Not if
@@ -1291,6 +1293,8 @@ Up to 450 lines.
   CHART -l -c 3 SALES.CSV
   CHART SALES.CSV | PRINT      on paper: the bars are made of #
   SEQ 10 | CHART
+
+An LTCALC sheet itself (.CLC) is cells, not rows: press ^B in LTCALC.
 @NOTE Quick notes, each with its date
 +memo diary remember write
 Usage:  NOTE [text]  |  NOTE -l date [date]

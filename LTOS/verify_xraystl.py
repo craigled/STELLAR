@@ -229,6 +229,12 @@ def screens():
             y = regs(last(go(n, typed(n) + [('@0.7', ' ')] * (a + b) + [('@0.7', 'b')] * b + [('step back', ''), ('@0.8', '')])))
             return x != y, '\n'.join(x) + '\n--\n' + '\n'.join(y)
         job('lesson %d: %d steps back' % (n, b), f)
+    def f():                                    # a space between the bytes: as they are typed, and in PROGRAM (the longest instruction fits too)
+        t = go(1, typed(1)); x = last(go('X.STL', [('Ready', '')], {'/X.STL': bytes.fromhex('CD35010135022386210005110FFFFF2F01004000F00000')}))
+        rows = [l[:36] for l in x[3:11]]; s = '\n'.join([l.rstrip() for l in rows])
+        return '11 01 00 20\r' not in re.sub(r'\x1b\[[\d;]*[A-Za-z]', '', t).replace('\n', '\r') or any(w not in s for w in (
+            ' 0001 35 01 01    COPYIMXA 1 Acc R1', '86 21 00 05', '11 0F FF FF LOADXI RF FFFF', '2F 01 00 40 WRITEIDX R1 0040')) or 'MACHINE' not in x[2][36:], s
+    job('a space between the bytes', f)
     def f():                                    # by hand: a wrong digit is not taken (a beep)
         t = go('1', [('go on', '\r'), ('0000', 'x'), ('@0.2', 'c'), ('@0.2', 'c'), ('@0.2', 'd'), ('LOADXI:', '1101'), ('@0.2', '0020'), ('PRINTSTR:', 'c101'), ('HALT', '00'), ('end mark', 'f00000'), ('go on', ' '), ('Ready', ' '), ('look through', ''), ('@0.3', '')])
         s = '\n'.join(last(t)); return t.count('\x07') != 2 or '0000 CD 11 01 00 20 C1 01 00\n' not in re.sub(' +\n', '\n', s) or 'START : look' not in s, s

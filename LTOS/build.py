@@ -426,6 +426,22 @@ def prg(name):
     return bytes(mem.get(a, 0) for a in range(hdr, end))
 
 
+def ltcalc_ovl():
+    """LTCALC.OVL (ltcalcb.asm): LTCALC's ^B, the column as bars, read into the kernel's two file buffers
+    ($7200-$75FF: exactly two sectors, so the kernel reads them straight there, not through the first of them); it uses
+    LTCALC's own routines (out/ltcsyms.inc)."""
+    _, s = assemble('ltcalc')
+    src = open(os.path.join(HERE, 'ltcalcb.asm')).read()
+    skip = set(re.findall(r'^(\w+)(?::|\s+EQU)', src, re.M))
+    for f in ('ltos.inc', 'kapi.inc'): skip |= set(re.findall(r'^(\w+)(?::|\s+EQU)', open(os.path.join(HERE, f)).read(), re.M))
+    used = set(re.findall(r'\b[A-Z][A-Z0-9_]+\b', re.sub(r"'[^']*'|;.*", '', src)))
+    with open(os.path.join(OUT, 'ltcsyms.inc'), 'w') as f:
+        f.write('; out/ltcsyms.inc - made by build.py from ltcalc.asm\n' + ''.join('%-7s EQU     0%04XH\n' % (n, s[n]) for n in sorted((used & set(s)) - skip)))
+    mem, g = assemble('ltcalcb')
+    assert s['KS_DATBUF'] + 512 == s['KS_OBUF'] and g['BEND'] <= s['KS_DATBUF'] + 1024, 'LTCALC.OVL is too big ($%04X)' % g['BEND']
+    return bytes(mem.get(a, 0) for a in range(s['KS_DATBUF'], s['KS_DATBUF'] + 1024))
+
+
 def ltwriter_src():
     """out/ltwriter.asm: enano.asm with LTW = 1 (LTWRITER: NANO's code, its own in ltwc.inc)."""
     src = os.path.join(OUT, 'ltwriter.asm')
@@ -544,11 +560,11 @@ def lessonfiles():
 
 def stl_lessons():
     """/LIB/XRAYSTL.LIB: XRAY -m STELLAR's menu and its nine lessons (lessons/STELLAR/MENU.TXT, 1.LSN ... 9.LSN), one after the other, CR LF.
-    1,000 bytes at most each: XRAYSTL.PRG reads no more."""
+    1,000 bytes at most each, the CRs not counted: XRAYSTL.PRG has room for 1,020 and does not keep them."""
     d = os.path.join(HERE, 'lessons', 'STELLAR'); out = b''
     for f in ['MENU.TXT'] + ['%d.LSN' % i for i in range(1, 10)]:
         t = open(os.path.join(d, f), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
-        assert len(t) <= 1000, '%s: %d bytes with CR LF, 1,000 at most' % (f, len(t))
+        n = len(t) - t.count(b'\r'); assert n <= 1000, '%s: %d bytes without the CRs, 1,000 at most' % (f, n)
         assert (t[:2] == b'N:') == (f != 'MENU.TXT') and t.count(b'\nN') == 0, '%s: one N line, its first' % f
         out += t
     return out
@@ -698,7 +714,7 @@ def samples():
             (b'ECHO    PRG', prg('echo')), (b'CAT     PRG', prg('cat')), (b'HEAD    PRG', prg('head')), (b'TAIL    PRG', prg('tail')), (b'TOUCH   PRG', prg('touch')), (b'SH      PRG', prg('sh')), (b'EROFF   PRG', prg('eroff')), (b'PWD     PRG', prg('pwd')), (b'SORT    PRG', prg('sort')), (b'UNIQ    PRG', prg('uniq')), (b'PIPE    PRG', prg('pipe')), (b'DIFF    PRG', prg('diff')), (b'TR      PRG', prg('tr')), (b'PRIMEGENPRG', prg('primegen')), (b'MAN     PRG', prg('man')), (b'HEXEDIT PRG', prg('hexedit')),
             (b'ATTACH  PRG', prg('attach')), (b'HELP    PRG', prg('help')), (b'NANO    PRG', prg('enano')), (b'NANO    OVL', enano_ovl()),
             (b'GETSTR  PRG', prg('getstr')), (b'FETCH   PRG', prg('fetch')), (b'POS     PRG', prg('pos')),
-            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'ZPLAY   PRG', prg('zplay')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SAWK    PRG', sawk_prg()), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PROTECT PRG', prg('protect')), (b'PRINT   PRG', prg('print')), (b'PUT     PRG', prg('put')), (b'GET     PRG', prg('get')), (b'BACKUP  PRG', prg('backup')), (b'SYNC    PRG', prg('sync')), (b'CPU     PRG', prg('cpu')), (b'PLAY    PRG', prg('play')), (b'SAY     PRG', prg('say')), (b'SAY1    OVL', say_ovl(1)), (b'SAY2    OVL', say_ovl(2)), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'IDE     PRG', prg('ltide')), (b'CFMT    PRG', prg('cfmt')), (b'DBG     PRG', prg('dbg')), (b'DBGP    PRG', prg('dbgp')), (b'XRAY    PRG', prg('xray')), (b'XRAY    OVL', xray_ovl()), (b'XRAYG   OVL', xray_part('xrayg')), (b'XRAYL   OVL', xray_part('xrayl')), (b'XRAYH   OVL', xray_part('xrayh')), (b'XRAYS   OVL', xray_part('xrays')), (b'XRAYSTL PRG', prg('xraystl')), (b'XRAYSTL LIB', stl_lessons()), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC1     OVL', cc_ovl()), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'STD     LIB', open(os.path.join(HERE, 'std.lib'), 'rb').read()), (b'FILE    LIB', file_lib()), (b'FORM    LIB', form_lib()), (b'CLOCK   LIB', open(os.path.join(HERE, 'clock.lib'), 'rb').read()), (b'OVL     LIB', ovl_lib()), (b'AWK2C   PRG', prg('awk2c'))] + awk2c_lib() + [ (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + [(b'SPLASH  PRG', c_prg('splash')), (b'SPLASH  DEF', splash_def()), (b'MENU    DEF', crlf('menu.def')), (b'README  1ST', crlf('README.1ST')), (b'SNAP    PRG', prg('snap')), (b'LOGIN   PRG', prg('login')), (b'LOGOUT  PRG', prg('logout')), (b'PASSWD  PRG', prg('passwd')), (b'NOTE    PRG', c_prg('note')), (b'DU      PRG', prg('du')), (b'SEQ     PRG', prg('seq')), (b'CALC    PRG', prg('calc')), (b'CHART   PRG', prg('chart'))] + ltwriter_files() + help_dats() + [(b'HELP    IDX', help_idx()), (b'HELP2   IDX', help_idx2())]
+            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'ZPLAY   PRG', prg('zplay')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'LTCALC  OVL', ltcalc_ovl()), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SAWK    PRG', sawk_prg()), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PROTECT PRG', prg('protect')), (b'PRINT   PRG', prg('print')), (b'PUT     PRG', prg('put')), (b'GET     PRG', prg('get')), (b'BACKUP  PRG', prg('backup')), (b'SYNC    PRG', prg('sync')), (b'CPU     PRG', prg('cpu')), (b'PLAY    PRG', prg('play')), (b'SAY     PRG', prg('say')), (b'SAY1    OVL', say_ovl(1)), (b'SAY2    OVL', say_ovl(2)), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'IDE     PRG', prg('ltide')), (b'CFMT    PRG', prg('cfmt')), (b'DBG     PRG', prg('dbg')), (b'DBGP    PRG', prg('dbgp')), (b'XRAY    PRG', prg('xray')), (b'XRAY    OVL', xray_ovl()), (b'XRAYG   OVL', xray_part('xrayg')), (b'XRAYL   OVL', xray_part('xrayl')), (b'XRAYH   OVL', xray_part('xrayh')), (b'XRAYS   OVL', xray_part('xrays')), (b'XRAYSTL PRG', prg('xraystl')), (b'XRAYSTL LIB', stl_lessons()), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC1     OVL', cc_ovl()), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'STD     LIB', open(os.path.join(HERE, 'std.lib'), 'rb').read()), (b'FILE    LIB', file_lib()), (b'FORM    LIB', form_lib()), (b'CLOCK   LIB', open(os.path.join(HERE, 'clock.lib'), 'rb').read()), (b'OVL     LIB', ovl_lib()), (b'AWK2C   PRG', prg('awk2c'))] + awk2c_lib() + [ (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + [(b'SPLASH  PRG', c_prg('splash')), (b'SPLASH  DEF', splash_def()), (b'MENU    DEF', crlf('menu.def')), (b'README  1ST', crlf('README.1ST')), (b'SNAP    PRG', prg('snap')), (b'LOGIN   PRG', prg('login')), (b'LOGOUT  PRG', prg('logout')), (b'PASSWD  PRG', prg('passwd')), (b'NOTE    PRG', c_prg('note')), (b'DU      PRG', prg('du')), (b'SEQ     PRG', prg('seq')), (b'CALC    PRG', prg('calc')), (b'CHART   PRG', prg('chart'))] + ltwriter_files() + help_dats() + [(b'HELP    IDX', help_idx()), (b'HELP2   IDX', help_idx2())]
 
 
 def stl_of(lst):

@@ -10,7 +10,7 @@ T:This one counts R1 down from 3. TESTXZ asks: is it 0?
 A:0000
 C:CD
 H:START
-C:11 01 0003
+C:11 01 00 03
 H:LOADXI: R1 = 3
 C:B3 01
 H:LBL: this place is label 01
