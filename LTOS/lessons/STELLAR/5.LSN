@@ -1,0 +1,29 @@
+N:Sums
+T:ADDXYZ and SUBXYZ work with three registers: the first and the second,
+T:and where the answer goes. 50 12 03 is R3 = R1 + R2.
+T:
+T:Carry is 1 if a sum passed FFFF, or if a difference went below 0.
+T:
+T:DIVXY divides. The answer goes to MA, the maths accumulator, and what is
+T:left over to rem. COPYMAA and COPYREMA bring them to Acc.
+A:0000
+C:CD
+H:START
+C:11 01 0064
+H:LOADXI: R1 = 0064, which is 100
+C:11 02 0007
+H:LOADXI: R2 = 7
+C:50 12 03
+H:ADDXYZ: R3 = R1 + R2
+C:51 21 04
+H:SUBXYZ: R4 = R2 - R1: below 0
+C:4D 12
+H:DIVXY: 100 / 7
+C:25
+H:COPYMAA: the answer to Acc: 14
+C:27
+H:COPYREMA: what is left over: 2
+C:00
+H:HALT
+C:F0 00 00
+H:the end mark

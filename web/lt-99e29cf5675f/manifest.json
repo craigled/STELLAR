@@ -52,27 +52,27 @@
   },
   {
    "path": "/HELP.TXT",
-   "size": 7818,
-   "sha": "35aad765a0587aa0f45dbce3345f167cffa0773870dfd3efce857aa9e63c4c4d",
+   "size": 8059,
+   "sha": "adb064de75626db519baa718f67d040effdeb0bef6c29fdcdcddf9039f57bb74",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/35aad765a0587aa0f45dbce3.gz",
-   "since": "2026-12-26 18:48"
+   "obj": "o/adb064de75626db519baa718.gz",
+   "since": "2026-12-28 08:14"
   },
   {
    "path": "/ABOUT.TXT",
-   "size": 9508,
-   "sha": "0fb7f95630da33feab353c4e9c44589b5c32eca5622aa4686c8a3588ce9e3a7b",
+   "size": 9570,
+   "sha": "5fb9ce22cf7dd05a27c3e075eeae2eb23ca5a49090a4a7aa10844b7716a59501",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/0fb7f95630da33feab353c4e.gz",
-   "since": "2026-12-26 18:48"
+   "obj": "o/5fb9ce22cf7dd05a27c3e075.gz",
+   "since": "2026-12-28 08:14"
   },
   {
    "path": "/BIN/DIR.PRG",
@@ -664,15 +664,15 @@
   },
   {
    "path": "/BIN/HELP.PRG",
-   "size": 1585,
-   "sha": "9e8446c9e56e5af4aede73062ee11433ca0a191ca2d128e4defc6c018f79c205",
+   "size": 2124,
+   "sha": "eac8d1f1c2a4c42ca9d19c68fd92e9cdf2973dc3c610cdb50d125c181c8e2dda",
    "kind": "system",
    "group": "Programs",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/9e8446c9e56e5af4aede7306.gz",
-   "since": "2026-12-26 18:48"
+   "obj": "o/eac8d1f1c2a4c42ca9d19c68.gz",
+   "since": "2026-12-28 08:14"
   },
   {
    "path": "/BIN/OFFICE/NANO.PRG",
@@ -1175,7 +1175,7 @@
   {
    "path": "/BIN/XRAY.PRG",
    "size": 13274,
-   "sha": "b46a470960298ea5b737ebb01510a3ddfbb8681f35929f95205af27b67d48586",
+   "sha": "2ade08445b08dfdb21f85b883e002fb337c69721f9f4fe5363f514d59aa86d29",
    "kind": "system",
    "group": "Programs",
    "what": "Watch an 1802 work, from the inside: lessons, or your own code",
@@ -1188,13 +1188,13 @@
     "/LIB/XRAYL.OVL",
     "/LIB/XRAYS.OVL"
    ],
-   "obj": "o/b46a470960298ea5b737ebb0.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/2ade08445b08dfdb21f85b88.gz",
+   "since": "2026-12-28 08:14"
   },
   {
    "path": "/LIB/XRAY.OVL",
-   "size": 2021,
-   "sha": "5622dfd7c3e127267af1c76ea641fd48d164bc82015785d23232fd1c1bbeaf19",
+   "size": 2034,
+   "sha": "f73b0558b4a28b134ddce710f34acf55c6f8de97435182627b439031c989b3d7",
    "kind": "system",
    "group": "Libraries",
    "what": "XRAY's menu",
@@ -1207,8 +1207,8 @@
     "/LIB/XRAYL.OVL",
     "/LIB/XRAYS.OVL"
    ],
-   "obj": "o/5622dfd7c3e127267af1c76e.gz",
-   "since": "2026-12-26 18:48"
+   "obj": "o/f73b0558b4a28b134ddce710.gz",
+   "since": "2026-12-28 08:14"
   },
   {
    "path": "/LIB/XRAYG.OVL",
@@ -1285,6 +1285,30 @@
    ],
    "obj": "o/2a05a8f31722de4664cd4564.gz",
    "since": "2026-12-26 18:48"
+  },
+  {
+   "path": "/BIN/XRAYSTL.PRG",
+   "size": 10745,
+   "sha": "a60ab028bf5473efcaa1ead415d632aedbe54d074910286408c94b70841cb60a",
+   "kind": "system",
+   "group": "Programs",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/a60ab028bf5473efcaa1ead4.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/LIB/XRAYSTL.LIB",
+   "size": 6524,
+   "sha": "ef91abc9db1d5fe670862e796d4a20c60bbd4e1c4d1705be65ab57c490a47d63",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/ef91abc9db1d5fe670862e79.gz",
+   "since": "1980-01-01 00:00"
   },
   {
    "path": "/BIN/ASM.PRG",
@@ -1381,6 +1405,30 @@
    "protect": false,
    "obj": "o/a602ade453bd89a118008a71.gz",
    "since": "2026-12-26 18:48"
+  },
+  {
+   "path": "/LIB/FORM.LIB",
+   "size": 12414,
+   "sha": "04b8a76abbaf8ac32da14129f069f8af7e849eb472ce40ea83888da6d0dd676c",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/04b8a76abbaf8ac32da14129.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/LIB/CLOCK.LIB",
+   "size": 2109,
+   "sha": "0b2d2c2bfd274418fab15df0d0253b6408f4a5efbb062d3fc1a0d1c5d20a913f",
+   "kind": "system",
+   "group": "Libraries",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/0b2d2c2bfd274418fab15df0.gz",
+   "since": "1980-01-01 00:00"
   },
   {
    "path": "/LIB/OVL.LIB",
@@ -1797,6 +1845,54 @@
    "since": "2026-12-26 18:48"
   },
   {
+   "path": "/BIN/DU.PRG",
+   "size": 2027,
+   "sha": "08ee93780aad6b3c0a04c272a66e203da3ceda4bc29b2f515d7312cd7a7cf71a",
+   "kind": "system",
+   "group": "Programs",
+   "what": "How much each folder holds, the biggest first",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/08ee93780aad6b3c0a04c272.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/BIN/SEQ.PRG",
+   "size": 736,
+   "sha": "59abf76b70c50641c357739bc35468bf7d97930b48eb8f189dc2d241ae7232a9",
+   "kind": "system",
+   "group": "Programs",
+   "what": "Numbers one after another, for scripts",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/59abf76b70c50641c357739b.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/BIN/CALC.PRG",
+   "size": 2522,
+   "sha": "d755c28a7020b9e2b22ffdb9da5a12616f717f1b99b7f084cf7eacc97f209782",
+   "kind": "system",
+   "group": "Programs",
+   "what": "Work out a sum at the prompt",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/d755c28a7020b9e2b22ffdb9.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/BIN/CHART.PRG",
+   "size": 4030,
+   "sha": "448d956b612ea841258e6a0127ac307609ace5cf84a49ac360ccb74a5edf7be8",
+   "kind": "system",
+   "group": "Programs",
+   "what": "Draw the numbers in a file as bars, or as a line",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/448d956b612ea841258e6a01.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
    "path": "/BIN/OFFICE/LTWRITER.PRG",
    "size": 10547,
    "sha": "b4f49aba3c440d485b5f475d1b7565bba38063f01126ac950c67f2a1eac50d3f",
@@ -1942,87 +2038,99 @@
   },
   {
    "path": "/HELP2.HLP",
-   "size": 13191,
-   "sha": "44ffcd307896602f572ff9d05bf849ac29a9849911a1277e6a39b42b2d2c96c7",
+   "size": 12548,
+   "sha": "4a00e31ce202239fd5f1ebd52c22ec2aed565b94673c87d4d4bcfafd220547e5",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/44ffcd307896602f572ff9d0.gz",
-   "since": "2026-12-24 16:43"
+   "obj": "o/4a00e31ce202239fd5f1ebd5.gz",
+   "since": "2026-12-28 08:14"
   },
   {
    "path": "/HELP3.HLP",
-   "size": 11394,
-   "sha": "8317fce6671ebbac767a1c4be6ba49644fb2c15ecfd683dcaed4852705a5044e",
+   "size": 12442,
+   "sha": "878299300a0ba4f8ebbb40b2f3a16c0f36f7d94e669723bedc529d7c8df0efbe",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/8317fce6671ebbac767a1c4b.gz",
-   "since": "2026-12-24 16:43"
+   "obj": "o/878299300a0ba4f8ebbb40b2.gz",
+   "since": "2026-12-28 08:14"
   },
   {
    "path": "/HELP4.HLP",
-   "size": 12834,
-   "sha": "69d0b959c0956ee189de333c02de3193d701a5abfb11be3a0d0717db9d91779b",
+   "size": 12664,
+   "sha": "d4e81661f3905f5c4d2d6948600c11277a1b6f4a51316eaa75f312add5a7c273",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/69d0b959c0956ee189de333c.gz",
-   "since": "2026-12-26 10:26"
+   "obj": "o/d4e81661f3905f5c4d2d6948.gz",
+   "since": "2026-12-28 08:14"
   },
   {
    "path": "/HELP5.HLP",
-   "size": 12539,
-   "sha": "3107dfa25ea486f4a54d1842d6a267c556078cfa04ec98998b621617873a8460",
+   "size": 12378,
+   "sha": "5a7e655ad5818693c009fde1169015293ed711d1c8c5cb976df50607d5512aae",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/3107dfa25ea486f4a54d1842.gz",
-   "since": "2026-12-24 16:43"
+   "obj": "o/5a7e655ad5818693c009fde1.gz",
+   "since": "2026-12-28 08:14"
   },
   {
    "path": "/HELP6.HLP",
-   "size": 12872,
-   "sha": "51231398ef49e7791d0531d5ba7d8efd88f05d5d0f0e5550eb63b5aa72f40214",
+   "size": 12555,
+   "sha": "ec80034b667c7c7e84f7673b88fb373fa526d9bba4c5816feca4b66f6fb64cad",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/51231398ef49e7791d0531d5.gz",
-   "since": "2026-12-26 18:48"
+   "obj": "o/ec80034b667c7c7e84f7673b.gz",
+   "since": "2026-12-28 08:14"
   },
   {
    "path": "/HELP7.HLP",
-   "size": 5271,
-   "sha": "aefe1c7eb92ed6c01b5b7fab6ab7ebc5c113c8eb25f7865a34e00b71bdbc187b",
+   "size": 8441,
+   "sha": "8cd5e588c1e9d0110791a90ecb7e4c1230e21be9d49bab0b0b709c561c2d0091",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/aefe1c7eb92ed6c01b5b7fab.gz",
-   "since": "2026-12-26 18:48"
+   "obj": "o/8cd5e588c1e9d0110791a90e.gz",
+   "since": "2026-12-28 08:14"
   },
   {
    "path": "/HELP.IDX",
-   "size": 1492,
-   "sha": "1cf4b218b968ae19c71de193447443ee85ef1c5d674c5191ec8d5a53e4dfe2a3",
+   "size": 1522,
+   "sha": "1df2f8576f168bf7e5877e361163cb114adce26e8b834f0f659ee690444addba",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/1cf4b218b968ae19c71de193.gz",
-   "since": "2026-12-27 19:03"
+   "obj": "o/1df2f8576f168bf7e5877e36.gz",
+   "since": "2026-12-28 08:14"
+  },
+  {
+   "path": "/HELP2.IDX",
+   "size": 10295,
+   "sha": "f0b21c315d8279d11386fa8fdcbb64536809f5bd6bc3c298c3db5e0f94596242",
+   "kind": "system",
+   "group": "Help and documents",
+   "what": "",
+   "minmb": 0,
+   "protect": true,
+   "obj": "o/f0b21c315d8279d11386fa8f.gz",
+   "since": "1980-01-01 00:00"
   },
   {
    "path": "/MUSIC/BIRTHDAY.MUS",
@@ -2133,6 +2241,30 @@
    "since": "1980-01-01 00:00"
   },
   {
+   "path": "/SRC/CAT.C",
+   "size": 1675,
+   "sha": "be045948f850ea484124be78d364ada922bc2c0ed6209962fd0ed2af295a175f",
+   "kind": "system",
+   "group": "Examples",
+   "what": "Show files one after another",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/be045948f850ea484124be78.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/SRC/CLS.C",
+   "size": 407,
+   "sha": "0f44d8f5a25670392758f98d47f2697f288e820c8627d5008e52e9f93a9c8949",
+   "kind": "system",
+   "group": "Examples",
+   "what": "Clear the screen",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/0f44d8f5a25670392758f98d.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
    "path": "/SRC/COUNT.SC",
    "size": 655,
    "sha": "6525f14cbd473679ca7965e914d6a1d8ec1101a0b56eb90ea7a801bcc36162fd",
@@ -2142,6 +2274,30 @@
    "minmb": 0,
    "protect": false,
    "obj": "o/6525f14cbd473679ca7965e9.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/SRC/DATE.C",
+   "size": 2550,
+   "sha": "e4903f2250647fc3971689fa9cc3199a89e77f74094aa35b8be28293c4890d15",
+   "kind": "system",
+   "group": "Examples",
+   "what": "Show or set the date",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/e4903f2250647fc3971689fa.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/SRC/ECHO.C",
+   "size": 1614,
+   "sha": "131d572f9a2945d5b2bfc54aa78ef6ce7238c621ba12541ef1957c1312b68765",
+   "kind": "system",
+   "group": "Examples",
+   "what": "Show a line of text",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/131d572f9a2945d5b2bfc54a.gz",
    "since": "1980-01-01 00:00"
   },
   {
@@ -2166,6 +2322,18 @@
    "minmb": 0,
    "protect": false,
    "obj": "o/5d07fb28af5d8d3c4c4d3235.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/SRC/FRIENDS.C",
+   "size": 2688,
+   "sha": "7dda76a86b9c6bceb0653900121563cd1acc0e1a1f848f6d55c8be8f5e51ee21",
+   "kind": "system",
+   "group": "Examples",
+   "what": "",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/7dda76a86b9c6bceb0653900.gz",
    "since": "1980-01-01 00:00"
   },
   {
@@ -2265,6 +2433,18 @@
    "since": "1980-01-01 00:00"
   },
   {
+   "path": "/SRC/POS.C",
+   "size": 1207,
+   "sha": "8691dc844baa375606bc1d7924e6f6e11ca0c674f8f25e836b36e757ded653c2",
+   "kind": "system",
+   "group": "Examples",
+   "what": "Move the cursor",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/8691dc844baa375606bc1d79.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
    "path": "/SRC/PRIMEGEN.SC",
    "size": 1513,
    "sha": "b0da84b3c92a9257f023c6845753dc71421f7449e34e997743b9c0f3650161f8",
@@ -2337,6 +2517,18 @@
    "since": "1980-01-01 00:00"
   },
   {
+   "path": "/SRC/SLEEP.C",
+   "size": 1237,
+   "sha": "faef4f3f0988f043929a8524d63843f2f22d82824b8955dfd6f319017fa7fa35",
+   "kind": "system",
+   "group": "Examples",
+   "what": "Wait a number of seconds",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/faef4f3f0988f043929a8524.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
    "path": "/SRC/SPLASH.C",
    "size": 7391,
    "sha": "46de272a77c1463c2dae31efbba878c4dc1027bd69d9e15f09e670669ef07d18",
@@ -2361,6 +2553,18 @@
    "since": "1980-01-01 00:00"
   },
   {
+   "path": "/SRC/TIME.C",
+   "size": 1937,
+   "sha": "32d3c22e5e1275f8c8538897488a4a2a88cfa8c4361fce3d8154b269846af3fc",
+   "kind": "system",
+   "group": "Examples",
+   "what": "Show or set the time",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/32d3c22e5e1275f8c8538897.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
    "path": "/SRC/TIMENOW.SC",
    "size": 1087,
    "sha": "65493b315a447cb52867dfe9da05af93409a195e80078a5dd0c6f1c8954973ca",
@@ -2373,6 +2577,18 @@
    "since": "1980-01-01 00:00"
   },
   {
+   "path": "/SRC/TIMER.C",
+   "size": 7278,
+   "sha": "f932bf6b915ac598ee938815a22a8b8fe780221dfdf594d1de9b7baaf6b62f78",
+   "kind": "system",
+   "group": "Examples",
+   "what": "A countdown timer, with a big clock and an alarm",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/f932bf6b915ac598ee938815.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
    "path": "/SRC/TOOLBOX.C",
    "size": 2214,
    "sha": "8d1369337e5a1626f21e9e033cd4db7b2637c267ce9e04456679fc19fdeee752",
@@ -2382,6 +2598,18 @@
    "minmb": 0,
    "protect": false,
    "obj": "o/8d1369337e5a1626f21e9e03.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/SRC/TYPE.C",
+   "size": 1721,
+   "sha": "0d9195552ddd04ce24ae31bdc38a24c05f39d8ffd9dd521efaeb623815f56ab4",
+   "kind": "system",
+   "group": "Examples",
+   "what": "Show a text file",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/0d9195552ddd04ce24ae31bd.gz",
    "since": "1980-01-01 00:00"
   },
   {
@@ -2602,15 +2830,15 @@
   },
   {
    "path": "/MAN/CC.MAN",
-   "size": 9507,
-   "sha": "3907ec8d610888f25a0e19ee6d521c14079ad879344ae19e79ed33c4ed9919b9",
+   "size": 9640,
+   "sha": "a7405bc623109eb3c20355e98098e6ccba6127f73bbeb563dd17b13fda886e8f",
    "kind": "system",
    "group": "Manuals",
    "what": "A tiny C, compiled to 1802 code: NAME.C -> NAME.ASM, then ASM",
    "minmb": 0,
    "protect": true,
-   "obj": "o/3907ec8d610888f25a0e19ee.gz",
-   "since": "2026-12-22 08:47"
+   "obj": "o/a7405bc623109eb3c20355e9.gz",
+   "since": "2026-12-28 08:14"
   },
   {
    "path": "/MAN/CC2.MAN",
@@ -2638,27 +2866,27 @@
   },
   {
    "path": "/MAN/CC4.MAN",
-   "size": 11335,
-   "sha": "5f984b9f02f86689a04649f312ab18f5974f3b570480daaea4d377dc10beae0c",
+   "size": 11386,
+   "sha": "ed1fa66dbfb6580310c90d30459ae7e43f4920fd760dc6155e25dd59416e4bc6",
    "kind": "system",
    "group": "Manuals",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/5f984b9f02f86689a04649f3.gz",
-   "since": "2026-12-22 18:11"
+   "obj": "o/ed1fa66dbfb6580310c90d30.gz",
+   "since": "2026-12-28 08:14"
   },
   {
    "path": "/MAN/CC5.MAN",
-   "size": 4757,
-   "sha": "d1a0943caaaa23b84d8c1fde645146da25f1088d470aa9ac865ec8153401e99c",
+   "size": 7509,
+   "sha": "d0a65e70e323b4c1074ff69d6c450c6fd629de9e454d1a8c0dd6bfe4bdea56b2",
    "kind": "system",
    "group": "Manuals",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/d1a0943caaaa23b84d8c1fde.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/d0a65e70e323b4c1074ff69d.gz",
+   "since": "2026-12-28 08:14"
   },
   {
    "path": "/MAN/CONTACTS.MAN",
@@ -2866,15 +3094,15 @@
   },
   {
    "path": "/MAN/XRAY.MAN",
-   "size": 8892,
-   "sha": "30d4376cbf7bbe01cf7585720d90447d3850671bab7b5e768a472b10c9813cba",
+   "size": 10857,
+   "sha": "a94d880c03fe7fcf1b245846b070107350c24ffd17c28385df5a285fe4a3ba78",
    "kind": "system",
    "group": "Manuals",
    "what": "Watch an 1802 work, from the inside: lessons, or your own code",
    "minmb": 0,
    "protect": true,
-   "obj": "o/30d4376cbf7bbe01cf758572.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/a94d880c03fe7fcf1b245846.gz",
+   "since": "2026-12-28 08:14"
   },
   {
    "path": "/MAN/ZPLAY.MAN",
@@ -3853,7 +4081,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-27 20:36",
+ "made": "2026-12-28 08:14",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

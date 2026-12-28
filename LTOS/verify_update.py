@@ -31,7 +31,7 @@ def copy_of_ltos(edit=None):
     d = tempfile.mkdtemp(prefix='ltos-')
     for f in glob.glob(os.path.join(HERE, '*')):          # every file of the folder (the bundle draws on .hlp .in .ovl ...)
         if os.path.isfile(f): shutil.copy(f, d)
-    for sub in ('out', 'music', 'src', 'raw', 'examples'):
+    for sub in ('out', 'music', 'src', 'raw', 'examples', 'lessons'):
         if os.path.isdir(os.path.join(HERE, sub)): shutil.copytree(os.path.join(HERE, sub), os.path.join(d, sub))
     if edit: edit(d)
     return d

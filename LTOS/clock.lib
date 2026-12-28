@@ -1,0 +1,132 @@
+; CLOCK.LIB - sets the clock (a DS12887) from a CC program (how to use it: at this file's end)
+setrtc:	GLO	RD		; R8 = the number for the clock, R9.0 = the part
+	PLO	R8
+	GHI	RD
+	PHI	R8
+	GLO	RF
+	PLO	R9
+	SMI	7
+	LBDF	sk9		; (parts 0-6)
+	LDI	8BH		; register B says how the clock keeps its numbers: RB.0. FF: there is no clock
+	SEP	R4
+	DW	skrd
+	PLO	RB
+	XRI	0FFH
+	LBZ	sk9
+	GLO	R9
+	XRI	6
+	LBNZ	sk1
+	GLO	R8		; the year: from 2000 in BCD, from 1972 in binary
+	SMI	LOW(2000)
+	PLO	R8
+	GLO	RB
+	ANI	04H
+	LBZ	sk4
+	GLO	R8
+	ADI	28
+	PLO	R8
+	LBR	sk4
+sk1:	GLO	R9
+	XRI	3
+	LBNZ	sk2
+	GLO	R8		; the weekday: the clock has 7 for Sunday
+	LBNZ	sk4
+	LDI	7
+	PLO	R8
+	LBR	sk4
+sk2:	LDI	0		; R8.1 = 80H: PM
+	PHI	R8
+	GLO	R9
+	XRI	2
+	LBNZ	sk5
+	GLO	RB		; the hour, on a 12-hour clock: 1-12, and PM apart
+	ANI	02H
+	LBNZ	sk5
+	GLO	R8
+	SMI	12
+	LBNF	sk3
+	PLO	R8
+	LDI	80H
+	PHI	R8
+sk3:	GLO	R8
+	LBNZ	sk5
+	LDI	12
+	PLO	R8
+	LBR	sk5
+sk4:	LDI	0
+	PHI	R8
+sk5:	GLO	RB		; BCD? tens x 16 + ones
+	ANI	04H
+	LBNZ	sk8
+	LDI	0
+	PLO	RC
+	GLO	R8
+sk6:	SMI	10
+	LBNF	sk7
+	PLO	R8
+	INC	RC
+	LBR	sk6
+sk7:	GLO	RC
+	SHL
+	SHL
+	SHL
+	SHL
+	STR	R2
+	GLO	R8
+	OR
+	PLO	R8
+sk8:	LDI	8BH		; the clock held still
+	PLO	RD
+	GLO	RB
+	ORI	80H
+	SEP	R4
+	DW	skwr
+	GLO	R9		; the part's register
+	ADI	LOW(sktab)
+	PLO	RF
+	LDI	HIGH(sktab)
+	ADCI	0
+	PHI	RF
+	LDN	RF
+	PLO	RD
+	GHI	R8
+	STR	R2
+	GLO	R8
+	OR
+	SEP	R4
+	DW	skwr
+	LDI	8AH		; and running again
+	PLO	RD
+	LDI	20H
+	SEP	R4
+	DW	skwr
+	LDI	8BH
+	PLO	RD
+	GLO	RB
+	ANI	7FH
+skwr:	PLO	RE		; D into the clock's register RD.0
+	GLO	RD
+	STR	R2
+	OUT	2
+	DEC	R2
+	GLO	RE
+	STR	R2
+	OUT	3
+	DEC	R2
+sk9:	SEP	R5
+skrd:	STR	R2		; the clock's register D -> D
+	OUT	2
+	DEC	R2
+	INP	3
+	SEP	R5
+sktab:	DB	80H, 82H, 84H, 86H, 87H, 88H, 89H
+;@+STD.LIB
+;
+; Put this at the top of a CC program:
+;
+;   extern "CLOCK.LIB";
+;   extern void setrtc(u16 part, u16 n);
+;
+; The parts are rtc()'s: 0 seconds, 1 minutes, 2 hours (0-23), 3 weekday (0 Sunday), 4 day, 5 month, 6 year
+; (2000-2099). Nothing is checked: see that the number is right first. After a new date, set the weekday too, as
+; setrtc(3, rtc(3)): rtc(3) works it out. STD.LIB's routines are here too. /SRC/DATE.C and /SRC/TIME.C use it.

@@ -24,6 +24,8 @@ Part 3 - FILES AND HARDWARE      Part 4 - WHEN THINGS GO WRONG
  19. The clock: rtc               26. If you know C already
  20. Ready-made: STD.LIB; extern  Part 5 - BIGGER PROGRAMS
                                   27. overlay: a program in parts
+                                  28. Menus and forms: FORM.LIB
+                                  29. Setting the clock: CLOCK.LIB
 
 
 1. MAKING A PROGRAM

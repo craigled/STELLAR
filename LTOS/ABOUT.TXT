@@ -121,7 +121,8 @@ WRITING PROGRAMS ON THE 1802 ITSELF
              games in /BASIC: LOAD "/BASIC/TRAP.BAS", then RUN
   XRAY       an 1802 in slow motion, to learn how it works: lessons to
              watch, lessons where you type the program (/LESSONS/XRAY),
-             or your own, typed in and saved (MAN XRAY)
+             or your own, typed in and saved (MAN XRAY). XRAY -m
+             STELLAR: the same for STELLAR programs
   1802       runs a raw program on the bare machine (examples /BIN/RAW)
   LOAD SAVE DUMP MON FW   memory, the monitor and the firmware
 

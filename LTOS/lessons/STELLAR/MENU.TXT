@@ -1,0 +1,9 @@
+  1  A program that says hello      START PRINTSTR HALT
+  2  Registers and Acc              LOADXI COPYXA COPYAX COPYXY
+  3  Counting                       INCX TESTXI IFFALSEI
+  4  Labels                         LBL GTL IFTRUEL
+  5  Sums                           ADDXYZ SUBXYZ DIVXY COPYMAA
+  6  Tables                         READIDX WRITEIDX
+  7  Calls                          CALL RETURN
+  8  Keys and screen                SERIN SEROUT
+  9  Guess the letter               all of it together

@@ -1,0 +1,26 @@
+N:Registers and Acc
+T:STELLAR has 16 registers, R0 to RF, and each holds 16 bits: 0000 to FFFF,
+T:or 0 to 65535. Acc, the accumulator, is where much of the work is done.
+T:
+T:LOADXI puts a number in a register, LOADAI one in Acc. COPYXA copies a
+T:register to Acc, COPYAX copies Acc to a register, COPYXY one register to
+T:another. The 1802 needs four instructions to do one of these.
+T:
+T:Watch REGISTERS and Acc: yellow is what the last step changed.
+A:0000
+C:CD
+H:START
+C:11 01 1234
+H:LOADXI: R1 = 1234
+C:22 01
+H:COPYXA: Acc = R1
+C:21 02
+H:COPYAX: R2 = Acc
+C:10 03E8
+H:LOADAI: Acc = 03E8, which is 1000
+C:23 00 13
+H:COPYXY: copy R1 to R3
+C:00
+H:HALT
+C:F0 00 00
+H:the end mark

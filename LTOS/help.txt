@@ -2,9 +2,11 @@
 ;   # a heading         - shown in the list (HELP alone)
 ;   @NAME[,OTHER] text  - a command: its one-line summary in the list; HELP NAME (or OTHER) shows the
 ;                         lines that follow, up to the next # or @
+;   +word word          - (after its @ line) other words HELP -f finds that command by; not shown
 ;   Lines starting with ';' are left out. Keep every line under 78 columns.
 # File Management
 @CAT Show files one after another
++join view print concatenate append merge
 Usage:  CAT names
 
 Puts out each file as it is, one after another - no pages (TYPE has those).
@@ -13,6 +15,7 @@ Names are paths or patterns, as for DIR. With > it joins files:
   CAT NOTE.TXT
   CAT A.TXT B.TXT > AB.TXT     A then B, into AB.TXT
 @COPY Copy files
++cp duplicate backup
 Usage:  COPY from to
 
 Copies a file of any size. "to" can be a new name, a folder, or both. If the
@@ -23,6 +26,7 @@ done. Wildcards copy several files into a folder.
   COPY A.TXT DOCS          into the folder DOCS, same name
   COPY *.DAT BACKUP        every .DAT file into BACKUP
 @DELETE Move files to the trash
++remove erase rm undelete recover
 Usage:  DELETE names
 
 Moves files to the folder /TRASH, making it the first time, instead of
@@ -34,6 +38,7 @@ To get one back:  MV /TRASH/OLD.TXT .
 If /TRASH has that name already, the older one is lost. Folders are left
 alone. The space comes back with EMPTY. DEL and RM delete at once.
 @DIFF Show how two files differ
++compare changes same
 Usage:  DIFF [-b] name1 name2
 
 The lines that differ, as Unix diff shows them:
@@ -50,6 +55,7 @@ $? is 0 if the same, 1 if they differ. A screen at a time (Q stops).
   DIFF OLD.TXT NEW.TXT
   DIFF -b GAME.PRG /BIN/GAME.PRG
 @DIR List the files in a folder
++ls directory size date catalog
 Usage:  DIR [-flags] [path]
 
 Lists each file's name, size, date and time, then the count and the total.
@@ -66,10 +72,12 @@ Flags (before or after the path, together like -aw or apart):
   -t  by date, newest       -h  hidden files too
 Folders come first when sorted. DIR -x (any other letter) lists the flags.
 @EMPTY Empty the trash
++delete erase
 Usage:  EMPTY
 
 Deletes the files in /TRASH for good, after asking first.
 @FILE What kind of file it is, from what is in it
++type identify
 Usage:  FILE names                (paths and patterns: FILE *.*, FILE /BIN/)
 
 One line each, as Unix file: a folder; empty; an LTOS program (where it
@@ -81,6 +89,7 @@ gzip MIDI WAV ELF; else data.
   FILE NOTES.TXT
   FILE /BIN/*.PRG
 @FIND Find a file anywhere on the card
++locate search where lost
 Usage:  FIND name
 
 Searches every folder of the card and shows where each one is.
@@ -89,6 +98,7 @@ Wildcards work; no dot means any extension. Folders end with a /.
   FIND NOTE.TXT     /DOCS/NOTE.TXT
   FIND *.STL        every STELLAR app on the card
 @GET Copy a file from the Mac onto the card
++download import receive transfer
 Usage:  GET macfile [name]
 
 Needs elf2k-term on the Mac. macfile is looked for where elf2k-term was
@@ -96,6 +106,7 @@ started, then in ~/Documents/Elf2K. It goes into the current folder as
 name (left out: macfile's name, if it is an 8.3 name). Asks before
 replacing a file; a protected one is refused.
 @GREP Find the lines with some text
++search find match pattern
 Usage:  GREP [-i] [-n] text names
 
 Shows every line of the files that has the text in it.
@@ -107,6 +118,7 @@ With several files, each line starts with its file's name. A line can be
   GREP Lot DOCS/LOTSLOSS.TXT
   GREP -i -n "the end" *.TXT     (quotes: text with spaces)
 @HEAD The first lines of a file
++start top beginning
 Usage:  HEAD [-n N] name
 
 The first N lines of the file (10 if N is not given; -N works too).
@@ -114,6 +126,7 @@ The first N lines of the file (10 if N is not given; -N works too).
   HEAD LOG.TXT
   HEAD -n 3 LOG.TXT            (or HEAD -3 LOG.TXT)
 @HEX Show a file in hex and text
++dump binary bytes view
 Usage:  HEX name
 
 Shows any file, of any size, 18 bytes a line: the offset, the bytes in hex,
@@ -124,6 +137,7 @@ sign). A screen at a time:
 
   0000  4C 54 4F 53 20 30 2E 36 ... (18 bytes)  LTOS 0.6 ... (the 18)
 @HEXEDIT Change a file's bytes, in hex
++patch binary modify
 Usage:  HEXEDIT name             (12,288 bytes at most)
 
 Shows the file 16 bytes a row, in hex and as characters, a screen at a
@@ -135,12 +149,14 @@ The bottom row shows the byte's offset and value in hex, decimal, binary.
 
   HEXEDIT GAME.PRG
 @HIDE Hide a file from DIR, or show it again
++hidden invisible secret attribute
 Usage:  HIDE name         hide it
         HIDE -U name      show it again
 
 A hidden file still works: TYPE, NANO and SH find it by name, and DIR -h
 lists it. Good for files you want kept out of the way.
 @MV Move or rename files
++rename folder
 Usage:  MV from to
 
 Moves files to another folder, gives a new name, or both. A folder can be
@@ -153,6 +169,7 @@ that one is left where it is).
   MV A.TXT DOCS/B.TXT      into DOCS as B.TXT
   MV *.PRG BIN             every program into BIN
 @NL Number the lines of a file
++line-numbers count
 Usage:  NL [-b a|t|n] [-n ln|rn|rz] [-w N] [-s sep] [-v N] [-i N] name
 
 The file's lines with a number in front, as Unix nl:
@@ -168,6 +185,7 @@ joined (-ba -nrz -w4).
   NL LETTER.TXT
   NL -ba -nrz -w3 -s ': ' LIST.TXT > NUMBERED.TXT
 @PRINT Print a file on the Mac's printer
++paper hardcopy lpr
 Usage:  PRINT name
 
 Needs elf2k-term, the Mac's terminal for the Elf2K (not Serial or
@@ -176,6 +194,7 @@ printer, with ltprint's margin and paper. EROFF's output keeps its bold,
 italic and pages. Without elf2k-term it says so and does nothing.
 See also PUT, GET, BACKUP, SYNC.
 @PROTECT Keep files from being deleted or changed
++read-only lock safe attribute
 Usage:  PROTECT names       protect them (wildcards: PROTECT /MAN/*.MAN)
         PROTECT -U names    as before
 
@@ -184,11 +203,13 @@ MV, NANO, Lite-Writer, the apps' saves and > all refuse it and say so.
 The card tool's update still replaces a protected HELP or manual, and it
 stays protected. LC's Info shows it as read-only.
 @PUT Copy a file to the Mac
++upload export send transfer
 Usage:  PUT name [macname]
 
 Needs elf2k-term on the Mac. The file goes into ~/Documents/Elf2K on
 the Mac (as macname, if given; a full Mac path works too). Any size.
 @RECV Receive a file from the terminal
++download get import transfer upload
 Usage:  RECV name
 
 Type RECV, then send the file from your terminal program.
@@ -204,10 +225,12 @@ Type RECV, then send the file from your terminal program.
                       elfser.py system on the PC/Mac/Linux
 Checksums are checked. Ctrl-C stops.
 @REN Rename a file
++mv name change
 Usage:  REN old new
 
 A new name in the same folder. (MV can also move it.)
 @RM,DEL Delete files
++remove erase delete
 Usage:  RM names       (DEL is the same)
 
 Deletes files. Wildcards work; when several match it asks first.
@@ -216,6 +239,7 @@ Folders are left alone (RMDIR removes an empty folder).
   RM OLD.TXT
   RM *.BAK
 @SED Edit a file's lines by script: the stream editor
++replace substitute change find
 Usage:  SED [-n] [-E] [-e script] [-f file] [script] names
 
 Reads the files a line at a time, runs the script on each line and prints
@@ -237,6 +261,7 @@ Patterns:  . * [a-z] [^a-z] [[:alpha:]] ^ $ \( \) \1 \{m,n\} \+ \? \|
 
 Not here: r and w. A line holds 1,023 characters at most (511 as read).
 @SEND Send a file to the PC/Mac/Linux
++upload export put transfer
 Usage:  SEND [-T] name
 
 The opposite of RECV: the file goes out over the serial line.
@@ -244,6 +269,7 @@ The opposite of RECV: the file goes out over the serial line.
                  back. On the PC/Mac/Linux: python3 elfser.py get NAME file
   SEND -T name   the text as it is, for the terminal to capture
 @SORT Put a file's lines in order
++alphabetical arrange sorted numeric reverse
 Usage:  SORT [-r] [-n] [-u] name
 
 The lines in order, by their characters (a shorter line first when it
@@ -256,6 +282,7 @@ for a copy of it (two copies for a file over 100 KB).
   SORT NAMES.TXT
   SORT -n -r SCORES.TXT > TOP.TXT
 @TAIL The last lines of a file
++end bottom
 Usage:  TAIL [-n N] name
 
 The last N lines of the file (10 if N is not given; -N works too).
@@ -263,6 +290,7 @@ The last N lines of the file (10 if N is not given; -N works too).
   TAIL LOG.TXT
   TAIL -n 2 LOG.TXT >> OLD.TXT   the last 2, added to OLD.TXT
 @TOUCH Make an empty file, or set a file's time
++create new date
 Usage:  TOUCH names
 
 A file that is there gets the time now; a name not there becomes a new,
@@ -270,6 +298,7 @@ empty file.
 
   TOUCH NOTES.TXT
 @TR Change or delete characters (as Unix tr)
++translate replace upper lower case
 Usage:  TR [-d] [-s] [-c] set1 [set2] name
 
 Puts out the file with each character of set1 changed to the one in the
@@ -284,6 +313,7 @@ Quote a set with a space in it.
   TR -d [:digit:] A.TXT        the digits taken out
   TR -s " " A.TXT > B.TXT      runs of spaces made one
 @TYPE Show a text file
++view read display more less page
 Usage:  TYPE name
 
 Shows a text file a screen (22 lines) at a time: a key goes on, Q stops.
@@ -292,6 +322,7 @@ LF and CR LF line ends both work.
   TYPE README.TXT
   TYPE DOCS/NOTE.TXT
 @UNIQ Leave out repeated lines
++duplicates same double
 Usage:  UNIQ [-c] [-d] name
 
 The lines, each one that is the same as the line before it left out.
@@ -302,6 +333,7 @@ row. -d: only the lines that came more than once.
   UNIQ LOG.TXT
   SORT WORDS.TXT | UNIQ -c
 @WC Count lines, words and bytes
++size length word-count
 Usage:  WC names
 
 For each file: its lines, words and bytes; several files: a total too.
@@ -311,6 +343,7 @@ Names are paths or patterns, as for DIR.
   WC *.TXT          every .TXT file here, and the total
   WC DOCS           every file in DOCS
 @XFER Move a file of any size to or from the PC/Mac/Linux
++upload download transfer copy send receive
 Usage:  XFER -R name    the PC/Mac/Linux to the card
         XFER -S name    the card to the PC/Mac/Linux
 
@@ -332,6 +365,7 @@ Typed here by hand, XFER just waits for the PC/Mac/Linux; Ctrl-C stops it.
 RECV (up to about 16 KB) and SEND work through the terminal instead.
 # Folders
 @CD Go into a folder
++change directory path
 Usage:  CD [path]
 
   CD GAMES          into GAMES
@@ -341,19 +375,35 @@ Usage:  CD [path]
   CD                (alone) shows where you are
 The prompt shows the folder: LTOS /GAMES>
 @MKDIR Make a folder
++create new directory
 Usage:  MKDIR path
 
   MKDIR DOCS
   MKDIR DOCS/OLD
 @PWD Show the current folder
++directory path where
 Usage:  PWD
 
 The path of the folder you are in, "/" for the root (as the prompt shows).
 @RMDIR Remove an empty folder
++delete directory
 Usage:  RMDIR path
 
 The folder must be empty, and not the one you are in.
+@DU How much each folder holds, the biggest first
++disk usage size space bytes full big
+Usage:  DU [folder]
+
+A line for each folder in it: the bytes its files hold, all the folders
+inside it counted too, how many files that is, and its name. "(here)"
+is the files that are in no folder. The last line is all of it together.
+Hidden files count. (FREE tells how much room is left on the card.)
+
+  DU                  the whole card, from the root
+  DU /BIN
+  DU / | CHART -c 1 -n 5     the same as a picture
 @TREE The folders as a tree
++directory list structure
 Usage:  TREE [-f] [-h] [folder]
 
 The folders below this one (or below the folder given), indented, each
@@ -364,6 +414,7 @@ with its files and their size - and the totals at the end.
   TREE -f /            the whole card, file by file
   TREE -fh /BIN        /BIN and its folders, hidden files too
 @PATHS How to name files in other folders
++directory path name
 Paths use / (never \):
   GAMES/SNAKE.STL   in GAMES, below this folder
   /HELP.TXT         in the root, from anywhere
@@ -371,6 +422,7 @@ Paths use / (never \):
 Names are 8.3: up to 8 letters, a dot, up to 3 (NOTE.TXT).
 Wildcards: * and ? (DIR S*, RM *.BAK, COPY *.DAT D).
 @BIN Where programs are found
++path directory programs
 Typing NAME runs, the first one found of:
   NAME.SH    a script: SH NAME
   NAME.PRG   a program
@@ -384,6 +436,7 @@ files you give it are found here. STELLAR finds its apps the same way
 only where it says.
 # System Apps
 @BACKUP Back up the whole card to the Mac
++copy save safe
 Usage:  BACKUP [macfolder]
 
 Needs elf2k-term on the Mac. Every file and folder is copied to
@@ -391,6 +444,7 @@ Needs elf2k-term on the Mac. Every file and folder is copied to
 Takes minutes; elf2k-term shows how it is going, then LTOS comes back
 in the folder you were in.
 @CPU Slow the emulator down (or back to full speed)
++slow fast speed clock MHz
 Usage:  CPU n%     run at n% of the clock setting (1% to 100%)
         CPU 100%   back to the full setting
         CPU        say what it is now
@@ -401,6 +455,7 @@ buttons set the full speed; choosing one puts CPU back at 100%.
 A real Elf2K runs at its own 3 MHz: there CPU says so and changes
 nothing.
 @CRON Run jobs at set times (cron mode)
++schedule timer automatic background repeat time
 Usage:  CRON                  the table and its jobs, numbered
         CRON START / PAUSE    the whole table on or off (STOP = PAUSE)
         CRON ON n / OFF n     job n on or off
@@ -422,11 +477,13 @@ waits again; minutes that pass while a job runs are not caught up.
 Jobs should not wait for keys, and not be STELLAR apps (.STL): those
 replace LTOS and end cron mode. Needs the clock card's DS12887.
 @DATE Show or set the date
++today clock day calendar
 Usage:  DATE [yyyy-mm-dd]
 
   DATE              today's date
   DATE 2026-10-20   sets it
 @DISKINFO All about the card
++size space free disk partition
 Usage:  DISKINFO [-Q | -S]
 
 The card: its model, serial number, firmware, kind and size (what the card
@@ -438,16 +495,19 @@ The space in clusters and bytes: in all, free, used, marked bad. The files
   -S   also read every sector of the card and count the ones that fail
        (about a minute a MB on the Elf2K, \|/- turning; any key stops it)
 @DUMP Show memory in hex
++memory hex view bytes
 Usage:  DUMP [a [n]]
 
 n bytes (hex, $80 if left out) from address a (hex), in hex and text.
 DUMP alone goes on from where the last one ended.
 @FREE How much room is on the card
++space disk size left
 Usage:  FREE
 
 The card's free space and its size, in KB and in clusters; then the space
 used (its size less what is free).
 @FSCK Check the card
++repair check disk fix errors lost
 Usage:  FSCK [-F]
 
 Checks every folder and every file's chain of clusters, the clusters
@@ -458,6 +518,7 @@ that no file owns, and the FAT's two copies. It reports:
   lost clusters     in use, but no file owns them
 FSCK -F frees the lost clusters (it asks first). Nothing else is changed.
 @LC LTOS Commander: two folders side by side, a file manager
++norton commander copy move browse
 Usage:  LC
 
 Two panes, each a folder; the keys work on the tagged files, or on the one
@@ -475,17 +536,20 @@ Run: a .PRG, a .SH (SH), a .STL (STELLAR), a .MUS (PLAY) or a .SC (SC
 compiles it); then a key (after a STELLAR app, Esc) brings LC back as it was.
 Edit: NANO on a .SC .TXT .SH .RF .LOG or .TAB file; ^X brings LC back.
 @LOAD Load a file into memory
++memory read
 Usage:  LOAD name [a]
 
   LOAD X.PRG        a program, to where its header says (it does not run)
   LOAD X.BIN 4000   any file, as it is, at address a (hex, $3000-$6BFF)
 @LOGOUT,LOGIN Back to the login prompt
++exit quit password user lock
 Usage:  LOGOUT
 
 Clears the screen and asks for the password, as when LTOS starts; the
 right one goes on at the root folder. While typing it: Backspace, Esc
 clears it. With no password set LOGOUT only says so (see PASSWD).
 @PASSWD Set the password LTOS asks for when it starts
++password lock secret security change
 Usage:  PASSWD             set one, or change it
         PASSWD -r          take it off
         PASSWD -s          is one set? The last login, the wrong tries
@@ -500,11 +564,13 @@ the card in another computer, or at the monitor: nothing on the card is
 encrypted. Forgotten: the card tool's L takes it off. See also LOGOUT.
 MANUAL: MAN LOGIN.
 @MON Back to the monitor
++exit quit monitor
 Usage:  MON
 
 Puts STELLAR back in memory from STELLAR.BIN and goes to the monitor.
 Type BOOT there to come back to LTOS.
 @RUN Run one exact program file (built in)
++start execute
 Usage:  RUN name [arguments]      (built into LTOS, so not in /BIN)
 
 You seldom need RUN: just type a program's name. HELLO hi runs HELLO.PRG,
@@ -518,6 +584,7 @@ arguments.
 The file needs the 6-byte LTOS header. A raw program with no header
 (NAME.BIN): see HELP 1802.
 @SAVE Save memory to a file
++memory write
 Usage:  SAVE name a b [x]
 
 Saves memory from a to b (hex) as a file. With x: a program that starts at
@@ -527,6 +594,7 @@ Asks before replacing a file.
   SAVE DATA.BIN 4000 4FFF
   SAVE MYPROG.PRG 3000 33FF 3000
 @SPLASH The Stellar LTOS welcome screen
++menu start logo
 Usage:  SPLASH        once (about 40 seconds)
         SPLASH -l     round and round, until Esc or Ctrl-X
 
@@ -540,6 +608,7 @@ Esc, Ctrl-X or Ctrl-C stops it. SPLASH.DEF: about 6,000 bytes at most.
 Written in Tiny C: /SRC/SPLASH.C. To change the program and make it again:
 CD /SRC, NANO SPLASH.C, CC SPLASH, ASM SPLASH, then MV it to /BIN/SYSTEM.
 @SQUEEZE Take the deleted entries out of a folder
++pack clean compact faster
 Usage:  SQUEEZE           the root folder
         SQUEEZE /BIN      any folder (/BIN/GAMES, . for this one ...)
 
@@ -552,12 +621,14 @@ the same order, and clears the rest. Your files and their data are not
 moved. The card tool's update squeezes the root and /BIN folders itself.
 Run FSCK afterwards if the power went off while it worked.
 @SYNC Keep the documents in step with the Mac's LTOS card
++mirror backup copy
 Usage:  SYNC          do it (the list shown, and asked, first)
         SYNC STATUS   only show what it would do
 
 Needs elf2k-term on the Mac: the same as elf2k-sync there. Documents in
 /DOCS /PLANS /SRC /BASIC and the root's .TXT .PLN ... go both ways.
 @SYSRX Every LTOS program from the PC/Mac/Linux, in one go
++update install upgrade
 Usage:  (on the PC/Mac/Linux, with LTOS at its prompt)  elfser.py system
 
 Makes /BIN, /MUSIC and /MAN if they are not there, sends the new SYSRX
@@ -565,17 +636,20 @@ first, runs it and sends LTOS-ALL.PAK: every program added or replaced,
 PLAY's songs in /MUSIC and the manuals in /MAN, checked block by block.
 It does RECV SYSTEM's job in one step, in about half the bytes.
 @TIME Show or set the time
++clock hour
 Usage:  TIME [hh:mm[:ss]]
 
   TIME              the time now
   TIME 14:30        sets it
 @VER LTOS's version and the card
++about version
 Usage:  VER
 
 LTOS's version, the kernel's size, how the BIOS started it, the card's
 name and size, and where STELLAR.BIN is.
 # Programming
 @1802 Run a raw 1802 program on the bare machine
++machine code raw bin
 Usage:  1802 [-Z] name [load [start]]   (hex; no extension: .BIN)
         (1802.PRG, in /BIN)
 
@@ -598,6 +672,7 @@ program finds a clean machine, not LTOS's leftovers.
   1802 DEMO.BIN 100 100 at $0100, started there
   1802 -Z GAME          GAME.BIN in RAM cleared to 00
 @ASM An 1802 assembler (a18's language): NAME.ASM -> NAME.PRG
++assemble compile build
 Usage:  ASM [-l] [-o file] name          (no extension: name.ASM)
 
 Assembles the same source as the a18 assembler on a PC (LTOS is built
@@ -613,6 +688,7 @@ Parts of a big program (PART 1 .. ENDP) go to NAME1.OVL ...: HELP ASMPART
 
   ASM HELLO               HELLO.ASM -> HELLO.PRG
 @ASMLANG What ASM's lines hold (a18's)
++assembler opcodes syntax directives
   LABEL:  OPCODE  operands  ; comment   (a label in the first column)
   the 1802's opcodes   ORG EQU SET DB DW DS FILL TEXT PAGE LOAD CALL RETN
   INCL "file"   IF expr / ELSE / ENDI   CPU 1802   END (the last line)
@@ -625,6 +701,7 @@ code already made (a18 allows it).
   START:  LDI     HIGH(MSG)
           PHI     RF
 @ASMPART PART n / ENDP: a program in parts (overlays)
++overlay assembler
   PART 1                  (1 to 9) these lines go to NAME1.OVL, not to
   ...                     NAME.PRG, at the addresses $5C00-$6BFF
   ENDP                    back in the main part
@@ -637,6 +714,7 @@ The main part ends below $5C00, its variables too: 11,264 bytes. ASM says
 how full each one is; too big, it says by how much and saves nothing:
   Saved BIG1.OVL: 3120 of 4096 bytes, $5C00-$682F.
 @AWK Pick out and add up fields (awk, whole numbers)
++column table text report calculate
 Usage:  AWK [-F c] [-v x=val] [-o file] 'program' names
         AWK [-F c] [-v x=val] [-o file] -f PROG.AWK names
 
@@ -667,6 +745,7 @@ Numbers are whole, up to about 2 billion: 7/2 is 3, and 3.5 in a file
 counts as 3. SAWK, the STELLAR one, has decimals (no > to a file, though).
 On the screen: a page at a time - a key goes on, Q stops.
 @AWK2 AWK: statements, printf, functions, patterns
++language columns
   if (x > 1) ...; else ...       { several; statements }
   while (c) ...    do ... while (c)    for (i = 1; i <= NF; i++) ...
   break  continue  (in a loop)    next (the next line)    exit (to END)
@@ -684,6 +763,7 @@ A -f file has a rule or statement a line, # to the line's end ignored.
   AWK -v x=5 'NR > x' BOOK.TXT            from line 6 on
   AWK -f TOTALS.AWK *.TXT                 the program in TOTALS.AWK
 @AWK2C An awk program made into a .PRG: AWK2C, CC, then ASM
++compile
 Usage:  AWK2C [-F c] [-v x=val] NAME      NAME.AWK -> NAME.C
 
 AWK2C turns an awk program (the language of HELP AWK) into C, so CC and
@@ -716,6 +796,7 @@ The C calls AWK's own runtime (AWK2C.LIB), so what it prints is AWK's.
 A program too big for its buffers says so when it starts: make the awk
 program smaller. NAME.C is plain C: one call a step of the awk program.
 @CC A tiny C, compiled to 1802 code: NAME.C -> NAME.ASM, then ASM
++compile compiler programming build
 Usage:  CC [-g] name     (no extension: name.C; -g: for DBG's C level)
 
 Compiles a small C of its own (MAN CC: all of it, with examples; in
@@ -730,6 +811,8 @@ compiles too: CC NAME.SC.
   CC MEMV                 MEMV.C -> MEMV.ASM    (about 1 min)
   ASM MEMV                MEMV.ASM -> MEMV.PRG  (about 1 1/2 min)
   /SRC/TIMER.C: a countdown with a big clock and a chime (key()).
+  /SRC also has some of LTOS's commands written in C, to learn from:
+  CLS POS ECHO CAT TYPE SLEEP TIME DATE (.C), the easiest first.
 
 More than SC's language holds (so SC does not take these):
   u8 b[4097];        an array of bytes (outside functions): 0-255 each
@@ -753,6 +836,11 @@ More than SC's language holds (so SC does not take these):
                      exit(n): ends the program with n as its status, $?
   extern "FILE.LIB"; those, and writing files: fcreate fappend fputc
                      fputs fputu fclose (MAN CC, 16; /SRC/NOTE.C)
+  extern "CLOCK.LIB"; STD.LIB's, and setrtc(part, n): sets the clock
+                     (/SRC/DATE.C, /SRC/TIME.C)
+  extern "FORM.LIB"; FILE.LIB's, and menus, boxes and forms: cls at box
+                     menu ask field form waitkey (MAN CC, 28;
+                     /SRC/FRIENDS.C)
   f(b)               an array's name alone gives its address
   run("CAL 2027")    ends the program: the line runs as if typed (or
                      run(b), the line in a u8 array; 255 characters at
@@ -761,6 +849,7 @@ A program with fopen, args, run or FILE.LIB works with this LTOS's kernel:
 after an update it says so - compile it again.
   overlay 1 void f() { }  f goes in part 1 of a big program: HELP CCPARTS
 @CCPARTS overlay n: a big C program in parts
++overlay compiler
   overlay 1 void help() { ... }      in part 1 (1 to 9): NAME1.OVL
   overlay 2 u16 add(u16 a) { ... }   in part 2: NAME2.OVL
   void main() { help(); add(5); }    in the main part: NAME.PRG
@@ -783,6 +872,7 @@ MAN CC, section 27, says more; /SRC/TOOLBOX.C is an example.
 To delete it all: DELETE NAME.PRG NAME?.OVL (a MAKEFILE's clean: needs
 -RM NAME?.OVL too). DBG steps over the parts: HELP DBG.
 @CFMT Lay out a .C or .SC file: indents by its { }
++indent pretty format tidy
 Usage:  CFMT [-w] name
 
 Each line indented 4 spaces for each { it is inside (a line starting
@@ -794,6 +884,7 @@ IDE's ^F runs CFMT -w on the file chosen.
 
   CFMT -w /SRC/MENU.C
 @DBG The debugger: stop a program, step it, look at it
++debug breakpoint trace
 Usage:  DBG [-b n] name [args]  (name: a .PRG here; args: the program's)
 
 The program is loaded and stopped on its first instruction. Then:
@@ -830,6 +921,7 @@ its variables too: up to 9,000 bytes, else no C level.
   ASM G
   DBG G
 @IDE A screen for coding: edit, build, go to the mistake, run, debug
++edit compile debug programming develop
 Usage:  IDE [name]           (in the project's folder; name: start on it)
 
 Lists the folder's .C .SC .ASM .BAS .H .MK files and its MAKEFILE (not
@@ -865,6 +957,7 @@ lines say: give its CC lines -g for C lines in DBG.
   CD /SRC
   IDE MEMV.C
 @MAKE Remake the files that are out of date (by a MAKEFILE)
++build compile
 Usage:  MAKE [-n] [-f file] [NAME=value] [targets]
 
 Reads MAKEFILE in this folder (-f: another) and remakes each target asked
@@ -881,6 +974,7 @@ HELP MAKEFILE: what goes in one.
   MAKE                    the first rule's target
   MAKE -n GUIDE.TXT       what remaking GUIDE.TXT would do
 @MAKEFILE What a MAKEFILE holds (MAKE's rules)
++build
   # a comment             NAME = value   := the same   += adds   ?= if unset
   target: names           a rule: target is made from the names
   <Tab>command            its commands (spaces will do), any LTOS command
@@ -897,6 +991,7 @@ variables carry on from one command to the next. One rule a target.
   $(DOC).TXT: $(DOC).RF HEAD.RF
           EROFF $< > $@
 @RCBASIC,BASIC Rc/Basic L2: a BASIC interpreter (Mike Riley's)
++programming language interpreter
 Usage:  RCBASIC
 
 Mike Riley's Rc/Basic Level II (2006), made to run under LTOS. Type a
@@ -923,6 +1018,7 @@ show it). Rc/Basic is (c) 2006 Michael H. Riley: free to use, change,
 copy and share, not in anything sold without his leave: TYPE
 /RCBASIC.TXT for his notice. The manual: TYPE /MAN/RCBASIC.MAN
 @BASICLANG What Rc/Basic L2 holds
++basic statements language
   PRINT (or ?) a;b, "text"   LET  INPUT A,B$   IF c THEN s   GOTO n
   GOSUB n / RETURN   FOR I=a TO b STEP c / NEXT I   ON e GOTO a,b,c
   END  REM  DATA 1,2  READ A  RESTORE  DIM A(9)  CLEAR  RANDOM
@@ -938,6 +1034,7 @@ copy and share, not in anything sold without his leave: TYPE
   as COUNT or X2; A$ a string. A minus in front takes all that
   follows: -2+1 is -3, so write 1-2.
 @SC Tiny Stellar C: NAME.SC -> NAME.STL (a STELLAR app)
++compile compiler programming build
 Usage:  SC name          (no extension: name.SC)
 
 Compiles a small C-like program into a STELLAR app, here on the Elf2K:
@@ -954,6 +1051,7 @@ and crosses), GLIDER (Life), BUBBLE (a sort), PIDIGITS, MOONLAND (a
 lander) and TIMENOW (the clock, Q, INPUT). An LTOS update puts them
 back as they were: copy one to change it.
 @SCLANG What Tiny Stellar C holds
++language syntax
   const N = 10;  u16 a, b = 5, t[N];   16-bit unsigned (0-65535) only
   u16 f(u16 x) { ... }  void main() { ... }   defined before a call;
       no recursion; arrays outside functions; locals: u16 x = e;
@@ -970,7 +1068,8 @@ back as they were: copy one to change it.
   void main() { u16 i; for (i = 1; i <= 5; i++) { printu(i * i);
       putc(32); } print("\r\n"); }
 @XRAY Watch an 1802 work, from the inside: lessons, or your own code
-Usage:  XRAY [-o] [n | name]
++learn course simulator teach debug registers stellar opcodes
+Usage:  XRAY [-o] [n | name]     XRAY -m STELLAR [n | name]
 
 A simulated 1802 in slow motion: its registers, D, DF, P, X, the ALU and
 the byte on its way, each instruction explained in words. It has 2 KB of
@@ -982,12 +1081,15 @@ memory of its own: nothing it does can harm LTOS or the card.
   XRAY COUNT    your own program, COUNT.BIN, at address 0, made by:
                 ASM -o COUNT.BIN COUNT
   XRAY -o 5     OUT and Q on the Elf2K's own lights too (or key O)
+  XRAY -m STELLAR     STELLAR instead, the 16-bit machine: nine lessons,
+                      or 1-9, NAME.STL, NAME.LSN (MAN XRAY, part 9)
 The Elf2K's IN button is EF4 and its switches are INP, or keys 4 and S.
 Space the next beat, B back, R run or stop, + - the speed, E type bytes
 into memory, W save the program in /BIN/RAW, ? the keys, Esc quits.
 MAN XRAY has the rest: things to try, and how to write a lesson.
 # Office Apps
 @CAL A calendar
++month date year dates
 Usage:  CAL [[month] year]
 
 A calendar, as Unix cal: this month (today in reverse video), one month,
@@ -998,8 +1100,11 @@ Unix cal: September 1752 goes from the 2nd to the 14th). Years 1-9999.
   CAL 12 2026       December 2026
   CAL 2027          the whole year
 @CALC5 A pocket calculator: five digits
++calculate arithmetic sum add
 @CALC8 A pocket calculator: eight digits, n!, square roots
++calculate arithmetic sum add factorial
 @CONTACTS An address book
++phone names people telephone email birthday
 Usage:  CONTACTS [-b file] [-d | -e | -l | -r | -c] [-f FIELD] [word ...]
 
   CONTACTS                 add one: it asks NAME ADDRESS ADDRESS2 CITY
@@ -1019,6 +1124,7 @@ matches. What a search shows is in the same form: CONTACTS LONDON > L.TXT
 makes a smaller book. Any size: it is read and written a sector at a time.
 A contact over 3,840 bytes is kept as it is but not searched.
 @CSV2CLC Make a CSV file into an LTCALC sheet
++spreadsheet convert import excel
 Usage:  CSV2CLC NAME.CSV
 
 Makes NAME.CLC beside it (never over a NAME.CLC already there): row n of
@@ -1027,6 +1133,7 @@ Excel and Numbers write them; 1,234.50 comes in as a number; past IV, row
 254 or 60 characters is left out. 6,000 bytes at most. LTCALC NAME.CSV
 uses it too.
 @DEROFF Take the formatting out of an EROFF / nroff file
++plain text convert
 Usage:  DEROFF [-w] name
 
 The text alone, as Unix deroff: request lines (. or ') left out - but the
@@ -1037,6 +1144,7 @@ left out; escapes in the text (\fB \s+2 \(em \*x ...) removed, \- is -.
   DEROFF EROFF.RF > PLAIN.TXT
   DEROFF -w EROFF.RF > WORDS.TXT ; SORT -u WORDS.TXT
 @EROFF Format text into pages (a small nroff, with -ms's best bits)
++print layout document pages
 Usage:  EROFF name                (EROFF name > NEW.TXT keeps it)
 
 Fills the words into lines, justified, LL wide; pages of PL lines with a
@@ -1060,6 +1168,7 @@ Bold and italic show in elfprint's PDF; on the screen they are left out.
   EROFF EROFF.RF > EROFF.TXT
                   then on the PC/Mac/Linux: elfprint -p EROFF.TXT
 @LTCALC A small spreadsheet
++table calculate sum numbers excel budget
 Usage:  LTCALC [name]
 
 256 columns (A-IV) by 254 rows, any 256 cells of them filled. The screen
@@ -1092,6 +1201,7 @@ number; save it with ^A as a sheet. ^A with a name ending .CSV writes the
 values (two decimals, a formula's result) - the sheet keeps its formulas
 and name.
 @LTPLAN,LTPSYNC A planner: projects, their tasks, and TODO
++project gantt schedule tasks
 Usage:  LTPLAN [NAME] | -n NAME [title] | -l [NAME] | -d NAME n | -c NAME
         -r NAME | -a NAME | -t OLD NEW [date] | -s
 
@@ -1109,6 +1219,7 @@ Only ready tasks (all the tasks they come after done) go into TODO, as
 "XMAS/3: text". Tick one in TODO and LTPLAN marks it done: LTPSYNC
 (LTPLAN -s, Y, and on leaving LTPLAN after a change) keeps them in step.
 @LTWRITER The word processor (in 1802 code), with outlines
++write document edit text letter
 Usage:  LTWRITER [name]      (no name: the recent ones; a number picks)
         LTWRITER -t TEMPLATE name   a new document from a template
 
@@ -1133,6 +1244,7 @@ each in one piece. All of it: LTWRITER.MAN.
   LTWRITER /DOCS/LETTER.TXT
   LTWRITER -t LETTER /DOCS/TOM.TXT
 @NANO A small full-screen editor (in 1802 code)
++edit text write change notepad
 Usage:  NANO [name]          (no name: it asks, Enter: the last file opened)
         NANO +n name         open the file at line n
 
@@ -1160,7 +1272,27 @@ Settings in /CFG/NANO.CFG: TAB=n (2, 4, 8), INDENT=1, LINES=CRLF, CMODE=0
 
   NANO NOTES.TXT
   NANO DOCS/BOOK.TXT
+@CHART Draw the numbers in a file as bars, or as a line
++graph plot picture bar line csv table numbers
+Usage:  CHART [-l] [-c n] [-n n] name
+
+Reads a CSV file (LTCALC makes one: ^A and a name ending .CSV), or any
+file of lines with a number in them, and draws a bar for each line, 50
+characters the longest. Lines before the first number are the heading.
+Up to 450 lines.
+
+  -l      a line graph, 64 columns by 16 rows. With more lines than
+          columns, each column is the average of a few of them
+  -c n    the numbers are in column n (else the first one with numbers,
+          looked for from the 2nd column on)
+  -n n    the names are in column n (else the 1st)
+
+  CHART SALES.CSV
+  CHART -l -c 3 SALES.CSV
+  CHART SALES.CSV | PRINT      on paper: the bars are made of #
+  SEQ 10 | CHART
 @NOTE Quick notes, each with its date
++memo diary remember write
 Usage:  NOTE [text]  |  NOTE -l date [date]
 
   NOTE buy milk            adds a note, with today's date
@@ -1171,6 +1303,7 @@ Dates: 2026-12-20, 12-20 (this year), T (today). None then: $? is 1.
 The notes are in /DOCS/NOTES.TXT, a line each: NANO edits it, and SNAP
 NOTES.TXT keeps a version. Written in C: /SRC/NOTE.C.
 @SNAP Versions of a document: save them, put them back
++version backup undo history restore
 Usage:  SNAP name  |  SNAP -l [name]  |  SNAP -r name [n]
 
   SNAP MYDOC.TXT         saves /DOCS/MYDOC.TXT as its next version
@@ -1183,6 +1316,7 @@ now as a new version. The versions are files, 001 to 999, any size:
   TYPE /DOCS/SNAPS/MYDOC.TXT/001.TXT      looks at one
   RM /DOCS/SNAPS/MYDOC.TXT/001.TXT        removes one
 @SPELL The words in a file that are not in the word lists
++spelling check dictionary
 Usage:  SPELL name
 
 Each word not in a list is shown once, with the line it is first on:
@@ -1197,6 +1331,7 @@ Alt-S. The word lists are from SCOWL (wordlist.aspell.net).
   SPELL /DOCS/LETTER.TXT
   SPELL NOTES.TXT > WORDS.LST
 @STWRITER Lite-Writer 3, for documents longer than memory
++write document edit text
 Usage:  STWRITER [NAME.TXT]  (or STELLAR STWRITER [NAME.TXT])
 
 A STELLAR word processor for documents up to 60,000 bytes: a part of the
@@ -1213,6 +1348,7 @@ screen.
   STWRITER BOOK.TXT
   STWRITER                    a new document, named at the first ^W
 @TODO A to-do list
++task reminder list due
 Usage:  TODO [-b file] [-u] [-t date] [text] | -l [when] | -d n | -r n | -c
 
   TODO              on the screen: Space done, A add, E edit, T date,
@@ -1224,7 +1360,22 @@ Usage:  TODO [-b file] [-u] [-t date] [text] | -l [when] | -d n | -r n | -c
   TODO -d 3 / -r 3 / -c      3 done / 3 removed / clear done ones
 Dates: 2026-12-05, 12-05, T, +3. The list: /TODO.TXT, urgent first.
 # General Apps
+@CALC Work out a sum at the prompt
++calculator arithmetic maths math add multiply divide percent power hex
+Usage:  CALC [-x] sum
+
+  + - * /    % what is left over    ^ to the power of    ( )
+  Decimals to six places; numbers to 9,000,000,000,000. $FF or 0xFF is
+  hex, and -x shows the answer in hex. 1,500 is 1500.
+
+  CALC 3*(4+5)          27
+  CALC 10/3             3.333333
+  CALC -x 40000         9C40
+
+In a script put the sum in quotes, or its ) ends the $( ) too soon:
+  X=$(CALC "3*(4+5)")
 @EARTEST Test a sound detector on an EF line
++morse sound tone microphone
 Usage:  EARTEST [-e 3] [-i] [-f 700] [-c 3.58]
 
 A meter: each 0.1 s a bar shows how much of it heard sound, the peak,
@@ -1241,11 +1392,13 @@ length in ms. Keys:
 
   EARTEST -c 1.79
 @MEMVERSE A verse from /BIBLE/MEMVERSE.TXT
++bible scripture memory
 Usage:  MEMVERSE
 
 Shows one line of /BIBLE/MEMVERSE.TXT, picked at random, wrapped at the
 words. Put one verse on each line; blank lines are skipped.
 @MORSE Send and receive Morse code
++radio code cw telegraph
 Usage:  MORSE -s name     send the file as Morse: a tone on Q
         MORSE -t          type lines; each is sent as written, shown as
                           its letters and their dots and dashes
@@ -1270,6 +1423,7 @@ sending.
   MORSE -c 1.79 -w 15 -s /DOCS/MYDOC.TXT
   MORSE -r QSO.TXT
 @PLAY Play a tune on the speaker (Q)
++music song sound tune
 Usage:  PLAY name         a tune file (no extension: .MUS)
         PLAY -n notes     the notes on the line: PLAY -n T180 C E G O5 C
                           (there, use O: > and < send output to a file)
@@ -1288,6 +1442,7 @@ Usage:  PLAY name         a tune file (no extension: .MUS)
 Spaces, new lines, | and , are only for reading. Any key stops it.
 Songs to try: CD /MUSIC, then PLAY TWINKLE (ODE GRACE BIRTHDAY ...).
 @PRIMEGEN The prime numbers up to a number (a sieve, in 1802 code)
++numbers maths math
 Usage:  PRIMEGEN [-c] [-1] [from] to       (to: 2 to 65535)
 
 Shows the primes from 2 (or from) to "to", 10 to a line, then how many.
@@ -1297,6 +1452,7 @@ Shows the primes from 2 (or from) to "to", 10 to a line, then how many.
   PRIMEGEN -c 65535            6542 primes (about 15 seconds)
   PRIMEGEN -1 1000 2000 > P.TXT
 @SAY Say words on the speaker (Q)
++speech voice talk sound
 Usage:  SAY word ...      say them:  SAY HELLO   SAY RED ALERT WARNING
         SAY -l            the words it knows
         SAY -s MHz ...    for an Elf2K clocked at MHz (1.00-9.99; 1.79 if
@@ -1312,6 +1468,7 @@ Kokoro (a text-to-speech voice) and is played 1 bit at a time on Q
 (7,457 bits a second at 1.79 MHz), so it sounds rough, as an old toy.
 In a script:  SAY WORKING  before a long job,  SAY FINISHED  after it.
 @SEARCH Words in the Bible (King James Version)
++bible find scripture
 Usage:  SEARCH word [word ...]        the verses with all of them
         SEARCH -c word ...            how many verses only
 
@@ -1334,6 +1491,7 @@ SEARCH -b IRISH word ...: another Bible, /BIBLE/IRISH.WRD, IRISH.IDX and
 IRISH.TXT (the Irish Bible, BIBLE/make_irish.py). Type its words with no
 fadas: SEARCH -b IRISH BHFUIL finds it with a fada or not.
 @TIMER A countdown timer, with a big clock and an alarm
++alarm clock stopwatch
 Usage:  TIMER
 
 Asks for the hours, minutes and seconds (Enter alone: 0), then how to
@@ -1342,6 +1500,7 @@ screen, N nothing at all. At 0 it beeps like an alarm clock (on Q)
 until a key is pressed. Esc stops it at any time. Up to 99:59:59;
 timed by the clock card's DS12887. Written in C: /SRC/TIMER.C.
 @VERSE The Bible at the prompt (King James Version)
++bible scripture read
 Usage:  VERSE book chapter[:verse[-verse]]      VERSE -l   the books
 
   VERSE JOHN 3:16          one verse            VERSE PS 23     a chapter
@@ -1361,6 +1520,7 @@ VERSE -b IRISH JOHN 3:16: another Bible, /BIBLE/IRISH.IDX and IRISH.TXT
 (the Irish Bible of 1602 and 1685, fadas and all, BIBLE/make_irish.py).
 # Stellar Specific
 @STELLAR Start STELLAR, with apps from the card
++run app vm
 Usage:  STELLAR [-M] [firmware.BIN] [app ...] [document]
 
 Loads the STELLAR firmware (STELLAR.BIN unless one is named) and the apps
@@ -1374,6 +1534,7 @@ With -M it ends at the monitor instead, showing the registers.
   STELLAR NOTE.TXT          the same (a document alone means STWRITER)
   STELLAR S2.BIN TG         another firmware, and the app TG.STL
 @APPS List the STELLAR apps, or the programs in /BIN
++list programs vm
 Usage:  APPS [-P]
 
 The .STL apps here, with their blocks (512 bytes each), their size in KB,
@@ -1384,6 +1545,7 @@ Versions: an app's .lst has a line "; VERSION:  1.2" (RECV NAME.STL keeps
 its first word); a program starts with DB 'VER:1.2',0 at its load
 address, its header's start address just past it.
 @FW Load the STELLAR firmware into memory
++firmware vm
 Usage:  FW [name]
 
 Loads STELLAR from the card into memory ($0000-$2EFF) and goes to the
@@ -1396,20 +1558,28 @@ Type BOOT at the monitor to come back to LTOS.
 @BALL Bouncing balls
 @BANNER Big letters
 @BIGCLOCK A big clock from the clock chip, with a timer and an alarm
++time
 @LIFELAB The Game of Life, seeded by you
++conway
 @LIFERACE The Game of Life: two VMs racing
++conway
 @MANDEL The Mandelbrot set
++fractal graphics
 @MANDEL4 The Mandelbrot set, drawn by all four VMs at once
++fractal graphics
 @MAZE A maze carved and solved by two VMs
 @PI The digits of pi
 @PISTL The digits of pi, in STELLAR opcodes alone
 @PRIMES Prime numbers
++maths math
 @SORTVIS A sort you can watch
++sorting
 @STARFLD A flight through the stars
 @STARSHIP The COSMAC ELF's starship
 @WALK A man walking
 # Shell Scripts
 @SH Run a script (a .SH file of commands)
++shell batch script execute
 Usage:  SH [-x] name [words]      or just:  name [words]
 (name alone: a script wins over a NAME.PRG or NAME.STL of the same name)
 
@@ -1421,6 +1591,7 @@ Ctrl-C (or Esc) between lines stops it. HELP SCRIPTS: what can go in one.
   BACKUP DOCS             runs BACKUP.SH with $1 = DOCS
   SH -x BACKUP DOCS       the same, each command shown
 @SCRIPTS What a .SH script can hold
++shell batch if read
   # a comment               cmd1; cmd2         two commands on one line
   NAME=value  (no spaces)   $NAME ${NAME}      a variable (names exact)
   $0 the script  $1-$9 its words  $# how many  $? the last status (0 = ok)
@@ -1436,6 +1607,7 @@ HELP LOOPS: while, for, arithmetic and the rest.
   read -p "Folder? " F
   if [ -d "$F" ]; then DIR $F > LIST.TXT; else echo no $F; fi
 @LOOPS Loops and more in a .SH script
++shell while for arithmetic script
   while [ $N -lt 5 ]; do ... done     until ...; do ... done
   for F in *.TXT DOCS/*.DOC; do ... done    (for A; do: $1 .. $9)
   break  continue  (6 loops inside each other at most)
@@ -1450,6 +1622,7 @@ HELP LOOPS: while, for, arithmetic and the rest.
   echo $N files copied
 HELP FUNCS: functions, case, $(command), scripts running scripts.
 @FUNCS Functions, case and more in a .SH script
++shell script function case
   NAME() { commands; }    a function (6, names of 8 letters at most):
                           NAME words runs it, $1 .. its words; return [n]
   case $X in              a*|b*) commands ;;    *.TXT) ... ;;
@@ -1463,6 +1636,7 @@ HELP FUNCS: functions, case, $(command), scripts running scripts.
   backup() { COPY $1 /BACKUP; echo saved $1; }
   for F in *.TXT; do backup $F; done
 @REDIR,OUTPUT Sending what a command prints to a file
++redirect save output append >
 Any command's output can go to a file instead of the screen:
 
   DIR > LIST.TXT          a new LIST.TXT (one there is replaced)
@@ -1474,6 +1648,7 @@ text: GREP "a > b" X.TXT. Questions (replace it? Y/N) and errors still
 show on the screen. Lines in the file end with LF, as on Linux.
 HELP PIPE: one command's output straight into the next ( | ).
 @PIPE Pipes: what one command prints, the next one reads
++redirect | output
 Usage:  command | command | ...
 
   DIR /BIN | GREP PRG           only the lines with PRG in them
@@ -1492,6 +1667,7 @@ Ctrl-C or Esc stops it between commands.
 Not in a pipe: scripts, and programs that draw a screen or ask for keys.
 A | in quotes is just text: GREP "a|b" X.TXT.
 @ECHO Show a line of text
++print display message
 Usage:  ECHO [-n] words
 
 Shows the words with one space between them, then a new line (-n: none).
@@ -1500,6 +1676,7 @@ Quotes keep spaces and the like as they are: ECHO "a   b".
   ECHO Hello there
   ECHO Backed up >> LOG.TXT
 @FETCH Read one key, into a file or a variable
++key input read ask
 Usage:  FETCH [-p "prompt"] [file]
 
 Waits for one key - no Enter needed - and shows it.
@@ -1510,6 +1687,7 @@ Enter gives nothing (an empty answer); Ctrl-C: nothing kept, $? is 1.
   K=$(FETCH -p "Go on? (Y/N) ")
   if [ "$K" = Y ]; then echo yes; fi
 @GETSTR Read a line typed, into a file or a variable
++input read ask string
 Usage:  GETSTR [-p "prompt"] [file]
 
 Reads a line from the keyboard (Backspace rubs out, Enter ends it).
@@ -1521,6 +1699,7 @@ Ctrl-C: nothing kept, and $? is 1.
   GETSTR -p "Your name? " NAME.TXT
   N=$(GETSTR -p "How many? ")
 @POS Move the cursor
++cursor position gotoxy screen
 Usage:  POS x y
 
 Puts the cursor at column x, row y: POS 1 1 is the top left corner
@@ -1528,7 +1707,19 @@ Puts the cursor at column x, row y: POS 1 1 is the top left corner
 a script can draw a screen.
 
   CLS; POS 30 10; ECHO -n "In the middle"
+@SEQ Numbers one after another, for scripts
++count sequence range loop for
+Usage:  SEQ [-w] [first [step]] last
+
+One number on each line, -32768 to 32767. -w: all as wide as the widest,
+with 0s in front.
+
+  SEQ 5                 1 2 3 4 5
+  SEQ 10 -2 0           10 8 6 4 2 0
+  for N in $(SEQ 1 10); do ECHO item $N; done
+  SEQ -w 8 11           08 09 10 11
 @SLEEP Wait a number of seconds
++pause delay
 Usage:  SLEEP seconds          (0-65535, two decimals at most)
 
 Waits, then goes on - in a script, a pause. Timed by the clock card's
@@ -1539,6 +1730,7 @@ Esc stops it early ($? is then 1).
   SLEEP 0.25
 # Games
 @AT-MAN AT-MAN, a maze game
++pac-man arcade
 Usage:  AT-MAN         (AT-MAN.PRG, in /BIN/GAMES)
 
 AT-MAN (@), a little robot, eats every dot (.) to clear the maze while
@@ -1550,10 +1742,15 @@ takes you across. Each maze cleared, the next is faster. Sounds on Q.
   Arrows or W A S D   steer (a turn asked early is taken where it can be)
   Esc                 quit
 @BOUNCE A paddle game with the computer
++game pong
 @BREAKOUT Knock out the wall
++game bricks
 @CANONBAL CanonBall: a cannon duel with the computer
++game
 @CANONSOL CanonBall alone: target practice
++game
 @COSMO COSMO KID, a platform game
++jump
 Usage:  COSMO          (COSMO.PRG, in /BIN/GAMES)
 
 Cosmo, a little space kid, runs across two worlds of three screens each.
@@ -1566,6 +1763,7 @@ you have three. Sounds play on Q (a speaker on Q to hear them).
   Up, W or Space      jump
   Esc                 quit
 @DESCEND DESCEND, a dungeon crawl
++adventure rogue
 Usage:  DESCEND        (DESCEND.PRG, in /BIN/GAMES)
 
 Down into the dungeon to find the Star Crystal (*) on depth 10. Each
@@ -1582,20 +1780,35 @@ nothing moves until you do.
   Space               rest a turn
   Esc                 quit
 @DICE Two dice, in Stellar C
++game random roll
 @ELIZA The 1966 chatbot therapist
++game talk
 @FREEFALL Falling pieces: clear the rows
++game tetris blocks
 @GALAXIA A Galaxian-style shooter
++game space arcade
 @INVADERS March and shoot
++game space arcade
 @LANDER Land on the moon
++game moon space
 @MAZERACE Three VMs race through a maze
++game
 @MOONBASE A text adventure
++game
 @ORBIT Fly Apollo 7 to orbit and home, on three VMs
++game space simulator
 @RACER Keep on the road
++game car
 @SEABATTL Sea battle with the computer
++game battleship
 @SNAKE Grow, and don't crash
++game
 @TICTAC Tic-tac-toe with the computer
++game noughts crosses
 @WARMER Guess the number: warmer, colder
++game
 @ZPLAY Play text adventures (Zork and others)
++game infocom zmachine
 Usage:  ZPLAY name        (a .Z3 story file; .Z3 need not be typed)
 
   CD /GAMES
@@ -1617,23 +1830,35 @@ Only version 3 stories play (.Z3), not .Z4 .Z5 or .Z8.
 MAN ZPLAY is the whole manual.
 # Misc
 @CLS Clear the screen
++clear erase
 Usage:  CLS
 @HELLO A sample program
++example
 Usage:  HELLO [words]
 
 Says hello, and shows the words you typed after it.
 @HELP,? This list, or help on one command
++commands find
 Usage:  HELP [command]
+        HELP -f words
 
-  HELP              every command
-  HELP DIR          just DIR
+  HELP              every command, a line each
+  HELP DIR          just DIR, all about it
+  HELP -f rename    the commands that rename things: MV, REN ...
+  HELP -f file mac  what has both words
+
+-f looks at the names, the lines HELP shows and some words like them (or
+part of one: "calc" finds "calculator"). If nothing there has them, it
+looks through every page, which takes about half a minute.
 @KEYS Editing the command line
++history edit arrow line
   Left / Right arrows   move along the line (type to insert)
   Home / End            the start / the end of the line
   Backspace, Delete     the character before / under the cursor goes
   Up arrow              the last command again (edit it, then Enter)
   Ctrl-C                forget this line
 @LICENSE,COPYING Who wrote this, and what you may do with it
++copyright gpl about
 LTOS, STELLAR and Stellar C: Copyright (C) 2026 Craig Ledbetter.
 
 This is free software: you may use, change and share it under the GNU
@@ -1644,6 +1869,7 @@ NO WARRANTY. LICENSE.TXT, in the root of the card, is the full licence:
 Programs you compile with Stellar C or with CC are yours, on whatever terms
 you like: see the README.TXT's License section.
 @MAN The manuals in /MAN: a list, or one of them in pages
++manual documentation read guide
 Usage:  MAN [name]
 
 MAN alone lists the manuals, a line each. MAN name shows

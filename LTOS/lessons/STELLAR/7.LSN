@@ -1,0 +1,24 @@
+N:Calls
+T:Work that is needed in more than one place is written once, and called.
+T:CALL goes there, and remembers the way back; RETURN takes it. See it
+T:under CALLS GO BACK TO.
+T:
+T:Here the part at 0010 doubles R1. It is called twice: 3, 6, 12.
+A:0000
+C:CD
+H:START
+C:11 01 0003
+H:LOADXI: R1 = 3
+C:BD 0010
+H:CALL: do the part at 0010
+C:BD 0010
+H:CALL: and again
+C:00
+H:HALT
+A:0010
+C:50 11 01
+H:ADDXYZ: R1 = R1 + R1
+C:BE 00
+H:RETURN: back to after the CALL
+C:F0 00 00
+H:the end mark: after all the code

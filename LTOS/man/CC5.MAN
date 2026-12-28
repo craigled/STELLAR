@@ -1,5 +1,5 @@
-CC - PART 5: BIGGER PROGRAMS, IN PARTS
-======================================
+CC - PART 5: BIGGER PROGRAMS, MENUS AND FORMS
+=============================================
 
 
 27. OVERLAY: A PROGRAM IN PARTS
@@ -120,3 +120,76 @@ MESSAGES
                                     copy all its files again
   Not for this kernel - compile it again.
                                     LTOS was updated: CC and ASM again
+
+
+28. MENUS AND FORMS: FORM.LIB
+-----------------------------
+
+/LIB/FORM.LIB draws menus, boxes and forms, and reads the arrow keys.
+Put the lines you need at the top of the program:
+
+  extern "FORM.LIB";
+  extern void cls();                       clears the screen
+  extern void at(u16 row, u16 col);        the place: 1, 1 is top left
+  extern void box(u16 high, u16 wide);     a box; the place is then in it
+  extern u16 menu(u16 items);              "One|Two|Three" -> 1, 2 or 3
+  extern u16 ask(u16 question);            Y: 1, N: 0
+  extern void field(u16 label, u16 text, u16 size);  a line of a form
+  extern u16 form();                       types the fields in: 1
+  extern u16 waitkey();                    the next key, arrows too
+
+Esc gives 0 from menu(), ask() and form(). FILE.LIB's and STD.LIB's
+routines are in FORM.LIB too: a program names only one of these files.
+The library adds about 2 KB to the program.
+
+A MENU. The arrow keys move the bar, a letter goes to the next line that
+starts with it, and Enter takes it:
+
+    extern "FORM.LIB";
+    extern void cls(); extern void at(u16 r, u16 c);
+    extern void box(u16 h, u16 w); extern u16 menu(u16 items);
+    u16 n;
+    void main() {
+        cls();
+        at(5, 10);
+        box(5, 20);
+        n = menu("Tea|Coffee|Water");
+        at(12, 10);
+        if (n) { print("You chose number "); printu(n); }
+        else print("Nothing, then");
+    }
+
+A FORM. Each field needs an array for its text, with room for one letter
+more than you want: the 0 at its end. What the array holds is shown
+first, so put a 0 in b[0] for an empty field.
+
+    b[0] = 0; c[0] = 0;
+    at(3, 5);
+    field("Name", b, 31);           // u8 b[31]: 30 letters
+    field("Town", c, 21);
+    if (form()) { print(b); }       // Enter on the last field
+
+Up, Down and Tab go from field to field. Left, Right, Home, End, Del and
+Backspace work inside one. A field takes 60 letters at most, a form 16
+fields. After form() you can start another one.
+
+waitkey() gives a letter's own number, 13 for Enter, 27 for Esc, and:
+
+  Up 128   Down 129   Right 130   Left 131   Home 132   End 133
+  PgUp 134   PgDn 135   Del 136
+
+/SRC/FRIENDS.C is a whole program: a menu, a form, and a file.
+
+
+29. SETTING THE CLOCK: CLOCK.LIB
+--------------------------------
+
+rtc(n) reads the clock (section 19). CLOCK.LIB sets it:
+
+  extern "CLOCK.LIB";
+  extern void setrtc(u16 part, u16 n);
+
+part is rtc's number: 0 seconds, 1 minutes, 2 hours (0 to 23), 3 the day
+of the week, 4 the day, 5 the month, 6 the year. STD.LIB's routines are
+in CLOCK.LIB too. /SRC/TIME.C and /SRC/DATE.C use it. Nothing is
+checked: setrtc(5, 13) is a clock that is wrong.

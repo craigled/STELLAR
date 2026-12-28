@@ -10,6 +10,7 @@
         INCL    "kapi.inc"
         INCL    "out/ksyms.inc"
 WMAX    EQU     8
+W_OPEN  EQU     KS_DOPEN        ; walk.inc's: hidden files left out
 PMAXL   EQU     120
 
         ORG     PRGORG - 6

@@ -9,10 +9,11 @@ import verify_phase0 as V, verify_phase1 as P1, verify_phase2 as P2, verify_phas
 import tsc, tsn, tsc_verify as TV
 
 only = [a for a in sys.argv[1:] if a != 'notests']
-srcs = {} if 'notests' in sys.argv else {n: open(os.path.join(R, 'SC/native/%s.C' % n), encoding='latin-1').read() for n in ('MEMV', 'TIMER')}
+srcs = {} if 'notests' in sys.argv else {n: open(os.path.join(R, 'SC/native/%s.C' % n), encoding='latin-1').read() for n in ('MEMV',)}
 for f in sorted(glob.glob(os.path.join(R, 'LTOS/src/*.SC'))):
     srcs[os.path.basename(f)[:-3].upper()] = open(f, encoding='latin-1').read()
-srcs['SPLASH'] = open(os.path.join(R, 'LTOS/src/SPLASH.C'), encoding='latin-1').read()
+for n in ('SPLASH', 'TIMER', 'CAT', 'CLS', 'DATE', 'ECHO', 'POS', 'SLEEP', 'TIME', 'TYPE'):
+    srcs[n] = open(os.path.join(R, 'LTOS/src/%s.C' % n), encoding='latin-1').read()
 for k, (src, _, _) in ({} if 'notests' in sys.argv else TV.TESTS).items():
     srcs['T' + k.upper()[:7]] = src
 if only: srcs = {k: v for k, v in srcs.items() if k in only}

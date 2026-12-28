@@ -125,7 +125,7 @@ def arrange_image(path, say=print, check=True):
 
 
 # ---- read-only (PROTECT) on an image file: LTOS's manuals and help, as every card LTOS makes has them
-PROTECTED = ('/MAN/*.MAN', '/HELP.TXT', '/HELP*.HLP', '/HELP.IDX')
+PROTECTED = ('/MAN/*.MAN', '/HELP.TXT', '/HELP*.HLP', '/HELP.IDX', '/HELP2.IDX')
 EDITABLE = ('/BIN/*.DEF', '/SRC/*')                      # for people to change (MENU.DEF: Craig 2026-12-27): never read-only
 
 

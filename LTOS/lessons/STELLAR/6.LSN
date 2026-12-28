@@ -1,0 +1,30 @@
+N:Tables
+T:A table is numbers side by side in memory. READIDX brings one to Acc: you
+T:give the address where the table starts, and a register that says which
+T:one, counting from 0. WRITEIDX puts Acc's low byte in a table.
+T:
+T:The table at 0030 is 05 0A 0F 14. The program copies it to 0040, with 1
+T:added to each. Watch MEMORY: cyan is read, yellow is written.
+A:0030
+D:050A0F14
+A:0000
+C:CD
+H:START
+C:11 01 0000
+H:LOADXI: R1 = 0: the first one
+C:2E 01 0030
+H:READIDX: Acc = the byte at 0030 + R1
+C:4E 0001
+H:ADDAI: add 1 to Acc
+C:2F 01 0040
+H:WRITEIDX: put it at 0040 + R1
+C:42 01
+H:INCX: the next one
+C:86 01 0004
+H:TESTXI: all four done?
+C:A1 0005
+H:IFFALSEI: if not, go to 0005
+C:00
+H:HALT
+C:F0 00 00
+H:the end mark

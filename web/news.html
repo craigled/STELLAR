@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=281">
+<link rel="stylesheet" href="css/site.css?v=282">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,8 +47,26 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">28 Dec</span><div><span class="k">app</span><strong>XRAY -m STELLAR: inside the virtual machine</strong>.
+      <code>XRAY</code> shows an 1802 at work; <code>XRAY -m STELLAR</code> does the same for STELLAR&rsquo;s own instructions, with
+      its registers, Acc, stack and labels on the screen. Nine lessons go from a program that says hello to a guessing game,
+      and <code>XRAY -m STELLAR NAME.STL</code> runs one of your own.</div></li>
+    <li><span class="d">28 Dec</span><div><span class="k">LTOS</span><strong>Four new commands: DU, SEQ, CALC and CHART</strong>.
+      <code>DU</code> shows how much each folder holds, the biggest first. <code>SEQ 1 10</code> counts.
+      <code>CALC 12.5*(3+4)</code> works out a sum. <code>CHART</code> draws bars or a line from the numbers in a file.
+      They work together: <code>DU / | CHART -c 1 -n 5</code> is a picture of the card.</div></li>
+    <li><span class="d">28 Dec</span><div><span class="k">better</span><strong>HELP -f finds a command by what it does</strong>.
+      <code>HELP -f rename</code> or <code>HELP -f calendar</code> lists the commands that fit. It takes about 4 seconds on the
+      real Elf2K.</div></li>
+    <li><span class="d">28 Dec</span><div><span class="k">language</span><strong>Menus and forms for CC</strong>.
+      <code>FORM.LIB</code> gives a C program menus, boxes, forms and the arrow keys, and <code>CLOCK.LIB</code> the date and
+      time. <code>/SRC/FRIENDS.C</code> is an example of a form, and <code>MAN CC</code> has the two new sections.</div></li>
+    <li><span class="d">28 Dec</span><div><span class="k">language</span><strong>Nine LTOS commands written in C, to learn from</strong>.
+      <code>CAT</code>, <code>CLS</code>, <code>DATE</code>, <code>ECHO</code>, <code>POS</code>, <code>SLEEP</code>,
+      <code>TIME</code>, <code>TIMER</code> and <code>TYPE</code> are in <code>/SRC</code> as short C programs. Build one with
+      <code>CC /SRC/ECHO</code> and <code>ASM /SRC/ECHO</code>, run it with <code>/SRC/ECHO hello</code>, then change it.</div></li>
     <li><span class="d">27 Dec</span><div><span class="k">new</span><strong>README.1ST: where to start</strong>.
-      <a href="downloads/README-1ST.txt?v=281">README.1ST</a> goes through the best parts of LTOS and STELLAR, with what to
+      <a href="downloads/README-1ST.txt?v=282">README.1ST</a> goes through the best parts of LTOS and STELLAR, with what to
       type to see each one. It is on the card (<code>TYPE /README.1ST</code>) and in the downloads.</div></li>
     <li><span class="d">27 Dec</span><div><span class="k">better</span><strong>A menu you can change without compiling</strong>.
       <code>/SRC/MENU.C</code> now reads its programs from a text file, <code>/BIN/MENU.DEF</code>, one line each. Build it
@@ -670,6 +688,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=281"></script>
+<script src="js/nav.js?v=282"></script>
 </body>
 </html>

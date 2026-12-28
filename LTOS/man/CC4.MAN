@@ -32,7 +32,8 @@ array.
 The routines add about 230 bytes to the program, however many you use.
 Nothing is checked: copying 30 letters into u8 b[20] spoils what comes
 after it, and poke can change LTOS itself. Use your own arrays only.
-FILE.LIB has these ten too, and writes files: section 16.
+FILE.LIB has these ten too, and writes files: section 16. So has
+FORM.LIB, for menus and forms: section 28.
 
   Example 21: NAMES.C
   ----

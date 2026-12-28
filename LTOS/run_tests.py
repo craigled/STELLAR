@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import testtmp
 ALL = ['diskinfo', 'phase1', 'phase2', 'phase3', 'phase4', 'phase5', 'lw3', 'enano', 'dir', 'help', 'hex', 'cfprogs', 'tools', 'awk', 'eroff', 'uniqsort', 'anysize', 'diff', 'apps',
-       'update', 'recv', 'xfer', 'edit', 'redir', 'pipe', 'hold', 'newfile', 'cards', 'sh', 'sh3', 'sh4', 'input', 'trash', 'running', 'memverse', 'hide', 'ltcalc', 'sed', 'sysrx', 'squeeze', 'play', 'say', 'tomus', 'nl', 'morse', 'eartest', 'cal', 'sleep', 'deroff', 'file', 'make', 'asm', 'sc', 'contacts', 'cardfiles', 'fmtdate', 'binsub', 'bigcard', 'cron', '1802', 'raw', 'tree', 'cosmo', 'atman', 'descend', 'scex', 'lc', 'rcbasic', 'cc', 'ide', 'cfmt', 'dbg', 'timer', 'todo', 'ltplan', 'protect', 'mv', 'lib', 'runfit', 'tr', 'primegen', 'man', 'hexedit', 'mandocs', 'std', 'filelib', 'asmparts', 'ovl', 'zplay', 'snap', 'splash', 'login', 'arrows', 'xray']
+       'update', 'recv', 'xfer', 'edit', 'redir', 'pipe', 'hold', 'newfile', 'cards', 'sh', 'sh3', 'sh4', 'input', 'trash', 'running', 'memverse', 'hide', 'ltcalc', 'sed', 'sysrx', 'squeeze', 'play', 'say', 'tomus', 'nl', 'morse', 'eartest', 'cal', 'sleep', 'deroff', 'file', 'make', 'asm', 'sc', 'contacts', 'cardfiles', 'fmtdate', 'binsub', 'bigcard', 'cron', '1802', 'raw', 'tree', 'cosmo', 'atman', 'descend', 'scex', 'lc', 'rcbasic', 'cc', 'ide', 'cfmt', 'dbg', 'timer', 'todo', 'ltplan', 'protect', 'mv', 'lib', 'runfit', 'tr', 'primegen', 'man', 'hexedit', 'mandocs', 'std', 'filelib', 'asmparts', 'ovl', 'zplay', 'snap', 'splash', 'login', 'arrows', 'xray', 'xraystl', 'calc', 'seq', 'du', 'chart', 'srccmd', 'formlib']
 OWNBUILD = ('update',)
 
 
@@ -51,6 +51,9 @@ def tests(run):
     print(r.stdout.strip())
     od = os.path.join(HERE, 'out', 'tests'); os.makedirs(od, exist_ok=True)
     env = dict(os.environ, LTOS_PREBUILT='1')
+    cd = os.path.join(HERE, 'out', 'cards')                     # installed cards the tests share (verify_phase1.add_system)
+    for f in os.listdir(cd) if os.path.isdir(cd) else []:       # (those of other days: put away)
+        if time.time() - os.path.getmtime(os.path.join(cd, f)) > 86400: os.remove(os.path.join(cd, f))
     todo = list(names); res = {}
     while todo or run:
         while todo and len(run) < cores:

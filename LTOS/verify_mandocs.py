@@ -64,6 +64,7 @@ def on_card(card, exs):
         for d in ('W', 'LIB'): os.makedirs(os.path.join(m, d), exist_ok=True)
         open(m + '/LIB/STD.LIB', 'wb').write(open(os.path.join(HERE, 'std.lib'), 'rb').read())
         open(m + '/LIB/FILE.LIB', 'wb').write(open(os.path.join(HERE, 'out', 'FILE.LIB'), 'rb').read())
+        for f in ('FORM', 'CLOCK'): open(m + '/LIB/%s.LIB' % f, 'wb').write(build.form_lib() if f == 'FORM' else open(os.path.join(HERE, 'clock.lib'), 'rb').read())
         open(m + '/LIB/OVL.LIB', 'wb').write(build.ovl_lib())
         for p in ('CC', 'ASM'): open(m + '/BIN/%s.PRG' % p, 'wb').write(build.prg(p.lower()))    # (this build's)
         open(m + '/LIB/CC1.OVL', 'wb').write(build.cc_ovl()); open(m + '/LIB/CC.LIB', 'wb').write(open(os.path.join(HERE, 'cc.lib'), 'rb').read())

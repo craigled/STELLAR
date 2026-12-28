@@ -5,6 +5,7 @@ CONTENTS
   2  Starting               6  The sandbox, and what differs
   3  The screen             7  The nine lessons, with things to try
   4  The keys               8  Guided lessons, and writing one
+                            9  STELLAR in slow motion
 
 
 1  WHAT IT IS
@@ -216,3 +217,58 @@ bytes, and the whole file 767 bytes. This is a whole lesson:
   R:Press R. Q comes on and stays on.
 
 TYPE /LESSONS/XRAY/QLIGHT.LSN shows a longer one.
+
+
+9  STELLAR IN SLOW MOTION
+
+XRAY -m STELLAR shows the other machine in this computer: STELLAR, the
+16-bit one made of software. You see its sixteen registers, Acc, MA, DA,
+the Test flag and Carry, the program with its opcodes named, the CALLs
+waiting to go back, and what the program prints.
+
+  XRAY -m STELLAR             the menu: nine lessons
+  XRAY -m STELLAR 3           lesson 3
+  XRAY -m STELLAR GAME.STL    a STELLAR program of your own
+  XRAY -m STELLAR MY.LSN      a lesson of your own
+
+In a lesson you read a page or two, then type the program in, byte by
+byte. Enter types the next bytes for you. Then the keys are:
+
+  Space, Enter, Down, Right   one instruction
+  B, Up, Left                 one back (the last 64)
+  R                           run; any key stops it
+  + and -                     the speed, 1 to 9
+  0                           from the start again
+  M                           which memory to show, in hex
+  T                           type the lesson again
+  L                           the lessons
+  ?                           the keys
+  Esc                         back to the lessons, or quit
+
+It knows 41 of STELLAR's most used opcodes, and has 3 KB of memory, from
+0000 to 0BFF. At any other opcode, or an address outside that memory, it
+stops and says so. It is a model of its own: nothing a program does can
+harm LTOS, and there is only one virtual machine, not four.
+
+A lesson of your own is like part 8's, but its first line is N: and its
+name, a T: line can have 76 letters, D: gives bytes that are put in
+memory without typing them, and there is no R: line. The file has 1,000
+bytes at most:
+
+  N:Count down
+  T:R1 goes from 3 to 0.
+  A:0000
+  C:CD
+  H:START
+  C:11 01 0003
+  H:R1 = 3
+  C:43 01
+  H:R1 - 1
+  C:8C 01
+  H:is R1 zero?
+  C:A1 0005
+  H:no: go to 0005
+  C:00
+  H:HALT
+  C:F0 00 00
+  H:the end mark

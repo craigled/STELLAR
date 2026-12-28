@@ -214,7 +214,7 @@ NAMES = ''.join('u16 v%d;\n' % i for i in range(30)) + ''.join('const K%d = %d;\
     '    printu(f0() + f59() + v29); print("\\r\\n");\n}\n'
 
 def programs(only):
-    srcs = {n: open(os.path.join(HERE, '..', 'SC', 'native', n + '.C'), encoding='latin-1').read() for n in ('MEMV', 'TIMER')}
+    srcs = {n: open(os.path.join(HERE, d, n + '.C'), encoding='latin-1').read() for d, n in ((os.path.join('..', 'SC', 'native'), 'MEMV'), ('src', 'TIMER'))}
     for f in sorted(glob.glob(os.path.join(HERE, 'src', '*.SC'))):
         srcs[os.path.basename(f)[:-3].upper()] = open(f, encoding='latin-1').read()
     srcs['FGTEST'] = FGTEST

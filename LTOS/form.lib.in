@@ -1,0 +1,805 @@
+; FORM.LIB - menus and forms for CC programs (how to use it: MAN CC, section 28). FILE.LIB and STD.LIB come with it.
+; the screen: each routine starts at the place at() left (f_row, f_col), and leaves it just below
+cls:	LOAD	R9, f_scls
+	SEP	R4
+	DW	f_puts9
+	LOAD	RF, 1
+	LOAD	RD, 1
+at:	LOAD	RC, f_row
+	GLO	RF
+	STR	RC
+	INC	RC
+	GLO	RD
+	STR	RC
+f_here:	LDI	0		; the cursor to the place, D lines below it
+f_down:	STR	R2
+	LOAD	RC, f_row
+	LDA	RC
+	ADD
+	PHI	RB
+	LDN	RC
+	PLO	RB
+f_go:	LDI	1BH		; the cursor to row RB.1, column RB.0
+	SEP	R4
+	DW	k_txb
+	LDI	'['
+	SEP	R4
+	DW	k_txb
+	GHI	RB
+	SEP	R4
+	DW	f_dec
+	LDI	3BH
+	SEP	R4
+	DW	k_txb
+	GLO	RB
+	SEP	R4
+	DW	f_dec
+	LDI	'H'
+	LBR	k_txb
+f_dec:	PLO	RC		; D in decimal
+	LDI	0
+	PHI	RC
+f_dec1:	GLO	RC
+	SMI	10
+	LBNF	f_dec2
+	PLO	RC
+	GHI	RC
+	ADI	1
+	PHI	RC
+	LBR	f_dec1
+f_dec2:	GLO	RC
+	ADI	'0'
+	STXD
+	GHI	RC
+	LBZ	f_dec3
+	SEP	R4
+	DW	f_dec
+f_dec3:	IRX
+	LDX
+	LBR	k_txb
+f_puts9: LDA	R9		; the text at R9
+	LBZ	f_ret
+	SEP	R4
+	DW	k_txb
+	LBR	f_puts9
+f_ret:	SEP	R5
+f_puts:	LDN	RA		; the text at RA, to its 0 or (in a menu) its |
+	LBZ	f_ret
+	XRI	'|'
+	LBZ	f_ret
+	LDA	RA
+	SEP	R4
+	DW	k_txb
+	LBR	f_puts
+f_next:	STR	R2		; the place D lines down, the cursor there
+	LOAD	RC, f_row
+	LDN	RC
+	ADD
+	STR	RC
+	LBR	f_here
+f_len:	LDI	0		; the length of the text at RA -> RC.0
+	PLO	RC
+f_len1:	LDA	RA
+	LBZ	f_ret
+	INC	RC
+	LBR	f_len1
+; waitkey(): the next key. Up 128 down 129 right 130 left 131 Home 132 End 133 PgUp 134 PgDn 135 Del 136, Esc 27
+waitkey: SEP	R4
+	DW	k_rkey
+	LBZ	waitkey
+	PLO	RD
+	LDI	0
+	PHI	RD
+	SEP	R5
+; box(high, wide): the place is then inside it: a row down, two columns in
+box:	GLO	RF
+	LBZ	f_ret
+	GLO	RD
+	SMI	3
+	LBNF	f_ret
+	GLO	RF		; R7.0 the rows to go, R9.0 all of them, R7.1 the width
+	PLO	R7
+	PLO	R9
+	GLO	RD
+	PHI	R7
+	LOAD	RC, f_row
+	LDA	RC
+	PHI	RB
+	LDN	RC
+	PLO	RB
+f_box1:	SEP	R4
+	DW	f_go
+	GLO	R7		; the first and the last: +---+
+	STR	R2
+	GLO	R9
+	XOR
+	LBZ	f_box2
+	GLO	R7
+	XRI	1
+	LBZ	f_box2
+	LDI	'|'
+	PLO	R8
+	LDI	' '
+	LBR	f_box3
+f_box2:	LDI	'+'
+	PLO	R8
+	LDI	'-'
+f_box3:	PHI	R8
+	GLO	R8
+	SEP	R4
+	DW	k_txb
+	GHI	R7
+	SMI	2
+	PLO	RA
+f_box4:	GHI	R8
+	SEP	R4
+	DW	k_txb
+	DEC	RA
+	GLO	RA
+	LBNZ	f_box4
+	GLO	R8
+	SEP	R4
+	DW	k_txb
+	GHI	RB
+	ADI	1
+	PHI	RB
+	DEC	R7
+	GLO	R7
+	LBNZ	f_box1
+	LOAD	RC, f_row
+	LDN	RC
+	ADI	1
+	STR	RC
+	INC	RC
+	LDN	RC
+	ADI	2
+	STR	RC
+	LBR	f_here
+; menu("One|Two|Three") -> 1, 2 ... , or 0 for Esc
+menu:	LOAD	RC, f_ptr
+	GHI	RF
+	PHI	RA
+	STR	RC
+	INC	RC
+	GLO	RF
+	PLO	RA
+	STR	RC
+	LDI	0		; RB.0 = the longest, RB.1 = how many
+	PLO	RB
+	PLO	RC
+	LDI	1
+	PHI	RB
+f_mn1:	LDA	RA
+	LBZ	f_mn3
+	XRI	'|'
+	LBZ	f_mn2
+	INC	RC
+	LBR	f_mn1
+f_mn2:	SEP	R4
+	DW	f_most
+	LDI	0
+	PLO	RC
+	GHI	RB
+	ADI	1
+	PHI	RB
+	LBR	f_mn1
+f_mn3:	SEP	R4
+	DW	f_most
+	LOAD	RC, f_num
+	GHI	RB
+	STR	RC
+	INC	RC		; f_wid
+	GLO	RB
+	STR	RC
+	INC	RC		; f_sel
+	LDI	1
+	STR	RC
+	LOAD	R9, f_soff
+	SEP	R4
+	DW	f_puts9
+	LDI	0
+	PHI	R7
+f_mn4:	GHI	R7
+	ADI	1
+	PHI	R7
+	SEP	R4
+	DW	f_item
+	LOAD	RC, f_num
+	LDN	RC
+	STR	R2
+	GHI	R7
+	XOR
+	LBNZ	f_mn4
+f_mk:	SEP	R4
+	DW	k_rkey
+	LBZ	f_mk
+	PLO	RA		; RA.0 = the key, RA.1 = the one chosen, R7.1 = how many
+	LOAD	RC, f_num
+	LDA	RC
+	PHI	R7
+	INC	RC
+	LDN	RC
+	PHI	RA
+	GLO	RA
+	XRI	13
+	LBZ	f_mdone
+	XRI	13 XOR 27
+	LBZ	f_mesc
+	XRI	27 XOR 3
+	LBZ	f_mesc
+	XRI	3 XOR 128
+	LBNZ	f_mk1
+	GHI	RA		; up; from the first to the last
+	SMI	1
+	LBNZ	f_mto
+	GHI	R7
+	LBR	f_mto
+f_mk1:	XRI	128 XOR 129
+	LBNZ	f_mk2
+	GHI	RA		; down
+	STR	R2
+	GHI	R7
+	XOR
+	LBZ	f_mhome
+	GHI	RA
+	ADI	1
+	LBR	f_mto
+f_mk2:	XRI	129 XOR 132
+	LBZ	f_mhome
+	XRI	132 XOR 133
+	LBNZ	f_mk3
+	GHI	R7
+	LBR	f_mto
+f_mhome: LDI	1
+	LBR	f_mto
+f_mk3:	GLO	RA		; a letter: the next one that starts with it
+	SEP	R4
+	DW	f_cap
+	PLO	R7
+	GHI	RA
+	PLO	R8
+f_mk4:	GLO	R8
+	STR	R2
+	GHI	R7
+	XOR
+	LBNZ	f_mk5
+	PLO	R8
+f_mk5:	INC	R8
+	GLO	R8
+	PHI	R8
+	SEP	R4
+	DW	f_find
+	GHI	R8
+	PLO	R8
+	LDN	RA
+	SEP	R4
+	DW	f_cap
+	STR	R2
+	GLO	R7
+	XOR
+	LBZ	f_mk6
+	LOAD	RC, f_sel	; (all round: none)
+	LDN	RC
+	STR	R2
+	GLO	R8
+	XOR
+	LBNZ	f_mk4
+	LBR	f_mk
+f_mk6:	GLO	R8
+f_mto:	PHI	R7		; number D chosen: it and the old one drawn again
+	LOAD	RC, f_sel
+	LDN	RC
+	PLO	R7
+	GHI	R7
+	STR	RC
+	GLO	R7
+	SEP	R4
+	DW	f_item
+	GHI	R7
+	SEP	R4
+	DW	f_item
+	LBR	f_mk
+f_mesc:	LDI	0
+	PHI	RA
+f_mdone: LOAD	R9, f_son
+	SEP	R4
+	DW	f_puts9
+	GHI	R7
+	SEP	R4
+	DW	f_next
+	GHI	RA
+f_num1:	PLO	RD		; the answer: D
+	LDI	0
+	PHI	RD
+	SEP	R5
+f_most:	GLO	RB
+	STR	R2
+	GLO	RC
+	SM
+	LBNF	f_ret
+	GLO	RC
+	PLO	RB
+	SEP	R5
+f_cap:	SMI	'a'
+	LBNF	f_cap1
+	SMI	26
+	LBDF	f_cap2
+	ADI	'Z' + 1
+	SEP	R5
+f_cap2:	ADI	26
+f_cap1:	ADI	'a'
+	SEP	R5
+f_find:	PLO	R8		; the start of item D -> RA
+	LOAD	RC, f_ptr
+	LDA	RC
+	PHI	RA
+	LDN	RC
+	PLO	RA
+f_find1: DEC	R8
+	GLO	R8
+	LBZ	f_ret
+f_find2: LDA	RA
+	XRI	'|'
+	LBNZ	f_find2
+	LBR	f_find1
+f_item:	STXD			; item D drawn, in reverse if it is the one chosen (RA R8 R9 used; R7 kept)
+	SMI	1
+	SEP	R4
+	DW	f_down
+	IRX
+	LDN	R2
+	PHI	R8
+	STXD
+	LOAD	RC, f_sel
+	LDN	RC
+	INC	R2
+	XOR
+	DEC	R2
+	LBNZ	f_item1
+	LOAD	R9, f_srev
+	SEP	R4
+	DW	f_puts9
+f_item1: IRX
+	LDX
+	SEP	R4
+	DW	f_find
+	LDI	' '
+	SEP	R4
+	DW	k_txb
+	LOAD	RC, f_wid
+	LDN	RC
+	PLO	R8
+f_item2: LDN	RA
+	LBZ	f_item3
+	XRI	'|'
+	LBZ	f_item3
+	LDA	RA
+	DEC	R8
+	SEP	R4
+	DW	k_txb
+	LBR	f_item2
+f_item3: LDI	' '
+	SEP	R4
+	DW	k_txb
+	GLO	R8
+	LBZ	f_item4
+	DEC	R8
+	LBR	f_item3
+f_item4: LOAD	R9, f_snorm
+	LBR	f_puts9
+; ask("Delete it?") -> 1 for Y, 0 for N or Esc
+ask:	GHI	RF
+	PHI	RA
+	GLO	RF
+	PLO	RA
+	SEP	R4
+	DW	f_here
+	SEP	R4
+	DW	f_puts
+	LOAD	R9, f_syn
+	SEP	R4
+	DW	f_puts9
+f_ask1:	SEP	R4
+	DW	k_rkey
+	SEP	R4
+	DW	f_cap
+	PLO	RA
+	XRI	'Y'
+	LBZ	f_ask2
+	XRI	'Y' XOR 'N'
+	LBZ	f_ask3
+	XRI	'N' XOR 27
+	LBZ	f_ask3
+	XRI	27 XOR 3
+	LBNZ	f_ask1
+f_ask3:	LOAD	R9, f_sno
+	LDI	0
+	LBR	f_ask4
+f_ask2:	LOAD	R9, f_syes
+	LDI	1
+f_ask4:	PLO	RA
+	SEP	R4
+	DW	f_puts9
+	LDI	1
+	SEP	R4
+	DW	f_next
+	GLO	RA
+	LBR	f_num1
+; field("Name", b, size): one more line for form(), the array b of size bytes (16 at most)
+field:	LOAD	R9, f_cnt
+	GHI	RC		; size 2-61: 60 characters at most, and the 0
+	LBNZ	f_fld1
+	GLO	RC
+	SMI	2
+	LBNF	f_ret
+	GLO	RC
+	SMI	62
+	LBNF	f_fld2
+f_fld1:	LDI	61
+	PLO	RC
+f_fld2:	LDN	R9
+	XRI	16
+	LBZ	f_ret
+	LDN	R9
+	PLO	R8
+	ADI	1
+	STR	R9
+	GLO	RC
+	PHI	R8
+	GLO	R8
+	SEP	R4
+	DW	f_ent
+	GHI	RF
+	STR	RC
+	INC	RC
+	GLO	RF
+	STR	RC
+	INC	RC
+	GHI	RD
+	STR	RC
+	INC	RC
+	GLO	RD
+	STR	RC
+	INC	RC
+	GHI	R8
+	SMI	1
+	STR	RC
+	SEP	R5
+f_ent:	STR	R2		; field D's place in the table -> RC
+	SHL
+	SHL
+	ADD
+	ADI	LOW(f_tab)
+	PLO	RC
+	LDI	HIGH(f_tab)
+	ADCI	0
+	PHI	RC
+	SEP	R5
+f_get:	SEP	R4		; field D: RA = its label, R8 = its array, R9.1 = the most characters (its text cut there)
+	DW	f_ent
+	LDA	RC
+	PHI	RA
+	LDA	RC
+	PLO	RA
+	LDA	RC
+	PHI	R8
+	LDA	RC
+	PLO	R8
+	LDN	RC
+	PHI	R9
+	STR	R2
+	GLO	R8
+	ADD
+	PLO	RC
+	GHI	R8
+	ADCI	0
+	PHI	RC
+	LDI	0
+	STR	RC
+	SEP	R5
+; form(): the fields shown and typed in -> 1 for Enter at the last, 0 for Esc
+form:	LOAD	RC, f_cnt
+	LDN	RC
+	LBZ	f_num1
+	PLO	R7		; the longest label
+	LDI	0
+	PLO	RB
+f_fm1:	DEC	R7
+	GLO	R7
+	SEP	R4
+	DW	f_get
+	SEP	R4
+	DW	f_len
+	SEP	R4
+	DW	f_most
+	GLO	R7
+	LBNZ	f_fm1
+	LOAD	RC, f_wid
+	GLO	RB
+	STR	RC
+f_fm2:	GLO	R7		; all of them shown
+	SEP	R4
+	DW	f_down
+	GLO	R7
+	SEP	R4
+	DW	f_get
+	LOAD	RC, f_wid
+	LDN	RC
+	ADI	1
+	PLO	R9
+f_fm3:	LDN	RA
+	LBZ	f_fm4
+	LDA	RA
+	SEP	R4
+	DW	k_txb
+	DEC	R9
+	LBR	f_fm3
+f_fm4:	GLO	R9
+	LBZ	f_fm5
+	LDI	' '
+	SEP	R4
+	DW	k_txb
+	DEC	R9
+	LBR	f_fm4
+f_fm5:	LDI	'['
+	SEP	R4
+	DW	k_txb
+f_fm6:	LDN	R8
+	LBZ	f_fm7
+	LDA	R8
+	SEP	R4
+	DW	k_txb
+	GHI	R9
+	SMI	1
+	PHI	R9
+	LBR	f_fm6
+f_fm7:	GHI	R9
+	LBZ	f_fm8
+	LDI	' '
+	SEP	R4
+	DW	k_txb
+	GHI	R9
+	SMI	1
+	PHI	R9
+	LBR	f_fm7
+f_fm8:	LDI	']'
+	SEP	R4
+	DW	k_txb
+	INC	R7
+	LOAD	RC, f_cnt
+	LDN	RC
+	STR	R2
+	GLO	R7
+	XOR
+	LBNZ	f_fm2
+	LDI	0
+f_fto:	PLO	R7		; into field D: the cursor after its text. f_sel = which
+	LOAD	RC, f_sel
+	GLO	R7
+	STR	RC
+	SEP	R4
+	DW	f_get
+	GHI	R8
+	PHI	RA
+	GLO	R8
+	PLO	RA
+	SEP	R4
+	DW	f_len
+	GLO	RC		; R7.1 = the length, R7.0 = where the cursor is in it
+	PHI	R7
+f_fpos:	PLO	R7
+f_fkey:	SEP	R4
+	DW	f_cur
+	SEP	R4
+	DW	k_rkey
+	LBZ	f_fkey
+	PLO	RA		; the key
+	LOAD	RC, f_sel
+	LDN	RC
+	SEP	R4
+	DW	f_ent
+	LDA	RC		; (R9.1: f_get's, lost to the key)
+	LDA	RC
+	LDA	RC
+	LDA	RC
+	LDN	RC
+	PHI	R9
+	GLO	RA
+	SMI	32
+	LBNF	f_fk1
+	SMI	127 - 32
+	LBNF	f_ins
+f_fk1:	GLO	RA
+	XRI	27
+	LBZ	f_fesc
+	XRI	27 XOR 3
+	LBZ	f_fesc
+	XRI	3 XOR 8
+	LBZ	f_back
+	XRI	8 XOR 127
+	LBZ	f_back
+	XRI	127 XOR 136
+	LBZ	f_del
+	XRI	136 XOR 130
+	LBZ	f_right
+	XRI	130 XOR 131
+	LBZ	f_left
+	XRI	131 XOR 132
+	LBZ	f_fpos		; (D = 0: the start)
+	XRI	132 XOR 133
+	LBZ	f_end
+	XRI	133 XOR 128
+	LBZ	f_up
+	XRI	128 XOR 13
+	LBZ	f_down1
+	XRI	13 XOR 9
+	LBZ	f_down1
+	XRI	9 XOR 129
+	LBNZ	f_fkey
+f_down1: LOAD	RC, f_sel	; the next field; Enter at the last: done; from the last to the first
+	LDN	RC
+	ADI	1
+	PHI	RB
+	LOAD	RC, f_cnt
+	LDN	RC
+	STR	R2
+	GHI	RB
+	XOR
+	LBZ	f_down2
+	GHI	RB
+	LBR	f_fto
+f_down2: GLO	RA
+	XRI	13
+	LBZ	f_fyes
+	LDI	0
+	LBR	f_fto
+f_up:	LOAD	RC, f_sel
+	LDN	RC
+	LBNZ	f_up1
+	LOAD	RC, f_cnt
+	LDN	RC
+f_up1:	SMI	1
+	LBR	f_fto
+f_end:	GHI	R7
+	LBR	f_fpos
+f_right: GHI	R7
+	STR	R2
+	GLO	R7
+	XOR
+	LBZ	f_fkey
+	INC	R7
+	LBR	f_fkey
+f_left:	GLO	R7
+	LBZ	f_fkey
+	SMI	1
+	LBR	f_fpos
+f_back:	GLO	R7
+	LBZ	f_fkey
+	SMI	1
+	PLO	R7
+f_del:	GHI	R7		; the character at the cursor out
+	STR	R2
+	GLO	R7
+	XOR
+	LBZ	f_fkey
+	SEP	R4
+	DW	f_here2
+f_del1:	INC	RA
+	LDN	RA
+	DEC	RA
+	STR	RA
+	INC	RA
+	LBNZ	f_del1
+	GHI	R7
+	SMI	1
+	PHI	R7
+	SEP	R4
+	DW	f_rest
+	LDI	' '
+	SEP	R4
+	DW	k_txb
+	LBR	f_fkey
+f_ins:	GHI	R7		; the key put in at the cursor, if there is room
+	STR	R2
+	GHI	R9
+	XOR
+	LBZ	f_fkey
+	GLO	RA
+	PHI	R9
+	SEP	R4
+	DW	f_here2
+f_ins1:	LDN	RA
+	PLO	R9
+	GHI	R9
+	STR	RA
+	INC	RA
+	LBZ	f_ins2
+	GLO	R9
+	PHI	R9
+	LBR	f_ins1
+f_ins2:	SEP	R4
+	DW	f_rest
+	INC	R7
+	GHI	R7
+	ADI	1
+	PHI	R7
+	LBR	f_fkey
+f_here2: GLO	R7		; RA -> the text at the cursor
+	STR	R2
+	GLO	R8
+	ADD
+	PLO	RA
+	GHI	R8
+	ADCI	0
+	PHI	RA
+	SEP	R5
+f_rest:	SEP	R4		; the text from the cursor on, drawn again
+	DW	f_cur
+	SEP	R4
+	DW	f_here2
+f_rest1: LDN	RA
+	LBZ	f_ret
+	LDA	RA
+	SEP	R4
+	DW	k_txb
+	LBR	f_rest1
+f_cur:	LOAD	RC, f_wid	; the cursor to R7.0 in field f_sel
+	LDA	RC
+	ADI	2
+	STR	R2
+	GLO	R7
+	ADD
+	PLO	RB
+	LDN	RC		; f_sel
+	STR	R2
+	LOAD	RC, f_row
+	LDA	RC
+	ADD
+	PHI	RB
+	LDN	RC
+	STR	R2
+	GLO	RB
+	ADD
+	PLO	RB
+	LBR	f_go
+f_fyes:	LDI	1
+	LSKP
+f_fesc:	LDI	0
+	PLO	RA
+	LOAD	RC, f_cnt
+	LDN	RC
+	PHI	RB
+	LDI	0
+	STR	RC
+	GHI	RB
+	SEP	R4
+	DW	f_next
+	GLO	RA
+	LBR	f_num1
+f_scls:	DB	1BH,'[2J',0
+f_soff:	DB	1BH,'[?25l',0
+f_son:	DB	1BH,'[?25h',0
+f_srev:	DB	1BH,'[7m',0
+f_snorm: DB	1BH,'[0m',0
+f_syn:	DB	' (Y/N) ',0
+f_syes:	DB	'Yes',0
+f_sno:	DB	'No',0
+f_row:	DB	1
+f_col:	DB	1
+f_num:	DB	0
+f_wid:	DB	0
+f_sel:	DB	0
+f_cnt:	DB	0
+f_ptr:	DW	0
+f_tab:	DW	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+	DW	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+k_lett:	DB	'A',128,'B',129,'C',130,'D',131,'H',132,'F',133,0
+k_digt:	DB	'1',132,'3',136,'4',133,'5',134,'6',135,'7',132,'8',133,0
+k_rhead: DB	0
+k_rtail: DB	0
+k_ring:	DW	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+	DW	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+	DW	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+	DW	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+;@KEYS
+;@+FILE.LIB

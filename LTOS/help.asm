@@ -8,6 +8,9 @@
 ;     0                                               - the end
 ;   HELP name looks the name up in HELP.IDX (found the same way; hlpseek.inc says what is in it) and reads only that
 ;   command's record from its part; no HELP.IDX, or one that does not go with these parts: the parts read in order.
+;   HELP -f words: the commands whose names, summary or other words ("+" lines in help.txt) have all those words in
+;   them, a line each. HELP2.IDX has just those, for every command (records as above, the other words in the page's
+;   place). Nothing there, or no HELP2.IDX: the pages themselves are looked through, all the parts.
 ;   A screen (22 lines) at a time: a key goes on, Q (Ctrl-C, Esc) stops.
         CPU     1802
         INCL    "ltos.inc"
@@ -31,6 +34,8 @@ START:  SEP     R4              ; the output held back until there is some (hold
         STR     RD
         LDN     RF
         LBZ     LIST
+        XRI     '-'
+        LBZ     FIND
 ; ---- HELP name: the word, in upper case, -> WORD
         LOAD    RD, WORD
         LDI     12
@@ -265,7 +270,27 @@ LI1:    LDN     RA
         LBZ     LIE
         XRI     1
         LBZ     LIH
-        INC     RA              ; a command: two spaces, its names (padded to 12), its summary
+        SEP     R4              ; a command: its line
+        DW      LNOUT
+        SEP     R4              ; past the page
+        DW      SKIPS
+        LBR     LI1
+LIH:    SEP     R4              ; a heading: a blank line, then it
+        DW      NEWLN
+        INC     RA
+        SEP     R4
+        DW      PSTR
+        SEP     R4
+        DW      NEWLN
+        LBR     LI1
+LI9:    SEP     R5
+LIE:    SEP     R4              ; the end of HELP.HLP: on with HELP2.HLP (RA = TEXT again)
+        DW      NXPART
+        LBNF    LI1
+        LBR     LI9
+
+; LNOUT: RA at a command's record: two spaces, its names (padded to 12), its summary. RA ends at its page.
+LNOUT:  INC     RA
         LDI     ' '
         SEP     R4
         DW      F_TYPE
@@ -304,22 +329,182 @@ LI4:    SEP     R4              ; the summary
         DW      PSTR
         SEP     R4
         DW      NEWLN
-        SEP     R4              ; past the page
-        DW      SKIPS
-        LBR     LI1
-LIH:    SEP     R4              ; a heading: a blank line, then it
-        DW      NEWLN
+        SEP     R5
+; ---- HELP -f words: the words, upper case, one space between them, a 0 after -> PATB
+FIND:   INC     RF
+        LDA     RF
+        ANI     0DFH
+        XRI     'F'
+        LBZ     FN1
+        XRI     'F' XOR 'K'     ; (-k: man's letter for it)
+        LBNZ    FUSE
+FN1:    LDN     RF
+        LBZ     FUSE
+        XRI     ' '
+        LBNZ    FUSE
+        LOAD    RD, PATB
+        LDI     60
+        PLO     RB
+FN2:    SEP     R4
+        DW      K_SKIPSP
+        LDN     RF
+        LBZ     FN5
+FN3:    LDN     RF
+        LBZ     FN5
+        LDA     RF
+        PLO     RC
+        XRI     ' '
+        LBZ     FN4
+        XRI     ' ' XOR '"'     ; (quotes: left out)
+        LBZ     FN3
+        GLO     RC
+        SMI     'a'
+        LBNF    FN3A
+        SMI     26
+        LBDF    FN3A
+        GLO     RC
+        SMI     20H
+        PLO     RC
+FN3A:   GLO     RC
+        STR     RD
+        INC     RD
+        DEC     RB
+        GLO     RB
+        LBNZ    FN3
+        LBR     FN5
+FN4:    LDI     ' '
+        STR     RD
+        INC     RD
+        DEC     RB
+        GLO     RB
+        LBNZ    FN2
+FN5:    LDI     0
+        STR     RD
+        DEC     RD              ; (a space at the end: off)
+        LDN     RD
+        XRI     ' '
+        LBNZ    FN6
+        STR     RD
+FN6:    LOAD    RD, PATB
+        LDN     RD
+        LBZ     FUSE
+        LOAD    RD, HITS
+        LDI     0
+        STR     RD
+        LOAD    RD, PART        ; 7: the index has no next part
+        LDI     7
+        STR     RD
+        LOAD    RF, IDX2N
+        SEP     R4
+        DW      LDONE
+        LBDF    FN7
+        SEP     R4
+        DW      SCAN
+        LOAD    RD, HITS
+        LDN     RD
+        LBNZ    FN9
+FN7:    SEP     R4              ; not in the short descriptions: the pages
+        DW      K_PIN
+        DB      'Looking in the pages ...',0DH,0AH,0
+        SEP     R4
+        DW      LDTEXT
+        SEP     R4
+        DW      SCAN
+        LOAD    RD, HITS
+        LDN     RD
+        LBNZ    FN9
+        SEP     R4
+        DW      K_PIN
+        DB      'Nothing in the help has that. HELP alone lists the commands.',0DH,0AH,0
+        LBR     FN8
+FUSE:   SEP     R4
+        DW      K_PIN
+        DB      'Usage: HELP [command]   or   HELP -f words   (finds the commands about them)',0DH,0AH,0
+FN8:    LOAD    RD, K_STAT
+        LDI     1
+        STR     RD
+FN9:    SEP     R5
+; SCAN: every record in TEXT and the parts after it: the line of each command that has every word of PATB
+SCAN:   LOAD    RA, TEXT
+SC1:    LDN     RA
+        LBZ     SCE
+        XRI     1
+        LBZ     SCH
+        GHI     RA              ; R8 = the record
+        PHI     R8
+        GLO     RA
+        PLO     R8
+        LOAD    R7, PATB        ; R7 = the word looked for
+SC2:    GHI     R8
+        PHI     RA
+        GLO     R8
+        PLO     RA
         INC     RA
+        LDI     3               ; three texts: names, summary, page
+        PLO     RB
+        LDN     R7              ; its first letter: at M(R2) in the loop (no calls in it)
+        STR     R2
+SC3:    LDA     RA
+        LBZ     SC5
+        XOR
+        ANI     0DFH            ; (a capital or a small one)
+        LBNZ    SC3
+        GHI     RA              ; the rest of it
+        PHI     RC
+        GLO     RA
+        PLO     RC
+        GHI     R7
+        PHI     RD
+        GLO     R7
+        PLO     RD
+        INC     RD
+SC4:    LDN     RD
+        LBZ     SC7
+        XRI     ' '
+        LBZ     SC7
+        LDA     RD
+        STR     R2
+        LDA     RC
+        XOR
+        ANI     0DFH
+        LBZ     SC4
+        LDN     R7
+        STR     R2
+        LBR     SC3
+SC5:    DEC     RB
+        GLO     RB
+        LBNZ    SC3
+        LBR     SC1             ; not this command: RA at the next record
+SC7:    LDN     RD              ; that word is there: the next one, if any
+        LBZ     SC8
+        INC     RD
+        GHI     RD
+        PHI     R7
+        GLO     RD
+        PLO     R7
+        LBR     SC2
+SC8:    SEP     R4              ; the output from here on: where the line said (hold.inc)
+        DW      GOUTO
+        LOAD    RD, HITS
+        LDI     1
+        STR     RD
+        GHI     R8
+        PHI     RA
+        GLO     R8
+        PLO     RA
         SEP     R4
-        DW      PSTR
+        DW      LNOUT
         SEP     R4
-        DW      NEWLN
-        LBR     LI1
-LI9:    SEP     R5
-LIE:    SEP     R4              ; the end of HELP.HLP: on with HELP2.HLP (RA = TEXT again)
+        DW      SKIPS
+        LBR     SC1
+SCH:    INC     RA              ; a heading: past it
+        SEP     R4
+        DW      SKIPS
+        LBR     SC1
+SCE:    SEP     R4
         DW      NXPART
-        LBNF    LI1
-        LBR     LI9
+        LBNF    SC1
+        SEP     R5
 
 ; NMATCH: RA at a command's names (they end with ',' or 0): DF = 1 if WORD is one of them. RA past their 0. Uses R9 RC.
 NMATCH: LOAD    RC, WORD
@@ -577,9 +762,10 @@ OLD:    SEP     R4
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
         SEP     R5
 IDXN:   DB      'HELP    IDX'
+IDX2N:  DB      'HELP2   IDX'
 DATN:   DB      'HELP    HLP'
 DAT2N:  DB      'HELP2   HLP'    ; (its digit set by NXPART)
-TITLE:  DB      'LTOS 0.6 - the commands.  HELP name tells more about one.',0AH,0
+TITLE:  DB      'LTOS 0.6 - the commands.  HELP name: more about one.  HELP -f word: finds some.',0AH,0
         INCL    "hold.inc"
 PEND:
 LINES:  DS      1
@@ -589,5 +775,7 @@ LPTR:   DS      2
 DNP:    DS      2
 PART:   DS      1
 IOFF:   DS      2
+HITS:   DS      1
+PATB:   DS      62
 TEXT:                           ; HELP.HLP goes here
         END

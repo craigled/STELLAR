@@ -12,7 +12,7 @@ harness): the kernel and its commands.
 
     python3 LTOS/verify_phase1.py
 """
-import time, os, sys, re, subprocess
+import time, os, sys, re, subprocess, fcntl, hashlib, pickle
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import verify_phase0 as V
@@ -51,6 +51,30 @@ def installed_full(mem, n, keys=b'F', cf=None, rtc=None):
 
 
 def add_system(cf, rtc=None, ram=None):
+    """Every program on the card (receive_system). In run_tests.py (LTOS_PREBUILT) the first test that needs a card does
+    it, and the others take that card from out/cards: the same card, kernel, files and simulator always give the same one.
+    With a clock or with RAM of its own a test always does it itself."""
+    if not os.environ.get('LTOS_PREBUILT') or rtc or ram: return receive_system(cf, rtc, ram)
+    h = hashlib.sha256()
+    for l in sorted(cf.disk): h.update(b'%d:' % l + bytes(cf.disk[l]))
+    h.update(repr(sorted((k, v) for k, v in vars(cf).items() if k not in ('disk', 'log', 'rnd'))).encode() + repr(cf.rnd.getstate()).encode())
+    here = [os.path.join(build.OUT, nm) for nm in build.sysparts()] + [V.__file__, CV.__file__, S.__file__, __file__, sys.modules[V.CPU.__module__].__file__, V.ROM]
+    for p in here:
+        if os.path.exists(p): h.update(open(p, 'rb').read())
+    h.update(bytes(S.image('37')))
+    d = os.path.join(build.OUT, 'cards'); os.makedirs(d, exist_ok=True); p = os.path.join(d, h.hexdigest()[:32])
+    with open(p + '.lock', 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)                        # (a second test that wants the same card waits for it)
+        if not os.path.exists(p):
+            n = len(cf.log); receive_system(cf)
+            with open(p + '.new', 'wb') as f: pickle.dump((dict(vars(cf), log=None), cf.log[n:]), f)
+            os.rename(p + '.new', p)
+            return
+    with open(p, 'rb') as f: st, log = pickle.load(f)
+    log = cf.log + log; vars(cf).update(st); cf.log = log
+
+
+def receive_system(cf, rtc=None, ram=None):
     """BOOT, RECV SYSTEM with LTOS-SYSTEM.HEX (and again with LTOS-SYSTEM2.HEX), MON: every program on the card."""
     later = []
     for nm in build.sysparts():

@@ -1,0 +1,23 @@
+N:Counting
+T:A loop does something again and again. This one counts from 1 to 5.
+T:
+T:INCX adds 1 to a register. TESTXI asks: is it this number? The answer,
+T:TRUE or FALSE, is kept in Test. IFFALSEI looks at Test and, if it is
+T:FALSE, goes to an address: back to the INCX.
+T:
+T:So it is always two steps: first test, then go.
+A:0000
+C:CD
+H:START
+C:11 01 0000
+H:LOADXI: R1 = 0
+C:42 01
+H:INCX: add 1 to R1
+C:86 01 0005
+H:TESTXI: is R1 = 5?
+C:A1 0005
+H:IFFALSEI: if not, go to 0005
+C:00
+H:HALT
+C:F0 00 00
+H:the end mark

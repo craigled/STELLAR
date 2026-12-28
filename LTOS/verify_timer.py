@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""verify_timer.py - TIMER.PRG (SC/native/TIMER.C, built by build.c_prg) on the simulated Elf2K, with a clock that
+"""verify_timer.py - TIMER.PRG (src/TIMER.C, built by build.c_prg) on the simulated Elf2K, with a clock that
 ticks with the 1802's own time (375,000 machine cycles a second: 2 a instruction, 3 for $Cx) and Q's every edge timed.
 
   text:   0:0:3 - 00:00:03 ... 00:00:00, one a second (each 1.00 s apart), "Time is up", then the alarm: beeps of

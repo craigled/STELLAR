@@ -8,6 +8,7 @@
 ;   W_OUT    a folder has been walked (its PATH, WDEPTH still as at W_INTO)
 ; Hooks may print and use every register. W_ENTRY must not walk a directory itself (DOPEN / DNEXT / FINDN);
 ; W_INTO may (the walk opens the folder again after it). Folders deeper than WMAX are not gone into.
+; W_OPEN is KS_DOPEN (W_OPEN EQU KS_DOPEN), or a routine that calls it and then sets KS_DNALL: hidden files too (DU).
 ; The program defines WMAX, the start (KS_WDIR, PATH and PLENG set before WALK), and the variables WDEPTH (1),
 ; WIDX (2), WCL (2), WENT (2), PLENG (1), PATH (PMAXL + 13), WSTK (WMAX x 5).
 ; Re-entering a folder after a deeper one: it is opened again and the entries already seen are skipped.
@@ -31,7 +32,7 @@ WO1:    LDI     '?'
         GLO     RB
         LBNZ    WO1
         SEP     R4
-        DW      KS_DOPEN
+        DW      W_OPEN
         LOAD    RD, WIDX        ; past the WIDX entries seen already
         LDA     RD
         PHI     RC

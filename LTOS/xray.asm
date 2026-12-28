@@ -4817,8 +4817,19 @@ ST0:    LDA     RD
         LDN     RF
         ORI     20H
         XRI     'o'
+        BZ      STO
+        XRI     'o' XOR 'm'     ; -m STELLAR ...: XRAYSTL.PRG's. "XRAY -m" in the line is made "XRAYSTL"
         BNZ     USE
-        INC     RF
+        LDI     'L'
+        STR     RF
+        DEC     RF
+        LDI     'T'
+        STR     RF
+        DEC     RF
+        LDI     'S'
+        STR     RF
+        LBR     K_EXEC
+STO:    INC     RF
         LOAD    R8, VHW
         LDI     1
         STR     R8
@@ -4893,8 +4904,9 @@ USE:    SEP     R4
         DW      K_PIN
         DB      'XRAY         the lessons',0DH,0AH
         DB      'XRAY n       lesson n',0DH,0AH
-        DB      'XRAY name    a raw 1802 program, NAME.BIN (ORG 0, 2,048 bytes at most)',0DH,0AH
-        DB      'XRAY -o ...  OUT and Q on the real lights too',0DH,0AH,0
+        DB      'XRAY name    a raw 1802 program, NAME.BIN (2 KB at most)',0DH,0AH
+        DB      'XRAY -o ...  OUT, Q on real lights',0DH,0AH
+        DB      'XRAY -m STELLAR',0DH,0AH,0
         LBR     FAIL
 ; ==== the menu: the lessons, those in /LESSONS/XRAY, one's own code, the programs in /BIN/RAW
 MENU:   LOAD    R8, MNT1
@@ -5062,7 +5074,7 @@ GL3:    SEP     R4
         LOAD    RD, KS_DATTR    ; not a folder, not hidden
         LDN     RD
         ANI     1EH
-        BNZ     GL3
+        LBNZ    GL3
         LOAD    RD, GLM         ; no more room
         LDA     RD
         STR     R2
@@ -5215,13 +5227,13 @@ NAMEL:  SHL
         PLO     RC
 NL1:    LDA     R8
         XRI     ' '
-        BZ      NL2
+        LBZ     NL2
         XRI     ' '
         STR     RF
         INC     RF
         DEC     RC
         GLO     RC
-        BNZ     NL1
+        LBNZ    NL1
 NL2:    LDI     '.'
         STR     RF
         INC     RF

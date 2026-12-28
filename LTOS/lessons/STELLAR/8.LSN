@@ -1,0 +1,27 @@
+N:Keys and screen
+T:SERIN waits for a key: its code goes to Acc. SEROUT prints the character
+T:whose code is in Acc. SEROUTI prints one that is in the program.
+T:
+T:This one shows each key you press, in < >. Q ends it: the code of Q is 51.
+T:(Press a capital Q.) SCREEN shows what the program prints.
+A:0000
+C:CD
+H:START
+C:CB
+H:SERIN: wait for a key
+C:81 0051
+H:TESTAI: is Acc = 0051, a Q?
+C:A0 0010
+H:IFTRUEI: if so, go to 0010
+C:CA 3C
+H:SEROUTI: print <
+C:C9
+H:SEROUT: print the key
+C:CA 3E
+H:SEROUTI: print >
+C:B0 0001
+H:GAL: go to 0001
+C:00
+H:HALT
+C:F0 00 00
+H:the end mark
