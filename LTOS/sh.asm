@@ -426,6 +426,9 @@ SA9:    LOAD    RD, SARGN
 SHRET:  LOAD    RD, BUFOK       ; (DATBUF: the command's now)
         LDI     0
         STR     RD
+        LOAD    RD, SCAP        ; a $(...)'s command: its own command is still to be done ("!" and set -e are for that)
+        LDN     RD
+        LBNZ    SHNEXT
         LOAD    RD, RANCMD      ; (an outside command ran: set -e looks at it)
         LDI     1
         STR     RD
@@ -469,6 +472,10 @@ SEG:    SEP     R4              ; this command: to its ';' && || (or the line's 
         LOAD    RD, PREVC
         GLO     RB
         STR     RD
+        LOAD    RD, SCAP        ; (after its $(...)'s command: it was to be run)
+        LDN     RD
+        LBNZ    SEG1
+        GLO     RB
         LBZ     SEG1
         XRI     3               ; ;; - a case's branch ended
         LBNZ    SEG0
@@ -3953,13 +3960,18 @@ IA9:    LDI     1
 IA8:    LDI     0
         SHR
         SEP     R5
-; ASSIGN: NAME=value ... - each word one (anything else after them: said)
+; ASSIGN: NAME=value ... - each word one (anything else after them: said). $? is 0, or how its $(...) went
 ASSIGN: SEP     R4
         DW      SPLIT
         LOAD    RD, ARGV
 AS1:    LOAD    RF, ARGC
         LDN     RF
+        LBNZ    AS2
+        LOAD    RF, CAPN        ; NAME=$(command): $? stays the command's
+        LDN     RF
         LBZ     ST0
+        SEP     R5
+AS2:    LDN     RF
         SMI     1
         STR     RF
         LDA     RD

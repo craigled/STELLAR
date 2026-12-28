@@ -65,7 +65,7 @@ On the left, the files; > marks the one chosen. Up and Down (or ^P and
 the first and the last. 18 files fit on the screen: when there are
 more, the row above the list says how many are above it (... 3 more
 above) and the row below says how many are below (... 9 more below).
-IDE lists 48 files at most; a folder with more says so on the row
+IDE lists 96 files at most; a folder with more says so on the row
 below when you reach the end of the list.
 
 On the right, how the last build went: not yet, worked, or FAILED with

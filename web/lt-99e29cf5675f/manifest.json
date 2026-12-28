@@ -520,15 +520,15 @@
   },
   {
    "path": "/BIN/SH.PRG",
-   "size": 10680,
-   "sha": "8873277752ea157529d172d7e97b5b39186fe8c428d28e2cfa882935175e0983",
+   "size": 10713,
+   "sha": "97311dd55b0a36795ff7661a44667bb3032ac0e2f2b252e5c273a9dc121fa682",
    "kind": "system",
    "group": "Programs",
    "what": "Run a script (a .SH file of commands)",
    "minmb": 0,
    "protect": false,
-   "obj": "o/8873277752ea157529d172d7.gz",
-   "since": "2026-12-26 18:48"
+   "obj": "o/97311dd55b0a36795ff7661a.gz",
+   "since": "2026-12-28 20:00"
   },
   {
    "path": "/BIN/OFFICE/EROFF.PRG",
@@ -1138,15 +1138,15 @@
   },
   {
    "path": "/BIN/IDE.PRG",
-   "size": 11216,
-   "sha": "b1f4b955a392fb4693d58aa623e1505a966867baa07d7aefb179a37af6db2ed6",
+   "size": 11266,
+   "sha": "b2b4ba91e1d7036579a56594a0003e4cc202b9df188ea5ecb786742fd06e6b84",
    "kind": "system",
    "group": "Programs",
    "what": "A screen for coding: edit, build, go to the mistake, run, debug",
    "minmb": 0,
    "protect": false,
-   "obj": "o/b1f4b955a392fb4693d58aa6.gz",
-   "since": "2026-12-26 18:48"
+   "obj": "o/b2b4ba91e1d7036579a56594.gz",
+   "since": "2026-12-28 20:00"
   },
   {
    "path": "/BIN/CFMT.PRG",
@@ -2081,14 +2081,14 @@
   {
    "path": "/HELP4.HLP",
    "size": 12664,
-   "sha": "d4e81661f3905f5c4d2d6948600c11277a1b6f4a51316eaa75f312add5a7c273",
+   "sha": "7c730e43d75a0a66ac4a8d1501f15d1a92f3b4b2bcc2a9a09badb6d76c2493a7",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/d4e81661f3905f5c4d2d6948.gz",
-   "since": "2026-12-28 08:14"
+   "obj": "o/7c730e43d75a0a66ac4a8d15.gz",
+   "since": "2026-12-28 20:00"
   },
   {
    "path": "/HELP5.HLP",
@@ -2104,39 +2104,39 @@
   },
   {
    "path": "/HELP6.HLP",
-   "size": 12555,
-   "sha": "ec80034b667c7c7e84f7673b88fb373fa526d9bba4c5816feca4b66f6fb64cad",
+   "size": 12577,
+   "sha": "92b9ac802301020476e271cd693286a4fe3ce2595ef6e75e29318203bb1dd99e",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/ec80034b667c7c7e84f7673b.gz",
-   "since": "2026-12-28 08:14"
+   "obj": "o/92b9ac802301020476e271cd.gz",
+   "since": "2026-12-28 20:00"
   },
   {
    "path": "/HELP7.HLP",
-   "size": 8441,
-   "sha": "8cd5e588c1e9d0110791a90ecb7e4c1230e21be9d49bab0b0b709c561c2d0091",
+   "size": 8503,
+   "sha": "deecb9e4d53dd42de46b02b989a82e7f918eff305f0898f64f976a40357fd7a0",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/8cd5e588c1e9d0110791a90e.gz",
-   "since": "2026-12-28 08:14"
+   "obj": "o/deecb9e4d53dd42de46b02b9.gz",
+   "since": "2026-12-28 20:00"
   },
   {
    "path": "/HELP.IDX",
    "size": 1522,
-   "sha": "1948e8e9a996f00a582d927cc6e69caa52126ad8f5586974546c379c959b5567",
+   "sha": "f4fa196e554006230ba35f584cbdb24536345c784a456af239ec39dd2a46dd92",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/1948e8e9a996f00a582d927c.gz",
-   "since": "2026-12-28 17:50"
+   "obj": "o/f4fa196e554006230ba35f58.gz",
+   "since": "2026-12-28 20:00"
   },
   {
    "path": "/HELP2.IDX",
@@ -2945,14 +2945,14 @@
   {
    "path": "/MAN/IDE.MAN",
    "size": 12275,
-   "sha": "b9dd22387f79c847d072c604ddf1c6b9bc7b172f47b71ae0a21cfb4b723f9d41",
+   "sha": "5836ff0c9bab699604d4debcfd53a541828b8e5618cc171eff8a47a11d321196",
    "kind": "system",
    "group": "Manuals",
    "what": "A screen for coding: edit, build, go to the mistake, run, debug",
    "minmb": 0,
    "protect": true,
-   "obj": "o/b9dd22387f79c847d072c604.gz",
-   "since": "2026-12-24 16:43"
+   "obj": "o/5836ff0c9bab699604d4debc.gz",
+   "since": "2026-12-28 20:00"
   },
   {
    "path": "/MAN/LOGIN.MAN",
@@ -4099,7 +4099,7 @@
   "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
   "obj": "o/c9977c1ad6940f90aeae79f2.gz"
  },
- "made": "2026-12-28 17:50",
+ "made": "2026-12-28 20:00",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

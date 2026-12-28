@@ -13,7 +13,7 @@ card made on the Mac:
  ...
  8. The order (/SORT: a MAKEFILE and 25 .C files, dated over 5 days): by name, the MAKEFILE first, "8 more
     below"; PgDn: "1 more above", "7 more below"; ^S: newest first, the file chosen still chosen; ^X and IDE
-    again: still newest first; /BIG (50 files): End - "IDE lists 48 files at most".
+    again: still newest first; /BIG (98 files): End - "IDE lists 96 files at most".
 
  9. GOOD.SC (Tiny Stellar C) with no mistake: ^B worked, GOOD.STL is tsc.py's byte for byte, the only new file;
     "Saved: GOOD.STL", "Size:  n bytes of code, n of data". (1 and 2: the same rows for a .PRG: its real size, its
@@ -27,7 +27,10 @@ card made on the Mac:
 
 13. ^K, compile all, in /ALL (good and bad .C, .SC and .ASM files, and others): Enter: each compiled in turn, one that
     fails does not stop the rest, "Compiled: 3, failed: 3 ..." on row 22, Build: the first mistake, ^J goes to it; ".sc": those
-    alone; "c": all right; CC's own .ASM not assembled twice; a wrong word, Esc and a folder with none said; and 48 files.
+    alone; "c": all right; CC's own .ASM not assembled twice; a wrong word, Esc and a folder with none said; and 96 files.
+
+14. The file just saved stays in the list: NANO's save moves it to the folder's end. /MANY (60 files, IDE's list once took the
+    first 48 only): edited, saved, still there and chosen, there after ^X and IDE; /MORE (98): there when IDE comes back.
 
     python3 LTOS/verify_ide.py [-v] [scenario numbers]
 """
@@ -305,7 +308,7 @@ def main():
                 open(f, 'wb').write(b'int x;\n')
                 t = (base + datetime.timedelta(hours=5 * r, minutes=2 * i)).timestamp()
                 os.utime(f, (t, t))
-            for i in range(50):
+            for i in range(98):
                 open(os.path.join(m, 'BIG', 'B%02d.C' % (i + 1)), 'wb').write(b'int x;\n')
         img8, _ = P2.mac(img, put8)
         t, stuck, out = steps(img8, [
@@ -334,11 +337,11 @@ def main():
             if '> F18.C' not in s1: e.append('F18.C (chosen by PgDn) not still chosen after ^S')
             if 'newest first' not in s2[:60]: e.append('IDE again: not newest first')
             if 'by name' not in s3[:60] or names(s3)[:18] != byname[:18]: e.append('^S again: %r' % names(s3)[:18])
-            if '30 more below' not in s4 or 'IDE lists 48 files at most' not in s4: e.append('/BIG: %r' % s4[-400:])
+            if '78 more below' not in s4 or 'IDE lists 96 files at most' not in s4: e.append('/BIG: %r' % s4[-400:])
             if names(s4)[:18] != ['B%02d.C' % i for i in range(1, 19)]: e.append('/BIG order %r' % names(s4)[:18])
         if 'No problems found.' not in p: e.append('FSCK')
         report('the order: by name (MAKEFILE first), "N more below/above", PgDn; ^S newest first, the file kept '
-               'chosen, kept for next time; 50 files: "48 at most"; FSCK clean', e)
+               'chosen, kept for next time; 98 files: "96 at most"; FSCK clean', e)
 
     if chosen(9):
         sys.path.insert(0, os.path.join(HERE, '..', 'SC'))
@@ -475,7 +478,7 @@ def main():
             os.makedirs(os.path.join(m, 'ALL')); os.makedirs(os.path.join(m, 'NONE')); os.makedirs(os.path.join(m, 'FULL'))
             for f, d in SRC.items(): open(os.path.join(m, 'ALL', f), 'wb').write(d)
             open(os.path.join(m, 'NONE', 'N.H'), 'wb').write(b'\n')
-            for i in range(50): open(os.path.join(m, 'FULL', 'LONGNM%02d.ASM' % i), 'wb').write(ASMG)
+            for i in range(98): open(os.path.join(m, 'FULL', 'LONGNM%02d.ASM' % i), 'wb').write(ASMG)
         imge, _ = P2.mac(img, pute)
         runs = {'all': [('LTOS> ', 'CD ALL\r'), ('/ALL> ', 'IDE\r'), ('Quit', '\x0b'), ('Esc: no', '\r'), ('Compiled:', ''), ('Quit', '\x0a'),
                         ('NANO 1.1', '\x03'), ('Line 3', '\x18'), ('Quit', '\x0b'), ('Esc: no', '.sc\r'), ('Compiled:', ''), ('Quit', '\x18'),
@@ -483,7 +486,7 @@ def main():
                         ('/ALL> ', 'FSCK\r'), ('/ALL> ', '')],
                 'words': [('LTOS> ', 'CD NONE\r'), ('/NONE> ', 'IDE\r'), ('Quit', '\x0b'), ('Esc: no', 'bas\r'), ('or Enter for all three.', '\x0b'),
                           ('Esc: no', '\x1b'), ('@2', '\x0b'), ('Esc: no', '*.c\r'), ('No such file here to compile.', '\x18'), ('/NONE> ', '')],
-                '50': [('LTOS> ', 'CD FULL\r'), ('/FULL> ', 'IDE\r'), ('Quit', '\x0b'), ('Esc: no', 'asm\r'), ('Compiled:', ''), ('Quit', '\x18'), ('/FULL> ', '')]}
+                '98': [('LTOS> ', 'CD FULL\r'), ('/FULL> ', 'IDE\r'), ('Quit', '\x0b'), ('Esc: no', 'asm\r'), ('Compiled:', '', 3000), ('Quit', '\x18'), ('/FULL> ', '')]}
         import concurrent.futures
         with concurrent.futures.ThreadPoolExecutor(3) as ex: got = dict(zip(runs, ex.map(lambda k: steps(imge, runs[k]), runs)))
         e = []
@@ -498,13 +501,40 @@ def main():
         if 'No problems found.' not in p: e.append('FSCK')
         g = files(out, ['ALL/A.PRG', 'ALL/D.STL', 'ALL/H.PRG', 'ALL/B.PRG', 'ALL/F.STL', 'ALL/J.PRG'])
         if [bool(x) for x in g.values()] != [True] * 3 + [False] * 3: e.append('made: %s' % [k for k, x in g.items() if x])
-        t, stuck, out = got['50']
-        if 'Compiled: 48, failed: 0 (the 48 listed only)' not in t: e.append('50 files: %r' % re.findall(r'Compiled: [^\x1b\r]*', t))
-        g = files(out, ['FULL/LONGNM%02d.PRG' % i for i in range(50)])
-        if sum(map(bool, g.values())) != 48: e.append('50 files: %d made' % sum(map(bool, g.values())))
+        t, stuck, out = got['98']
+        if 'Compiled: 96, failed: 0 (the 96 listed only)' not in t: e.append('98 files: %r' % re.findall(r'Compiled: [^\x1b\r]*', t))
+        g = files(out, ['FULL/LONGNM%02d.PRG' % i for i in range(98)])
+        if sum(map(bool, g.values())) != 96: e.append('98 files: %d made' % sum(map(bool, g.values())))
         g = files(out, ['_IDE.SH'])['_IDE.SH']
-        if len(g) > 1023: e.append('the script: %d bytes, past its 1 KB' % len(g))
-        report('^K: compile all, a kind alone, the first mistake kept, the counts right; wrong words said; 48 long names', e)
+        if len(g) > 1535: e.append('the script: %d bytes, past its 1.5 KB' % len(g))
+        report('^K: compile all, a kind alone, the first mistake kept, the counts right; wrong words said; 96 long names', e)
+
+    if chosen(14):
+        def put14(m):
+            for d, n in (('MANY', 60), ('MORE', 98)):
+                os.makedirs(os.path.join(m, d), exist_ok=True)
+                for i in range(n): open(os.path.join(m, d, 'P%02d.C' % (i + 1)), 'wb').write(b'int x;\n')
+        img14, _ = P2.mac(img, put14)
+        save = [('NANO 1.1', ''), ('@1', '// hello '), ('@1', '\x0f'), ('Wrote', '\x18')]
+        def one(d): return steps(img14, [('LTOS> ', 'CD %s\r' % d), ('/%s> ' % d, 'IDE P05.C\r'), ('Quit', '\r')] + save +
+                                 [('Quit', '\x18'), ('/%s> ' % d, 'IDE\r'), ('Quit', '\x18'), ('/%s> ' % d, 'FSCK\r'), ('/%s> ' % d, '')])
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor(2) as ex: got = dict(zip(('MANY', 'MORE'), ex.map(one, ('MANY', 'MORE'))))
+        e = []
+        for d, (t, stuck, out) in got.items():
+            p = plain(t)
+            if v: print('----', d, p[-7000:])
+            if stuck: e.append('%s: stuck at %r: %r' % (d, stuck, p[-600:])); continue
+            shots = [m.start() for m in re.finditer(r'IDE  /%s ' % d, p)]
+            segs = [p[a:b] for a, b in zip(shots, shots[1:] + [len(p)])]
+            if len(segs) != 3: e.append('%s: %d screens' % (d, len(segs))); continue
+            if '> P05.C' not in segs[1]: e.append('%s, back from NANO: %r' % (d, segs[1][:500]))
+            if d == 'MANY' and 'P05.C' not in segs[2]: e.append('MANY, IDE again: %r' % segs[2][:500])
+            if '%d more below' % (42 if d == 'MANY' else 78) not in segs[0]: e.append('%s: how many: %r' % (d, segs[0][-300:]))
+            if not files(out, [d + '/P05.C'])[d + '/P05.C'].startswith(b'// hello '): e.append(d + ': not saved')
+            if 'No problems found.' not in p: e.append(d + ': FSCK')
+        if build.assemble('ltide')[1]['PEND'] > 0x5E00: e.append('IDE.PRG runs into its list ($5E00)')
+        report('a file edited and saved stays in the list (60 files; 98: past the 96 listed), after ^X and IDE too', e)
 
     print('\nIDE: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok

@@ -926,7 +926,7 @@ Usage:  IDE [name]           (in the project's folder; name: start on it)
 
 Lists the folder's .C .SC .ASM .BAS .H .MK files and its MAKEFILE (not
 a .ASM that CC makes from a .C of its name): the MAKEFILE first, then
-by name, or newest first after ^S. Up to 48; rows 2 and 21 say how many
+by name, or newest first after ^S. Up to 96; rows 2 and 21 say how many
 more are above and below the screen. It hands each job to the tool
 that does it, coming back when it ends:
   ^E Enter  edit the file in NANO          ^A  a new file (NANO makes it)
@@ -1633,7 +1633,7 @@ HELP FUNCS: functions, case, $(command), scripts running scripts.
     ...                   ?) one character ;;    *) anything else ;;
   esac
   N=$(command)            what the command prints (lines joined by spaces;
-                          one $( ) a command)
+                          one $( ) a command); $? is that command's
   . LIB                   LIB.SH's lines run here (its functions kept)
   OTHER words             another script; exit n in it comes back here
 
@@ -1687,8 +1687,9 @@ Waits for one key - no Enter needed - and shows it.
   file       the key goes into it (replacing it)
   no file    the key is the output: in a script, K=$(FETCH) puts it in K
 Enter gives nothing (an empty answer); Ctrl-C: nothing kept, $? is 1.
+So with || exit after it, Ctrl-C ends the script too.
 
-  K=$(FETCH -p "Go on? (Y/N) ")
+  K=$(FETCH -p "Go on? (Y/N) ") || exit
   if [ "$K" = Y ]; then echo yes; fi
 @GETSTR Read a line typed, into a file or a variable
 +input read ask string
