@@ -77,15 +77,16 @@ OV2:    GLO     R7
         STXD
         GHI     R8
         STXD
-        GLO     RC
+        GHI     RF              ; (RC, RF are kept by IDERD; RXPOLL puts a key typed meanwhile in RF.1: this is where the sector goes)
         STXD
         SEP     R4
         DW      RXPOLL
+        IRX
+        LDX
+        PHI     RF
         SEP     R4
         DW      KS_IDERD
         IRX
-        LDXA
-        PLO     RC
         LDXA
         PHI     R8
         LDXA

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=284">
+<link rel="stylesheet" href="css/site.css?v=285">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,12 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">29 Dec</span><div><span class="k">fix</span><strong>LTWRITER no longer freezes while you type</strong>.
+      If you typed a key just as a long line wrapped, <code>LTWRITER</code> could load a piece of itself into the wrong place.
+      It then froze, or put junk in your text, and what you had not saved was lost. Every <code>LTWRITER</code> since
+      12 December could do it, so please update. If yours has frozen, run <code>FSCK</code> to check the card. On the Elf2K,
+      1,300 characters typed at 5 keys a second were all saved correctly; at 8 a second without a stop it does not freeze, but
+      it still loses letters, so let the screen catch up. It now says <em>Starting up...</em> while it loads.</div></li>
     <li><span class="d">28 Dec</span><div><span class="k">better</span><strong>IDE shows every file in a bigger folder</strong>.
       It listed only the first 48 source files, and a file you had just saved could drop out of the list. It now lists 96,
       and the file you are working on always stays in it when you come back from the editor.</div></li>
@@ -78,7 +84,7 @@
       <code>TIME</code>, <code>TIMER</code> and <code>TYPE</code> are in <code>/SRC</code> as short C programs. Build one with
       <code>CC /SRC/ECHO</code> and <code>ASM /SRC/ECHO</code>, run it with <code>/SRC/ECHO hello</code>, then change it.</div></li>
     <li><span class="d">27 Dec</span><div><span class="k">new</span><strong>README.1ST: where to start</strong>.
-      <a href="downloads/README-1ST.txt?v=284">README.1ST</a> goes through the best parts of LTOS and STELLAR, with what to
+      <a href="downloads/README-1ST.txt?v=285">README.1ST</a> goes through the best parts of LTOS and STELLAR, with what to
       type to see each one. It is on the card (<code>TYPE /README.1ST</code>) and in the downloads.</div></li>
     <li><span class="d">27 Dec</span><div><span class="k">better</span><strong>A menu you can change without compiling</strong>.
       <code>/SRC/MENU.C</code> now reads its programs from a text file, <code>/BIN/MENU.DEF</code>, one line each. Build it
@@ -700,6 +706,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=284"></script>
+<script src="js/nav.js?v=285"></script>
 </body>
 </html>

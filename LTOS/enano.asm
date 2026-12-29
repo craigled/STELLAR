@@ -240,6 +240,10 @@ ST2:    LDA     RD              ; no wildcards
         DEC     RC
         GLO     RC
         BNZ     ST2
+        IF      LTW
+        SEP     R4              ; "Starting up..." (over 5 seconds at 1.75 MHz; the first screen clears it)
+        DW      STUPM
+        ENDI
         SEP     R4              ; NANO.CFG: this file the last one (encfg.inc)
         DW      CFGWR
         IF      LTW             ; LTWRITER -t: a new file from its template (ltwscan.inc)
@@ -297,7 +301,11 @@ ST3:    LOAD    RD, KS_WDIR     ; MYDIR = WDIR
 ST4:    LDA     RD
         STR     RC
         INC     RC
+        IF      LTW
+        LBNZ    ST4
+        ELSE
         BNZ     ST4
+        ENDI
         LOAD    RD, NOTE + 3    ; the first part
         LDA     RD
         PHI     R7
@@ -547,6 +555,12 @@ ADDRB:  GLO     RB
         ENDI
 ENDA:
         ORG     CODEB
+        IF      LTW
+STUPM:  SEP     R4
+        DW      K_PIN
+        DB      'Starting up...',0DH,0
+        SEP     R5
+        ENDI
 ; ---- the start's troubles
 NORD:   SEP     R4
         DW      K_PIN
@@ -665,7 +679,7 @@ COPYN:  LDA     RF
 NOOVL:  SEP     R4
         DW      K_PIN
         IF      LTW
-        DB      'LTWRITER.OVL missing: RECV SYSTEM.',0DH,0AH,0
+        DB      'No LTWRITER.OVL: SYSRX.',0DH,0AH,0
         ELSE
         DB      'NANO.OVL missing or old: RECV SYSTEM.',0DH,0AH,0
         ENDI
@@ -1679,7 +1693,11 @@ PGDEC:  SEP     R4
         SEP     R5
 HTOP:   SEP     R4
         DW      WOFFZ
+        IF      LTW
+        LBDF    HT2
+        ELSE
         BDF     HT2
+        ENDI
         LDI     4
         SEP     R4
         DW      PART
@@ -3220,7 +3238,11 @@ XK3:    GLO     R7
         GLO     R7
         BNZ     XF7
         GHI     R7
+        IF      LTW
+        LBZ     XE
+        ELSE
         BZ      XE
+        ENDI
 XF7:    SEP     R4
         DW      FATW
         LBDF    FP9

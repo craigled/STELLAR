@@ -69,6 +69,16 @@ CMEXT:  DB      'C  ','SC ','ASM','H  ',0
 
 ; CFGRD: the file -> CFGP; its settings into the code; CFGLP = LAST='s path. RF and WDIR kept.
 CFGRD:
+        IF      LTW             ; "Starting up..." already here (-p -k ...: they have something to say first)
+        SEP     R4
+        DW      K_SKIPSP
+        LDN     RF
+        XRI     '-'
+        LBZ     ST0A
+        SEP     R4
+        DW      STUPM
+ST0A:
+        ENDI
         IF      LTW             ; LTWRITER: WIDTH 72 unless set; typing goes through WCHAR (word wrap, ltwc.inc)
         GLO     RF              ; where the gap overlays are (RF and WDIR kept)
         STXD
@@ -545,7 +555,11 @@ CW7:    DEC     RF              ; its 0 a LF
         ENDI
         LOAD    R8, CFGP        ; then the other lines (a LAST= line left out)
 CW8:    LDN     R8
+        IF      LTW
+        LBZ     CWW
+        ELSE
         BZ      CWW
+        ENDI
         LOAD    RC, LASTK
         SEP     R4
         DW      KEYM
@@ -556,19 +570,40 @@ CW8:    LDN     R8
         BDF     CW8S
         ENDI
 CW8C:   LDA     R8              ; copy the line, its LF too
+        IF      LTW
+        LBZ     CW8Z
+        ELSE
         BZ      CW8Z
+        ENDI
         STR     RF
         INC     RF
         XRI     0AH
         BNZ     CW8C
+        IF      LTW
+        LBR     CW8
+        ELSE
         BR      CW8
+        ENDI
 CW8S:   LDA     R8              ; skip the line
+        IF      LTW
+        LBZ     CW8Z
+        ELSE
         BZ      CW8Z
+        ENDI
         XRI     0AH
+        IF      LTW
+        LBNZ    CW8S
+        SKP                     ; (past the DEC)
+        ELSE
         BNZ     CW8S
         BR      CW8
+        ENDI
 CW8Z:   DEC     R8
+        IF      LTW
+        LBR     CW8
+        ELSE
         BR      CW8
+        ENDI
 CWW:    LOAD    RD, CFGR        ; the end, kept
         GHI     RF
         STR     RD
