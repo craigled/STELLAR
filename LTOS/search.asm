@@ -172,6 +172,8 @@ PA9:    LOAD    RD, NW
         LDN     RD
         LBZ     USAGE
 ; ---- the files: KJV.WRD (its head), KJV.IDX (where its verse table is), KJV.TXT (there?)
+        SEP     R4              ; "Starting up..." (startup.inc)
+        DW      STUP
         LOAD    RF, WRDN
         SEP     R4
         DW      OPENF
@@ -341,7 +343,9 @@ WL7:    LOAD    RD, CUR
         LBNZ    CT1
         GHI     RD
         LBZ     NONE
-CT1:    SEP     R4              ; the output from here on: where the line said (hold.inc)
+CT1:    SEP     R4              ; ("Starting up..." rubbed out)
+        DW      STUPE
+        SEP     R4              ; the output from here on: where the line said (hold.inc)
         DW      GOUTO
         LOAD    RA, TOTAL
         GHI     RD
@@ -442,6 +446,8 @@ USAGE:  SEP     R4
         DB      '  SEARCH -b IRISH GRADH   another Bible: /BIBLE/IRISH.WRD, IRISH.IDX and IRISH.TXT',0DH,0AH,0
         SEP     R5
 NOBIB:  SEP     R4
+        DW      STUPE
+        SEP     R4
         DW      K_PIN
         DB      'The Bible is not on this card: SEARCH needs ',0
         SEP     R4
@@ -451,6 +457,8 @@ NOBIB:  SEP     R4
         DB      '.',0DH,0AH,0
         LBR     FAIL
 BADIDX: SEP     R4
+        DW      STUPE
+        SEP     R4
         DW      FNAMES
         SEP     R4
         DW      K_PIN
@@ -509,7 +517,9 @@ MANYL:  SEP     R4
         DW      K_PIN
         DB      ' - give more letters.',0DH,0AH,0
         LBR     FAIL
-NOWORD: SEP     R4              ; an answer, not a failure: the file emptied (GOUTO), this on the screen
+NOWORD: SEP     R4
+        DW      STUPE
+        SEP     R4              ; an answer, not a failure: the file emptied (GOUTO), this on the screen
         DW      GOUTO
         SEP     R4
         DW      K_TTYON
@@ -531,7 +541,9 @@ NW3:    SEP     R4
         DW      K_PIN
         DB      '.',0DH,0AH,0
         LBR     FAIL
-NONE:   SEP     R4              ; an answer, not a failure: the file emptied (GOUTO), this on the screen
+NONE:   SEP     R4
+        DW      STUPE
+        SEP     R4              ; an answer, not a failure: the file emptied (GOUTO), this on the screen
         DW      GOUTO
         SEP     R4
         DW      K_TTYON
@@ -2087,6 +2099,7 @@ TXTN:   DB      'KJV.TXT',0
 MAGW:   DB      'BWRD'
 MAGI:   DB      'BIDX'
         INCL    "hold.inc"
+        INCL    "startup.inc"
 PEND:
 ARGS:   DS      2
 NAMEB:  DS      9

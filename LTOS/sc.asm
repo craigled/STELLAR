@@ -162,6 +162,8 @@ AR4:    LDA     RF
         LBNZ    NOSRC
         SEP     R4
         DW      KS_FOPEN
+        SEP     R4              ; "Starting up..." (startup.inc)
+        DW      STUP
         LOAD    RD, LINE + 1
         LDI     1
         STR     RD
@@ -192,6 +194,8 @@ AR4:    LDA     RF
         SEP     R4
         DW      K_SAVER
         BDF     NOSAVE
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         SEP     R4
         DW      K_PIN
         DB      'Saved ',0
@@ -231,6 +235,8 @@ AR4:    LDA     RF
         DB      ' of data.',0DH,0AH,0
         SEP     R5
 NOSAVE: SEP     R4
+        DW      STUPE
+        SEP     R4
         DW      K_PIN
         DB      'SC: the card is full - nothing saved.',0DH,0AH,0
         LBR     FAILST
@@ -242,7 +248,7 @@ NOSRC:  SEP     R4
         DW      PSTR
         SEP     R4
         DW      K_PCRLF
-        LBR     FAILST
+        BR      FAILST
 BADOUT: SEP     R4
         DW      K_PIN
         DB      'SC: not a name for the output: ',0
@@ -259,10 +265,6 @@ FAILST: LOAD    RD, K_STAT
         LDI     1
         STR     RD
         LBR     K_MAIN
-OLD:    SEP     R4
-        DW      K_PIN
-        DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
-        SEP     R5
 ; HASEXT: RF -> a path: DF = 1 if its last part has no '.'; else RA -> that '.'
 HASEXT: LDI     0
         PHI     RA
@@ -332,8 +334,11 @@ ERRX:   GHI     RF              ; (keep it while the header goes out)
         PLO     R6
         SEP     R4
         DW      ERRHD
-        LBR     ERRT1
-ERRHD:  LOAD    RF, SRCT        ; "NAME.SC line n: "
+        BR      ERRT1
+        INCL    "startup.inc"
+ERRHD:  SEP     R4
+        DW      STUPE
+        LOAD    RF, SRCT        ; "NAME.SC line n: "
         SEP     R4
         DW      PSTR
         SEP     R4
@@ -415,9 +420,9 @@ GETB:   LOAD    RD, SREM
         LDN     RD
         PLO     RC
 GB1:    GHI     RC
-        BNZ     GB2
+        LBNZ    GB2
         GLO     RC
-        BNZ     GB2
+        LBNZ    GB2
         GLO     R7              ; (the kernel's read uses R7-RB: kept)
         STXD
         GHI     R7
@@ -468,7 +473,7 @@ GB1:    GHI     RC
         INC     RD
         LDI     LOW(KS_DATBUF)
         STR     RD
-        BR      GB1
+        LBR     GB1
 GB9:    LDI     1
         SHR
         SEP     R5
@@ -521,7 +526,7 @@ CI9:    SHR
 ; ==== the tokens: NEXT -> TKIND, TVAL, TOPC (an operator), KW (a name's keyword), NBUF, SBUF/SLEN
 NEXT:   LOAD    RD, CUR         ; spaces, new lines, comments
         LDN     RD
-        BZ      NXEOF
+        LBZ     NXEOF
         XRI     0AH
         BNZ     NX1
         SEP     R4
@@ -538,7 +543,7 @@ NXSKIP: SEP     R4
         BR      NEXT
 NX2:    LDN     RD
         XRI     '/'
-        BNZ     NX4
+        LBNZ    NX4
         LOAD    RD, NXT
         LDN     RD
         XRI     '/'
@@ -553,7 +558,7 @@ NX2A:   SEP     R4              ; // to the line's end
         BR      NEXT
 NX3:    LDN     RD
         XRI     '*'
-        BNZ     NX4
+        LBNZ    NX4
         SEP     R4              ; /* to */
         DW      NEXTCH
         SEP     R4
@@ -565,7 +570,7 @@ NX3A:   LOAD    RD, CUR
         DW      ERRT
         DB      'a /* with no */',0
 NX3B:   XRI     '*'
-        BNZ     NX3C
+        LBNZ    NX3C
         LOAD    RD, NXT
         LDN     RD
         XRI     '/'
@@ -574,7 +579,7 @@ NX3B:   XRI     '*'
         DW      NEXTCH
         SEP     R4
         DW      NEXTCH
-        BR      NEXT
+        LBR     NEXT
 NX3C:   LOAD    RD, CUR
         LDN     RD
         XRI     0AH
@@ -583,9 +588,9 @@ NX3C:   LOAD    RD, CUR
         DW      INCLINE
 NX3D:   SEP     R4
         DW      NEXTCH
-        BR      NX3A
+        LBR     NX3A
 NXEOF:  LDI     TEOF
-        LBR     SETK
+        BR      SETK
 NX4:    LOAD    RD, CUR         ; a number?
         LDN     RD
         SMI     '0'
@@ -607,7 +612,7 @@ NX5:    LDN     RD
         LDI     80H
         PLO     RB
 NX6:    LDN     RA
-        LBZ     NX7
+        BZ      NX7
         LOAD    RD, CUR
         LDA     RA
         STR     R2
@@ -628,7 +633,7 @@ NX6:    LDN     RA
         BR      SETOP
 NX6A:   INC     RA
         INC     RB
-        LBR     NX6
+        BR      NX6
 NX7:    LOAD    RA, OPS1        ; one
 NX7A:   LDA     RA
         BZ      NXBAD
@@ -685,13 +690,13 @@ LXNUM:  LDI     0
         LDN     RD
         ANI     0DFH
         XRI     'X'
-        LBZ     LXHEX
+        BZ      LXHEX
 LN1:    LOAD    RD, CUR         ; decimal: x 10 + the digit
         LDN     RD
         SMI     '0'
-        LBNF    LN9
+        BNF     LN9
         SMI     10
-        LBDF    LN9
+        BDF     LN9
         LDN     RD
         SMI     '0'
         PLO     RE
@@ -743,7 +748,7 @@ LN5:    GLO     RE
         INC     R9
 LN6:    SEP     R4
         DW      NEXTCH
-        LBR     LN1
+        BR      LN1
 LN9:    GLO     R9
         BZ      LNOK
 LNBIG:  SEP     R4
@@ -801,9 +806,9 @@ LH9:    GLO     R7
 ; HEXD: D a hex digit -> its value, DF = 0
 HEXD:   PLO     RE
         SMI     '0'
-        BNF     HDN
+        LBNF    HDN
         SMI     10
-        BNF     HD1
+        LBNF    HD1
         GLO     RE
         ANI     0DFH
         SMI     'A'
@@ -845,7 +850,7 @@ LXCHR:  SEP     R4
         DB      'no closing ',27H,0
 LC2:    SEP     R4
         DW      NEXTCH
-        BR      LNOK
+        LBR     LNOK
 LCBAD:  SEP     R4
         DW      ERRT
         DB      'not a character',0
@@ -905,13 +910,13 @@ ES1:    LOAD    RD, CUR
         DW      NEXTCH
         LOAD    RA, ESCT
 ES2:    LDA     RA
-        BZ      ES9
+        LBZ     ES9
         STR     R2
         GLO     R9
         XOR
-        BZ      ES3
+        LBZ     ES3
         INC     RA
-        BR      ES2
+        LBR     ES2
 ES3:    LDN     RA
         SEP     R5
 ES9:    SEP     R4
@@ -937,12 +942,12 @@ LI1:    LOAD    RD, CUR
         BNF     LI2
         LDN     RD
         SMI     '0'
-        LBNF    LI5
+        BNF     LI5
         SMI     10
-        LBDF    LI5
+        BDF     LI5
 LI2:    GLO     RB
         XRI     15
-        LBNZ    LI3
+        BNZ     LI3
         SEP     R4
         DW      ERRT
         DB      'a name over 15 letters',0
@@ -956,7 +961,7 @@ LI3:    GLO     RB
         INC     RB
         SEP     R4
         DW      NEXTCH
-        LBR     LI1
+        BR      LI1
 LI5:    LOAD    RD, KW          ; a keyword?
         LDI     0
         STR     RD
@@ -1023,17 +1028,17 @@ ISKW:   PLO     RE
         STR     R2
         GLO     RE
         XOR
-        LBNZ    NO
-        LBR     YES
+        BNZ     NO
+        BR      YES
 TAKEOP: SEP     R4
         DW      ISOP
-        LBDF    NO
+        BDF     NO
 TK1:    SEP     R4
         DW      NEXT
-        LBR     YES
+        BR      YES
 TAKEKW: SEP     R4
         DW      ISKW
-        LBDF    NO
+        BDF     NO
         BR      TK1
 NEEDOP: PLO     R9              ; "x expected"
         SEP     R4
@@ -1123,12 +1128,12 @@ EMIT:   PLO     RE
         GHI     RF
         SM
         BNF     EM1
-        LBNZ    BIG
+        BNZ     BIG
         LDN     RD
         STR     R2
         GLO     RF
         SM
-        LBDF    BIG
+        BDF     BIG
 EM1:    GLO     RF
         ADI     LOW(IMG)
         PLO     RD
@@ -1163,7 +1168,7 @@ EMITW:  GHI     RC
         SEP     R4
         DW      EMIT
         GLO     RC
-        LBR     EMIT
+        BR      EMIT
 ; HERE: RC = PC
 HERE:   LOAD    RD, PC
         LDA     RD
@@ -1275,7 +1280,7 @@ LDRF:   LDI     11H             ; LOADXI RF RC
         LDI     0FH
         SEP     R4
         DW      EMIT
-        BR      EMITW
+        LBR     EMITW
 ; LDXI: LOADXI Rk (D) RC
 LDXI:   PLO     R9
         LDI     11H
@@ -1284,7 +1289,7 @@ LDXI:   PLO     R9
         GLO     R9
         SEP     R4
         DW      EMIT
-        BR      EMITW
+        LBR     EMITW
 ; JMPW: D = an opcode (A0 A1 B0), then a place to fill: its chain link RC; -> RC = the place (PC before the word)
 JMPW:   SEP     R4
         DW      EMIT
@@ -1397,12 +1402,12 @@ AD3:    GLO     RA              ; room? (RA + 24 <= SYMTOP)
         SMI     LOW(SYMTOP - SYMSZ)
         GHI     RA
         SMBI    HIGH(SYMTOP - SYMSZ)
-        BNF     AD4
+        LBNF    AD4
         BZ      AD3A
         BR      AD3B
 AD3A:   GLO     RA
         XRI     LOW(SYMTOP - SYMSZ)
-        BZ      AD4
+        LBZ     AD4
 AD3B:
         SEP     R4
         DW      ERRT
@@ -1538,7 +1543,7 @@ CX9:    SEP     R4
 PUSHK:  LOAD    RD, K
         LDN     RD
         XRI     NTEMP
-        BNZ     PK1
+        LBNZ    PK1
         SEP     R4
         DW      ERRT
         DB      'the expression is too deep',0
@@ -1552,7 +1557,7 @@ GETK:   LOAD    RD, K
 VALUE:  LOAD    RD, FLAG        ; (0FFH: the value is in Rk already)
         LDN     RD
         XRI     0FFH
-        LBZ     VA9
+        BZ      VA9
         SEP     R4              ; A0 (A1) yes / LOADXI Rk 0 / B0 end / yes: LOADXI Rk 1 / end:
         DW      HERE
         GLO     RC
@@ -1674,7 +1679,7 @@ CJ1:    LDN     RD
 CJ2:    STR     R2              ; f == when: A0, else A1
         GLO     R8
         XOR
-        BZ      CJ3
+        LBZ     CJ3
         LDI     0A1H
         LSKP
 CJ3:    LDI     0A0H
@@ -1717,7 +1722,7 @@ EX1:    LOAD    RD, ELVL        ; an operator of this level?
         LDN     RD
         SEP     R4
         DW      INPREC
-        LBDF    EX9
+        BDF     EX9
         PLO     RE
         LOAD    RD, EOP
         GLO     RE
@@ -1750,7 +1755,7 @@ EX1:    LOAD    RD, ELVL        ; an operator of this level?
         LDN     RD
         SEP     R4
         DW      BINOP
-        LBR     EX1
+        BR      EX1
 EX9:    IRX                     ; the outer one's back
         LDXA
         PLO     RC
@@ -1767,7 +1772,7 @@ EXSHL:  SEP     R4              ; << n: ADDXYZ a + a -> a, n times
         DW      SHIFTN
         PLO     R9
 EXL1:   GLO     R9
-        LBZ     EX1
+        BZ      EX1
         SEP     R4
         DW      GETK
         PLO     R8
@@ -1874,7 +1879,7 @@ IP1:    LDA     RA
         STR     R2
         LDN     RD
         XOR
-        LBNZ    IP1
+        BNZ     IP1
         LDI     0
         SHR
         LDN     RD
@@ -2022,7 +2027,7 @@ OP_EQ:  LDI     1               ; TESTXY a b: true when Test = 1
 OP_NE:  LDI     0
         PLO     R9
         LDI     87H
-        LBR     OPTAB
+        BR      OPTAB
 OP_LT:  LDI     1               ; TESTLXY a b
         LSKP
 OP_GE:  LDI     0
@@ -2073,7 +2078,7 @@ LOGIC:  PLO     RE
         DW      LOGOP
         SEP     R4
         DW      ISOP
-        BDF     LG9
+        LBDF    LG9
 LG1:    SEP     R4
         DW      LOGOP
         SEP     R4
@@ -2271,7 +2276,7 @@ PRIMARY: LDI    '('
 PM1:    LOAD    RD, TKIND
         LDN     RD
         XRI     TNUM
-        BNZ     PM2
+        LBNZ    PM2
         LOAD    RD, TVAL
         LDA     RD
         PHI     RC
@@ -2295,10 +2300,10 @@ PM3:    SEP     R4
         DW      ISOP
         BDF     PM4
         LDI     1
-        LBR     CALL
+        BR      CALL
 PM4:    SEP     R4
         DW      FIND
-        LBNF    PM5
+        BNF     PM5
         SEP     R4
         DW      ERRN
         DB      ' not defined',0
@@ -2488,7 +2493,7 @@ CL5:    LOAD    RD, CN          ; the values (CJ of CN so far)
         LOAD    RD, CJ
         LDN     RD
         XOR
-        BZ      CL7
+        LBZ     CL7
         LDN     RD
         BZ      CL6
         LDI     ','
@@ -2503,7 +2508,7 @@ CL6:    LDI     0
         LDN     RD
         ADI     1
         STR     RD
-        BR      CL5
+        LBR     CL5
 CL7:    LDI     ')'
         SEP     R4
         DW      NEEDOP
@@ -2516,7 +2521,7 @@ CL8:    LOAD    RD, CN
         LOAD    RD, CJ
         LDN     RD
         XOR
-        LBZ     CL9
+        BZ      CL9
         LDN     RD              ; RC = pbase + 2j
         SHL
         STR     R2
@@ -2540,7 +2545,7 @@ CL8:    LOAD    RD, CN
         LDN     RD
         ADI     1
         STR     RD
-        LBR     CL8
+        BR      CL8
 CL9:    LOAD    RD, CK0         ; K = k0; PUSHX R1 .. Rk0
         LDN     RD
         PLO     RE
@@ -2622,7 +2627,7 @@ BUILTIN: LOAD   RD, NKW
         LOAD    RD, TKIND       ; print("text")
         LDN     RD
         XRI     TSTR
-        BZ      BI1
+        LBZ     BI1
         SEP     R4
         DW      ERRT
         DB      'print("text") expected',0
@@ -2788,7 +2793,7 @@ BQ1:    SEP     R4
         BNF     BQE             ; n > hi
         GLO     R7
         ANI     1
-        LBNZ    BQV
+        BNZ     BQV
         LDN     RA              ; q: 0A n (SETQ)  waitef: 0F n (WIP)
         SEP     R4
         DW      EMIT
@@ -2820,7 +2825,7 @@ BQM9:   GLO     RB
         SEP     R4
         DW      EMIT
         LDI     1
-        BR      BQF
+        LBR     BQF
 BQR:    GLO     RC              ; rtc(7): 07 2B 21 0k 86 0k 00 FF (RTCRD B; register B $FF: no clock)
         XRI     7
         BNZ     BQB
@@ -2840,7 +2845,7 @@ BQR:    GLO     RC              ; rtc(7): 07 2B 21 0k 86 0k 00 FF (RTCRD B; regi
         DW      EMITN
         DB      2, 0, 0FFH
         LDI     0
-        BR      BQF
+        LBR     BQF
 BQB:    GLO     RC              ; rtc(0-6): 11 0F buf 07 0F (RTCGET), then the field
         PLO     R7
         LOAD    RD, RTCB        ; the 8 bytes: made the first time
@@ -2883,7 +2888,7 @@ BQB1:   SEP     R4
         SEP     R4
         DW      EMIT
         LDI     0FFH
-        BR      BQF
+        LBR     BQF
 BQB2:   SEP     R4              ; the others: 11 0E 0000 2E 0E buf+n 21 0k (READIDX RE, COPYAX)
         DW      EMITN
         DB      6, 11H, 0EH, 0, 0, 2EH, 0EH
@@ -2926,7 +2931,7 @@ RTCAT:  PLO     RB
         LBR     EMITW
 NOWANT: LOAD    RD, CWANT       ; (print, printu, putc, halt give no value)
         LDN     RD
-        LBZ     NW9
+        BZ      NW9
         SEP     R4
         DW      ERRN
         DB      '() gives no value',0
@@ -2982,7 +2987,7 @@ SB2:    LDI     ';'
         LDI     KU16
         SEP     R4
         DW      TAKEKW
-        BDF     STIF
+        LBDF    STIF
 STD1:   SEP     R4              ; u16 x [= e], ... ;
         DW      NAME
         LDI     '['
@@ -3031,13 +3036,13 @@ STD2:   LDI     2
 STD3:   LDI     ','
         SEP     R4
         DW      TAKEOP
-        BNF     STD1
+        LBNF    STD1
         LDI     ';'
         LBR     NEEDOP
 STIF:   LDI     KIF             ; if ( e ) s [else s]
         SEP     R4
         DW      TAKEKW
-        LBDF    STWH
+        BDF     STWH
         SEP     R4
         DW      PAREN
         SEP     R4
@@ -3130,7 +3135,7 @@ SF1:    LDI     ';'
         LDI     ';'
         SEP     R4
         DW      ISOP
-        BNF     SF2
+        LBNF    SF2
         SEP     R4
         DW      CLEARK
         LDI     0
@@ -3269,7 +3274,7 @@ STRET:  LDI     KRET            ; return [e] ;
         LDI     ';'
         SEP     R4
         DW      ISOP
-        LBNF    SR2
+        BNF     SR2
         SEP     R4
         DW      FNVAL
         BNZ     SR1
@@ -3434,7 +3439,7 @@ SIMPLE: SEP     R4
         LDI     '('
         SEP     R4
         DW      ISOP
-        LBDF    SP1
+        BDF     SP1
         LDI     0
         LBR     CALL
 SP1:    SEP     R4
@@ -3494,13 +3499,13 @@ SP3:    LDI     '='
 SP4:    LOAD    RD, TKIND       ; ++ -- op=
         LDN     RD
         XRI     TOP
-        BNZ     SPEQ
+        LBNZ    SPEQ
         LOAD    RD, TOPC
         LDN     RD
         SMI     O_INC
-        BNF     SPEQ
+        LBNF    SPEQ
         SMI     10
-        BDF     SPEQ
+        LBDF    SPEQ
         LDN     RD
         PLO     RE
         LOAD    RD, SOP
@@ -3515,7 +3520,7 @@ SP4:    LOAD    RD, TKIND       ; ++ -- op=
         LOAD    RD, SOP
         LDN     RD
         XRI     O_INC
-        BZ      SP5
+        LBZ     SP5
         LDN     RD
         XRI     O_DEC
         BNZ     SP6
@@ -3528,7 +3533,7 @@ SP5:    LDI     42H
         DW      GETK
         SEP     R4
         DW      EMIT
-        LBR     SSAVE
+        BR      SSAVE
 SP6:    LDI     0
         SEP     R4
         DW      EXPR
@@ -3551,7 +3556,7 @@ SP6:    LDI     0
         LDN     RA
         SEP     R4
         DW      BINOP
-        LBR     SSAVE
+        BR      SSAVE
 SPEQ:   SEP     R4
         DW      ERRT
         DB      '= expected',0
@@ -3627,7 +3632,7 @@ PG2:    LDI     KVOID
 PG3:    LDI     KU16
         SEP     R4
         DW      TAKEKW
-        BNF     PG4
+        LBNF    PG4
         SEP     R4
         DW      ERRT
         DB      'u16, void or const expected',0
@@ -3640,11 +3645,11 @@ PG4:    SEP     R4
         LDI     1
         SEP     R4
         DW      FUNCTION
-        BR      PG1
+        LBR     PG1
 PG5:    LDI     '['             ; a global: an array, or a variable [= constant]
         SEP     R4
         DW      TAKEOP
-        LBDF    PG6
+        BDF     PG6
         SEP     R4
         DW      CEXPR
         GLO     RC              ; 1-2000 (07D0H)
@@ -3680,7 +3685,7 @@ PG5:    LDI     '['             ; a global: an array, or a variable [= constant]
         LDI     'a'
         SEP     R4
         DW      ADD
-        LBR     PG8
+        BR      PG8
 PGBIG:  SEP     R4
         DW      ERRT
         DB      'an array of 1-2000 expected',0
@@ -3719,7 +3724,7 @@ PG8:    LDI     ','
         BDF     PG8A
         SEP     R4
         DW      NAME
-        LBR     PG5
+        BR      PG5
 PG8A:   LDI     ';'
         SEP     R4
         DW      NEEDOP
@@ -3952,7 +3957,7 @@ FU8A:   LDA     RA
         LDX
         PLO     R9
         INC     R9
-        LBR     FU8
+        BR      FU8
 FU9:    LDI     '{'
         SEP     R4
         DW      ISOP
@@ -3994,7 +3999,14 @@ NQN1:   LDA     RA
 
 SSC:    DB      '.SC',0
 SSTL:   DB      '.STL',0
+CEND:                           ; (below HDR)
+; only before HDR is made 0:
+OLD:    SEP     R4
+        DW      K_PIN
+        DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
+        SEP     R5
 PEND:
+        ORG     7A00H           ; (free to programs)
 VARS:
 JMPV:   DS      3
 ON11:   DS      11

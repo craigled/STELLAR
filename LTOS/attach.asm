@@ -832,36 +832,36 @@ NN6:    LDI     0
         LBR     S5
 MANYN:  SEP     R4
         DW      K_PIN
-        DB      'That folder holds too many files for a new document - use a name: STWRITER NAME.TXT',0DH,0AH,0
+        DB      0DH,'That folder holds too many files for a new document - use a name: STWRITER NAME.TXT',0DH,0AH,0
         LBR     FAIL
 ; ---- trouble (DF = 1, said)
 ISDIR:  SEP     R4
         DW      K_PIN
-        DB      'That is a folder, not a document.',0DH,0AH,0
+        DB      0DH,'That is a folder, not a document.',0DH,0AH,0
         LBR     FAIL
 ISPROT: SEP     R4
         DW      K_PIN
-        DB      'That file is protected: TYPE shows it (PROTECT -U to edit it).',0DH,0AH,0
+        DB      0DH,'That file is protected: TYPE shows it (PROTECT -U to edit it).',0DH,0AH,0
         LBR     FAIL
 TOOBIG: SEP     R4
         DW      K_PIN
-        DB      'That document is over 60,000 bytes - too long for Lite-Writer.',0DH,0AH,0
+        DB      0DH,'That document is over 60,000 bytes - too long for Lite-Writer.',0DH,0AH,0
         LBR     FAIL
 NOROOM: SEP     R4
         DW      K_PIN
-        DB      'The card has no free 128 KB stretch for the document.',0DH,0AH,0
+        DB      0DH,'The card has no free 128 KB stretch for the document.',0DH,0AH,0
         LBR     FAIL
 DIRFULL: SEP    R4
         DW      K_PIN
-        DB      'That folder (the root?) has no free directory sector for it.',0DH,0AH,0
+        DB      0DH,'That folder (the root?) has no free directory sector for it.',0DH,0AH,0
         LBR     FAIL
 TOOFAR: SEP     R4
         DW      K_PIN
-        DB      'The document would be past sector 16,777,215 - too far.',0DH,0AH,0
+        DB      0DH,'The document would be past sector 16,777,215 - too far.',0DH,0AH,0
         LBR     FAIL
 CARD:   SEP     R4
         DW      K_PIN
-        DB      'The card failed.',0DH,0AH,0
+        DB      0DH,'The card failed.',0DH,0AH,0
 FAIL:   SMI     0               ; DF = 1
         SEP     R5
 ; LAID: is the file FINDN just found (LEN its size) laid out as Lite-Writer needs? DF = 0: yes - C1, KCL, TSEC

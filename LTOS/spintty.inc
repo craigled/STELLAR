@@ -15,10 +15,13 @@ SPIN:   LOAD    RD, TURN
         STR     RD
         LOAD    RD, SPN
         LDN     RD
-        LBZ     SP1
+        LBZ     SP0
         LDI     08H
         SEP     R4
         DW      K_TTY
+        LBR     SP1
+SP0:    SEP     R4              ; the first: in "Starting up..."'s place (startup.inc)
+        DW      STUPE
 SP1:    LOAD    RD, SPN         ; SPN = 1 .. 4
         LDN     RD
         ANI     3

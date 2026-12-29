@@ -387,6 +387,8 @@ def prg(name):
     if name == 'man':                                           # its code below the text it shows (TXT)
         assert syms['CEND'] <= syms['TXT'], 'MAN.PRG runs into its text ($%04X)' % syms['CEND']
         assert syms['MLIST'] == syms['TXT'] and syms['PEND'] <= syms['TAB'], 'MAN.PRG: MAN alone runs into its table ($%04X)' % syms['PEND']
+    if name == 'sc':                                            # its code below the .STL it makes, its variables in $7A00-$7BFF
+        assert syms['CEND'] <= syms['HDR'] and syms['VEND'] <= 0x7C00, 'SC.PRG runs into the .STL it makes ($%04X)' % syms['CEND']
     if name == 'todo':                                          # its code below the tasks (RECS), its variables in $7800-$7BFF
         assert syms['PEND'] <= syms['RECS'] and syms['VEND'] <= 0x7C00, 'TODO.PRG runs into its tasks ($%04X)' % syms['PEND']
     if name == 'hexedit':                                       # its code below the file (BUF)

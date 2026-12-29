@@ -272,6 +272,8 @@ AR9:    LOAD    RD, PNAME       ; no name: the overview (LTPLAN alone, or -l: LT
         LDN     RD
         SMI     2
         LBDF    USAGE
+        SEP     R4              ; "Starting up..." (startup.inc)
+        DW      STUP
         LBR     OVERVIEW
 AR90:   LOAD    RD, MODE
         LDN     RD
@@ -4074,6 +4076,7 @@ CUM7:   DB      0, 3, 3, 6, 1, 4, 6, 2, 5, 0, 3, 5      ; the days before each m
 DIM:    DB      31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
 
         INCL    "hold.inc"
+        INCL    "startup.inc"
 PEND:
 ; ---- the variables (0 at the start; not in the file)
 VARS:

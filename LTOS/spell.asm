@@ -85,6 +85,8 @@ ST1:    LDI     0
         GLO     RF
         STR     RD
 ; ---- the lists
+        SEP     R4              ; "Starting up..." (startup.inc)
+        DW      STUP
         LOAD    RF, ENGP        ; /LIB/ENGLISH.DIC: it must be there
         LOAD    RA, DSC0
         LOAD    RB, EDIR
@@ -93,6 +95,8 @@ ST1:    LDI     0
         DW      OPEND
         LBNF    SL1
         PHI     RB
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         SEP     R4
         DW      K_PIN
         DB      'SPELL: /LIB/ENGLISH.DIC ',0
@@ -187,7 +191,9 @@ RD9:    LDI     ' '             ; the last word
         LBZ     RD9A
         SEP     R4
         DW      NL
-RD9A:   LOAD    RD, NWORD
+RD9A:   SEP     R4
+        DW      STUPE
+        LOAD    RD, NWORD
         LDA     RD
         PHI     R7
         LDN     RD
@@ -222,6 +228,8 @@ RD9B:   SEP     R4
 RD9C:   SEP     R5
 NOF:    SEP     R4
         DW      WBACK
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         SEP     R4
         DW      K_PIN
         DB      'SPELL: no such file.',0DH,0AH,0
@@ -539,7 +547,9 @@ SW6:    LOAD    RD, NBAD + 1
         SMBI    HIGH(10000)
         LBNF    SW7
         INC     R9
-SW7:    LOAD    RD, WLEN
+SW7:    SEP     R4              ; ("Starting up..." rubbed out)
+        DW      STUPE
+        LOAD    RD, WLEN
         LDN     RD
         STR     R2
         GLO     R9
@@ -1381,6 +1391,7 @@ RWP:    DW      0
 RCNT:   DW      0
 NR:     DB      0
         INCL    "hold.inc"
+        INCL    "startup.inc"
 NM11:   DS      11
 KEYW:   DS      8
 DIRA:   DW      0

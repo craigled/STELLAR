@@ -294,7 +294,7 @@ GI3:    LDI     1
         LBR     LESSON
 NOFILE: SEP     R4
         DW      TPIN
-        DB      'No such file: ',0
+        DB      0DH,'No such file: ',0
         LOAD    R8, NAMEB
         SEP     R4
         DW      PSTR
@@ -529,7 +529,7 @@ SC2A:
         SM
         BZ      SC4
         BNF     SC4
-        LBR     SC7
+        BR      SC7
 SC4:    LDI     0
         PLO     RB
         GLO     RC
@@ -693,7 +693,7 @@ LED:    SEP     R4
         BDF     LEX
         SEP     R4
         DW      PUTB
-        LBR     LED
+        BR      LED
 LEC:    LDI     VTP
         PLO     RA
         GHI     R8
@@ -704,7 +704,7 @@ LEC:    LDI     VTP
         LDI     VQUI
         PLO     RA
         LDN     RA
-        LBNZ    LED
+        BNZ     LED
         SEP     R4
         DW      CRLF
         LDI     ' '
@@ -830,13 +830,13 @@ GOON:   GHI     R8
 GN1:    SEP     R4
         DW      RKEY
         XRI     0DH
-        LBZ     GN2
+        BZ      GN2
         XRI     0DH XOR ' '
         BZ      GN2
         XRI     ' ' XOR 1BH
         BZ      GN3
         XRI     1BH XOR 3
-        LBNZ    GN1
+        BNZ     GN1
 GN3:    LDI     1
         LSKP
 GN2:    LDI     0
@@ -989,14 +989,14 @@ LOOP:   LDI     SHALT
         BZ      SHOW
         XRI     'r' XOR 'R'
         BZ      SHOW
-        LBR     LK1
+        BR      LK1
 LKEY:   SEP     R4
         DW      RKEY
         LDI     SHALT
         PLO     RA
         LDN     RA
         XRI     2
-        LBNZ    LK1
+        BNZ     LK1
         GLO     RC              ; the key is the program's
         BZ      LOOP
         XRI     1BH
@@ -1012,7 +1012,7 @@ LK1:    GLO     RC
         SMI     'a'
         LBNF    LK2
         SMI     26
-        BDF     LK2
+        LBDF    LK2
         GLO     RC
         SMI     20H
         PLO     RC
@@ -1490,7 +1490,7 @@ NL1:    LDI     0FFH
         INC     RF
         GHI     RF
         XRI     HIGH(RING)
-        BNZ     NL1
+        LBNZ    NL1
         SEP     R5
 
 ; ==== the machine
@@ -1665,7 +1665,7 @@ DE6:    LDI     VENT
         STR     RA
         PLO     RC
         ANI     0F0H
-        LBNZ    DE7
+        BNZ     DE7
         LDI     VB1             ; x = its low half, z = the high one
         PLO     RA
         SEP     R4
@@ -1861,7 +1861,7 @@ PARTS:  LDN     RA
         LDN     RA
         LBZ     PT0
         XRI     1
-        LBZ     PT1
+        BZ      PT1
         XRI     3
         LBNZ    T23
         GLO     RB
@@ -2226,7 +2226,7 @@ HDECX:  LDI     VZ
         SEP     R4
         DW      GX
         GLO     RD
-        BNZ     DX1
+        LBNZ    DX1
         GHI     RD
         BNZ     DX1
         DEC     RD
@@ -2391,9 +2391,9 @@ TX0:    SEP     R4
         LDI     VZ
         PLO     RA
         LDN     RA
-        LBZ     SAME
+        BZ      SAME
         XRI     1
-        LBZ     TXL
+        BZ      TXL
         XRI     3
         LBNZ    T23
         GHI     RB
@@ -2428,14 +2428,14 @@ HTESTAI: SEP     R4
         DW      RBD
         SEP     R4
         DW      ACCD
-        BR      SAME
+        LBR     SAME
 HTESTXY: SEP     R4
         DW      GY
         SEP     R4
         DW      RBD
         SEP     R4
         DW      GX
-        BR      SAME
+        LBR     SAME
 HTESTGXY: SEP     R4
         DW      GY
         SEP     R4
@@ -2573,7 +2573,7 @@ PS1:    LDI     1
         SEP     R4
         DW      INSIDE
         LDN     RF
-        BZ      PS9
+        LBZ     PS9
         SEP     R4
         DW      PUTS
         INC     R7
@@ -2743,7 +2743,7 @@ HSTART: SEP     R4
         DW      R7D
 HS1:    GHI     R7
         SMI     SBE
-        BDF     HS9
+        LBDF    HS9
         SEP     R4
         DW      LENG
         LDI     VOP
@@ -3185,11 +3185,11 @@ OUTW:   LDI     SOX
         PLO     RA
         LDN     RA
         XOR
-        BNZ     OW0
+        LBNZ    OW0
         LDI     VFULL
         PLO     RA
         LDN     RA
-        BNZ     OW0
+        LBNZ    OW0
         LDI     VOP
         PLO     RA
         LDN     RA
@@ -3506,7 +3506,7 @@ TM0:    LBZ     TMA
         LBZ     TMX
         LDI     VB1
         PLO     RA
-        LBR     TM24
+        BR      TM24
 TM23:   LDI     VB2
         PLO     RA
 TM24:   LDA     RA
@@ -3825,7 +3825,7 @@ CE1:    SEP     R4
 CE2:    INC     R7
         DEC     RB
         GLO     RB
-        LBNZ    CE1
+        BNZ     CE1
         SEP     R5
 ; CELLV: the byte at R7 in its colour
 CELLV:  LDI     SWN
@@ -4239,7 +4239,7 @@ SETC:   PLO     RC
         ADCI    0
         PHI     RC
 SG1:    LDA     RC
-        LBZ     SG2
+        BZ      SG2
         SEP     R4
         DW      TXB
         LBR     SG1

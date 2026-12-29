@@ -10,6 +10,7 @@ extern u16 fputs(u16 text);
 extern u16 fputu(u16 n);
 extern u16 fclose();
 extern void exit(u16 n);
+extern u16 peek(u16 a);
 extern void poke(u16 a, u16 v);                 // (STD.LIB: FILE.LIB brings it)
 
 u8 ln[256];
@@ -20,15 +21,28 @@ void two(u16 n) {                               // 5 -> 05, into the file
     fputu(n);
 }
 
+// "Starting up..." while it writes: straight to the screen, never into a > file, and rubbed out after
+void busy(u16 on) {
+    u16 r;
+    r = peek(0x33E);
+    poke(0x33E, 0);
+    if (on) print("Starting up..."); else print("\r              \r");
+    poke(0x33E, r);
+}
+
 void add() {
-    if (!fappend("/DOCS/NOTES.TXT")) { print("/DOCS/NOTES.TXT can't be opened.\r\n"); exit(1); }
+    u16 a;
+    busy(1);
+    if (!fappend("/DOCS/NOTES.TXT")) { busy(0); print("/DOCS/NOTES.TXT can't be opened.\r\n"); exit(1); }
     if (rtc(7)) {                               // is there a clock?
         fputu(rtc(6)); fputc('-'); two(rtc(5)); fputc('-'); two(rtc(4));
         fputs("  ");
     }
     fputs(ln);
     fputs("\r\n");
-    if (fclose()) print("Saved.\r\n"); else exit(1);    // 0: LTOS has said why
+    a = fclose();
+    busy(0);
+    if (a) print("Saved.\r\n"); else exit(1);            // 0: LTOS has said why
 }
 
 u16 num() {                                     // the number at ln[at]; none: 0

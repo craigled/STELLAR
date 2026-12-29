@@ -293,7 +293,11 @@ AR9N:   LDA     RD
         DEC     RB
         GLO     RB
         LBNZ    AR9N
-AR9K:   SEP     R4
+AR9K:
+        SEP     R4              ; (over 5 seconds at 1.75 MHz; the first screen clears it)
+        DW      K_PIN
+        DB      'Starting up...',0
+        SEP     R4
         DW      LIST
         SEP     R4
         DW      READCFG

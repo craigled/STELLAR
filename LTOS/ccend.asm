@@ -188,11 +188,11 @@ DO2D:   GLO     RC
         BR      DO2D
 DO2C:   LOAD    RD, OVF         ; the first of a part: PART n
         LDN     RD
-        BZ      DO2E
+        LBZ     DO2E
         STR     R2
         LOAD    RD, OVO
         LDN     RD
-        BNZ     DO2E
+        LBNZ    DO2E
         LDI     1
         STR     RD
         LDN     R2
@@ -300,7 +300,7 @@ BO2:    SEP     R4
 BO9:    LOAD    RD, USED
         LDN     RD
         ANI     HIGH(U_FILE)
-        BZ      BO10
+        LBZ     BO10
         SEP     R4
         DW      POUTI
         DB      '_FCNT:  DS      2',0AH,'_FPTR:  DS      2',0AH,'_FEOF:  DS      1',0AH,'_FN11:  DS      11',0AH,0
@@ -490,7 +490,9 @@ WF4A:   LDA     RD
         DW      KS_FREECH
         SEP     R4
         DW      KS_FATFLUSH
-WF4:    SEP     R4
+WF4:    SEP     R4              ; ("Starting up..." rubbed out)
+        DW      STUPE
+        SEP     R4
         DW      K_PIN
         DB      'Saved ',0
         LOAD    RF, OUTT

@@ -77,6 +77,8 @@ OPT9:   LDN     RF
         DW      KS_NAMEARG      ; (not there, a folder ...: the kernel says so, back to the prompt)
         SEP     R4
         DW      KS_FOPEN
+        SEP     R4              ; "Starting up..." (startup.inc)
+        DW      STUP
         SEP     R4
         DW      EMPTY
 ; ---- the file a sector at a time; each line onto the heap
@@ -141,6 +143,8 @@ REO1:   LOAD    RD, NRUN
         LBNZ    BIG
         SEP     R4              ; all of it in memory
         DW      SRT
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         SEP     R4              ; the output from here on: where the line said (hold.inc)
         DW      GOUTO
         LOAD    RD, EMODE
@@ -915,6 +919,10 @@ BG8:    SEP     R4              ; the last merge: to the output
         SEP     R4
         DW      WBACK
         SEP     R4
+        DW      SPINE
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
+        SEP     R4
         DW      GOUTO
         LOAD    RD, K_RDIR      ; the lines on the screen: nothing turning there
         LDN     RD
@@ -1476,6 +1484,8 @@ FATAL:  SEP     R4
 ; CLEAN: nothing turning; our file dropped (its clusters free); both files deleted
 CLEAN:  SEP     R4
         DW      SPINE
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         LOAD    RD, NRUN        ; (none made: nothing to do)
         LDA     RD
         STR     R2
@@ -1515,6 +1525,7 @@ TN2N:   DB      '_SORT2  TMP'
         INCL    "spintty.inc"
         INCL    "wkeep.inc"
         INCL    "hold.inc"
+        INCL    "startup.inc"
 PEND:
 OPTR:   DS      1               ; OPTR, OPTN, OPTU, LEN: in this order
 OPTN:   DS      1

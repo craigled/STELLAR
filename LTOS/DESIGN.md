@@ -310,6 +310,13 @@ changed R4/R5.
 RECV, SYSRX and XFER use only fixed calls for anything that must work just after U has put a new kernel on. They
 check the stamp before using BINWALK.
 
+**"Starting up...".** A program that takes more than 5 seconds on a 1.75 MHz 1802 (2.9 on the 3 MHz Elf2K) to show
+anything says `Starting up...` as soon as it starts, so nobody wonders if the computer is stuck. A whole-screen
+program prints it with `K_PIN`, and its first screen clears it. A command uses `startup.inc`: `STUP` shows it, straight to
+the screen (never into a `>` file or a pipe), and `STUPE` rubs it out just before the first real output, on every way
+out. `node starttime.cjs CARD.img` measures any command's time to its first output, and `verify_starting.py` checks the
+slow ones. GREP, SED, AWK, DIFF and UNIQ don't say it: they show each line as they find it.
+
 **SH and scripts.** SH.PRG is too big to stay resident while it runs other commands. It copies a small stub to
 `$2E00` and its state to `$2E98-$2EFF`, and sets `K_SHHOOK`. After each outside command, MAIN goes to the stub. The
 stub reloads SH.PRG if the command used its RAM (it checks a checksum) and carries on with the script.

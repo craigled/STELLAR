@@ -37,9 +37,9 @@ def main():
     c = b.c; c.R[2] = 0x7EF0; c.X = 2; c.R[0xE] = 0x0100; c.R[3] = 0xFF00; c.P = 3
     st = b.run(900_000_000, stop=0x8003)
     assert st == 'stop', st
-    json.dump({'commands': COMMANDS, 'clock': [26, 10, 16, 14, 30, 20], 'text': b.text()},
+    json.dump({'commands': COMMANDS, 'clock': [26, 10, 16, 14, 30, 20], 'text': b.text(all=True)},
               open(os.path.join(WEB, 'build', 'ltos-session.json'), 'w'), indent=0)
-    print('ltos-session.json: %d commands, %d characters' % (len(COMMANDS), len(b.text())))
+    print('ltos-session.json: %d commands, %d characters' % (len(COMMANDS), len(b.text(all=True))))
 
 
 if __name__ == '__main__':

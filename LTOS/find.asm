@@ -79,8 +79,12 @@ FA3:    SEP     R4              ; the output from here on: where the line said (
         LOAD    RD, PLENG
         LDI     1
         STR     RD
+        SEP     R4              ; "Starting up..." (startup.inc)
+        DW      STUP
         SEP     R4
         DW      WALK
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         LOAD    RD, FOUND
         LDA     RD
         STR     R2
@@ -113,6 +117,8 @@ WN2:    INC     RC
         DEC     RB
         GLO     RB
         LBNZ    WN1
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         LOAD    RA, PATH
         SEP     R4
         DW      PRSTR
@@ -160,6 +166,7 @@ OLD:    SEP     R4
         INCL    "tools.inc"
         INCL    "walk.inc"
         INCL    "hold.inc"
+        INCL    "startup.inc"
 PEND:
 LINES:  DS      1               ; LINES, FOUND: in this order
 FOUND:  DS      2

@@ -31,8 +31,9 @@ def main():
         print('%s: %s' % (label, 'OK' if not e else 'FAIL')); [print('    ' + x) for x in e[:12]]; ok &= not e
     _, syms = build.assemble('sc')
     e = []
-    if syms['VEND'] > syms['HDR']: e.append('the code and its variables end at $%04X, past $%04X' % (syms['VEND'], syms['HDR']))
-    report('SC.PRG fits ($3000-$%04X)' % syms['VEND'], e)
+    if syms['CEND'] > syms['HDR']: e.append('the code ends at $%04X, past $%04X' % (syms['CEND'], syms['HDR']))
+    if syms['VEND'] > 0x7C00: e.append('the variables end at $%04X, past $7C00' % syms['VEND'])
+    report('SC.PRG fits (code $3000-$%04X, variables to $%04X)' % (syms['CEND'], syms['VEND']), e)
 
     progs = dict((k.upper()[:8], src) for k, (src, _, _) in T.TESTS.items())
     progs['BIG'] = BIG

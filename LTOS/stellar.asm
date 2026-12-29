@@ -54,7 +54,7 @@ ST0:    LDA     RC
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    ST0
+        BNZ     ST0
         LOAD    RD, NAPPS
         LDI     0
         STR     RD
@@ -82,20 +82,20 @@ ARG:    SEP     R4
         LDN     RF
         LBZ     ARGEND
         XRI     '-'             ; -M: when the program ends, the monitor (as before), not LTOS
-        LBNZ    AR0
+        BNZ     AR0
         INC     RF
         LDA     RF
         ORI     20H
         XRI     'm'
         LBNZ    BADN
         LDN     RF
-        LBZ     ARM
+        BZ      ARM
         XRI     ' '
         LBNZ    BADN
 ARM:    LOAD    RD, RETMON
         LDI     1
         STR     RD
-        LBR     ARG
+        BR      ARG
 AR0:    LOAD    RD, TMPN
         SEP     R4
         DW      K_PARSE         ; (RF past it)
@@ -108,24 +108,24 @@ AR1:    LDA     RD
         LBZ     BADN
         DEC     RB
         GLO     RB
-        LBNZ    AR1
+        BNZ     AR1
         LOAD    RD, TMPN+8      ; .BIN: the firmware
         LDA     RD
         XRI     'B'
-        LBNZ    AR3
+        BNZ     AR3
         LDA     RD
         XRI     'I'
-        LBNZ    AR3
+        BNZ     AR3
         LDN     RD
         XRI     'N'
-        LBNZ    AR3
+        BNZ     AR3
         LOAD    RD, FWNAME
         LOAD    R9, FWREC
         LBR     AR5
 AR3:    LOAD    RD, TMPN+8      ; no extension: .STL
         LDN     RD
         XRI     ' '
-        LBNZ    AR4
+        BNZ     AR4
         LDI     'S'
         STR     RD
         INC     RD
@@ -137,13 +137,13 @@ AR3:    LOAD    RD, TMPN+8      ; no extension: .STL
 AR4:    LOAD    RD, TMPN+8      ; .STL: an app (anything else: a document for STWRITER)
         LDA     RD
         XRI     'S'
-        LBNZ    ARDOC
+        BNZ     ARDOC
         LDA     RD
         XRI     'T'
-        LBNZ    ARDOC
+        BNZ     ARDOC
         LDN     RD
         XRI     'L'
-        LBNZ    ARDOC
+        BNZ     ARDOC
         LOAD    RD, NAPPS       ; APPN + 11 x NAPPS
         LDN     RD
         XRI     4
@@ -170,7 +170,7 @@ AR4:    LOAD    RD, TMPN+8      ; .STL: an app (anything else: a document for ST
         PHI     RD
         SEP     R4              ; R9 = its record
         DW      RECOF
-        LBR     AR5
+        BR      AR5
 ARDOC:  LOAD    RD, HASDOC      ; (one only)
         LDN     RD
         LBNZ    BADN
@@ -196,12 +196,12 @@ AR6:    LDA     RC
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    AR6
+        BNZ     AR6
         LBR     ARG
 ; ---- the firmware's 24 sectors (the kernel's SECLST: in KS_STLLST)
 ARGEND: LOAD    RD, HASDOC      ; a document but no app: STWRITER (STELLAR DOC.TXT = STELLAR STWRITER DOC.TXT)
         LDN     RD
-        LBZ     AN0
+        BZ      AN0
         LOAD    RD, NAPPS
         LDN     RD
         LBNZ    AE1
@@ -214,7 +214,7 @@ AE0:    LDA     RC
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    AE0
+        BNZ     AE0
         LOAD    RD, KS_CWD
         LOAD    RC, KS_WDIR
         LDA     RD
@@ -234,11 +234,11 @@ AN0:    LOAD    RD, NAPPS       ; STWRITER (or LW2, gone 2026-12-15) alone, no d
         INC     RD
         LDA     RD
         XRI     'W'
-        LBNZ    AN1B
+        BNZ     AN1B
         LDN     RD
         XRI     '2'
         LBNZ    AE1
-        LBR     AN1A
+        BR      AN1A
 AN1B:   XRI     'W' XOR 'T'
         LBNZ    AE1
         LDN     RD
@@ -272,21 +272,21 @@ AE1:    LOAD    R9, FWREC
         DW      SETDIR
         SEP     R4
         DW      TRYFW
-        LBDF    FW1
+        BDF     FW1
         LOAD    R9, FWREC       ; not there: the root, then /BIN, if a name alone
         SEP     R4
         DW      TOROOT
-        LBDF    FWB
+        BDF     FWB
         SEP     R4
         DW      TRYFW
-        LBDF    FW1
+        BDF     FW1
 FWB:    LOAD    R9, FWREC
         SEP     R4
         DW      INBIN
-        LBDF    FW0
+        BDF     FW0
         SEP     R4
         DW      TRYFW
-        LBDF    FW1
+        BDF     FW1
 FW0:    LOAD    RD, FWNAME
         SEP     R4
         DW      PNAME
@@ -302,7 +302,10 @@ TRYFW:  LOAD    RD, FWNAME
         LDN     RD
         ADI     0FFH            ; DF = 1: not 0
         SEP     R5
-FW1:    LOAD    RF, MJOBS       ; job 1: it, to $0000
+FW1:    LOAD    RF, STUPT       ; "Starting up...": over 5 seconds from here at 1.75 MHz. Straight to the screen, a CR
+        SEP     R4              ;  after it: every message from here on is longer
+        DW      TTYT
+        LOAD    RF, MJOBS       ; job 1: it, to $0000
         LDI     24
         STR     RF
         INC     RF
@@ -319,7 +322,7 @@ FW2:    LDA     RD
         INC     RF
         DEC     RC
         GLO     RC
-        LBNZ    FW2
+        BNZ     FW2
         LOAD    RD, JP          ; JP = where the next job goes
         GHI     RF
         STR     RD
@@ -377,7 +380,7 @@ AP1:    LOAD    RD, APPI
         STR     RF
         SEP     R4
         DW      KS_FINDN        ; on the card?
-        LBNF    AP1F
+        BNF     AP1F
         LOAD    RF, RECP        ; not there: the root, then /BIN, if a name alone
         LDA     RF
         PHI     R9
@@ -385,10 +388,10 @@ AP1:    LOAD    RD, APPI
         PLO     R9
         SEP     R4
         DW      TOROOT
-        LBDF    AP1B
+        BDF     AP1B
         SEP     R4
         DW      FINDC
-        LBNF    AP1F
+        BNF     AP1F
 AP1B:   LOAD    RF, RECP
         LDA     RF
         PHI     R9
@@ -416,7 +419,7 @@ AP2:    LDA     RF
         LBNZ    NOTSTL
         DEC     RB
         GLO     RB
-        LBNZ    AP2
+        BNZ     AP2
         LDN     RD
         LBZ     NOTSTL
         SMI     33
@@ -434,7 +437,7 @@ AP3:    LDA     RD
         INC     RF
         DEC     RB
         GLO     RB
-        LBNZ    AP3
+        BNZ     AP3
         LOAD    RD, KIDX        ; the file's sectors, through its chain: KIDX = which, SIDX = which in the
         LDI     0               ;  cluster, CCLUS = the cluster
         STR     RD
@@ -559,14 +562,14 @@ GO:     LOAD    RD, HASDOC      ; a document (or STWRITER alone): the file attac
 GA0:    LOAD    RD, ATTN        ; ATTACH.PRG: in /BIN or a folder in it (where RECV SYSTEM puts it: each
         SEP     R4              ;  folder searched in vain reads all of it), else here, else in the root
         DW      BINFN
-        LBNF    GA0A
+        BNF     GA0A
 GA0H:   LOAD    R9, KS_CWD
         SEP     R4
         DW      SETDIR
         LOAD    RD, ATTN
         SEP     R4
         DW      KS_FINDN
-        LBNF    GA0A
+        BNF     GA0A
         LOAD    RD, KS_WDIR
         LDI     0
         STR     RD
@@ -606,7 +609,7 @@ GA0A:   LOAD    RD, KS_LDDST    ; its code to ATTORG (the 6-byte header skipped)
         LOAD    RD, DOCNM
         SEP     R4
         DW      KS_FINDN
-        LBNF    GA2F
+        BNF     GA2F
 GA1:    LOAD    R9, DOCREC      ; ... or, a new one, where it was named
         SEP     R4
         DW      SETDIR
@@ -629,7 +632,7 @@ GA2:    LOAD    RD, DOCNM
         LOAD    RD, HASDOC      ; no name yet: the folder's names too, for Lite-Writer to check a new one
         LDN     RD
         XRI     2
-        LBNZ    GO9
+        BNZ     GO9
         LOAD    RA, NAMESB
         LOAD    RB, LWNAMES
         LOAD    RC, 11 * NAMESMX + 1
@@ -639,7 +642,7 @@ GA2:    LOAD    RD, DOCNM
 GO9:    LOAD    RA, 8000H
 SC1:    LDN     RA
         XRI     0F8H
-        LBNZ    SC2
+        BNZ     SC2
         GHI     RA
         PHI     RF
         GLO     RA
@@ -648,23 +651,23 @@ SC1:    LDN     RA
         INC     RF
         LDA     RF
         XRI     0B1H            ; PHI R1
-        LBNZ    SC2
+        BNZ     SC2
         LDA     RF
         XRI     0F8H            ; LDI
-        LBNZ    SC2
+        BNZ     SC2
         INC     RF
         LDA     RF
         XRI     0A1H            ; PLO R1
-        LBNZ    SC2
+        BNZ     SC2
         LDA     RF
         XRI     0E0H            ; SEX R0
-        LBNZ    SC2
+        BNZ     SC2
         LDN     RF
         XRI     0D0H            ; SEP R0
-        LBZ     FOUND
+        BZ      FOUND
 SC2:    INC     RA
         GHI     RA
-        LBNZ    SC1             ; (to $FFFF)
+        BNZ     SC1             ; (to $FFFF)
         SEP     R4
         DW      K_PIN
         DB      'No monitor RUN in this ROM: STELLAR cannot start.',0DH,0AH,0
@@ -696,10 +699,10 @@ FOUND:  LOAD    RD, ROMRA
         LDI     BACKN
         PLO     RB
 FD1:    LDA     RD
-        LBNZ    FDE2            ; used: the monitor
+        BNZ     FDE2            ; used: the monitor
         DEC     RB
         GLO     RB
-        LBNZ    FD1
+        BNZ     FD1
         LOAD    RD, BACKS       ; BACK -> BACKS, and its job: -> BACKA, after the firmware
         LOAD    RF, BACK
         LDI     BACKN
@@ -709,25 +712,25 @@ FD2:    LDA     RF
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    FD2
+        BNZ     FD2
         LOAD    RA, BACKS
         LOAD    RB, BACKA
         LOAD    RC, BACKN
         SEP     R4
         DW      ADDCP
-        LBDF    FDE3
+        BDF     FDE3
         LOAD    RD, USEBACK
         LDI     1
         STR     RD
-        LBR     FD5
+        BR      FD5
 FDE1:   SEP     R4              ; (why not: said, so it is not a surprise)
         DW      K_PIN
         DB      '(The firmware could not be read',0
-        LBR     FDE9
+        BR      FDE9
 FDE2:   SEP     R4
         DW      K_PIN
         DB      '(This firmware uses $0180',0
-        LBR     FDE9
+        BR      FDE9
 FDE3:   SEP     R4
         DW      K_PIN
         DB      '(Too many jobs',0
@@ -757,9 +760,9 @@ CP1:    LDA     RD
         INC     RF
         DEC     RC
         GLO     RC
-        LBNZ    CP1
+        BNZ     CP1
         GHI     RC
-        LBNZ    CP1
+        BNZ     CP1
         LOAD    RF, MR1         ; ... R1 for STELLAR (BACK, or the monitor's breakpoint), and its job
         GHI     RB
         LBZ     MR0
@@ -768,7 +771,7 @@ CP1:    LDA     RD
         INC     RF
         LDI     LOW(BACKA)
         STR     RF
-        LBR     MR2
+        BR      MR2
 MR0:    INC     RA
         LDA     RA
         STR     RF
@@ -791,14 +794,14 @@ GOSTUB: LOAD    R6, 3000H       ; the BIOS's SCRT for MON's stub (LTOS-SH's own 
 ; A script by that name (NAME.SH: here, the root, /BIN) is run instead: "SH NAME ..." (SH.PRG).
 NOAPP:  SEP     R4              ; (RD -> the line's first word)
         DW      AUTOQ
-        LBNF    NA9
+        BNF     NA9
         LOAD    RF, CURN        ; (the first app: its name at APPN)
         LDA     RF
         XRI     HIGH(APPN)
-        LBNZ    NA9
+        BNZ     NA9
         LDN     RF
         XRI     LOW(APPN)
-        LBNZ    NA9
+        BNZ     NA9
         SEP     R4
         DW      SHTRY           ; NAME.SH? (it runs; no return)
         SEP     R4
@@ -843,6 +846,15 @@ E127:   LDI     127
         LDX
         STR     RF
         SEP     R5
+; TTYT: the text at RF to the screen (K_TTY: never into a > file)
+TTYT:   LDA     RF
+        BZ      TTYT9
+        SEP     R4
+        DW      K_TTY
+        BR      TTYT
+TTYT9:  SEP     R5
+STUPT:  DB      'Starting up...',0DH,0
+STUPR:  DB      '              ',0DH,0
 ; SHTRY: the first app's name as NAME.SH - in its folder, else the root, else /BIN (a name typed alone): found,
 ;        the line becomes "SH " and the line from its first word (RD), and the kernel runs that (K_EXEC: never
 ;        returns). Not found: back, RD kept.
@@ -869,13 +881,16 @@ SHTRY:  GLO     RD
 SHT1:   LDA     RD
         STR     RF
         INC     RF
-        LBZ     SHT2
+        BZ      SHT2
         DEC     RC
         GLO     RC
-        LBNZ    SHT1
+        BNZ     SHT1
         LDI     0
         STR     RF
-SHT2:   LOAD    RF, KS_LINE
+SHT2:   LOAD    RF, STUPR       ; ("Starting up..." rubbed out: a script may print less)
+        SEP     R4
+        DW      TTYT
+        LOAD    RF, KS_LINE
         LDI     'S'
         STR     RF
         INC     RF
@@ -889,7 +904,7 @@ SHT2:   LOAD    RF, KS_LINE
 SHT3:   LDA     RD
         STR     RF
         INC     RF
-        LBNZ    SHT3
+        BNZ     SHT3
         LBR     K_EXEC
 SHTN:   IRX
         LDXA
@@ -921,22 +936,22 @@ FIND3:  STXD
         DW      SETDIR
         SEP     R4
         DW      FINDC
-        LBNF    F3Y
+        BNF     F3Y
         LOAD    R9, APREC
         SEP     R4
         DW      TOROOT
-        LBDF    F3B
+        BDF     F3B
         SEP     R4
         DW      FINDC
-        LBNF    F3Y
+        BNF     F3Y
 F3B:    LOAD    R9, APREC
         SEP     R4
         DW      INBINF
-        LBDF    F3N
+        BDF     F3N
 F3Y:    LOAD    RD, KS_DATTR    ; (a folder of that name: no)
         LDN     RD
         ANI     10H
-        LBNZ    F3N
+        BNZ     F3N
         SHR
         SEP     R5
 F3N:    LDI     1
@@ -946,7 +961,7 @@ F3N:    LDI     1
 ;         if there is no NAME.STL (it never returns then)
 AUTOSH: LOAD    RD, NAPPS
         LDN     RD
-        LBZ     AUS9
+        BZ      AUS9
         LOAD    RD, KS_LINE
 AUS1:   LDN     RD
         XRI     ' '
@@ -958,12 +973,12 @@ AUS2:   LOAD    RF, ARG0
         STR     R2
         GHI     RD
         XOR
-        LBNZ    AUS9
+        BNZ     AUS9
         LDN     RF
         STR     R2
         GLO     RD
         XOR
-        LBNZ    AUS9
+        BNZ     AUS9
         GLO     RD
         STXD
         GHI     RD
@@ -980,7 +995,7 @@ AUS2:   LOAD    RF, ARG0
         PHI     RD
         LDX
         PLO     RD
-        LBNF    AUS9
+        BNF     AUS9
         LBR     SHTRY
 AUS9:   SEP     R5
 NOTSTL: SEP     R4
@@ -999,14 +1014,14 @@ FAR:    SEP     R4
 ;        left and the first app looked for (BADF = 2) - not on the card, NOAPP says "Unknown command"; there, MANY.
 MANYA:  SEP     R4
         DW      AUTOQ
-        LBNF    MANY
+        BNF     MANY
         LOAD    RD, BADF
         LDI     2
         STR     RD
         LBR     ARGEND
 AP1X:   XRI     2               ; (BADF: 2 - too many apps; 1 - an argument it could not take)
-        LBZ     MANY
-        LBR     BADN2
+        BZ      MANY
+        BR      BADN2
 MANY:   SEP     R4
         DW      AUTOSH
         SEP     R4
@@ -1019,13 +1034,13 @@ MANY:   SEP     R4
 ;       rest is left and the first app looked for - not on the card, NOAPP says "Unknown command"; there, this.
 BADN:   LOAD    RD, BADF
         LDN     RD
-        LBNZ    BADN2
+        BNZ     BADN2
         SEP     R4
         DW      AUTOQ
-        LBNF    BADN2
+        BNF     BADN2
         LOAD    RD, NAPPS
         LDN     RD
-        LBZ     BADN2
+        BZ      BADN2
         LOAD    RD, BADF
         LDI     1
         STR     RD

@@ -90,7 +90,7 @@ NM3:    GLO     RC
         LBNF    MAN2
         SEP     R4
         DW      K_PIN
-        DB      'No manual or help page for ',0
+        DB      0DH,'No manual or help page for ',0
         LOAD    RF, NAME
         SEP     R4
         DW      KSTR
@@ -1577,11 +1577,11 @@ ZV:     LDI     0
         LDI     0
         PLO     RC
 NM1:    LDN     RF
-        LBZ     NM3
+        LBZ     NMX
         XRI     ' '
-        LBZ     NM3
+        LBZ     NMX
         XRI     ' ' XOR '.'
-        LBZ     NM3
+        LBZ     NMX
         GLO     RC
         XRI     8
         LBZ     USE
@@ -1592,6 +1592,14 @@ NM1:    LDN     RF
         INC     RD
         INC     RC
         LBR     NM1
+NMX:    GLO     RC              ; (MAN alone, or to a file: not said)
+        LBZ     NM3
+        LOAD    RD, OUTF
+        LDN     RD
+        LBNZ    NM3
+        SEP     R4              ; (over 5 seconds at 1.75 MHz; the first screen clears it)
+        DW      K_PIN
+        DB      'Starting up...',0
         LBR     NM3
 ; HIDX: NAME in /HELP.IDX: DF = 0, R7.0 = its part, IOFF its record's offset in it, IXF = 1. DF = 1: D = 0 no index
 ;   (or it could not be read), 1 no such name in it

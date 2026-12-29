@@ -145,7 +145,9 @@ AR3:    LDI     1
         LBNZ    USAGE
         LBR     AR1
 ; ---- 1. TODO.TXT read, its lines found (TLIN)
-AR9:    SEP     R4
+AR9:    SEP     R4              ; "Starting up..." (startup.inc): PIN rubs it out
+        DW      STUP
+        SEP     R4
         DW      READTODO
 ; ---- 2. the projects' names
         SEP     R4
@@ -216,6 +218,7 @@ DNE2:    LDA     RA
         LBNZ    DNE2
         LBR     K_EXEC
 SLTPLAN: DB     'LTPLAN',0
+        INCL    "startup.inc"
 
 ; ---- troubles
 OLD:    SEP     R4
@@ -2290,11 +2293,13 @@ PC3:    LOAD    RD, OVF
         STR     RD
         SEP     R5
 ; PIN: the text after the call. TSTR: the text at R8. CRLF. EOL: to the line's end. (PUTC: RD RF used)
-PIN:    LDA     R6
+PIN:    SEP     R4
+        DW      STUPE
+PIN1:   LDA     R6
         LBZ     PI9
         SEP     R4
         DW      PUTC
-        LBR     PIN
+        LBR     PIN1
 PI9:    SEP     R5
 TSTR:   LDA     R8
         LBZ     PI9

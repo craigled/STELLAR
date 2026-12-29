@@ -321,6 +321,8 @@ AR96:   SEP     R4              ; the book's name
 ; ==== a search (MODE 1) or names (4)
 SEARCH: SEP     R4              ; the output from here on: where the line said (hold.inc)
         DW      GOUTO
+        SEP     R4              ; "Starting up..." (startup.inc)
+        DW      STUP
         LOAD    RD, ROWS        ; rows: the columns' widths
         LDN     RD
         LBZ     SE0
@@ -387,6 +389,8 @@ SE1:    SEP     R4
 SE2:    SEP     R4
         DW      MATCH
         LBNF    SE1
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         LOAD    RD, NFOUND
         SEP     R4
         DW      INC16
@@ -419,7 +423,9 @@ SE25:   SEP     R4
 SE3:    SEP     R4
         DW      SHOWNM
         LBR     SE1
-SE9:    LOAD    RD, NFOUND
+SE9:    SEP     R4
+        DW      STUPE
+        LOAD    RD, NFOUND
         LDA     RD
         STR     R2
         LDN     RD
@@ -453,6 +459,13 @@ ADD:    SEP     R4
 ; ==== add, delete (MODE 2), edit (3): the book written again, a sector at a time
 REWR:   SEP     R4
         DW      WSETUP
+        LOAD    RD, MODE        ; (delete, edit: the search)
+        LDN     RD
+        XRI     5
+        LBZ     RW0
+        SEP     R4              ; "Starting up..." (startup.inc)
+        DW      STUP
+RW0:
         LOAD    RD, WOUT
         LDI     1
         STR     RD
@@ -481,6 +494,8 @@ RW2:    LOAD    RD, MODE
         SEP     R4
         DW      MATCH
         LBNF    RWKEEP
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         LOAD    RD, NFOUND
         SEP     R4
         DW      INC16
@@ -567,7 +582,9 @@ RW8:    LOAD    RD, MODE        ; the end: add - the new one last
         DW      TPIN
         DB      '.',0DH,0AH,0
         LBR     K_MAIN
-RW9:    LOAD    RD, NCHG
+RW9:    SEP     R4
+        DW      STUPE
+        LOAD    RD, NCHG
         LDA     RD
         STR     R2
         LDN     RD
@@ -653,7 +670,9 @@ BADB2:
         SEP     R4
         DW      TNL
         LBR     FAILST
-WFULL:  SEP     R4              ; the card full or failing: the new copy's clusters given back, the book as it was
+WFULL:  SEP     R4
+        DW      STUPE
+        SEP     R4              ; the card full or failing: the new copy's clusters given back, the book as it was
         DW      WFREE
         SEP     R4
         DW      TPIN
@@ -2419,6 +2438,7 @@ COLTAB: DB      4,'NAME',0,'NAME',0,7,'ADDRESS',0,'ADDRESS',0,5,'ADDRESS2',0,'AD
         DB      4,'BDAY',0,'BDAY',0,4,'NOTE',0,'NOTE',0,0
 NOVAL:  DB      0
         INCL    "hold.inc"
+        INCL    "startup.inc"
 PEND:
 ; ---- the variables (0 at the start)
 VARS:

@@ -90,7 +90,9 @@ CO1A:   LOAD    RC, CUR
         SEP     R4
         DW      K_YESNO
         LBNF    K_MAIN
-CO2:    SEP     R4
+CO2:    SEP     R4              ; "Starting up..." (startup.inc): CPYF rubs it out
+        DW      STUP
+        SEP     R4
         DW      CPYF
         LBDF    KS_MAINE
         SEP     R4              ; "Saved NAME.EXT, n bytes."
@@ -277,6 +279,8 @@ CF6:    SEP     R4
         DW      KS_DELENT
 CF8:    SEP     R4
         DW      WBACK
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         SEP     R4
         DW      K_PIN
         DB      'Not copied.',0DH,0AH,0
@@ -293,11 +297,14 @@ CF7:    LOAD    RD, KS_RSIZE
         DW      CP2
         SEP     R4
         DW      WBACK
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         LDI     0
         SHR
         SEP     R5
 
         INCL    "spintty.inc"
+        INCL    "startup.inc"
         INCL    "wkeep.inc"
         INCL    "wild.inc"
         INCL    "protq.inc"

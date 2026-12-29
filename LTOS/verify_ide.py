@@ -75,7 +75,8 @@ def steps(img, st, keep=True, clock=None, times=False, **more):    # times: also
         c = got['cpu']; print('stuck: P=%d X=%d idle=%s %s' % (c['P'], c['X'], c['idle'], ' '.join('R%X=%04X' % (i, v) for i, v in enumerate(c['R']))))
     out = open(b, 'rb').read() if keep else None
     shutil.rmtree(d)
-    return (got['text'], got['stuck'], out) + ((got['at'],) if times else ())
+    text = got['text'].replace('Starting up...', '')              # (left by a step IDE's screen was drawn over: startup.inc)
+    return (text, got['stuck'], out) + ((got['at'],) if times else ())
 
 
 def plain(t):

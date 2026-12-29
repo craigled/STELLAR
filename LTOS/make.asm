@@ -65,9 +65,9 @@ ST0:    LDI     0
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    ST0
+        BNZ     ST0
         GHI     RC
-        LBNZ    ST0
+        BNZ     ST0
         LOAD    RD, CFL         ; no frame yet
         LDI     0F4H
         STR     RD
@@ -103,33 +103,33 @@ ST0:    LDI     0
 ST1:    LDA     RA
         STR     RD
         INC     RD
-        LBNZ    ST1
+        BNZ     ST1
 ; ---- the words typed
 AR1:    SEP     R4
         DW      K_SKIPSP
         LDN     RF
         LBZ     AR9
         XRI     '-'
-        LBNZ    AR3
+        BNZ     AR3
         INC     RF
         LDA     RF
         ANI     0DFH            ; (upper case)
         XRI     'N'
-        LBNZ    AR2
+        BNZ     AR2
         LOAD    RD, NFLAG
         LDI     1
         STR     RD
         LDN     RF              ; -n: then a space or the end
-        LBZ     AR1
+        BZ      AR1
         XRI     ' '
         LBNZ    USE
-        LBR     AR1
+        BR      AR1
 AR2:    XRI     08H             ; 'N' ^ 'F': -f file
-        LBZ     AR2F
+        BZ      AR2F
         XRI     'F' XOR 'O'     ; -o file: each command's output added to it (IDE)
         LBNZ    USE
         LOAD    RD, OFN
-        LBR     AR2G
+        BR      AR2G
 AR2F:   LOAD    RD, MFN
 AR2G:   LDN     RF
         XRI     ' '
@@ -141,19 +141,19 @@ AR2G:   LDN     RF
         LDI     63
         PLO     RC
 AR2A:   LDN     RF
-        LBZ     AR2B
+        BZ      AR2B
         XRI     ' '
-        LBZ     AR2B
+        BZ      AR2B
         LDA     RF
         STR     RD
         INC     RD
         DEC     RC
         GLO     RC
         LBZ     USE
-        LBR     AR2A
+        BR      AR2A
 AR2B:   LDI     0
         STR     RD
-        LBR     AR1
+        BR      AR1
 AR3:    GHI     RF              ; NAME=value, or a target?
         PHI     RA
         GLO     RF
@@ -164,7 +164,7 @@ AR3A:   LDN     RA
         LBZ     AR4
         LDA     RA
         XRI     '='
-        LBNZ    AR3A
+        BNZ     AR3A
         SEP     R4
         DW      CLVAR
         LBR     AR1
@@ -174,9 +174,9 @@ AR4:    LOAD    RD, GOALE       ; a target: upper case, to GOALS
         LDN     RD
         PLO     RA
 AR4A:   LDN     RF
-        LBZ     AR4B
+        BZ      AR4B
         XRI     ' '
-        LBZ     AR4B
+        BZ      AR4B
         LDA     RF
         SEP     R4
         DW      UPCH
@@ -185,7 +185,7 @@ AR4A:   LDN     RF
         GLO     RA
         SMI     0FCH
         LBDF    USE
-        LBR     AR4A
+        BR      AR4A
 AR4B:   LDI     0
         STR     RA
         INC     RA
@@ -198,7 +198,9 @@ AR4B:   LDI     0
         STR     RD
         LBR     AR1
 ; ---- the MAKEFILE
-AR9:    LOAD    RF, MFN
+AR9:    SEP     R4              ; "Starting up..." (startup.inc): S_PIN ... rub it out
+        DW      STUP
+        LOAD    RF, MFN
         LOAD    RD, N11
         SEP     R4
         DW      K_PARSE
@@ -211,7 +213,7 @@ AR9A:   LDA     RD
         LBZ     NOMF
         DEC     RC
         GLO     RC
-        LBNZ    AR9A
+        BNZ     AR9A
         LOAD    RD, N11
         SEP     R4
         DW      KS_FINDN
@@ -237,7 +239,7 @@ AR9A:   LDA     RD
         DW      WS
         LOAD    RD, OFN         ; -o: MAKEFAIL's words into the file too
         LDN     RD
-        LBZ     SHD9            ; (none: RF is at SHEADM already, past SHEAD's 0)
+        BZ      SHD9            ; (none: RF is at SHEADM already, past SHEAD's 0)
         LOAD    RF, SHEADO
         SEP     R4
         DW      WS
@@ -286,12 +288,12 @@ PM1:    LOAD    RD, PP
         LDN     RF
         LBZ     PM1             ; empty
         XRI     09H
-        LBZ     PMCMD           ; a Tab or a space first: a command
+        BZ      PMCMD           ; a Tab or a space first: a command
         XRI     29H             ; (09H ^ 20H)
-        LBZ     PMCMD
+        BZ      PMCMD
         XRI     03H             ; (20H ^ '#'): a comment
         LBZ     PM1
-        LBR     PMR
+        BR      PMR
 PMCMD:  SEP     R4
         DW      SKIPW
         LDN     RF
@@ -316,7 +318,7 @@ PC1:    LOAD    RD, RTE         ; RB = the end?
         STR     R2
         GHI     RB
         XOR
-        LBNZ    PC2
+        BNZ     PC2
         LDN     RD
         STR     R2
         GLO     RB
@@ -329,7 +331,7 @@ PC2:    GLO     RB              ; RD -> its commands' start
         ADCI    0
         PHI     RD
         LDN     RD
-        LBNZ    PC3             ; set already
+        BNZ     PC3             ; set already
         LOAD    RC, LSTART
         LDA     RC
         STR     RD
@@ -355,37 +357,37 @@ PC3:    INC     RD              ; their end: the next line
         PHI     RB
         GLO     RA
         PLO     RB
-        LBR     PC1
+        BR      PC1
 ; a rule or NAME = value: a # comment off, the spaces at the end off
 PMR:    LDN     RF
-        LBZ     PMR2
+        BZ      PMR2
         XRI     '#'
-        LBZ     PMR1
+        BZ      PMR1
         INC     RF
-        LBR     PMR
+        BR      PMR
 PMR1:   LDI     0
         STR     RF
 PMR2:   GLO     RF              ; (LBUF is page-aligned: low byte 0 = its start)
-        LBZ     PMR3
+        BZ      PMR3
         DEC     RF
         LDN     RF
         XRI     ' '
-        LBZ     PMR2A
+        BZ      PMR2A
         LDN     RF
         XRI     09H
-        LBNZ    PMR3
+        BNZ     PMR3
 PMR2A:  LDI     0
         STR     RF
-        LBR     PMR2
+        BR      PMR2
 PMR3:   LOAD    RF, LBUF        ; the first ':' or '='
 PMR4:   LDN     RF
-        LBZ     PMR4Z
+        BZ      PMR4Z
         XRI     ':'
-        LBZ     PMCOL
+        BZ      PMCOL
         XRI     07H             ; (':' ^ '=')
-        LBZ     PMEQ
+        BZ      PMEQ
         INC     RF
-        LBR     PMR4
+        BR      PMR4
 PMR4Z:  LOAD    RF, LBUF        ; nothing left: it was all comment
         LDN     RF
         LBZ     PM1
@@ -402,7 +404,7 @@ PMCOL:  INC     RF
         INC     RF
         INC     RF
         LDI     0
-        LBR     PE3
+        BR      PE3
 PMEQ:   GHI     RF              ; NAME = value (+= ?=)
         PHI     RA
         GLO     RF
@@ -413,14 +415,14 @@ PMEQ:   GHI     RF              ; NAME = value (+= ?=)
         DEC     RA
         LDN     RA
         XRI     '+'
-        LBNZ    PE1
+        BNZ     PE1
         LDI     1
-        LBR     PE3
+        BR      PE3
 PE1:    LDN     RA
         XRI     '?'
-        LBNZ    PE2
+        BNZ     PE2
         LDI     2
-        LBR     PE3
+        BR      PE3
 PE2:    INC     RA
         LDI     0
 PE3:    PLO     RE              ; D = 0 =, 1 +=, 2 ?= ; RA = the name's end, RF = the value
@@ -430,17 +432,17 @@ PE3:    PLO     RE              ; D = 0 =, 1 +=, 2 ?= ; RA = the name's end, RF 
         LDI     0               ; the name: its spaces off the end
         STR     RA
 PE4:    GLO     RA
-        LBZ     PE5
+        BZ      PE5
         DEC     RA
         LDN     RA
         XRI     ' '
-        LBZ     PE4A
+        BZ      PE4A
         LDN     RA
         XRI     09H
-        LBNZ    PE5
+        BNZ     PE5
 PE4A:   LDI     0
         STR     RA
-        LBR     PE4
+        BR      PE4
 PE5:    LOAD    RA, LBUF        ; the name -> VNM (31 at most, no spaces)
         LOAD    RD, VNM
         LDI     31
@@ -448,7 +450,7 @@ PE5:    LOAD    RA, LBUF        ; the name -> VNM (31 at most, no spaces)
         LDN     RA
         LBZ     ENONAM
 PE6:    LDA     RA
-        LBZ     PE7
+        BZ      PE7
         STR     RD
         INC     RD
         XRI     ' '
@@ -458,7 +460,7 @@ PE6:    LDA     RA
         DEC     RC
         GLO     RC
         LBZ     EVNAM
-        LBR     PE6
+        BR      PE6
 PE7:    STR     RD
         SEP     R4              ; the value, its $(...) put in
         DW      SKIPW
@@ -473,7 +475,7 @@ PE7:    STR     RD
 PE7A:   LDA     RA
         STR     RD
         INC     RD
-        LBNZ    PE7A
+        BNZ     PE7A
         SEP     R4
         DW      VSETM
         LOAD    RD, CURS        ; the commands before were the last rule's
@@ -492,19 +494,19 @@ PRULE:  LOAD    RD, XMODE
         DW      EXPAND
         LOAD    RF, EXB         ; upper case
 PR0:    LDN     RF
-        LBZ     PR0A
+        BZ      PR0A
         SEP     R4
         DW      UPCH
         STR     RF
         INC     RF
-        LBR     PR0
+        BR      PR0
 PR0A:   LOAD    RF, EXB
 PR1:    LDN     RF
         LBZ     ENOTR
         XRI     ':'
-        LBZ     PR2
+        BZ      PR2
         INC     RF
-        LBR     PR1
+        BR      PR1
 PR2:    LDI     0
         STR     RF
         INC     RF
@@ -543,18 +545,18 @@ PR3:    LOAD    RD, TP          ; the next target
         LDI     63
         PLO     RC
 PR4:    LDN     RF
-        LBZ     PR5
+        BZ      PR5
         XRI     ' '
-        LBZ     PR5
+        BZ      PR5
         XRI     29H
-        LBZ     PR5
+        BZ      PR5
         LDA     RF
         STR     RD
         INC     RD
         DEC     RC
         GLO     RC
         LBZ     ETNAME
-        LBR     PR4
+        BR      PR4
 PR5:    LDI     0
         STR     RD
         LOAD    RD, TP
@@ -570,7 +572,7 @@ PR5:    LDI     0
         LOAD    R7, SPHONY
         SEP     R4
         DW      SEQ
-        LBNF    PR6
+        BNF     PR6
         LOAD    RF, NBUF
         SEP     R4
         DW      FINDR
@@ -587,12 +589,12 @@ PR6A:   LDI     0
         INC     RA
         DEC     RC
         GLO     RC
-        LBNZ    PR6A
+        BNZ     PR6A
         LOAD    R7, NBUF
 PR7:    LDA     R7
         STR     RA
         INC     RA
-        LBNZ    PR7
+        BNZ     PR7
         LOAD    RD, PRQ         ; its names, each 0-ended
         LDA     RD
         PHI     RF
@@ -601,21 +603,21 @@ PR7:    LDA     R7
 PR8:    SEP     R4
         DW      SKIPW
         LDN     RF
-        LBZ     PR8E
+        BZ      PR8E
 PR8A:   LDN     RF
-        LBZ     PR8B
+        BZ      PR8B
         XRI     ' '
-        LBZ     PR8B
+        BZ      PR8B
         XRI     29H
-        LBZ     PR8B
+        BZ      PR8B
         LDA     RF
         STR     RA
         INC     RA
-        LBR     PR8A
+        BR      PR8A
 PR8B:   LDI     0
         STR     RA
         INC     RA
-        LBR     PR8
+        BR      PR8
 PR8E:   LDI     0
         STR     RA
         INC     RA
@@ -648,7 +650,7 @@ PE8:    LOAD    RD, RTE
         STR     R2
         GHI     RA
         XOR
-        LBNZ    PE9
+        BNZ     PE9
         LDN     RD
         STR     R2
         GLO     RA
@@ -662,15 +664,15 @@ PE9:    GLO     RA
         PHI     RD
         LDN     RD
         XRI     '.'
-        LBNZ    PE10
+        BNZ     PE10
         SEP     R4
         DW      NEXTE
-        LBR     PE8
+        BR      PE8
 PE10:   LOAD    RA, GOALS
 PE11:   LDA     RD
         STR     RA
         INC     RA
-        LBNZ    PE11
+        BNZ     PE11
         STR     RA
 GO1:    LOAD    RD, GP
         LDI     HIGH(GOALS)
@@ -684,7 +686,7 @@ GO2:    LOAD    RD, GP
         LDN     RD
         PLO     RF
         LDN     RF
-        LBZ     GO9
+        BZ      GO9
         LOAD    RD, NCMD
         LDN     RD
         PLO     R9
@@ -699,26 +701,26 @@ GO2:    LOAD    RD, GP
         LOAD    RD, NC0
         LDN     RD
         XOR
-        LBNZ    GO4
+        BNZ     GO4
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'MAKE: ',0
         LOAD    RD, REX
         LDN     RD
-        LBZ     GO3
+        BZ      GO3
         SEP     R4
         DW      GPNAM
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      ' is up to date.',0DH,0AH,0
-        LBR     GO4
+        BR      GO4
 GO3:    SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'nothing to do for ',0
         SEP     R4
         DW      GPNAM
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      '.',0DH,0AH,0
 GO4:    LOAD    RD, GP          ; the next
         LDA     RD
@@ -726,15 +728,17 @@ GO4:    LOAD    RD, GP          ; the next
         LDN     RD
         PLO     RF
 GO5:    LDA     RF
-        LBNZ    GO5
+        BNZ     GO5
         LOAD    RD, GP
         GHI     RF
         STR     RD
         INC     RD
         GLO     RF
         STR     RD
-        LBR     GO2
-GO9:    LOAD    RD, NFLAG       ; -n: shown, that is all
+        BR      GO2
+GO9:    SEP     R4
+        DW      STUPE
+        LOAD    RD, NFLAG       ; -n: shown, that is all
         LDN     RD
         LBNZ    DONE
         LOAD    RD, NCMD
@@ -798,7 +802,7 @@ GO9:    LOAD    RD, NFLAG       ; -n: shown, that is all
 GO10:   LDA     RF
         STR     RD
         INC     RD
-        LBNZ    GO10
+        BNZ     GO10
         LBR     K_EXEC
 DONE:   SEP     R5
 GPNAM:  LOAD    RD, GP          ; the target asked for, shown
@@ -836,7 +840,7 @@ EV0:    LDI     0
         INC     RB
         DEC     RC
         GLO     RC
-        LBNZ    EV0
+        BNZ     EV0
         SEP     R4              ; its rule
         DW      FINDR
         LBDF    EVNR
@@ -866,7 +870,7 @@ EV0:    LDI     0
         PLO     RF
         SEP     R4
         DW      FTIME
-        LBDF    EV2             ; not there: to be remade
+        BDF     EV2             ; not there: to be remade
         SEP     R4
         DW      GETF
         GLO     RB
@@ -880,7 +884,7 @@ EV1:    LDA     RD
         INC     RB
         DEC     RC
         GLO     RC
-        LBNZ    EV1
+        BNZ     EV1
         LDI     1               ; (RB at F_EX)
         STR     RB
         SEP     R4              ; .PHONY: never there
@@ -891,7 +895,7 @@ EV1:    LDA     RD
         PLO     RF
         SEP     R4
         DW      ISPH
-        LBDF    EV2
+        BDF     EV2
         SEP     R4
         DW      GETF
         GLO     RB
@@ -905,7 +909,7 @@ EV2:    SEP     R4              ; not there: to be remade
         ADI     F_EX
         PLO     RB
         LDA     RB
-        LBNZ    EV3
+        BNZ     EV3
         LDI     1
         STR     RB
 EV3:    SEP     R4              ; its names: F_PP = the first, past the target
@@ -923,7 +927,7 @@ EV3:    SEP     R4              ; its names: F_PP = the first, past the target
         ADCI    0
         PHI     RA
 EV3A:   LDA     RA
-        LBNZ    EV3A
+        BNZ     EV3A
         GHI     RA
         STR     RB
         INC     RB
@@ -939,22 +943,22 @@ EV4:    SEP     R4              ; the next name
         LDN     RB
         PLO     RF
         LDN     RF
-        LBZ     EV8
+        BZ      EV8
         SEP     R4
         DW      EVAL
         SEP     R4
         DW      GETF
         LOAD    RD, RREB        ; it is being remade: so is this
         LDN     RD
-        LBNZ    EV6
+        BNZ     EV6
         LOAD    RD, REX
         LDN     RD
-        LBZ     EV7
+        BZ      EV7
         GLO     RB              ; this one not there: being remade already
         ADI     F_EX
         PLO     RB
         LDN     RB
-        LBZ     EV7
+        BZ      EV7
         GLO     RB
         SMI     F_EX - F_TM
         PLO     RB
@@ -965,12 +969,12 @@ EV5:    LDA     RD
         STR     R2
         LDA     RB
         SD                      ; its - this
-        LBNZ    EV5B
+        BNZ     EV5B
         DEC     RC
         GLO     RC
-        LBNZ    EV5
-        LBR     EV7             ; the same: not newer
-EV5B:   LBNF    EV7
+        BNZ     EV5
+        BR      EV7             ; the same: not newer
+EV5B:   BNF     EV7
 EV6:    SEP     R4
         DW      GETF
         GLO     RB
@@ -988,21 +992,21 @@ EV7:    SEP     R4              ; F_PP past this name
         LDN     RB
         PLO     RA
 EV7A:   LDA     RA
-        LBNZ    EV7A
+        BNZ     EV7A
         DEC     RB
         GHI     RA
         STR     RB
         INC     RB
         GLO     RA
         STR     RB
-        LBR     EV4
+        BR      EV4
 EV8:    SEP     R4              ; to be remade: its commands
         DW      GETF
         GLO     RB
         ADI     F_OUT
         PLO     RB
         LDN     RB
-        LBZ     EV9
+        BZ      EV9
         SEP     R4
         DW      GETF
         INC     RB
@@ -1031,7 +1035,7 @@ EV9A:   LDA     RB
         INC     RA
         DEC     RC
         GLO     RC
-        LBNZ    EV9A
+        BNZ     EV9A
         GLO     RA
         SMI     5
         PLO     RA
@@ -1051,7 +1055,7 @@ EV9A:   LDA     RB
         STR     RA
 EVDONE: SEP     R4              ; RA = the entry
         DW      RESE
-        LBR     EVRET
+        BR      EVRET
 EVNR:   SEP     R4              ; no rule: it must be there
         DW      GETF
         LDA     RB
@@ -1076,7 +1080,7 @@ EVN1:   LDA     RA
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    EVN1
+        BNZ     EVN1
 EVRET:  LOAD    RD, CFL
         LDN     RD
         SMI     FSZ
@@ -1109,7 +1113,7 @@ RS1:    LDA     RA
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    RS1
+        BNZ     RS1
         SEP     R5
 ; GETF: RB = the current frame
 GETF:   LOAD    RD, CFL
@@ -1153,7 +1157,7 @@ EM1:    LOAD    RD, EMEND       ; the end?
         STR     R2
         GHI     RA
         XOR
-        LBNZ    EM1A
+        BNZ     EM1A
         LDN     RD
         STR     R2
         GLO     RA
@@ -1170,7 +1174,7 @@ EM1A:   SEP     R4
         LOAD    RF, LBUF        ; a command line? (a comment line between: not)
         LDN     RF
         XRI     09H
-        LBZ     EM2
+        BZ      EM2
         LDN     RF
         XRI     ' '
         LBNZ    EMNX
@@ -1196,25 +1200,25 @@ EM3:    SEP     R4              ; @ - + in front
         DW      SKIPW
         LDN     RF
         XRI     '@'
-        LBNZ    EM4
+        BNZ     EM4
         LOAD    RD, SIL
         LDI     1
         STR     RD
         INC     RF
-        LBR     EM3
+        BR      EM3
 EM4:    LDN     RF
         XRI     '-'
-        LBNZ    EM5
+        BNZ     EM5
         LOAD    RD, IGN
         LDI     1
         STR     RD
         INC     RF
-        LBR     EM3
+        BR      EM3
 EM5:    LDN     RF
         XRI     '+'
-        LBNZ    EM6
+        BNZ     EM6
         INC     RF
-        LBR     EM3
+        BR      EM3
 EM6:    LDN     RF
         LBZ     EMNX
         LOAD    RD, CMDP
@@ -1226,45 +1230,45 @@ EM6:    LDN     RF
         LOAD    RD, NCMD        ; (255 at most: only "any?" matters)
         LDN     RD
         ADI     1
-        LBZ     EM6A
+        BZ      EM6A
         STR     RD
 EM6A:   LOAD    RD, NFLAG
         LDN     RD
-        LBZ     EM7
+        BZ      EM7
         SEP     R4              ; -n: shown
         DW      PSTR
         SEP     R4
-        DW      K_PCRLF
-        LBR     EMNX
+        DW      S_CRLF
+        BR      EMNX
 EM7:    LOAD    RD, SIL         ; echo 'command' first (unless @)
         LDN     RD
-        LBNZ    EM9
+        BNZ     EM9
         LDI     0               ; R9.0: 1 a ' in it, 2 a " or $
         PLO     R9
 EM7A:   LDA     RF
-        LBZ     EM7D
+        BZ      EM7D
         XRI     27H
-        LBNZ    EM7B
+        BNZ     EM7B
         GLO     R9
         ORI     1
         PLO     R9
-        LBR     EM7A
+        BR      EM7A
 EM7B:   XRI     05H             ; (27H ^ '"')
-        LBZ     EM7C
+        BZ      EM7C
         XRI     06H             ; ('"' ^ '$')
-        LBNZ    EM7A
+        BNZ     EM7A
 EM7C:   GLO     R9
         ORI     2
         PLO     R9
-        LBR     EM7A
+        BR      EM7A
 EM7D:   GLO     R9
         ANI     1
-        LBNZ    EM8
+        BNZ     EM8
         LDI     27H             ; echo '...'
-        LBR     EM8A
+        BR      EM8A
 EM8:    GLO     R9
         ANI     2
-        LBNZ    EM9             ; ' and " or $: not shown
+        BNZ     EM9             ; ' and " or $: not shown
         LDI     22H             ; echo "..."
 EM8A:   PLO     R9
         LOAD    RD, QCH
@@ -1272,7 +1276,7 @@ EM8A:   PLO     R9
         STR     RD
         LOAD    RD, OFN         ; -o: on the screen too, "command ..." (the file has the rest)
         LDN     RD
-        LBZ     EM8B
+        BZ      EM8B
         SEP     R4
         DW      WECHO
         LOAD    RF, SDOTS
@@ -1297,10 +1301,10 @@ EM9:    SEP     R4              ; the command
         LDN     RD
         PLO     RF
 EM9A:   LDA     RF
-        LBZ     EM9B
+        BZ      EM9B
         XRI     '>'
-        LBNZ    EM9A
-        LBR     EM9C
+        BNZ     EM9A
+        BR      EM9C
 EM9B:   SEP     R4
         DW      WOUT
 EM9C:   LDI     0AH
@@ -1308,7 +1312,7 @@ EM9C:   LDI     0AH
         DW      WC
         LOAD    RD, IGN         ; then: stopped if it failed (unless -)
         LDN     RD
-        LBNZ    EMNX
+        BNZ     EMNX
         LOAD    RF, SCHK
         SEP     R4
         DW      WS
@@ -1355,7 +1359,7 @@ WOUT:   LOAD    RD, OFN
         SEP     R4
         DW      WS
         LOAD    RF, OFN
-        LBR     WS
+        BR      WS
 WCMD:   LOAD    RD, CMDP
         LDA     RD
         PHI     RF
@@ -1363,10 +1367,10 @@ WCMD:   LOAD    RD, CMDP
         PLO     RF
 ; WS: RF -> 0-ended text, to the script
 WS:     LDA     RF
-        LBZ     WS9
+        BZ      WS9
         SEP     R4
         DW      WC
-        LBR     WS
+        BR      WS
 WS9:    SEP     R5
 ; WC: D to the script (RF kept)
 WC:     PLO     RE
@@ -1393,47 +1397,47 @@ WC:     PLO     RE
 EXPAND: LDI     254
         PLO     R9
 XP1:    LDA     RF
-        LBZ     XP9
+        BZ      XP9
         XRI     '$'
-        LBZ     XP2
+        BZ      XP2
         XRI     '$'
         SEP     R4
         DW      XPUT
-        LBR     XP1
+        BR      XP1
 XP9:    STR     RD
         SEP     R5
 XP2:    LDN     RF
         XRI     '$'
-        LBNZ    XP3
+        BNZ     XP3
         INC     RF
         LDI     '$'
         SEP     R4
         DW      XPUT
-        LBR     XP1
+        BR      XP1
 XP3:    LDN     RF
         XRI     '('
-        LBZ     XPV
+        BZ      XPV
         LDN     RF
         XRI     '{'
-        LBZ     XPV
+        BZ      XPV
         LDN     RF
         SEP     R4
         DW      ISAUTO
-        LBDF    XP4
+        BDF     XP4
         LOAD    RA, XMODE
         LDN     RA
-        LBZ     XP4
+        BZ      XP4
         LDA     RF
         SEP     R4
         DW      XAUTO
-        LBR     XP1
+        BR      XP1
 XP4:    LDI     '$'             ; as it is (the next character copied as any other)
         SEP     R4
         DW      XPUT
-        LBR     XP1
+        BR      XP1
 XPV:    LDA     RF              ; $( or ${: the name to ) or }
         XRI     '('
-        LBZ     XPV0
+        BZ      XPV0
         LDI     '}'
         LSKP
 XPV0:   LDI     ')'
@@ -1446,50 +1450,50 @@ XPN1:   LDN     RF
         STR     R2
         GHI     R7
         XOR
-        LBZ     XPN2
+        BZ      XPN2
         LDA     RF
         STR     RA
         INC     RA
         DEC     R7
         GLO     R7
         LBZ     EUNCL
-        LBR     XPN1
+        BR      XPN1
 XPN2:   INC     RF
         LDI     0
         STR     RA
         LOAD    RA, XMODE       ; $(@) ${<} ...: as $@ $<
         LDN     RA
-        LBZ     XPN3
+        BZ      XPN3
         LOAD    RA, NBUF + 1
         LDN     RA
-        LBNZ    XPN3
+        BNZ     XPN3
         DEC     RA
         LDN     RA
         SEP     R4
         DW      ISAUTO
-        LBDF    XPN3
+        BDF     XPN3
         LDN     RA
         SEP     R4
         DW      XAUTO
-        LBR     XP1
+        BR      XP1
 XPN3:   SEP     R4
         DW      VLOOK
-        LBDF    XP1             ; not set: nothing
+        BDF     XP1             ; not set: nothing
 XPV2:   LDA     RB              ; its value (with XMODE = 1: its $@ $< $^ too)
-        LBZ     XP1
+        BZ      XP1
         XRI     '$'
         LBNZ    XPV3
         LOAD    RA, XMODE
         LDN     RA
-        LBZ     XPV4
+        BZ      XPV4
         LDN     RB
         SEP     R4
         DW      ISAUTO
-        LBDF    XPV4
+        BDF     XPV4
         LDA     RB
         SEP     R4
         DW      XAUTO
-        LBR     XPV2
+        BR      XPV2
 XPV4:   LDI     '$'
         SEP     R4
         DW      XPUT
@@ -1505,11 +1509,11 @@ XPUT:   STR     RD
         LBZ     ELONG
         SEP     R5
 ISAUTO: XRI     '@'             ; DF = 0: D is @ < or ^
-        LBZ     IAY
+        BZ      IAY
         XRI     7CH             ; ('@' ^ '<')
-        LBZ     IAY
+        BZ      IAY
         XRI     62H             ; ('<' ^ '^')
-        LBZ     IAY
+        BZ      IAY
         LDI     1
         SHR
         SEP     R5
@@ -1531,30 +1535,30 @@ XAUTO:  PLO     RE
         PHI     RA
         GLO     RE
         XRI     '@'
-        LBZ     XA1
+        BZ      XA1
 XA2:    LDA     RA              ; past the target
-        LBNZ    XA2
+        BNZ     XA2
         GLO     RE
         XRI     '<'
-        LBNZ    XA3
+        BNZ     XA3
 XA1:    LDA     RA              ; to its 0
-        LBZ     XA9
+        BZ      XA9
         SEP     R4
         DW      XPUT
-        LBR     XA1
+        BR      XA1
 XA3:    LDN     RA              ; all, a space between
-        LBZ     XA9
+        BZ      XA9
 XA3A:   LDA     RA
-        LBZ     XA3B
+        BZ      XA3B
         SEP     R4
         DW      XPUT
-        LBR     XA3A
+        BR      XA3A
 XA3B:   LDN     RA
-        LBZ     XA9
+        BZ      XA9
         LDI     ' '
         SEP     R4
         DW      XPUT
-        LBR     XA3A
+        BR      XA3A
 XA9:    SEP     R5
 
 ; ---- the variables
@@ -1568,12 +1572,12 @@ VL1:    LOAD    R8, VTE
         STR     R2
         GHI     RA
         XOR
-        LBNZ    VL2
+        BNZ     VL2
         LDN     R8
         STR     R2
         GLO     RA
         XOR
-        LBZ     VL9
+        BZ      VL9
 VL2:    LOAD    RC, TFLG        ; its flag
         LDA     RA
         STR     RC
@@ -1584,7 +1588,7 @@ VL2:    LOAD    RC, TFLG        ; its flag
         LOAD    R7, NBUF
         SEP     R4
         DW      SEQ
-        LBDF    VL4
+        BDF     VL4
         LOAD    RC, VVAL        ; this one (a later one wins)
         GHI     R8
         STR     RC
@@ -1601,10 +1605,10 @@ VL2:    LOAD    RC, TFLG        ; its flag
         LDI     1
         STR     RC
 VL4:    LDA     RA              ; past its name and value
-        LBNZ    VL4
+        BNZ     VL4
 VL4A:   LDA     RA
-        LBNZ    VL4A
-        LBR     VL1
+        BNZ     VL4A
+        BR      VL1
 VL9:    LOAD    RC, VVAL
         LDA     RC
         PHI     RB
@@ -1632,15 +1636,15 @@ VSETM:  SEP     R4
         LBNZ    VS5
         LOAD    RA, TMPV        ; +=: the old value, a space, the new
 VS1:    LDA     RB
-        LBZ     VS2
+        BZ      VS2
         STR     RA
         INC     RA
-        LBR     VS1
+        BR      VS1
 VS2:    GLO     RA
-        LBZ     VS3
+        BZ      VS3
         LOAD    R7, EXB
         LDN     R7
-        LBZ     VS3
+        BZ      VS3
         LDI     ' '
         STR     RA
         INC     RA
@@ -1648,15 +1652,15 @@ VS3:    LOAD    R7, EXB
 VS3A:   LDA     R7
         STR     RA
         INC     RA
-        LBZ     VS4
+        BZ      VS4
         GLO     RA
         LBZ     ELONG
-        LBR     VS3A
+        BR      VS3A
 VS4:    LOAD    RF, TMPV
-        LBR     VS6
+        BR      VS6
 VS5:    LOAD    RF, EXB
 VS6:    LDI     'M'
-        LBR     VADD
+        BR      VADD
 VSX:    SEP     R5
 ; VADD: NBUF = the value at RF, D = its flag
 VADD:   PLO     RE
@@ -1672,11 +1676,11 @@ VADD:   PLO     RE
 VA1:    LDA     R7
         STR     RA
         INC     RA
-        LBNZ    VA1
+        BNZ     VA1
 VA2:    LDA     RF
         STR     RA
         INC     RA
-        LBNZ    VA2
+        BNZ     VA2
         GHI     RA
         SMI     HIGH(VTTOP)
         LBDF    EVFULL
@@ -1693,14 +1697,14 @@ CLVAR:  LOAD    RA, NBUF
         PLO     R7
 CV1:    LDA     RF
         XRI     '='
-        LBZ     CV2
+        BZ      CV2
         XRI     '='
         STR     RA
         INC     RA
         DEC     R7
         GLO     R7
         LBZ     USE
-        LBR     CV1
+        BR      CV1
 CV2:    LDI     0
         STR     RA
         LOAD    RA, NBUF
@@ -1708,13 +1712,13 @@ CV2:    LDI     0
         LBZ     USE
         LOAD    RA, EXB
 CV3:    LDN     RF
-        LBZ     CV4
+        BZ      CV4
         XRI     ' '
-        LBZ     CV4
+        BZ      CV4
         LDA     RF
         STR     RA
         INC     RA
-        LBR     CV3
+        BR      CV3
 CV4:    LDI     0
         STR     RA
         LOAD    RD, ARGP
@@ -1742,12 +1746,12 @@ FR1:    LOAD    RD, RTE
         STR     R2
         GHI     RA
         XOR
-        LBNZ    FR2
+        BNZ     FR2
         LDN     RD
         STR     R2
         GLO     RA
         XOR
-        LBZ     FRNO
+        BZ      FRNO
 FR2:    GLO     RA
         ADI     9
         PLO     R8
@@ -1760,10 +1764,10 @@ FR2:    GLO     RA
         PLO     R7
         SEP     R4
         DW      SEQ
-        LBNF    FR9
+        BNF     FR9
         SEP     R4
         DW      NEXTE
-        LBR     FR1
+        BR      FR1
 FRNO:   LDI     1
         SHR
 FR9:    SEP     R5
@@ -1775,12 +1779,12 @@ NEXTE:  GLO     RA
         ADCI    0
         PHI     RA
 NE1:    LDA     RA
-        LBNZ    NE1
+        BNZ     NE1
 NE2:    LDA     RA
-        LBZ     NE9
+        BZ      NE9
 NE3:    LDA     RA
-        LBNZ    NE3
-        LBR     NE2
+        BNZ     NE3
+        BR      NE2
 NE9:    SEP     R5
 ; ISPH: RF -> a name: DF = 0 if a .PHONY rule names it
 ISPH:   LOAD    RD, PHN
@@ -1795,7 +1799,7 @@ IP1:    LOAD    RD, RTE
         STR     R2
         GHI     RA
         XOR
-        LBNZ    IP2
+        BNZ     IP2
         LDN     RD
         STR     R2
         GLO     RA
@@ -1810,9 +1814,9 @@ IP2:    GLO     RA
         LOAD    R7, SPHONY
         SEP     R4
         DW      SEQ
-        LBDF    IP5
+        BDF     IP5
 IP3:    LDN     R8              ; its names (R8 past ".PHONY")
-        LBZ     IP5
+        BZ      IP5
         GHI     R8
         PHI     R9
         GLO     R8
@@ -1830,11 +1834,11 @@ IP3:    LDN     R8              ; its names (R8 past ".PHONY")
         GLO     R9
         PLO     R8
 IP4:    LDA     R8
-        LBNZ    IP4
-        LBR     IP3
+        BNZ     IP4
+        BR      IP3
 IP5:    SEP     R4
         DW      NEXTE
-        LBR     IP1
+        BR      IP1
 ; SEQ: R8, R7 -> two 0-ended texts: DF = 0 the same (R8 then past its 0)
 SEQ:    LDA     R7
         PLO     RE
@@ -1842,9 +1846,9 @@ SEQ:    LDA     R7
         XOR
         SEX     R2
         INC     R8
-        LBNZ    SQN
+        BNZ     SQN
         GLO     RE
-        LBNZ    SEQ
+        BNZ     SEQ
         SHR                     ; (D = 0: DF = 0)
         SEP     R5
 SQN:    LDI     1
@@ -1861,11 +1865,11 @@ FTIME:  LOAD    RD, FTN
         LOAD    RD, N11
         SEP     R4
         DW      K_PARSE
-        LBNF    FT2
+        BNF     FT2
         XRI     2
-        LBZ     FTNO            ; no such folder: not there
+        BZ      FTNO            ; no such folder: not there
         XRI     1               ; (2 ^ 3) a folder: there, time 0
-        LBZ     FTDIR
+        BZ      FTDIR
         LBR     EBADN
 FT2:    LOAD    RD, N11
         LDI     11
@@ -1875,11 +1879,11 @@ FT2A:   LDA     RD
         LBZ     EBADN
         DEC     RC
         GLO     RC
-        LBNZ    FT2A
+        BNZ     FT2A
         LOAD    RD, N11
         SEP     R4
         DW      KS_FINDN
-        LBDF    FTNO
+        BDF     FTNO
         GLO     RF
         ADI     22
         PLO     RF
@@ -1925,7 +1929,7 @@ CL1:    LDN     RA
         LBZ     CL9
         LDA     RA
         XRI     0AH
-        LBZ     CL9
+        BZ      CL9
         XRI     07H             ; (LF ^ CR)
         LBZ     CL1
         XRI     0DH
@@ -1941,19 +1945,19 @@ CL9:    LDI     0
 ; SKIPW: RF past spaces and Tabs
 SKIPW:  LDN     RF
         XRI     ' '
-        LBZ     SW1
+        BZ      SW1
         LDN     RF
         XRI     09H
-        LBNZ    SW9
+        BNZ     SW9
 SW1:    INC     RF
-        LBR     SKIPW
+        BR      SKIPW
 SW9:    SEP     R5
 ; UPCH: D in upper case
 UPCH:   PLO     RE
         SMI     'a'
-        LBNF    UC9
+        BNF     UC9
         SMI     26
-        LBDF    UC9
+        BDF     UC9
         GLO     RE
         SMI     20H
         SEP     R5
@@ -1961,15 +1965,15 @@ UC9:    GLO     RE
         SEP     R5
 ; PSTR: RF -> 0-ended text, shown
 PSTR:   LDA     RF
-        LBZ     PS9
+        BZ      PS9
         SEP     R4
-        DW      K_OUT
-        LBR     PSTR
+        DW      S_OUT
+        BR      PSTR
 PS9:    SEP     R5
 
 ; ---- what went wrong (said, $? = 1, back to the prompt)
 ERRL:   SEP     R4              ; "MAKE: line n: " (n = 0: no line)
-        DW      K_PIN
+        DW      S_PIN
         DB      'MAKE: ',0
         LOAD    RD, LINENO
         LDA     RD
@@ -1980,9 +1984,9 @@ ERRL:   SEP     R4              ; "MAKE: line n: " (n = 0: no line)
         STR     R2
         GLO     RF
         OR
-        LBZ     EL9
+        BZ      EL9
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'line ',0
         LOAD    RD, LINENO
         LDA     RD
@@ -1992,102 +1996,102 @@ ERRL:   SEP     R4              ; "MAKE: line n: " (n = 0: no line)
         GHI     RF
         PHI     RD
         SEP     R4
-        DW      K_PDEC
+        DW      S_PDEC
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      ': ',0
 EL9:    SEP     R5
 ENOCMD: SEP     R4
         DW      ERRL
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'a command with no rule before it.',0DH,0AH,0
         LBR     FAIL
 ENOTR:  SEP     R4
         DW      ERRL
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'not a rule (target: names) or NAME = value.',0DH,0AH,0
         LBR     FAIL
 ENONAM: SEP     R4
         DW      ERRL
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'no NAME before the =.',0DH,0AH,0
         LBR     FAIL
 EVNAM:  SEP     R4
         DW      ERRL
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'a NAME has no spaces (31 letters at most).',0DH,0AH,0
         LBR     FAIL
 ETNAME: SEP     R4
         DW      ERRL
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'a name too long.',0DH,0AH,0
         LBR     FAIL
 ENOTGT: SEP     R4
         DW      ERRL
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'a rule with no target.',0DH,0AH,0
         LBR     FAIL
 ETWICE: SEP     R4
         DW      ERRL
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'a second rule for ',0
         LOAD    RF, NBUF
         SEP     R4
         DW      PSTR
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      ' (one rule each).',0DH,0AH,0
         LBR     FAIL
 ETLONG: SEP     R4
         DW      ERRL
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'too long (254 characters at most).',0DH,0AH,0
         LBR     FAIL
 ELONG:  SEP     R4
         DW      ERRL
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'too long with its $(...) put in (254 at most).',0DH,0AH,0
         LBR     FAIL
 EUNCL:  SEP     R4
         DW      ERRL
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'a $( with no ) (or ${ with no }).',0DH,0AH,0
         LBR     FAIL
 EVFULL: SEP     R4
         DW      ERRL
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'too many variables (768 bytes of them).',0DH,0AH,0
         LBR     FAIL
 ERFULL: SEP     R4
         DW      ERRL
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'too many rules (1.5 KB of them).',0DH,0AH,0
         LBR     FAIL
 EFULL:  SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'MAKE: too many commands (3 KB of them) - nothing run.',0DH,0AH,0
         LBR     FAIL
 ENOMFR: SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'MAKE: no rules in ',0
         LOAD    RF, MFN
         SEP     R4
         DW      PSTR
         LBR     EDOT
 ENORULE: SEP    R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'MAKE: no rule to make ',0
         SEP     R4
         DW      GETF
@@ -2100,9 +2104,9 @@ ENORULE: SEP    R4
         LOAD    RD, DEPTH       ; (needed by the one before)
         LDN     RD
         SMI     2
-        LBNF    EDOT
+        BNF     EDOT
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      ' (needed by ',0
         SEP     R4
         DW      GETF
@@ -2116,14 +2120,14 @@ ENORULE: SEP    R4
         SEP     R4
         DW      PSTR
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      ')',0
 EDOT:   SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      '.',0DH,0AH,0
         LBR     FAIL
 ECIRC:  SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'MAKE: ',0
         SEP     R4
         DW      GETF
@@ -2134,15 +2138,15 @@ ECIRC:  SEP     R4
         SEP     R4
         DW      PSTR
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      ' is made from itself (a circle of rules).',0DH,0AH,0
         LBR     FAIL
 ETDEEP: SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'MAKE: the rules go more than 20 deep.',0DH,0AH,0
         LBR     FAIL
 EBADN:  SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'MAKE: ',0
         LOAD    RD, FTN
         LDA     RD
@@ -2152,35 +2156,49 @@ EBADN:  SEP     R4
         SEP     R4
         DW      PSTR
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      ' is not a file name.',0DH,0AH,0
-        LBR     FAIL
+        BR      FAIL
 ESAVE:  SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'MAKE: /_MAKE.SH could not be written (the card full?) - nothing run.',0DH,0AH,0
-        LBR     FAIL
+        BR      FAIL
 NOMF:   SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'MAKE: no ',0
         LOAD    RF, MFN
         SEP     R4
         DW      PSTR
         SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      ' here.',0DH,0AH,0
-        LBR     FAIL
+        BR      FAIL
 USE:    SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'Usage: MAKE [-n] [-f file] [-o file] [NAME=value] [targets]',0DH,0AH,0
 FAIL:   LOAD    RD, K_STAT
         LDI     1
         STR     RD
         LBR     K_MAIN
 OLD:    SEP     R4
-        DW      K_PIN
+        DW      S_PIN
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
         SEP     R5
 
+; the kernel's printing, "Starting up..." rubbed out first
+S_PIN:  SEP     R4
+        DW      STUPE
+        LBR     K_PIN
+S_OUT:  SEP     R4
+        DW      STUPE
+        LBR     K_OUT
+S_CRLF: SEP     R4
+        DW      STUPE
+        LBR     K_PCRLF
+S_PDEC: SEP     R4
+        DW      STUPE
+        LBR     K_PDEC
+        INCL    "startup.inc"
 DEFMF:  DB      'MAKEFILE',0
 SPHONY: DB      '.PHONY',0
 SCRN:   DB      '/_MAKE.SH',0

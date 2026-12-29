@@ -192,6 +192,8 @@ DS0:    PLO     R7              ; R7.0 = the flag (FLG too: SAVET's kernel calls
         STR     RD
         LDN     RF
         LBNZ    USE
+        SEP     R4              ; "Starting up..." (startup.inc)
+        DW      STUP
         SEP     R4
         DW      LOADT
         LBNF    DS1
@@ -291,7 +293,11 @@ DS6:    DEC     RA
         STR     RD
 DS7:    SEP     R4
         DW      SAVET
-        LBDF    FAIL
+        LDI     0               ; (DF kept in D: STUPE changes it)
+        SHLC
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
+        LBNZ    FAIL
         LOAD    RD, FLG
         LDN     RD
         XRI     'y'
@@ -1522,6 +1528,7 @@ RUNEND:
 FMIN:   DB      0, 0, 1, 1, 0
 FMAX:   DB      59, 23, 31, 12, 7
 
+        INCL    "startup.inc"
         INCL    "rtc.inc"       ; RTCGET PDATE PTIME WDAY (P2D), and SEC MIN HOUR DAY MON YY
 WD:     DS      1
 TEND:   DS      2

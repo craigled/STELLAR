@@ -69,6 +69,8 @@ ST1:    LDA     RF
         STR     RD
         SEP     R4
         DW      SCAN
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         SEP     R4
         DW      K_PCRLF
         SEP     R4
@@ -77,6 +79,8 @@ ST1:    LDA     RF
         DW      K_PCRLF
         SEP     R5
 NONE:   SEP     R4
+        DW      STUPE
+        SEP     R4
         DW      K_PIN
         DB      'There are no verses in /BIBLE/MEMVERSE.TXT.',0DH,0AH,0
         SEP     R5
@@ -152,6 +156,8 @@ SCAN:   LOAD    RF, FNAME
         DW      KS_NAMEARG      ; (not there: the kernel says so, back to the prompt)
         SEP     R4
         DW      KS_FOPEN
+        SEP     R4              ; "Starting up..." (startup.inc)
+        DW      STUP
         LOAD    RD, IDX
         LDI     0
         STR     RD
@@ -384,6 +390,7 @@ PR9:    SEP     R5
 FNAME:  DB      '/BIBLE/MEMVERSE.TXT',0
         INCL    "rtc.inc"
         INCL    "hold.inc"
+        INCL    "startup.inc"
 PEND:
 TARGET: DS      2
 IDX:    DS      2

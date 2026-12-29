@@ -4828,6 +4828,9 @@ ST0:    LDA     RD
         DEC     RF
         LDI     'S'
         STR     RF
+        SEP     R4              ; (over 5 seconds at 1.75 MHz; XRAYSTL's first screen clears it)
+        DW      K_PIN
+        DB      'Starting up...',0
         LBR     K_EXEC
 STO:    INC     RF
         LOAD    R8, VHW
@@ -4940,7 +4943,7 @@ MN3:    GLO     RC
         XRI     'N'
         BZ      MNEW
         XRI     'N' XOR 'P'
-        BZ      MRAW
+        LBZ     MRAW
         SEP     R4
         DW      PICKL
         BNF     MN2
@@ -4959,7 +4962,7 @@ MNW1:   LDA     R8
         INC     RD
         DEC     RC
         GLO     RC
-        BNZ     MNW1
+        LBNZ    MNW1
         LBR     GOLES
 ; /BIN/RAW
 MRAW:   LOAD    R8, MNT2
@@ -5065,16 +5068,16 @@ GL2:    LDA     R8
         INC     RD
         DEC     RC
         GLO     RC
-        BNZ     GL2
+        LBNZ    GL2
         SEP     R4
         DW      KS_DOPEN
 GL3:    SEP     R4
         DW      KS_DNEXT        ; RF -> the next one's entry
-        LBDF    GL9
+        BDF     GL9
         LOAD    RD, KS_DATTR    ; not a folder, not hidden
         LDN     RD
         ANI     1EH
-        LBNZ    GL3
+        BNZ     GL3
         LOAD    RD, GLM         ; no more room
         LDA     RD
         STR     R2
@@ -5097,7 +5100,7 @@ GL4:    LDA     RF
         BNZ     GL4
 GL5:    GLO     RB              ; up past the names after it
         SMI     8
-        LBZ     GL3
+        BZ      GL3
         PLO     RB
         PLO     RD
         SMI     8
@@ -5115,8 +5118,8 @@ GL6:    LDA     R8
         DEC     RC
         GLO     RC
         BNZ     GL6
-        LBR     GL3
-GL7:    LBDF    GL3
+        BR      GL3
+GL7:    BDF     GL3
         GLO     RB
         PLO     RD
         SMI     8
@@ -5227,13 +5230,13 @@ NAMEL:  SHL
         PLO     RC
 NL1:    LDA     R8
         XRI     ' '
-        LBZ     NL2
+        BZ      NL2
         XRI     ' '
         STR     RF
         INC     RF
         DEC     RC
         GLO     RC
-        LBNZ    NL1
+        BNZ     NL1
 NL2:    LDI     '.'
         STR     RF
         INC     RF

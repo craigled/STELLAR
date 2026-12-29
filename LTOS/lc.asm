@@ -131,7 +131,10 @@ ST2R:   LOAD    RD, RESMODE
         SEP     R4
         DW      OVLA + 6
         LBNF    ST6
-ST3:    LDI     0               ; the left read, then the right
+ST3:    SEP     R4              ; (over 5 seconds at 1.75 MHz; the first screen clears it)
+        DW      K_PIN
+        DB      'Starting up...',0
+        LDI     0               ; the left read, then the right
         SEP     R4
         DW      SETCP
         SEP     R4

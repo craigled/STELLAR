@@ -39,12 +39,12 @@ in XRAY too, and the O key brings in the lights and Q.
 This is not a cross-compiler. The compiler and the assembler both run on
 the 1802, and what comes out is real 1802 machine code.
 
-    TYPE /SRC/MEMV.C      the source: 48 lines
-    CC /SRC/MEMV          C into 1,503 lines of 1802 assembly
-    ASM /SRC/MEMV         the assembly into a 2,100-byte program
-    /SRC/MEMV             run it
+    TYPE /SRC/MEMVERSE.C  the source: 48 lines
+    CC /SRC/MEMVERSE      C into 1,503 lines of 1802 assembly
+    ASM /SRC/MEMVERSE     the assembly into a 2,100-byte program
+    /SRC/MEMVERSE         run it
 
-Read MEMV.ASM in the middle to see what the compiler made of each line.
+Read MEMVERSE.ASM in the middle to see what the compiler made of each line.
 ASM takes ordinary 1802 source, so you can also write your own. There is
 MAKE, a debugger (DBG), and IDE, a screen to edit, build and run from.
 

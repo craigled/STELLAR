@@ -83,7 +83,7 @@ void load() {                   // the file into b, made simpler
             if (st == START && c != 65535) { b[n] = 'B'; n++; }
             st = START; u = 0;
             if (c == 13) cr = 1;
-            if (n > BMAX - 60) { print("/BIN/SPLASH.DEF is too big\r\n"); exit(1); }
+            if (n > BMAX - 60) { print("\r/BIN/SPLASH.DEF is too big\r\n"); exit(1); }
             if (c == 65535) { b[n] = 0; return; }
             continue;
         }
@@ -191,11 +191,12 @@ void main() {
         }
         again = 1;
     }
-    if (!fopen("/BIN/SPLASH.DEF")) { print("There is no /BIN/SPLASH.DEF\r\n"); exit(1); }
+    print("Starting up...");
+    if (!fopen("/BIN/SPLASH.DEF")) { print("\rThere is no /BIN/SPLASH.DEF\r\n"); exit(1); }
     n = 0;
     load();
     p = 0; tohead();
-    if (!b[p]) { print("/BIN/SPLASH.DEF has no headings (lines like H:GAMES)\r\n"); exit(1); }
+    if (!b[p]) { print("\r/BIN/SPLASH.DEF has no headings (lines like H:GAMES)\r\n"); exit(1); }
     sec = 0;
     round();
     while (again) round();

@@ -47,6 +47,8 @@ VLIST:  SEP     R4              ; the output from here on: where the line said (
         DW      GOUTO
         SEP     R4
         DW      VSCAN
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         LOAD    RD, NP
         LDN     RD
         LBNZ    VL1

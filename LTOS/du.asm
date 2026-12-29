@@ -181,8 +181,12 @@ GO:     LOAD    RD, CUR
         INC     RD
         LDI     LOW(ROWS)
         STR     RD
+        SEP     R4              ; "Starting up..." (startup.inc)
+        DW      STUP
         SEP     R4
         DW      WALK
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         SEP     R4              ; the output from here on: where the line said (hold.inc)
         DW      GOUTO
 ; ---- the rows, the biggest first: each time a look through them all
@@ -519,6 +523,7 @@ OLD:    SEP     R4
         INCL    "tools.inc"
         INCL    "walk.inc"
         INCL    "hold.inc"
+        INCL    "startup.inc"
 HERES:  DB      '(here)',0
 PEND:
 LINES:  DS      1

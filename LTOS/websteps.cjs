@@ -54,4 +54,5 @@ if (outImg) {
   fs.writeFileSync(outImg, out);
 }
 const c = m.cpu;
+if (!process.env.WEBSTEPS_ALL) all = all.split('Starting up...\r').join('').replace(/(^|[^ ]) {14}\r(?!\n)/g, '$1');   // startup.inc
 process.stdout.write(JSON.stringify({ text: all, stuck, at, cpu: stuck ? { P: c.P, X: c.X, R: Array.from(c.R), idle: !m.runCycles(10) } : null }));

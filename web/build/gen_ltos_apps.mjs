@@ -77,9 +77,9 @@ export const APPS = [
     shot: [['TODO' + R, 8]] },
 
   // ---- programming ----
-  { name: 'CC', group: 'Programming', run: ['CD /SRC', 'CC MEMV', 'ASM MEMV', 'MEMV'],
+  { name: 'CC', group: 'Programming', run: ['CD /SRC', 'CC MEMVERSE', 'ASM MEMVERSE', 'MEMVERSE'],
     desc: 'A tiny C compiled to 1802 code on the 1802 itself, then assembled by ASM into a program. Takes a few minutes at Elf2K speed.',
-    shot: [...at('CD /SRC'), ['CC MEMV' + R, 90], ['ASM MEMV' + R, 150], ['MEMV' + R, 6]] },
+    shot: [...at('CD /SRC'), ['CC MEMVERSE' + R, 90], ['ASM MEMVERSE' + R, 150], ['MEMVERSE' + R, 6]] },
   { name: 'XRAY', group: 'Programming', run: ['XRAY'],
     desc: 'The inside of an 1802 in slow motion: registers, ALU and memory, each instruction explained. Lessons to watch, one where you type the program, or your own code; Space is the next beat.',
     shot: [['XRAY 2' + R, 15], [' ', 4], [' ', 4], [' ', 4], [' ', 4]] },

@@ -123,7 +123,9 @@ class Elf2K:
         s.c.io_in[2] = Const(0x30 if cf.present else 0)
         for p in (1, 4, 5, 6, 7): s.c.io_in[p] = Const(0)
     def sel(s): return s.c.io_out[2][-1] if s.c.io_out[2] else 0x15
-    def text(s): return bytes(s.u.out).decode('latin1')
+    def text(s, all=False):                             # "Starting up..." and its rubbing out (startup.inc) left out unless all
+        t = bytes(s.u.out).decode('latin1')
+        return t if all else re.sub(r'(?<! ) {14}\r(?!\n)', '', t.replace('Starting up...\r', ''))
     steps = 0
     STALL = 32                                          # x 2^20 steps with no keys left to give and nothing printed
     def run(s, cap, stop=None):

@@ -37,6 +37,8 @@ START:  SEP     R4              ; the output held back until there is some (hold
         STR     RD
         INC     RD
         STR     RD
+        SEP     R4              ; "Starting up..." (startup.inc)
+        DW      STUP
 T1:     SEP     R4
         DW      KS_FREAD        ; RC = its bytes in DATBUF
         LBDF    T5
@@ -92,7 +94,14 @@ T7:     LOAD    RD, NSKIP
         LOAD    RD, NOTNL
         LDI     0
         STR     RD
-        SEP     R4
+        GHI     RA              ; (none to pass over: out from the first)
+        STR     R2
+        GLO     RA
+        OR
+        LBNZ    T7A
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
+T7A:    SEP     R4
         DW      KS_FOPEN
 T8:     SEP     R4
         DW      KS_FREAD
@@ -123,6 +132,11 @@ T10:    DEC     RC
         DEC     RD
         GHI     RA
         STR     RD
+        LBNZ    T9
+        GLO     RA
+        LBNZ    T9
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         LBR     T9
 T12:    SEP     R4
         DW      PUTCH
@@ -146,6 +160,7 @@ USAGE:  DB      'TAIL [-n N] name - the last N lines (10)',0DH,0AH,0
         INCL    "lines.inc"
         INCL    "numarg.inc"
         INCL    "hold.inc"
+        INCL    "startup.inc"
 PEND:
 NLEFT:  DS      2
 NTOT:   DS      2               ; NTOT, NOTNL: in this order

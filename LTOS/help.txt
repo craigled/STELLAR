@@ -808,8 +808,8 @@ runtime from /LIB/CC.LIB, and reads its own last part, /LIB/CC1.OVL,
 at the end. SC/tsn.py on a PC makes the same .ASM. A .SC file
 compiles too: CC NAME.SC.
 
-  CC MEMV                 MEMV.C -> MEMV.ASM    (about 1 min)
-  ASM MEMV                MEMV.ASM -> MEMV.PRG  (about 1 1/2 min)
+  CC MEMVERSE             MEMVERSE.C -> MEMVERSE.ASM    (about 1 min)
+  ASM MEMVERSE            MEMVERSE.ASM -> MEMVERSE.PRG  (about 1 1/2 min)
   /SRC/TIMER.C: a countdown with a big clock and a chime (key()).
   /SRC also has some of LTOS's commands written in C, to learn from:
   CLS POS ECHO CAT TYPE SLEEP TIME DATE (.C), the easiest first.
@@ -955,7 +955,7 @@ lines say: give its CC lines -g for C lines in DBG.
 .C .SC .ASM .H files are edited in NANO's C mode (HELP NANO).
 
   CD /SRC
-  IDE MEMV.C
+  IDE MEMVERSE.C
 @MAKE Remake the files that are out of date (by a MAKEFILE)
 +build compile
 Usage:  MAKE [-n] [-f file] [NAME=value] [targets]

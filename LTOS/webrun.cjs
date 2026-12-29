@@ -43,6 +43,7 @@ for (const c of cmds) {
   m.keys(Array.from(c + '\r', ch => ch.charCodeAt(0)));
   if (!until(/[\n\r]LTOS (\/\S*)?> $|[\n\r]LTOS> $/, 900, true)) { got._stuck = c; }     // (\r: after a pause at the very end, rubbed out)
   count[c] = [reads, txt.split(MORE + '\u0001').length - 1];
+  txt = txt.split('Starting up...\r').join('').replace(/(^|[^ ]) {14}\r(?!\n)/g, '$1');   // (startup.inc)
   let t = txt.replace(/-- more: a key goes on, Q stops --\u0001[^\r]?\r( {30,40}\r|\x1b\[K)/g, '').replace(/\r/g, '');    // (a pause: rubbed out)
   t = t.split(MORE + '\u0001').join('\u0002');                   // the pause; then the key's echo and the rub-out
   t = t.replace(/\u0002. {35}/g, '');

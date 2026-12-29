@@ -20,6 +20,8 @@ START:  LOAD    RD, 032DH       ; built for this kernel? (it uses the kernel's r
         LOAD    RD, KS_MOUNTED
         LDN     RD
         LBZ     KS_NOMNT
+        SEP     R4              ; "Starting up..." (startup.inc)
+        DW      STUP
         LOAD    RD, KS_NCLUS       ; RB = the last entry + 1 = NCLUS + 2
         LDA     RD
         PHI     RB
@@ -81,6 +83,8 @@ FR5:    INC     RA
         INC     RD
         GLO     R9
         STR     RD
+        SEP     R4              ; ... and rubbed out
+        DW      STUPE
         GHI     R9              ; free KB = free x clusters' sectors / 2
         PHI     R7
         GLO     R9
@@ -214,6 +218,7 @@ OLD:    SEP     R4
         DW      K_PIN
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
         SEP     R5
+        INCL    "startup.inc"
 FREEC:  DS      2
 PEND:
         END
