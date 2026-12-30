@@ -404,7 +404,7 @@ def prg(name):
     if name == 'chart':                                         # its rows below LTOS's buffers
         assert syms['ROWSE'] <= 0x6C00, 'CHART.PRG: its rows run to $%04X' % syms['ROWSE']
     if name == 'xraystl':                                       # its code below its steps back
-        assert syms['PEND'] <= syms['HIST'], 'XRAYSTL.PRG runs into HIST ($%04X)' % syms['PEND']
+        assert syms['REND'] <= syms['SBOX'] and syms['PEND'] <= 0x6C00, 'XRAYSTL.PRG runs into its 3 KB ($%04X)' % syms['REND']
         assert mem[syms['JMP']] == 0xC0, 'XRAYSTL.PRG: the jump whose address is put in was made short'
     if name == 'du':                                            # its rows below LTOS's buffers
         assert syms['DUEND'] <= 0x6C00, 'DU.PRG: its variables run to $%04X' % syms['DUEND']

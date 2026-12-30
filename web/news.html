@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=286">
+<link rel="stylesheet" href="css/site.css?v=287">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,14 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">30 Dec</span><div><span class="k">firmware</span><strong>V0061.39</strong>: when <code>SHIFTBA</code>,
+      <code>SHIFTBX</code> or <code>SHIFTBMA</code> moves the bits round to the right, Carry is now the bit that went round.
+      Before, it could be wrong. <code>RAND</code> is rewritten, so games deal different numbers than before. All 15
+      checksums match on the Elf2K. Updating your card puts it in <code>STELLAR.BIN</code>.</div></li>
+    <li><span class="d">30 Dec</span><div><span class="k">better</span><strong><code>XRAY -m STELLAR</code> knows 67 opcodes</strong>,
+      not 41: about 99% of the instructions in the STELLAR apps. <code>B</code> now undoes one whole instruction: the
+      registers, the flags, the stacks and the memory. <code>K</code> gives the program a key, for <code>SERIN</code> and
+      <code>SERST</code>, and the stack is on the screen.</div></li>
     <li><span class="d">29 Dec</span><div><span class="k">better</span><strong>Slow programs say <em>Starting up...</em></strong>.
       <code>IDE</code> in a full folder, <code>NANO</code> with a long file, <code>CC</code>, <code>FREE</code> on a big card
       and others left the screen blank for a while, as if the computer were stuck. Now every program that would take more
@@ -94,7 +102,7 @@
       <code>TIME</code>, <code>TIMER</code> and <code>TYPE</code> are in <code>/SRC</code> as short C programs. Build one with
       <code>CC /SRC/ECHO</code> and <code>ASM /SRC/ECHO</code>, run it with <code>/SRC/ECHO hello</code>, then change it.</div></li>
     <li><span class="d">27 Dec</span><div><span class="k">new</span><strong>README.1ST: where to start</strong>.
-      <a href="downloads/README-1ST.txt?v=286">README.1ST</a> goes through the best parts of LTOS and STELLAR, with what to
+      <a href="downloads/README-1ST.txt?v=287">README.1ST</a> goes through the best parts of LTOS and STELLAR, with what to
       type to see each one. It is on the card (<code>TYPE /README.1ST</code>) and in the downloads.</div></li>
     <li><span class="d">27 Dec</span><div><span class="k">better</span><strong>A menu you can change without compiling</strong>.
       <code>/SRC/MENU.C</code> now reads its programs from a text file, <code>/BIN/MENU.DEF</code>, one line each. Build it
@@ -716,6 +724,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=286"></script>
+<script src="js/nav.js?v=287"></script>
 </body>
 </html>

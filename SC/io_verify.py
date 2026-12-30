@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Check Stellar C's Elf2K I/O built-ins ($01-$0F) in the simulator on V0061.37 (as flashed).
+"""Check Stellar C's Elf2K I/O built-ins ($01-$0F) in the simulator on V0061.39 (as flashed).
 
 Each input port p reads $pp; the test drives the EF lines itself and records every
 byte written to each output port and every change of Q.
@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'Firmware-Math'))
 import opcode_sweep as S
 import scc
 
-IMG = bytes(S.image('37'))
+IMG = bytes(S.image('39'))
 
 def run(src, ef_line=None, ef_period=3000, cap=3_000_000):
     """ef_line: which EF (1-4) the test pulses (all others held low); None = never."""

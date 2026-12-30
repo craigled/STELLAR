@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Check that && and || stop early (examples/shortcut.sc) on V0061.37 (as flashed): the right side
+"""Check that && and || stop early (examples/shortcut.sc) on V0061.39 (as flashed): the right side
 - a call to a function - must run only when it is needed. Each test prints its result and how many
 times f() ran. Then from dirty memory, and a rerun without reloading.
 
@@ -23,7 +23,7 @@ TESTS = [('if (z && f(1))', 0, 0), ('if (o && f(1))', 1, 1), ('if (o || f(1))', 
 
 
 def run(pokes, mem=None, dirty=False):
-    img = bytearray(S.image('37'))
+    img = bytearray(S.image('39'))
     if dirty:
         rnd = random.Random(7)
         for a in range(0x4000, 0x5000): img[a] = rnd.randrange(256)

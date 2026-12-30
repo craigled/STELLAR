@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Check examples/eartest.sc (the EF3 ear test) in the simulator: V0061.37 as flashed (the docx),
+"""Check examples/eartest.sc (the EF3 ear test) in the simulator: V0061.39 as flashed (the docx),
 a VT100 screen, and EF3 driven the way an ear would drive it.
 
   1. quiet; a 700 Hz square wave on EF3 for 300 ms (a raw comparator ear hearing a tone); quiet
@@ -41,7 +41,7 @@ def run(plan, keys_at=(), seconds=4.0):
     c0, em, labels, data = scc.compile_source(SRC, 'eartest')
     pokes = [(a + i, b) for a, bs, _, _ in em for i, b in enumerate(bs)] + \
             [(0x4000 + a + i, b) for a, d in data.items() for i, b in enumerate(d)]
-    img = bytearray(S.image('37'))
+    img = bytearray(S.image('39'))
     c = S.boot(bytes(img), pokes, keys=b'')
     rtc = V.DS12887(c)
     c.io_in[3] = V.Port3In(c.io_in[3], c.io_out[2], rtc)

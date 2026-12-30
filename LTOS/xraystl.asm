@@ -4,15 +4,16 @@
 ;   accumulators, Test flag, calls, memory and screen, what each instruction touches in colour, and each one said in words.
 ;   XRAY.PRG starts it (its -m). PLANS/XRAY-machines.md has the design.
 ;
-; This STELLAR is a model: 41 of the most used opcodes, with 3 KB of memory of its own ($0000-$0BFF, at SBOX), so nothing a
+; This STELLAR is a model: 67 of the most used opcodes, with 3 KB of memory of its own ($0000-$0BFF, at SBOX), so nothing a
 ; program does can harm LTOS or the card. It does what the firmware does, not what the documents say: verify_xraystl.py runs
 ; every opcode on both, hundreds of times. One it does not have, or an address past the 3 KB, stops the program with a message.
 ;
-;   RA.1 = the page of VARS, always: LDI Vxx / PLO RA / LDN RA reads a variable. The first 64 bytes of VARS are the machine
-;   (what B needs to go a step back, HIST has the last 16 of them); the next 64 are what they were before this step.
+;   RA.1 = the page of VARS, always: LDI Vxx / PLO RA / LDN RA reads a variable. The first 64 bytes of VARS are the machine;
+;   the next 64 are what they were before this step. B goes one instruction back: PREV has the machine before the last one that
+;   was done (OLD0 is also written by one that fails, or waits for a key), UBUF the memory it wrote over.
 ;   STEP does one instruction: DECODE, then the opcode's own routine (Hxxx, reached by LBR, ends with SEP R5 as STEP's end).
 ;   TRAP, from any depth in STEP: D = the error; the machine is put back as it was before the step.
-;   OPT is the opcodes' table: number, how the operands go (KT), routine, words, name. Words and operands are texts with
+;   OPT is the opcodes' table: number, how the operands go (KT), routine, name; WORDS has their words. Words and operands are texts with
 ;   codes 1-15 in them (TMPL). Output by TXB (ttykey.inc: keys are kept meanwhile): it uses RD RF only.
         CPU     1802
         INCL    "ltos.inc"
@@ -21,29 +22,35 @@
 SBOX    EQU     6000H
 SBHI    EQU     60H
 SBE     EQU     0CH             ; its size's high byte
-HIST    EQU     5C00H           ; 16 x 64
-LBUF    EQU     HIST            ; a lesson's text, before anything has run
+LBUF    EQU     SBOX + 800H     ; a lesson's text, while it is put in (its bytes go below here)
 LBMAX   EQU     1020
+; LTOS's file buffers (DATBUF, OBUF: $7200-$75FF): no file is read or written while a program runs here
+PREV    EQU     7200H           ; the machine before the last step
+PSTK    EQU     7280H           ; the program's stack: 64 x 2
+UBUF    EQU     7300H           ; the bytes the last step wrote over
+UBH     EQU     3               ; its size's high byte
 VARS    EQU     7700H
 LAB     EQU     7800H           ; the labels: 256 x 2, FFFF none
 RING    EQU     7A00H           ; the keys (ttykey.inc)
 OUTB    EQU     7A80H           ; what the program printed: 4 lines of 20, and a 0 after each
-; ---- the machine (64 bytes: a HIST record)
+; ---- the machine (64 bytes)
 SACC    EQU     20H
-SMA     EQU     22H             ; 3 bytes
-SREM    EQU     25H
+SMA     EQU     22H             ; 4 bytes
+SREM    EQU     26H
 SDA     EQU     28H             ; 4
 STF     EQU     2CH
 SCF     EQU     2DH
 SPC     EQU     2EH
 SCSN    EQU     30H             ; how many CALLs deep
 SHALT   EQU     31H             ; 1: ended, 2: waits for a key
-SWN     EQU     32H             ; bytes written to memory by the last step (0-2),
+SWN     EQU     32H             ; bytes written to memory by the last step (64 at most: to show),
 SWA     EQU     33H             ;  where,
-SWV     EQU     35H             ;  and the two that were there
+VBN     EQU     35H             ;  and how many really (2 bytes): UBUF has them, if it is less than UBH pages
 SCV     EQU     37H             ; what a CALL wrote over in CS
 SOX     EQU     39H             ; the place in OUTB
 SCNT    EQU     3AH             ; the steps done
+SSP     EQU     3CH             ; the program's stack: how many bytes are on it,
+STOS    EQU     3DH             ;  and the 2 on its top
 OLD0    EQU     40H             ; all that, before the last step
 ; ---- the instruction
 VOP     EQU     80H
@@ -64,8 +71,7 @@ VSPD    EQU     8FH
 VRUN    EQU     90H
 VMB     EQU     91H             ; the memory window's address
 VFULL   EQU     93H             ; 1: draw all
-VHN     EQU     94H
-VHP     EQU     95H
+VHN     EQU     94H             ; 1: PREV is there
 VLES    EQU     96H             ; the lesson; 0: a file
 VAT     EQU     97H             ; the colour in force
 VSTK    EQU     98H
@@ -81,7 +87,7 @@ VQUI    EQU     0AAH            ; 1: LESSON only puts the bytes in memory
 VTA     EQU     0ABH            ; LESSON's address
 VTP     EQU     0ADH            ;  and place in the text
 VLSN    EQU     0AFH            ; 1: the file is a lesson
-VFLG    EQU     0B0H            ; the fields shown in colour (22)
+VFLG    EQU     0B0H            ; the fields shown in colour (23)
 VLT     EQU     0C8H            ; the listing's 8 addresses
 VLC     EQU     0D8H            ;  the row shown as the present one
 CS      EQU     0E0H            ; where each CALL goes back to: 16
@@ -100,111 +106,11 @@ CBLD    EQU     5
 CRED    EQU     6
 
         ORG     PRGORG - 6
-        DW      START, PEND - START, START
+        DW      PBEG, PEND - PBEG, START
         ORG     PRGORG
-START:  LOAD    RD, K_STAMP
-        LDA     RD
-        XRI     HIGH(KS_STAMPV)
-        LBNZ    OLDK
-        LDN     RD
-        XRI     LOW(KS_STAMPV)
-        LBNZ    OLDK
-        SEP     R4
-        DW      KS_MNTCHK
-        SEP     R4
-        DW      RAV
-        LDI     0
-        PLO     RA
-ST1:    LDI     0
-        STR     RA
-        INC     RA
-        GLO     RA
-        BNZ     ST1
-        SEP     R4
-        DW      RAV
-        LDI     VSPD
-        PLO     RA
-        LDI     5
-        STR     RA
-        SEP     R4              ; the machine's name: STELLAR
-        DW      K_SKIPSP
-        LOAD    R8, NSTL
-ST2:    LDN     R8
-        BZ      ST3
-        STR     R2
-        LDN     RF
-        ANI     0DFH
-        XOR
-        LBNZ    NOMACH
-        INC     R8
-        INC     RF
-        BR      ST2
-ST3:    LDN     RF
-        BZ      ST4
-        XRI     ' '
-        LBNZ    NOMACH
-ST4:    SEP     R4
-        DW      K_SKIPSP
-        LDN     RF
-        LBZ     MENU
-        SMI     '1'
-        BNF     ST5
-        SMI     9
-        BDF     ST5
-        INC     RF
-        LDN     RF
-        DEC     RF
-        BZ      ST4A
-        XRI     ' '
-        BNZ     ST5
-ST4A:   LDN     RF
-        SMI     '0'
-        LBR     PICK
-ST5:    LOAD    R8, NAMEB       ; a file's name -> NAMEB. RC.1 = the last 3 letters are LSN
-        LDI     60
-        PLO     RC
-        LDI     0
-        PHI     RC
-ST6:    LDN     RF
-        BZ      ST7
-        XRI     ' '
-        BZ      ST7
-        LDA     RF
-        STR     R8
-        INC     R8
-        DEC     RC
-        GLO     RC
-        BNZ     ST6
-ST7:    LDI     0
-        STR     R8
-        LOAD    RD, NLSN
-ST8:    LDN     RD
-        BZ      ST9
-        DEC     R8
-        STR     R2
-        LDN     R8
-        ANI     0DFH
-        XOR
-        BNZ     ST10
-        INC     RD
-        BR      ST8
-ST9:    LDI     VLSN
-        PLO     RA
-        LDI     1
-        STR     RA
-ST10:   LDI     0
-        LBR     PICK
-NSTL:   DB      'STELLAR',0
-NLSN:   DB      'NSL',0
+PBEG:
 NAMEB:  DS      62
 TITB:   DS      42
-NOMACH: SEP     R4
-        DW      K_PIN
-        DB      'XRAY -m STELLAR: the other machine it has (XRAY alone: the 1802).',0DH,0AH,0
-        BR      FAIL
-OLDK:   SEP     R4
-        DW      K_PIN
-        DB      'XRAYSTL is for another version of LTOS.',0DH,0AH,0
 FAIL:   LOAD    RD, K_STAT
         LDI     1
         STR     RD
@@ -222,7 +128,7 @@ MENU:   SEP     R4
         LDI     0               ; the lessons' names: the file's first lines
         SEP     R4
         DW      SCAN
-        BDF     NOLES
+        LBDF    NOLES
         SEP     R4
         DW      TPIN
         DB      0DH,0AH,'  1-9: a lesson.  Esc: quit.',0DH,0AH,0AH
@@ -268,12 +174,8 @@ QUIT:   SEP     R4
         LBR     K_MAIN
 ; GETIT: the program into the sandbox, all else in it 0. DF = 1: Esc
 GETIT:  LOAD    RF, SBOX
-GI1:    LDI     0
-        STR     RF
-        INC     RF
-        GHI     RF
-        XRI     SBHI + SBE
-        BNZ     GI1
+        SEP     R4
+        DW      CLRS
         LDI     VLES
         PLO     RA
         LDN     RA
@@ -282,15 +184,15 @@ GI1:    LDI     0
         PLO     RA
         LDN     RA
         BNZ     GI3
-        BR      LOADP
+        LBR     LOADP
 GI2:    SEP     R4
         DW      SCAN
-        LBDF    NOLES
+        BDF     NOLES
         LBR     LESSON
 GI3:    LDI     1
         SEP     R4
         DW      SCAN
-        BDF     NOFILE
+        LBDF    NOFILE
         LBR     LESSON
 NOFILE: SEP     R4
         DW      TPIN
@@ -302,6 +204,14 @@ NOF1:   SEP     R4
         DW      TPIN
         DB      0DH,0AH,0
         LBR     FAIL
+; CLRS: the sandbox from RF on: 0
+CLRS:   LDI     0
+        STR     RF
+        INC     RF
+        GHI     RF
+        XRI     SBHI + SBE
+        BNZ     CLRS
+        SEP     R5
 ; FOPN: the file whose name is at RF opened, for GETC. DF = 1: not there
 FOPN:   LOAD    RD, KS_PAT
         SEP     R4
@@ -432,18 +342,18 @@ GC8:    SMI     0
 LOADP:  LOAD    RF, NAMEB
         SEP     R4
         DW      FOPN
-        LBDF    NOFILE
+        BDF     NOFILE
         LOAD    R8, SBOX
         LOAD    R9, 512
         SEP     R4
         DW      GETC
-        BDF     LP8
+        LBDF    LP8
         XRI     0CDH
-        BNZ     LP2
+        LBNZ    LP2
         GLO     RC
         STR     R8
         INC     R8
-        BR      LP3
+        LBR     LP3
 LP1:    SEP     R4
         DW      GETC
         BDF     LP8
@@ -807,7 +717,11 @@ LEC9:   LDI     VTP             ; the bytes into memory
         LDN     RA
         PLO     R8
         LBR     LED
-LE9:    LDI     VQUI
+LE9:    LOAD    RF, LBUF
+        SEP     R4
+        DW      CLRS
+        LDI     VQUI
+
         PLO     RA
         LDN     RA
         BNZ     LE9A
@@ -850,13 +764,13 @@ GN2:    LDI     0
 ; HEXN: a hex digit at R8 -> D, R8 past it; DF = 1: not one
 HEXN:   LDN     R8
         SMI     '0'
-        BNF     HX9
+        LBNF    HX9
         SMI     10
-        BNF     HX1
+        LBNF    HX1
         SMI     7
-        BNF     HX9
+        LBNF    HX9
         SMI     6
-        BDF     HX9
+        LBDF    HX9
         ADI     6
 HX1:    ADI     10
         PLO     RC
@@ -952,7 +866,10 @@ CLR:    LDI     VQUI
         SEP     R5
 
 ; ==== the main loop
-BEGIN:  SEP     R4
+BEGIN:  LOAD    RF, KIN
+        LDI     0
+        STR     RF
+        SEP     R4
         DW      RESET
 DRAWA:  LDI     VFULL
         PLO     RA
@@ -1010,9 +927,9 @@ LKEY:   SEP     R4
         LBR     KSTEP
 LK1:    GLO     RC
         SMI     'a'
-        LBNF    LK2
+        BNF     LK2
         SMI     26
-        LBDF    LK2
+        BDF     LK2
         GLO     RC
         SMI     20H
         PLO     RC
@@ -1025,7 +942,7 @@ LK3:    LDA     R8
         BZ      LK4
         INC     R8
         INC     R8
-        BR      LK3
+        LBR     LK3
 LK4:    LDA     R8
         PHI     R9
         LDN     R8
@@ -1065,6 +982,8 @@ KEYT:   DB      ' '
         DW      KRES
         DB      'M'
         DW      KMEM
+        DB      'K'
+        DW      KKEY
         DB      'L'
         DW      KLES
         DB      'T'
@@ -1138,11 +1057,8 @@ KHELP:  LOAD    R8, HLPT
         DW      RKEY
         LBR     DRAWA
 KMEM:   SEP     R4
-        DW      AT
-        DB      23,1
-        SEP     R4
-        DW      TPIN
-        DB      1BH,'[K Memory from (4 hex digits): ',0
+        DW      ROW23
+        DB      'Memory from (4 hex digits): ',0
         LOAD    R7, 0
         LDI     4
         PLO     RB
@@ -1156,7 +1072,7 @@ KM1:    GLO     RB
         GLO     RC
         SMI     'a'
         GLO     RC
-        BNF     KM2
+        LBNF    KM2
         ANI     0DFH
 KM2:    PLO     RC
         LOAD    R8, KTMP
@@ -1174,7 +1090,7 @@ KM2:    PLO     RC
         DW      TXB
         DEC     RB
         GLO     RB
-        BNZ     KM1
+        LBNZ    KM1
         GLO     R7
         ANI     0F8H
         PLO     R7
@@ -1206,57 +1122,75 @@ KM3:    LDI     VMB
 KM9:    SEP     R4
         DW      SAID
         LBR     LOOP
+KKEY:   SEP     R4
+        DW      ROW23
+        DB      'The key for the program: ',0
+        SEP     R4
+        DW      RKEY
+        GLO     RC
+        SHL
+        BDF     KM9
+        LOAD    RD, KIN
+        GLO     RC
+        STR     RD
+        BR      KM9
+; ROW23: row 23 cleared, then as TPIN
+ROW23:  SEP     R4
+        DW      AT
+        DB      23,1
+        SEP     R4
+        DW      TPIN
+        DB      1BH,'[K ',0
+        LBR     TPIN
 KTMP:   DB      0,0
 KIN:    DB      0
 KBACK:  LDI     VHN
         PLO     RA
         LDN     RA
-        LBZ     LOOP
-        SMI     1
+        BZ      KB0
+        LDI     VBN
+        PLO     RA
+        LDN     RA
+        SMI     UBH
+        BNF     KB1
+KB0:    SEP     R4
+        DW      ROW23
+        DB      'One step back, no more (and not one that wrote 768 bytes).  0: from the start.',0
+        LBR     LOOP
+KB1:    LDA     RA
+        PHI     RB
+        LDN     RA
+        PLO     RB
+        LDI     VHN
+        PLO     RA
+        LDI     0
         STR     RA
         LDI     VRUN
         PLO     RA
         LDI     0
         STR     RA
-        LDI     SWN             ; memory as it was
-        PLO     RA
-        LDN     RA
-        BZ      KB2
-        PLO     RC
-        LDI     SWA
+        LDI     SWA ; memory as it was
         PLO     RA
         LDA     RA
         ADI     SBHI
         PHI     RF
-        LDA     RA
+        LDN     RA
         PLO     RF
-        LDA     RA
+        LOAD    RD, UBUF
+KB2A:   GLO     RB
+        BNZ     KB2B
+        GHI     RB
+        BZ      KB2
+KB2B:   LDA     RD
         STR     RF
         INC     RF
-        DEC     RC
-        GLO     RC
-        BZ      KB2
-        LDN     RA
-        STR     RF
-KB2:    LDI     VHP             ; the machine then: RF
-        PLO     RA
-        LDN     RA
-        SMI     1
-        ANI     0FH
-        STR     RA
-        SEP     R4
-        DW      HREC
-        GHI     RF
-        PHI     RB
-        GLO     RF
-        PLO     RB
-        LDI     SCSN            ; it did a CALL: what was in CS
+        DEC     RB
+        BR      KB2A
+KB2:    LDI     SCSN ; it did a CALL: what was in CS
         PLO     RA
         LDN     RA
         STR     R2
-        GLO     RF
-        ADI     SCSN
-        PLO     RF
+        LOAD    RF, PREV + SCSN
         LDN     RF
         SD
         BZ      KB3
@@ -1274,10 +1208,7 @@ KB2:    LDI     VHP             ; the machine then: RF
         INC     RF
         LDN     RA
         STR     RF
-KB3:    GHI     RB
-        PHI     RF
-        GLO     RB
-        PLO     RF
+KB3:    LOAD    RF, PREV ; the machine then
         LDI     0
         PLO     RA
         LDI     40H
@@ -1308,30 +1239,21 @@ KB4:    LDA     RF
         DW      DRAW
         SEP     R4
         DW      AT
-        DB      22,1
+        DB      23,1
         SEP     R4
         DW      TPIN
-        DB      1BH,'[K A step back.',0DH,0AH,1BH,'[K',0
+        DB      1BH,'[K',1BH,'[22;1H',1BH,'[K A step back, to ',0
+        SEP     R4
+        DW      OLDI
+        SEP     R4
+        DW      HEX4
+        SEP     R4
+        DW      TPIN
+        DB      ': ',0
+        SEP     R4
+        DW      INSTR
         LBR     LOOP
-; HREC: RF = record D of HIST
-HREC:   SHR
-        SHR
-        ADI     HIGH(HIST)
-        PHI     RF
-        LDN     RA
-        ANI     3
-        SHR
-        PLO     RF
-        LDI     0
-        SHRC
-        PLO     RE
-        GLO     RF
-        SHR
-        GLO     RE
-        SHRC
-        PLO     RF
-        SEP     R5
-; ONE: a step; kept in HIST unless it failed or waits
+; ONE: a step; the machine before it kept in PREV unless it failed or waits
 ONE:    SEP     R4
         DW      STEP
         LDI     VERR
@@ -1349,11 +1271,7 @@ ONE:    SEP     R4
         PLO     RA
         LDI     0
         STR     RA
-ON1:    LDI     VHP
-        PLO     RA
-        LDN     RA
-        SEP     R4
-        DW      HREC
+ON1:    LOAD    RF, PREV
         LDI     OLD0
         PLO     RA
         LDI     40H
@@ -1364,19 +1282,9 @@ ON2:    LDA     RA
         DEC     RC
         GLO     RC
         BNZ     ON2
-        LDI     VHP
-        PLO     RA
-        LDN     RA
-        ADI     1
-        ANI     0FH
-        STR     RA
         LDI     VHN
         PLO     RA
-        LDN     RA
-        XRI     16
-        BZ      ON3
-        LDN     RA
-        ADI     1
+        LDI     1
         STR     RA
 ON3:    LDI     SCNT + 1
         PLO     RA
@@ -1418,7 +1326,7 @@ PA1:    SEP     R4
         DEC     R9
         SEP     R4
         DW      RXWAIT
-        BR      PA1
+        LBR     PA1
 PA8:    SHR
         SEP     R5
 PA9:    SMI     0
@@ -1490,7 +1398,7 @@ NL1:    LDI     0FFH
         INC     RF
         GHI     RF
         XRI     HIGH(RING)
-        LBNZ    NL1
+        BNZ     NL1
         SEP     R5
 
 ; ==== the machine
@@ -1511,6 +1419,12 @@ STEP:   LDI     VSTK
         SEP     R4
         DW      SAVEO
         LDI     SHALT           ; (SWN)
+        PLO     RA
+        LDI     0
+        STR     RA
+        INC     RA
+        STR     RA
+        LDI     VBN
         PLO     RA
         LDI     0
         STR     RA
@@ -1626,7 +1540,7 @@ DECODE: SEP     R4
         XRI     0F0H
         BZ      DE4
         LDN     RA
-DE4:    STR     R2              ; its record: 14 bytes (BRK's is HALT's)
+DE4:    STR     R2              ; its record: 12 bytes (BRK's is HALT's)
         LOAD    RF, OPT
         LDI     NOPT
         PLO     RC
@@ -1634,7 +1548,7 @@ DE5:    LDN     RF
         XOR
         BZ      DE6
         GLO     RF
-        ADI     14
+        ADI     12
         PLO     RF
         GHI     RF
         ADCI    0
@@ -1756,16 +1670,26 @@ LENG:   GHI     R7
         LDI     VOP             ; its length
         PLO     RA
         LDN     RA
+        SHR
         ADI     LOW(LENT)
         PLO     RF
         LDI     HIGH(LENT)
         ADCI    0
         PHI     RF
+        LDN     RA
+        SHR
         LDN     RF
+        BDF     LN1
+        SHR
+        SHR
+        SHR
+        SHR
+LN1:    ANI     0FH
         PLO     RC
-        ANI     0F0H
-        BZ      DE3
-        LDI     VB1             ; one that depends on its operand
+        SMI     5
+        LBNF    DE3
+        STR     R2
+        LDI     VB1
         PLO     RA
         LDN     RA
         SHR
@@ -1773,10 +1697,9 @@ LENG:   GHI     R7
         SHR
         SHR
         PLO     RB
-        GLO     RC              ; 1x LOADZAI, 2x: OR XOR AND, 3x: TESTMXI
-        XRI     10H
+        LDX
         BZ      DE1
-        XRI     30H
+        XRI     1
         BZ      DE2
         GLO     RB
         ADI     2
@@ -1859,11 +1782,11 @@ PARTS:  LDN     RA
         LDI     VZ
         PLO     RA
         LDN     RA
-        LBZ     PT0
+        BZ      PT0
         XRI     1
         BZ      PT1
         XRI     3
-        LBNZ    T23
+        BNZ     T23
         GLO     RB
         PLO     RA
         GHI     RD
@@ -1877,7 +1800,7 @@ PT1:    GLO     RB
         SEP     R5
 PT0:    GLO     RB
         PLO     RA
-        LBR     PUTD
+        BR      PUTD
 T23:    LDI     23
         LBR     TRAP
 T12:    LDI     12
@@ -1916,9 +1839,32 @@ CHKR:   PLO     RC
         STR     RA
         GLO     RC
         BR      INSIDE
-CHKW:   PLO     RC
-        SEP     R4
-        DW      INSIDE
+CHKW:   PLO     RB
+        LDI     0
+        PHI     RB
+; CHKWB: RB bytes will be written from R7 on (RB, R7 kept). RF = there; RC RD used
+CHKWB:  DEC     RB
+        GLO     RB
+        STR     R2
+        GLO     R7
+        ADD
+        GHI     RB
+        STR     R2
+        GHI     R7
+        ADC
+        INC     RB
+        BDF     IN9
+        SMI     SBE
+        BDF     IN9
+        GHI     RB
+        BNZ     CW2
+        GLO     RB
+        SMI     41H
+        BDF     CW2
+        GLO     RB
+        LSKP
+CW2:    LDI     40H
+        PLO     RC
         LDI     SWN
         PLO     RA
         GLO     RC
@@ -1930,12 +1876,35 @@ CHKW:   PLO     RC
         GLO     R7
         STR     RA
         INC     RA
-        LDA     RF
+        GHI     RB
         STR     RA
         INC     RA
-        LDN     RF
+        GLO     RB
         STR     RA
-        DEC     RF
+        GHI     RB
+        SMI     UBH
+        LBDF    CW4
+        SEP     R4
+        DW      RFR7
+        LOAD    RD, UBUF
+        GHI     RB
+        PHI     RC
+        GLO     RB
+        PLO     RC
+CW3:    LDA     RF
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        BNZ     CW3
+        GHI     RC
+        BNZ     CW3
+CW4:
+RFR7:   GHI     R7
+        ADI     SBHI
+        PHI     RF
+        GLO     R7
+        PLO     RF
         SEP     R5
 R7D:    GHI     RD
         PHI     R7
@@ -1970,7 +1939,7 @@ HCOPYXA: SEP     R4
         XRI     1
         BZ      CX1
         XRI     3
-        BNZ     T23
+        LBNZ    T23
         LDI     SDA
         PLO     RA
         LDI     0
@@ -1979,18 +1948,23 @@ HCOPYXA: SEP     R4
         STR     RA
         INC     RA
         LBR     PUTD
-CX1:    LDI     SREM            ; (the remainder goes too)
+CX1:
+; MA0: RD into MA, its high half and the remainder 0
+MA0:    LDI     SMA
         PLO     RA
         LDI     0
         STR     RA
         INC     RA
         STR     RA
-        LDI     SMA
-        PLO     RA
+        INC     RA
+        SEP     R4
+        DW      PUTD
+        INC     RA
         LDI     0
         STR     RA
         INC     RA
-        LBR     PUTD
+        STR     RA
+        SEP     R5
 AZP:    LDI     VZ              ; RA = the low 16 bits of Acc, MA or DA
         PLO     RA
         LDN     RA
@@ -1998,14 +1972,14 @@ AZP:    LDI     VZ              ; RA = the low 16 bits of Acc, MA or DA
         XRI     1
         BZ      AZ1
         XRI     3
-        BNZ     T23
+        LBNZ    T23
         LDI     SDA + 2
         PLO     RA
         SEP     R5
 AZ0:    LDI     SACC
         PLO     RA
         SEP     R5
-AZ1:    LDI     SMA + 1
+AZ1:    LDI     SMA + 2
         PLO     RA
         SEP     R5
 HCOPYXY: SEP     R4
@@ -2013,7 +1987,7 @@ HCOPYXY: SEP     R4
         LDI     VY
         PLO     RA
         LBR     PARTS
-HCOPYMAA: LDI     SMA + 1
+HCOPYMAA: LDI     SMA + 2
         PLO     RA
         SEP     R4
         DW      GETD
@@ -2124,8 +2098,8 @@ HCOPYXMY: SEP     R4
 CW1:    GLO     RD
         STR     RF
         SEP     R5
-; COPYIMXA: x bytes from M(Ry) to Acc (2 bytes), MA (3), DA (4); the rest of it 0
-HCOPYIMXA: LDI     VX
+; CIP: COPYIMXA's and COPYIAMX's operands: R7 = Ry, RB.1 RB.0 = the accumulator's place and width, RA -> VX, D = x
+CIP:    LDI     VX
         PLO     RA
         LDN     RA
         LBZ     T12
@@ -2144,17 +2118,15 @@ HCOPYIMXA: LDI     VX
         XRI     3
         LBNZ    T23
         LDI     SDA
-        PHI     RB
-        LDI     4
-        BR      CI2
+        LSKP
 CI1:    LDI     SMA
         PHI     RB
-        LDI     3
+        LDI     4
         BR      CI2
 CI0:    LDI     SACC
         PHI     RB
         LDI     2
-CI2:    PLO     RB              ; RB.0 = its width
+CI2:    PLO     RB
         STR     R2
         LDI     VX
         PLO     RA
@@ -2162,6 +2134,36 @@ CI2:    PLO     RB              ; RB.0 = its width
         SD
         LBNF    T12
         LDN     RA
+        SEP     R5
+HCOPYIAMX: SEP     R4
+        DW      CIP
+        STR     R2
+        GLO     RB
+        SM
+        STR     R2
+        GHI     RB
+        ADD
+        STXD
+        LDN     RA
+        SEP     R4
+        DW      CHKW
+        LDI     VX
+        PLO     RA
+        LDN     RA
+        PLO     RC
+        IRX
+        LDX
+        PLO     RA
+IA1:    LDA     RA
+        STR     RF
+        INC     RF
+        DEC     RC
+        GLO     RC
+        BNZ     IA1
+        SEP     R5
+; COPYIMXA: x bytes from M(Ry) to Acc (2 bytes), MA, DA (4); the rest of it 0
+HCOPYIMXA: SEP     R4
+        DW      CIP
         SEP     R4
         DW      CHKR
         LDI     VX
@@ -2219,6 +2221,9 @@ SETCF:  PLO     RC
         GLO     RC
         STR     RA
         SEP     R5
+SETDF:  LDI     0
+        SHLC
+        BR      SETCF
 HDECX:  LDI     VZ
         PLO     RA
         LDN     RA
@@ -2226,17 +2231,23 @@ HDECX:  LDI     VZ
         SEP     R4
         DW      GX
         GLO     RD
-        LBNZ    DX1
+        BNZ     DX1
         GHI     RD
         BNZ     DX1
         DEC     RD
         SEP     R4
         DW      SX
-        LBR     CF0
+        BR      CF0
 DX1:    DEC     RD
         SEP     R4
         DW      SX
         LBR     CF1
+; XYD: RD = Rx, RB = Ry
+XYD:    SEP     R4
+        DW      GY
+        SEP     R4
+        DW      RBD
+        LBR     GX
 HADDXI: SEP     R4
         DW      I23
         SEP     R4
@@ -2269,24 +2280,14 @@ DIFF:   GLO     RB              ; RD - RB, DF 0: below 0
         PHI     RD
         SEP     R5
 HADDXYZ: SEP     R4
-        DW      GY
-        SEP     R4
-        DW      RBD
-        SEP     R4
-        DW      GX
+        DW      XYD
         SEP     R4
         DW      SUM
-        LDI     0
-        SHLC
         SEP     R4
-        DW      SETCF
+        DW      SETDF
         LBR     SZ
 HSUBXYZ: SEP     R4
-        DW      GY
-        SEP     R4
-        DW      RBD
-        SEP     R4
-        DW      GX
+        DW      XYD
         SEP     R4
         DW      DIFF
         LDI     0
@@ -2303,10 +2304,8 @@ HADDAI: SEP     R4
         DW      ACCD
         SEP     R4
         DW      SUM
-        LDI     0
-        SHLC
         SEP     R4
-        DW      SETCF
+        DW      SETDF
         LBR     SA
 HDIVXY: SEP     R4
         DW      GY
@@ -2365,13 +2364,8 @@ DV2:    GLO     RB
 DV3:    DEC     RC
         GLO     RC
         BNZ     DV1
-        LDI     SMA
-        PLO     RA
-        LDI     0
-        STR     RA
-        INC     RA
         SEP     R4
-        DW      PUTD
+        DW      MA0
         LDI     SREM
         PLO     RA
         GHI     R7
@@ -2430,32 +2424,20 @@ HTESTAI: SEP     R4
         DW      ACCD
         LBR     SAME
 HTESTXY: SEP     R4
-        DW      GY
-        SEP     R4
-        DW      RBD
-        SEP     R4
-        DW      GX
+        DW      XYD
         LBR     SAME
 HTESTGXY: SEP     R4
-        DW      GY
-        SEP     R4
-        DW      RBD
-        SEP     R4
-        DW      GX
+        DW      XYD
         SEP     R4
         DW      DIFF
-        BDF     TF1
-        BR      TF0
+        LBDF    TF1
+        LBR     TF0
 HTESTLXY: SEP     R4
-        DW      GY
-        SEP     R4
-        DW      RBD
-        SEP     R4
-        DW      GX
+        DW      XYD
         SEP     R4
         DW      DIFF
-        BDF     TF0
-        BR      TF1
+        LBDF    TF0
+        LBR     TF1
 HIFTRUEI: LDI     STF
         PLO     RA
         LDN     RA
@@ -2573,11 +2555,11 @@ PS1:    LDI     1
         SEP     R4
         DW      INSIDE
         LDN     RF
-        LBZ     PS9
+        BZ      PS9
         SEP     R4
         DW      PUTS
         INC     R7
-        LBR     PS1
+        BR      PS1
 PS9:    LDI     VRA + 1
         PLO     RA
         LDN     RA
@@ -2604,7 +2586,7 @@ PUTS:   ANI     7FH
         XRI     0DH
         LBZ     RETN
         XRI     0DH XOR 0AH
-        BZ      PUNL
+        LBZ     PUNL
         LDI     SOX             ; the end of a line of 20?
         PLO     RA
         LDN     RA
@@ -2706,6 +2688,14 @@ SI1:    LDI     SWN + OLD0
         PLO     RA
         GLO     RC
         STR     RA
+        LDI     VBN + OLD0
+        PLO     RA
+        SEP     R4
+        DW      GETD
+        LDI     VBN
+        PLO     RA
+        SEP     R4
+        DW      PUTD
         LDI     SPC + OLD0
         PLO     RA
         SEP     R4
@@ -2732,6 +2722,523 @@ HHALT:  LDI     SPC + OLD0
         LDI     1
         STR     RA
         SEP     R5
+; ---- those added 2026-12-29
+HSUBXI: SEP     R4
+        DW      I23
+        SEP     R4
+        DW      RBD
+        SEP     R4
+        DW      GX
+        SEP     R4
+        DW      DIFF
+        LBR     SX
+HSUBAI: SEP     R4
+        DW      I12
+        SEP     R4
+        DW      RBD
+        SEP     R4
+        DW      ACCD
+        SEP     R4
+        DW      DIFF
+        LDI     0
+        SHLC
+        XRI     1
+        SEP     R4
+        DW      SETCF
+        LBR     SA
+HCOPYAMA: SEP     R4
+        DW      ACCD
+        LBR     MA0
+HADDAX: SEP     R4
+        DW      GX
+        SEP     R4
+        DW      RBD
+        SEP     R4
+        DW      ACCD
+        BR      AM1
+HADDXY: SEP     R4
+        DW      XYD
+AM1:    SEP     R4
+        DW      SUM
+        LDI     0
+        SHLC
+        PLO     RC
+        SEP     R4
+        DW      MA0
+        LDI     SMA + 1
+        PLO     RA
+        GLO     RC
+        STR     RA
+        LBR     CF0
+HSUBXY: SEP     R4
+        DW      XYD
+        SEP     R4
+        DW      DIFF
+        BDF     SB1
+        GLO     RD ; (below 0: MA is how much, Carry says so)
+        SDI     0
+        PLO     RD
+        GHI     RD
+        SDBI    0
+        PHI     RD
+        SEP     R4
+        DW      MA0
+        LBR     CF1
+SB1:    SEP     R4
+        DW      MA0
+        LBR     CF0
+HMULTXA: SEP     R4
+        DW      GX
+        SEP     R4
+        DW      RBD
+        SEP     R4
+        DW      ACCD
+        BR      MU0
+HMULTXY: SEP     R4
+        DW      XYD
+MU0:    LOAD    R7, 0 ; RD x RB -> R7 RD
+        LDI     16
+        PLO     RC
+MU1:    GLO     RD
+        ANI     1
+        ADI     0
+        BZ      MU2
+        GLO     RB
+        STR     R2
+        GLO     R7
+        ADD
+        PLO     R7
+        GHI     RB
+        STR     R2
+        GHI     R7
+        ADC
+        PHI     R7
+MU2:    GHI     R7
+        SHRC
+        PHI     R7
+        GLO     R7
+        SHRC
+        PLO     R7
+        GHI     RD
+        SHRC
+        PHI     RD
+        GLO     RD
+        SHRC
+        PLO     RD
+        DEC     RC
+        GLO     RC
+        BNZ     MU1
+        SEP     R4
+        DW      MA0
+        LDI     SMA
+        PLO     RA
+        GHI     R7
+        STR     RA
+        INC     RA
+        GLO     R7
+        STR     RA
+        LBZ     CF0
+        LBR     CF1
+; OR, XOR, AND: the 1802's own instruction is put in at LGA and LGB
+HOR:    LDI     0F1H
+        BR      LG
+HXOR:   LDI     0F3H
+        BR      LG
+HAND:   LDI     0F2H
+LG:     PLO     RC
+        LOAD    RF, LGA
+        GLO     RC
+        STR     RF
+        LOAD    RF, LGB
+        GLO     RC
+        STR     RF
+        LDI     VZ
+        PLO     RA
+        LDN     RA
+        BZ      LG0
+        XRI     1
+        LBNZ    T23
+        SEP     R4
+        DW      I23
+        BR      LG1
+LG0:    SEP     R4
+        DW      ACCD
+LG1:    SEP     R4
+        DW      RBD
+        SEP     R4
+        DW      GX
+        GLO     RB
+        STR     R2
+        GLO     RD
+LGA:
+        OR
+        PLO     RD
+        GHI     RB
+        STR     R2
+        GHI     RD
+LGB:
+        OR
+        PHI     RD
+        LBR     MA0
+HCOPYMX2I: SEP     R4
+        DW      GX
+        SEP     R4
+        DW      R7D
+        LDI     2
+        SEP     R4
+        DW      CHKW
+        LDI     VB2
+        PLO     RA
+        LDA     RA
+        STR     RF
+        INC     RF
+        LDN     RA
+        STR     RF
+        SEP     R5
+HFILLMEMXY: SEP     R4
+        DW      GX
+        SEP     R4
+        DW      R7D
+        SEP     R4
+        DW      GY
+        GLO     R7
+        STR     R2
+        GLO     RD
+        SM
+        PLO     RB
+        GHI     R7
+        STR     R2
+        GHI     RD
+        SMB
+        PHI     RB
+        LBNF    RETN
+        INC     RB
+        SEP     R4
+        DW      CHKWB
+        LDI     VB2
+        PLO     RA
+FI1:    LDN     RA
+        STR     RF
+        INC     RF
+        DEC     RB
+        GLO     RB
+        BNZ     FI1
+        GHI     RB
+        BNZ     FI1
+        SEP     R5
+HCOPYMXMY: LDI     VB2
+        PLO     RA
+        LDI     0
+        PHI     RB
+        LDN     RA
+        PLO     RB
+        BNZ     MM1
+        LDI     1 ; 00: 256
+        PHI     RB
+MM1:    SEP     R4
+        DW      GX
+        SEP     R4
+        DW      R7D
+        GLO     RB
+        SEP     R4
+        DW      CHKR
+        GHI     RF
+        PHI     R9
+        GLO     RF
+        PLO     R9
+        SEP     R4
+        DW      GY
+        SEP     R4
+        DW      R7D
+        SEP     R4
+        DW      CHKWB
+MM2:    LDA     R9
+        STR     RF
+        INC     RF
+        DEC     RB
+        GLO     RB
+        BNZ     MM2
+        GHI     RB
+        BNZ     MM2
+        SEP     R5
+HSERST: LOAD    RF, KIN
+        LDN     RF
+        LBZ     TF0
+        LBR     TF1
+; RAND: x ^= x << 7, x ^= x >> 9, x ^= x << 8 (not the firmware's numbers)
+RND:    DB      5AH,0A5H
+HRAND:  LOAD    RF, RND
+        LDA     RF
+        PHI     RD
+        SHR
+        LDN     RF
+        PLO     RD
+        SHRC
+        PLO     RB
+        LDI     0
+        SHRC
+        STR     R2
+        GLO     RD
+        XOR
+        PLO     RD
+        GLO     RB
+        STR     R2
+        GHI     RD
+        XOR
+        PHI     RD
+        SHR
+        STR     R2
+        GLO     RD
+        XOR
+        PLO     RD
+        STR     RF
+        STR     R2
+        GHI     RD
+        XOR
+        PHI     RD
+        DEC     RF
+        STR     RF
+        LBR     SA
+; SHIFTBA: x: 0 left 1 left, round 2 right 3 right, round; z: 0 Acc, 1 its low byte, 2 its high one (the byte is put in both halves)
+HSHIFTBA: LDI     VX
+        PLO     RA
+        LDN     RA
+        SMI     4
+        LBDF    T23
+        SEP     R4
+        DW      ACCD
+        LDI     VZ
+        PLO     RA
+        LDN     RA
+        BZ      SF2
+        XRI     1
+        BZ      SF1
+        XRI     3
+        LBNZ    T23
+        GHI     RD
+        LSKP
+SF1:    GLO     RD
+        PHI     RD
+        PLO     RD
+SF2:    LDI     VX
+        PLO     RA
+        LDN     RA
+        SHR
+        BNZ     SF4
+        BNF     SF3
+        GHI     RD
+        SHL
+SF3:    GLO     RD
+        SHLC
+        PLO     RD
+        PLO     RB
+        GHI     RD
+        SHLC
+        PHI     RD
+        BR      SF6
+SF4:    BNF     SF5
+        GLO     RD
+        SHR
+SF5:    GHI     RD
+        SHRC
+        PHI     RD
+        PLO     RB
+        GLO     RD
+        SHRC
+        PLO     RD
+SF6:    SEP     R4
+        DW      SETDF
+        LDI     VZ
+        PLO     RA
+        LDN     RA
+        LBZ     SA
+        XRI     1
+        BZ      SF7
+        LDI     SACC
+        LSKP
+SF7:    LDI     SACC + 1
+        PLO     RA
+        GLO     RB
+        STR     RA
+        SEP     R5
+HPUSHX: SEP     R4
+        DW      GX
+        LDI     SSP
+        PLO     RA
+        LDN     RA
+        PLO     RC
+        SHL
+        BDF     T26
+        GLO     RC
+        ADI     2
+        STR     RA
+        GLO     RC
+        SEP     R4
+        DW      PSRF
+        GHI     RD
+        STR     RF
+        INC     RF
+        GLO     RD
+        STR     RF
+PP2:    LDI     STOS
+        PLO     RA
+        LBR     PUTD
+T26:    LDI     26
+        LBR     TRAP
+PSRF:   ADI     LOW(PSTK)
+        PLO     RF
+        LDI     HIGH(PSTK)
+        PHI     RF
+        SEP     R5
+HPOPX:  LDI     SSP
+        PLO     RA
+        LDN     RA
+        BZ      T26
+        SMI     2
+        STR     RA
+        SEP     R4
+        DW      PSRF
+        LDA     RF
+        PHI     RD
+        LDN     RF
+        PLO     RD
+        SEP     R4
+        DW      SX
+        LDI     SSP
+        PLO     RA
+        LDN     RA
+        LBNZ    PP1
+        PHI     RD
+        PLO     RD
+        BR      PP2
+PP1:    DEC     RF
+        DEC     RF
+        DEC     RF
+        LDA     RF
+        PHI     RD
+        LDN     RF
+        PLO     RD
+        LBR     PP2
+; CVT2DEC: R7 RD, a bit at a time, into DA: twice DA and that bit, in decimal (3 to a digit of 5 or more first)
+HCVT2DEC: LOAD    R7, 0
+        LDI     VZ
+        PLO     RA
+        LDN     RA
+        BZ      DB0
+        XRI     1
+        BZ      DB1
+        XRI     3
+        LBNZ    T23
+        SEP     R4
+        DW      GX
+        BR      DB2
+DB0:    SEP     R4
+        DW      ACCD
+        BR      DB2
+DB1:    LDI     SMA
+        PLO     RA
+        LDA     RA
+        PHI     R7
+        LDA     RA
+        PLO     R7
+        SEP     R4
+        DW      GETD
+DB2:    LDI     SDA
+        PLO     RA
+        LDI     4
+        PLO     RC
+DB3:    LDI     0
+        STR     RA
+        INC     RA
+        DEC     RC
+        GLO     RC
+        BNZ     DB3
+        LDI     32
+        PLO     RB
+DB4:    LDI     SDA
+        PLO     RA
+DB5:    LDN     RA
+        ADI     33H
+        PLO     RF
+        ANI     8
+        BNZ     DB6
+        GLO     RF
+        SMI     3
+        PLO     RF
+DB6:    GLO     RF
+        ANI     80H
+        BNZ     DB7
+        GLO     RF
+        SMI     30H
+        PLO     RF
+DB7:    GLO     RF
+        STR     RA
+        INC     RA
+        GLO     RA
+        XRI     SDA + 4
+        BNZ     DB5
+        GLO     RD
+        SHL
+        PLO     RD
+        GHI     RD
+        SHLC
+        PHI     RD
+        GLO     R7
+        SHLC
+        PLO     R7
+        GHI     R7
+        SHLC
+        PHI     R7
+        LDI     4
+        PLO     RC
+DB8:    DEC     RA
+        LDN     RA
+        SHLC
+        STR     RA
+        DEC     RC
+        GLO     RC
+        BNZ     DB8
+        DEC     RB
+        GLO     RB
+        BNZ     DB4
+        LBR     CF0
+; OUTDEC: DA's 8 digits, but not the 0s before the first
+HOUTDEC: LDI     0
+        PHI     RB
+        PLO     RB
+OD1:    GLO     RB
+        SHR
+        ADI     SDA
+        PLO     RA
+        GLO     RB
+        ANI     1
+        BNZ     OD2
+        LDN     RA
+        SHR
+        SHR
+        SHR
+        SHR
+        BR      OD3
+OD2:    LDN     RA
+        ANI     0FH
+OD3:    PLO     RC
+        BNZ     OD4
+        GHI     RB
+        BNZ     OD4
+        GLO     RB
+        XRI     7
+        BNZ     OD5
+OD4:    LDI     1
+        PHI     RB
+        GLO     RC
+        ADI     '0'
+        SEP     R4
+        DW      PUTS
+OD5:    INC     RB
+        GLO     RB
+        XRI     8
+        BNZ     OD1
+        SEP     R5
 ; START: the labels, up to F0 00 00
 HSTART: SEP     R4
         DW      NOLAB
@@ -2743,7 +3250,7 @@ HSTART: SEP     R4
         DW      R7D
 HS1:    GHI     R7
         SMI     SBE
-        LBDF    HS9
+        BDF     HS9
         SEP     R4
         DW      LENG
         LDI     VOP
@@ -2783,7 +3290,7 @@ HS3:    LDI     VLEN
         GHI     R7
         ADCI    0
         PHI     R7
-        LBR     HS1
+        BR      HS1
 HS9:    LDI     22
         LBR     TRAP
 HS8:    LDI     SPC + OLD0      ; (START's own again)
@@ -2797,7 +3304,7 @@ HS8:    LDI     SPC + OLD0      ; (START's own again)
 ; ==== the screen
 FRAME:  LDI     VFLG
         PLO     RA
-        LDI     22
+        LDI     23
         PLO     RC
 FR1:    LDI     0
         STR     RA
@@ -2818,14 +3325,11 @@ FRT:    DB      1BH,'[0m',1BH,'[2J',1BH,'[3;2H',1BH,'[1mPROGRAM',1BH,'[3;37HMACH
         DB      1BH,'[24;1H',1BH,'[7m Space',1BH,'[0m step ',1BH,'[7m B',1BH,'[0m back ',1BH,'[7m R',1BH,'[0m run ',1BH,'[7m + -',1BH,'[0m speed '
         DB      1BH,'[7m 0',1BH,'[0m restart ',1BH,'[7m L',1BH,'[0m lessons ',1BH,'[7m ?',1BH,'[0m keys ',1BH,'[7m Esc',1BH,'[0m quit',0
 HLPT:   DB      1BH,'[0m',1BH,'[13;1H',1BH,'[J'
-        DB      ' Space  one step (or Enter, Down, Right)   B  a step back (Up, Left): 16 at most',0DH,0AH
-        DB      ' R      run, or stop                       + -  faster, slower',0DH,0AH
-        DB      ' 0      from the start again               T  type the lesson again',0DH,0AH
-        DB      ' M      memory from an address on          L  the lessons',0DH,0AH
-        DB      ' Esc    quit (from a lesson: the lessons)  Ctrl-L  draw it all again',0DH,0AH,0AH
-        DB      ' Colours: green the instruction, cyan what it read, yellow what it changed.',0DH,0AH
-        DB      ' All numbers are hexadecimal, but for those in brackets and the step count.',0DH,0AH,0AH
-        DB      ' A key goes on.',0
+        DB      ' Space Enter Down Right: a step.  B Up Left: one step back.  R: run, or stop.',0DH,0AH
+        DB      ' + -: speed.  0: from the start again.  T: type the lesson again.  L: lessons.',0DH,0AH
+        DB      ' M: memory from an address on.  K: a key for the program.  Ctrl-L: draw again.',0DH,0AH,0AH
+        DB      ' Green: the instruction, cyan: what it read, yellow: what it changed.',0DH,0AH
+        DB      ' Numbers are hexadecimal, but not (these) and the steps.  A key goes on.',0
 ; TITLE: the top line, the speed
 TITLE:  SEP     R4
         DW      AT
@@ -2846,15 +3350,15 @@ TITLE:  SEP     R4
         LDI     ' '
         SEP     R4
         DW      TXB
-        BR      TI2
+        LBR     TI2
 TI1:    LDI     VLSN
         PLO     RA
         LDN     RA
-        BNZ     TI2
+        LBNZ    TI2
         LOAD    R8, NAMEB
         SEP     R4
         DW      PSTR
-        BR      TI3
+        LBR     TI3
 TI2:    LOAD    R8, TITB
         SEP     R4
         DW      PSTR
@@ -2894,7 +3398,7 @@ DR1:    SEP     R4
         DW      FIELD
         INC     R9
         GLO     R9
-        XRI     22
+        XRI     23
         BNZ     DR1
         SEP     R4
         DW      MEMW
@@ -2946,11 +3450,12 @@ FC1:    SHL
         PLO     R8
         SEP     R5
 FTAB:   DB      SACC,2,4,43
-        DB      SMA,3,5,43
+        DB      SMA,4,5,43
         DB      SREM,2,6,43
         DB      SDA,4,7,43
         DB      STF,1,8,43
         DB      SCF,1,9,43
+        DB      STOS,2,10,43
 ; CHG: DF = 1: field RB changed in the last step
 CHG:    GLO     RB
         PLO     RC
@@ -2995,11 +3500,11 @@ FIELD:  SEP     R4
         LBZ     RETN
         GLO     R9              ; its name, when all is drawn
         SMI     16
-        BDF     FD1
+        LBDF    FD1
         LDI     VFULL
         PLO     RA
         LDN     RA
-        BZ      FD2
+        LBZ     FD2
         GLO     R8
         SMI     3
         PLO     R8
@@ -3121,6 +3626,7 @@ FNT:    DB      'Acc',0,0,0,0,0
         DB      'DA',0,0,0,0,0,0
         DB      'Test',0,0,0,0
         DB      'Carry',0,0,0
+        DB      'Stack',0,0,0
 RNAMEC: GLO     RC
 RNAME:  STXD
         LDI     'R'
@@ -3138,7 +3644,7 @@ CALLS:  LDI     SCSN
         PLO     RA
         LDN     RA
         XOR
-        BNZ     CA0
+        LBNZ    CA0
         LDI     VFULL
         PLO     RA
         LDN     RA
@@ -3185,11 +3691,11 @@ OUTW:   LDI     SOX
         PLO     RA
         LDN     RA
         XOR
-        LBNZ    OW0
+        BNZ     OW0
         LDI     VFULL
         PLO     RA
         LDN     RA
-        LBNZ    OW0
+        BNZ     OW0
         LDI     VOP
         PLO     RA
         LDN     RA
@@ -3310,7 +3816,7 @@ LI4:    INC     R9
         PLO     RA
         LDI     0
         STR     RA
-        BR      LI7
+        LBR     LI7
 LI5:    LDI     VLC
         PLO     RA
         GLO     R9
@@ -3318,12 +3824,12 @@ LI5:    LDI     VLC
         LDI     VFULL
         PLO     RA
         LDN     RA
-        BNZ     LI7
+        LBNZ    LI7
         GLO     R9              ; the one that was, and the new one
         STXD
         GHI     R9
         SMI     8
-        BDF     LI6
+        LBDF    LI6
         ADI     8
         PLO     R9
         SEP     R4
@@ -3375,7 +3881,7 @@ LR1:    LDI     ' '
         DW      TXB
         GHI     R7
         SMI     SBE
-        LBNF    LR2
+        BNF     LR2
         SEP     R4
         DW      TPIN
         DB      '                                  ',0
@@ -3446,7 +3952,7 @@ IS1:    PHI     RF
         DB      'BRK',0
         SEP     R5
 IS2:    GLO     RF
-        ADI     6
+        ADI     4
         PLO     R8
         GHI     RF
         ADCI    0
@@ -3455,13 +3961,13 @@ IS2:    GLO     RF
         PLO     RC
 IS3:    LDN     R8
         XRI     ' '
-        BZ      IS4
+        LBZ     IS4
         LDA     R8
         SEP     R4
         DW      TXB
         DEC     RC
         GLO     RC
-        BNZ     IS3
+        LBNZ    IS3
 IS4:    LDI     ' '
         SEP     R4
         DW      TXB
@@ -3477,8 +3983,8 @@ IS6:    LDA     R8
         BNZ     IS6
         DEC     RC
         BR      IS5
-; TMPL: the text at R8, with codes: 1 Rx  2 Ry  3 Rz  4 Acc / MA / DA (z)  5 which half (z)  6 bytes 2-3  7 x, a number  9 bytes 1-2
-;   0BH where label b1 is  0CH b1  0EH b1 as a character  0FH z, a number  10H what a branch did
+; TMPL: the text at R8, with codes: 1 Rx  2 Ry  3 Rz  4 Acc / MA / DA (z)  5 which half (z)  6 bytes 2-3  7 x, a number  8 b2  9 bytes 1-2
+;   0AH Acc (z = 0) or bytes 2-3  0BH where label b1 is  0CH b1  0DH Acc, MA or Rx (z)  0EH b1 as a character  0FH z, a number  10H what a branch did
 TMPL:   LDA     R8
         LBZ     RETN
         PLO     RC
@@ -3486,7 +3992,7 @@ TMPL:   LDA     R8
         LBDF    TM9
         GLO     RC
         SMI     11
-        LBDF    TM1
+        BDF     TM1
         GLO     RC
         SMI     4
         BDF     TM0
@@ -3497,13 +4003,17 @@ TMPL:   LDA     R8
         SEP     R4
         DW      RNAME
         BR      TMPL
-TM0:    LBZ     TMA
+TM0:    BZ      TMA
         SMI     1
-        LBZ     TMH
+        BZ      TMH
         SMI     1
-        LBZ     TM23
+        BZ      TM23
         SMI     1
-        LBZ     TMX
+        BZ      TMX
+        SMI     1
+        BZ      TMN
+        SMI     2
+        BZ      TMAI
         LDI     VB1
         PLO     RA
         BR      TM24
@@ -3515,13 +4025,20 @@ TM24:   LDA     RA
         PLO     R7
         SEP     R4
         DW      HEX4
-        LBR     TMPL
+        BR      TMPL
+TMAI:   LDI     VZ
+        PLO     RA
+        LDN     RA
+        BNZ     TM23
+        BR      TMA
+TMN:    LDI     VB2
+        LBR     TMB1
 TMX:    LDI     VX
         PLO     RA
 TMX1:   LDN     RA
         SEP     R4
         DW      HEX1
-        LBR     TMPL
+        BR      TMPL
 TMA:    LDI     VZ
         PLO     RA
         LDN     RA
@@ -3546,32 +4063,34 @@ TMA2:   PLO     RC
         PLO     R8
         LDX
         PHI     R8
-        LBR     TMPL
+        BR      TMPL
 TMH:    LDI     VZ
         PLO     RA
         LDN     RA
-        LBZ     TMPL
+        BZ      TMPL
         XRI     1
         BZ      TMH1
         SEP     R4
         DW      TPIN
         DB      ' (high byte)',0
-        LBR     TMPL
+        BR      TMPL
 TMH1:   SEP     R4
         DW      TPIN
         DB      ' (low byte)',0
-        LBR     TMPL
+        BR      TMPL
 TM1:    LBZ     TML
         SMI     1
-        BZ      TMB
-        SMI     2
-        BZ      TMC
+        LBZ     TMB
         SMI     1
-        BZ      TMZ
+        LBZ     TMS
+        SMI     1
+        LBZ     TMC
+        SMI     1
+        LBZ     TMZ
         LDI     STF + OLD0      ; 10H
         PLO     RA
         LDN     RA
-        BZ      TMF
+        LBZ     TMF
         SEP     R4
         DW      TPIN
         DB      'the Test is TRUE: ',0
@@ -3590,11 +4109,22 @@ TMF2:   SEP     R4
         DW      TPIN
         DB      'so go there',0
         LBR     TMPL
+TMS:    LDI     VZ
+        PLO     RA
+        LDN     RA
+        XRI     2
+        LBNZ    TMA
+        LDI     VX
+        PLO     RA
+        LDN     RA
+        SEP     R4
+        DW      RNAME
+        LBR     TMPL
 TMZ:    LDI     VZ
         PLO     RA
-        BR      TMX1
+        LBR     TMX1
 TMB:    LDI     VB1
-        PLO     RA
+TMB1:   PLO     RA
         LDN     RA
         SEP     R4
         DW      HEX2
@@ -3692,12 +4222,12 @@ MW1:    INC     RA
         GLO     R7
         ANI     0C0H
         STR     RA
-        BR      MEMALL
+        LBR     MEMALL
 MW3:    
 MW2:    LDI     VFULL
         PLO     RA
         LDN     RA
-        BNZ     MEMALL
+        LBNZ    MEMALL
         LDI     VPR             ; those in colour before
         PLO     RA
         SEP     R4
@@ -3917,21 +4447,31 @@ SD1:    SEP     R4
         SEP     R4
         DW      TPIN
         DB      ': ',0
-        LDI     VENT
+        LOAD    R8, WORDS ; its words: as many texts on as its record is from OPT
+        LOAD    RF, OPT
+        LDI     VENT + 1
         PLO     RA
-        LDA     RA
-        PHI     RF
+SD7:    GLO     RF
+        STR     R2
         LDN     RA
+        XOR
+        BNZ     SD8
+        GHI     RF
+        STR     R2
+        DEC     RA
+        LDA     RA
+        XOR
+        BZ      SD9
+SD8:    LDA     R8
+        BNZ     SD8
+        GLO     RF
+        ADI     12
         PLO     RF
-        INC     RF
-        INC     RF
-        INC     RF
-        INC     RF
-        LDA     RF
-        PHI     R8
-        LDN     RF
-        PLO     R8
-        SEP     R4
+        GHI     RF
+        ADCI    0
+        PHI     RF
+        BR      SD7
+SD9:    SEP     R4
         DW      TMPL
         SEP     R4
         DW      AT
@@ -3939,7 +4479,7 @@ SD1:    SEP     R4
         LDI     SHALT
         PLO     RA
         LDN     RA
-        LBZ     SD2
+        BZ      SD2
         SEP     R4
         DW      TPIN
         DB      'The program has ended.  0: from the start again.',0
@@ -3975,12 +4515,16 @@ SD3:    SEP     R4
         DB      '. ',0
 SD4:    INC     R9
         GLO     R9
-        XRI     22
+        XRI     23
         BNZ     SD3
         LDI     SWN
         PLO     RA
         LDN     RA
         BZ      SD5
+        SMI     9
+        BNF     SD5A
+        LDI     0FFH
+SD5A:   ADI     9
         PLO     RB
         INC     RA
         LDA     RA
@@ -4006,9 +4550,9 @@ SD6:    LDA     R8
         DEC     RB
         GLO     RB
         BNZ     SD6
-        LDI     '.'
         SEP     R4
-        DW      TXB
+        DW      TPIN
+        DB      '. ',0
 SD5:    LDI     VOP
         PLO     RA
         LDN     RA
@@ -4074,16 +4618,17 @@ OLDI:   LDI     SPC + OLD0
         SEP     R4
         DW      R7D
         LBR     DECODE
-ERRT:   DB      1,'there is no label with that number (LBL makes one).',0
-        DB      3,'RETURN, but no CALL before it.',0
+ERRT:   DB      1,'there is no label with that number.',0
+        DB      3,'RETURN, but no CALL.',0
         DB      7,'a number cannot be divided by 0.',0
         DB      12,'too many bytes for it, or none.',0
-        DB      20,'an address outside the 3 KB here (0000-0BFF).',0
-        DB      21,'XRAY does not have this opcode (it has 41 of the 196).',0
-        DB      22,'no F0 00 00, the end of a program, in the 3 KB here.',0
+        DB      20,'an address outside the 3 KB (0000-0BFF).',0
+        DB      21,'XRAY does not have this opcode (it has 67 of the 196).',0
+        DB      22,'no F0 00 00 at the end, in the 3 KB.',0
         DB      23,'XRAY does not have this form of the instruction.',0
-        DB      24,'XRAY only has addresses from the start of the program (20 01).',0
-        DB      25,'16 CALLs deep, and no RETURN.',0,0
+        DB      24,'XRAY only has addresses from the start (20 01).',0
+        DB      25,'16 CALLs deep, and no RETURN.',0
+        DB      26,'POPX with nothing pushed, or 64 PUSHXs deep.',0,0
 
 ; ==== the terminal
 CRLF:   SEP     R4
@@ -4242,7 +4787,7 @@ SG1:    LDA     RC
         BZ      SG2
         SEP     R4
         DW      TXB
-        LBR     SG1
+        BR      SG1
 SG2:    LDI     'm'
         LBR     TXB
 SGRT:   DB      0,0,0,0,0,0,0,0
@@ -4252,175 +4797,279 @@ SGRT:   DB      0,0,0,0,0,0,0,0
         DB      ';7',0,0,0,0,0,0
         DB      ';1',0,0,0,0,0,0
         DB      ';1;31',0,0,0
-; ==== the opcodes: number, kind (its high half: which nibbles are x, y, z: DECODE; its low half: KT's text), routine, words, name
-NOPT    EQU     42
+; ==== the opcodes: number, kind (its high half: which nibbles are x, y, z: DECODE; its low half: KT's text), routine, name
+NOPT    EQU     67
 OPT:    
         DB      0CDH,0
-        DW      HSTART,W0
+        DW      HSTART
         DB      'START   '
         DB      011H,1
-        DW      HLOADXI,W1
+        DW      HLOADXI
         DB      'LOADXI  '
         DB      010H,3
-        DW      HLOADAI,W2
+        DW      HLOADAI
         DB      'LOADAI  '
         DB      021H,8
-        DW      HCOPYAX,W3
+        DW      HCOPYAX
         DB      'COPYAX  '
         DB      022H,9
-        DW      HCOPYXA,W4
+        DW      HCOPYXA
         DB      'COPYXA  '
         DB      023H,36
-        DW      HCOPYXY,W5
+        DW      HCOPYXY
         DB      'COPYXY  '
         DB      025H,0
-        DW      HCOPYMAA,W6
+        DW      HCOPYMAA
         DB      'COPYMAA '
         DB      027H,0
-        DW      HCOPYREMA,W7
+        DW      HCOPYREMA
         DB      'COPYREMA'
         DB      02EH,1
-        DW      HREADIDX,W8
+        DW      HREADIDX
         DB      'READIDX '
         DB      02FH,1
-        DW      HWRITEIDX,W9
+        DW      HWRITEIDX
         DB      'WRITEIDX'
         DB      039H,42
-        DW      HCOPYMXY,W10
+        DW      HCOPYMXY
         DB      'COPYMXY '
         DB      03AH,42
-        DW      HCOPYXMY,W11
+        DW      HCOPYXMY
         DB      'COPYXMY '
         DB      035H,59
-        DW      HCOPYIMXA,W12
+        DW      HCOPYIMXA
         DB      'COPYIMXA'
         DB      020H,7
-        DW      HMEMMODE,W13
+        DW      HMEMMODE
         DB      'MEMMODE '
         DB      042H,2
-        DW      HINCX,W14
+        DW      HINCX
         DB      'INCX    '
         DB      043H,2
-        DW      HDECX,W15
+        DW      HDECX
         DB      'DECX    '
         DB      052H,1
-        DW      HADDXI,W16
+        DW      HADDXI
         DB      'ADDXI   '
         DB      050H,21
-        DW      HADDXYZ,W17
+        DW      HADDXYZ
         DB      'ADDXYZ  '
         DB      051H,21
-        DW      HSUBXYZ,W18
+        DW      HSUBXYZ
         DB      'SUBXYZ  '
         DB      04EH,3
-        DW      HADDAI,W19
+        DW      HADDAI
         DB      'ADDAI   '
         DB      04DH,20
-        DW      HDIVXY,W20
+        DW      HDIVXY
         DB      'DIVXY   '
         DB      086H,1
-        DW      HTESTXI,W21
+        DW      HTESTXI
         DB      'TESTXI  '
         DB      08CH,2
-        DW      HTESTXZ,W22
+        DW      HTESTXZ
         DB      'TESTXZ  '
         DB      081H,3
-        DW      HTESTAI,W23
+        DW      HTESTAI
         DB      'TESTAI  '
         DB      087H,20
-        DW      HTESTXY,W24
+        DW      HTESTXY
         DB      'TESTXY  '
         DB      089H,20
-        DW      HTESTLXY,W25
+        DW      HTESTLXY
         DB      'TESTLXY '
         DB      088H,20
-        DW      HTESTGXY,W26
+        DW      HTESTGXY
         DB      'TESTGXY '
         DB      0A0H,3
-        DW      HIFTRUEI,W27
+        DW      HIFTRUEI
         DB      'IFTRUEI '
         DB      0A1H,3
-        DW      HIFFALSEI,W27
+        DW      HIFFALSEI
         DB      'IFFALSEI'
         DB      0A2H,6
-        DW      HIFTRUEL,W27
+        DW      HIFTRUEL
         DB      'IFTRUEL '
         DB      0A3H,6
-        DW      HIFFALSEL,W27
+        DW      HIFFALSEL
         DB      'IFFALSEL'
         DB      0B0H,3
-        DW      HGAL,W28
+        DW      HGAL
         DB      'GAL     '
         DB      0B4H,6
-        DW      HGTL,W29
+        DW      HGTL
         DB      'GTL     '
         DB      0B3H,7
-        DW      HLBL,W30
+        DW      HLBL
         DB      'LBL     '
         DB      0BDH,3
-        DW      HCALL,W31
+        DW      HCALL
         DB      'CALL    '
         DB      0BEH,7
-        DW      HRETURN,W32
+        DW      HRETURN
         DB      'RETURN  '
         DB      0C1H,2
-        DW      HPRINTSTR,W33
+        DW      HPRINTSTR
         DB      'PRINTSTR'
         DB      0C9H,0
-        DW      HSEROUT,W34
+        DW      HSEROUT
         DB      'SEROUT  '
         DB      0CAH,12
-        DW      HSEROUTI,W35
+        DW      HSEROUTI
         DB      'SEROUTI '
         DB      0CBH,0
-        DW      HSERIN,W36
+        DW      HSERIN
         DB      'SERIN   '
         DB      0C4H,0
-        DW      HNOP,W37
+        DW      HNOP
         DB      'NOP     '
         DB      000H,0
-        DW      HHALT,W38
+        DW      HHALT
         DB      'HALT    '
-; the words
-W0:     DB      'look through the program for its labels, up to F0 00 00',0
-W1:     DB      'put the number ',6,' in ',1,5,0
-W2:     DB      'put the number ',9,' in Acc',0
-W3:     DB      'copy ',4,' to ',1,0
-W4:     DB      'copy ',1,' to ',4,0
-W5:     DB      'copy ',1,' to ',2,5,0
-W6:     DB      'copy MA (its low 16 bits) to Acc',0
-W7:     DB      'copy the remainder to Acc',0
-W8:     DB      'Acc = the byte at ',6,' + ',1,0
-W9:     DB      'the byte at ',6,' + ',1,' = Acc (its low byte)',0
-W10:    DB      'copy ',15,' byte(s) of memory, where ',1,' points, to ',2,0
-W11:    DB      'copy ',15,' byte(s) of ',1,' to memory, where ',2,' points',0
-W12:    DB      'copy ',7,' byte(s) of memory, where ',2,' points, to ',4,0
-W13:    DB      'addresses count from the start of the program',0
-W14:    DB      'add 1 to ',1,0
-W15:    DB      'take 1 from ',1,0
-W16:    DB      'add ',6,' to ',1,0
-W17:    DB      3,' = ',1,' + ',2,0
-W18:    DB      3,' = ',1,' - ',2,0
-W19:    DB      'add ',9,' to Acc',0
-W20:    DB      1,' / ',2,': the answer in MA, what is left over in rem',0
-W21:    DB      'is ',1,' = ',6,5,'?',0
-W22:    DB      'is ',1,' = 0',5,'?',0
-W23:    DB      'is Acc = ',9,'?',0
-W24:    DB      'is ',1,' = ',2,'?',0
-W25:    DB      'is ',1,' less than ',2,'?',0
-W26:    DB      'is ',1,' as big as ',2,', or bigger?',0
-W27:    DB      16,0
-W28:    DB      'go to ',9,0
-W29:    DB      'go to label ',12,0
-W30:    DB      'label ',12,' is here. Nothing to do',0
-W31:    DB      'go to ',9,', and remember the way back',0
-W32:    DB      'back to just after the last CALL',0
-W33:    DB      'print the text ',1,' points at, up to a 00',0
-W34:    DB      'print the character in Acc',0
-W35:    DB      'print this character',0
-W36:    DB      'wait for a key: its code goes to Acc',0
-W37:    DB      'do nothing',0
-W38:    DB      'the end',0
+        DB      024H,0
+        DW      HCOPYAMA
+        DB      'COPYAMA '
+        DB      036H,59
+        DW      HCOPYIAMX
+        DB      'COPYIAMX'
+        DB      032H,1
+        DW      HCOPYMX2I
+        DB      'COPYMX2I'
+        DB      03BH,29
+        DW      HCOPYMXMY
+        DB      'COPYMXMY'
+        DB      0FBH,29
+        DW      HFILLMEMXY
+        DB      'FILLMEMX'
+        DB      053H,1
+        DW      HSUBXI
+        DB      'SUBXI   '
+        DB      04FH,3
+        DW      HSUBAI
+        DB      'SUBAI   '
+        DB      044H,20
+        DW      HADDXY
+        DB      'ADDXY   '
+        DB      045H,20
+        DW      HSUBXY
+        DB      'SUBXY   '
+        DB      046H,2
+        DW      HADDAX
+        DB      'ADDAX   '
+        DB      04AH,20
+        DW      HMULTXY
+        DB      'MULTXY  '
+        DB      049H,2
+        DW      HMULTXA
+        DB      'MULTXA  '
+        DB      063H,15
+        DW      HOR
+        DB      'OR      '
+        DB      064H,15
+        DW      HXOR
+        DB      'XOR     '
+        DB      065H,15
+        DW      HAND
+        DB      'AND     '
+        DB      060H,7
+        DW      HSHIFTBA
+        DB      'SHIFTBA '
+        DB      06BH,14
+        DW      HCVT2DEC
+        DB      'CVT2DEC '
+        DB      06EH,0
+        DW      HOUTDEC
+        DB      'OUTDEC  '
+        DB      072H,2
+        DW      HPUSHX
+        DB      'PUSHX   '
+        DB      073H,2
+        DW      HPOPX
+        DB      'POPX    '
+        DB      0C0H,7
+        DW      HNOP
+        DB      'DLYI    '
+        DB      0C3H,0
+        DW      HRAND
+        DB      'RAND    '
+        DB      0C7H,7
+        DW      HNOP
+        DB      'SETMULTI'
+        DB      0CCH,0
+        DW      HSERST
+        DB      'SERST   '
+        DB      0F2H,7
+        DW      HNOP
+        DB      'SETSIZE '
+; the words, in the same order
+WORDS:  
+        DB      'look through the program for its labels, up to F0 00 00',0
+        DB      'put the number ',6,' in ',1,5,0
+        DB      'put the number ',9,' in Acc',0
+        DB      'copy ',4,' to ',1,0
+        DB      'copy ',1,' to ',4,0
+        DB      'copy ',1,' to ',2,5,0
+        DB      'copy MA (its low 16 bits) to Acc',0
+        DB      'copy the remainder to Acc',0
+        DB      'Acc = the byte at ',6,' + ',1,0
+        DB      'the byte at ',6,' + ',1,' = Acc (its low byte)',0
+        DB      'copy ',15,' byte(s) of memory, where ',1,' points, to ',2,0
+        DB      'copy ',15,' byte(s) of ',1,' to memory, where ',2,' points',0
+        DB      'copy ',7,' byte(s) of memory, where ',2,' points, to ',4,0
+        DB      'addresses count from the start of the program',0
+        DB      'add 1 to ',1,0
+        DB      'take 1 from ',1,0
+        DB      'add ',6,' to ',1,0
+        DB      3,' = ',1,' + ',2,0
+        DB      3,' = ',1,' - ',2,0
+        DB      'add ',9,' to Acc',0
+        DB      1,' / ',2,': the answer in MA, what is left over in rem',0
+        DB      'is ',1,' = ',6,5,'?',0
+        DB      'is ',1,' = 0',5,'?',0
+        DB      'is Acc = ',9,'?',0
+        DB      'is ',1,' = ',2,'?',0
+        DB      'is ',1,' less than ',2,'?',0
+        DB      'is ',1,' as big as ',2,', or bigger?',0
+        DB      16,0
+        DB      16,0
+        DB      16,0
+        DB      16,0
+        DB      'go to ',9,0
+        DB      'go to label ',12,0
+        DB      'label ',12,' is here. Nothing to do',0
+        DB      'go to ',9,', and remember the way back',0
+        DB      'back to just after the last CALL',0
+        DB      'print the text ',1,' points at, up to a 00',0
+        DB      'print the character in Acc',0
+        DB      'print this character',0
+        DB      'wait for a key: its code goes to Acc',0
+        DB      'do nothing',0
+        DB      'the end',0
+        DB      'copy Acc to MA',0
+        DB      'copy ',7,' byte(s) of ',4,' to memory, where ',2,' points',0
+        DB      'put the bytes ',6,' in memory, where ',1,' points',0
+        DB      'copy ',8,' bytes of memory from where ',1,' points to where ',2,' does',0
+        DB      'fill memory with ',8,', from where ',1,' points to where ',2,' does',0
+        DB      'take ',6,' from ',1,0
+        DB      'take ',9,' from Acc',0
+        DB      'MA = ',1,' + ',2,0
+        DB      'MA = ',1,' - ',2,' (Carry: it was below 0)',0
+        DB      'MA = Acc + ',1,0
+        DB      'MA = ',1,' x ',2,0
+        DB      'MA = ',1,' x Acc',0
+        DB      'MA = ',1,' OR ',0AH,', bit by bit',0
+        DB      'MA = ',1,' XOR ',0AH,', bit by bit',0
+        DB      'MA = ',1,' AND ',0AH,', bit by bit',0
+        DB      'move the bits of Acc by one',5,'. 0 1: left. 2 3: right. 1 3: round',0
+        DB      'write ',0DH,' in decimal, in DA',0
+        DB      'print the decimal number in DA',0
+        DB      'put ',1,' on the stack',0
+        DB      'take the top of the stack into ',1,0
+        DB      'wait a moment',0
+        DB      'put a random number in Acc',0
+        DB      '01: take turns with other machines. XRAY has one',0
+        DB      'is a key waiting? (K: give it one)',0
+        DB      'more memory for the program. XRAY has 3 KB',0
 ; the operands' texts
 KT:     
         DB      0
@@ -4436,26 +5085,132 @@ KT:
         DB      15,' ',1,' ',2,0
         DB      7,' ',4,' ',2,0
         DB      12,14,0
-; how long each of STELLAR's opcodes is (START and the listing); 10H 20H 30H: it depends on its operand
+        DB      1,' ',2,' ',8,0
+        DB      0DH,0
+        DB      1,' ',0AH,0
+; how long each of STELLAR's opcodes is (START and the listing), two to a byte; 5 LOADZAI, 6 OR XOR AND, 7 TESTMXI: it depends on the operand
 LENT:   
-        DB      1,2,2,2,2,2,2,2,2,1,2,1,2,2,2,2
-        DB      3,4,16,1,2,1,2,2,2,2,2,1,1,1,1,1
-        DB      2,2,2,3,1,1,1,1,2,1,1,1,1,1,4,4
-        DB      2,3,4,2,2,3,3,3,3,3,3,3,3,2,1,1
-        DB      1,1,2,2,2,2,2,2,2,2,2,2,2,2,3,3
-        DB      3,3,4,4,3,3,2,2,2,2,2,2,2,1,1,1
-        DB      2,2,2,32,32,32,1,1,1,1,2,2,1,2,1,1
-        DB      2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1
-        DB      2,3,2,1,2,2,4,2,2,2,2,2,2,2,1,1
-        DB      2,1,1,1,2,2,2,2,1,2,2,2,3,48,2,3
-        DB      3,3,2,2,3,3,2,2,3,3,2,2,1,1,1,1
-        DB      3,2,2,2,2,4,3,4,3,3,4,2,2,3,2,1
-        DB      2,2,2,1,1,1,1,2,2,1,2,1,1,1,2,2
-        DB      2,2,2,3,3,3,3,3,2,2,2,2,4,2,3,3
-        DB      1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
-        DB      1,3,2,1,1,1,2,1,1,1,2,3,3,2,1,2
+        DB      012H,022H,022H,022H,021H,021H,022H,022H
+        DB      034H,051H,021H,022H,022H,021H,011H,011H
+        DB      022H,023H,011H,011H,021H,011H,011H,044H
+        DB      023H,042H,023H,033H,033H,033H,032H,011H
+        DB      011H,022H,022H,022H,022H,022H,022H,033H
+        DB      033H,044H,033H,022H,022H,022H,021H,011H
+        DB      022H,026H,066H,011H,011H,022H,012H,011H
+        DB      022H,022H,022H,022H,011H,011H,011H,011H
+        DB      023H,021H,022H,042H,022H,022H,022H,011H
+        DB      021H,011H,022H,022H,012H,022H,037H,023H
+        DB      033H,022H,033H,022H,033H,022H,011H,011H
+        DB      032H,022H,024H,034H,033H,042H,023H,021H
+        DB      022H,021H,011H,012H,021H,021H,011H,022H
+        DB      022H,023H,033H,033H,022H,022H,042H,033H
+        DB      011H,011H,011H,011H,011H,011H,011H,011H
+        DB      013H,021H,011H,021H,011H,023H,032H,012H
 LETT:   DB      'A',KUP,'B',KDN,'C',KRT,'D',KLT,0
 DIGT:   DB      0
         INCL    "ttykey.inc"
+REND    EQU     $               ; ---- to here it stays in memory; the rest only starts it, and is in the program's 3 KB
+START:  LOAD    RD, K_STAMP
+        LDA     RD
+        XRI     HIGH(KS_STAMPV)
+        LBNZ    OLDK
+        LDN     RD
+        XRI     LOW(KS_STAMPV)
+        LBNZ    OLDK
+        SEP     R4
+        DW      KS_MNTCHK
+        SEP     R4
+        DW      RAV
+        LDI     0
+        PLO     RA
+ST1:    LDI     0
+        STR     RA
+        INC     RA
+        GLO     RA
+        BNZ     ST1
+        SEP     R4
+        DW      RAV
+        LDI     VSPD
+        PLO     RA
+        LDI     5
+        STR     RA
+        SEP     R4              ; the machine's name: STELLAR
+        DW      K_SKIPSP
+        LOAD    R8, NSTL
+ST2:    LDN     R8
+        BZ      ST3
+        STR     R2
+        LDN     RF
+        ANI     0DFH
+        XOR
+        BNZ     NOMACH
+        INC     R8
+        INC     RF
+        BR      ST2
+ST3:    LDN     RF
+        BZ      ST4
+        XRI     ' '
+        BNZ     NOMACH
+ST4:    SEP     R4
+        DW      K_SKIPSP
+        LDN     RF
+        LBZ     MENU
+        SMI     '1'
+        BNF     ST5
+        SMI     9
+        BDF     ST5
+        INC     RF
+        LDN     RF
+        DEC     RF
+        BZ      ST4A
+        XRI     ' '
+        BNZ     ST5
+ST4A:   LDN     RF
+        SMI     '0'
+        LBR     PICK
+ST5:    LOAD    R8, NAMEB       ; a file's name -> NAMEB. RC.1 = the last 3 letters are LSN
+        LDI     60
+        PLO     RC
+        LDI     0
+        PHI     RC
+ST6:    LDN     RF
+        BZ      ST7
+        XRI     ' '
+        BZ      ST7
+        LDA     RF
+        STR     R8
+        INC     R8
+        DEC     RC
+        GLO     RC
+        BNZ     ST6
+ST7:    LDI     0
+        STR     R8
+        LOAD    RD, NLSN
+ST8:    LDN     RD
+        BZ      ST9
+        DEC     R8
+        STR     R2
+        LDN     R8
+        ANI     0DFH
+        XOR
+        BNZ     ST10
+        INC     RD
+        BR      ST8
+ST9:    LDI     VLSN
+        PLO     RA
+        LDI     1
+        STR     RA
+ST10:   LDI     0
+        LBR     PICK
+NSTL:   DB      'STELLAR',0
+NLSN:   DB      'NSL',0
+NOMACH: SEP     R4
+        DW      K_PIN
+        DB      'XRAY -m STELLAR: the other machine it has (XRAY alone: the 1802).',0DH,0AH,0
+        LBR     FAIL
+OLDK:   SEP     R4
+        DW      K_PIN
+        DB      'XRAYSTL is for another version of LTOS.',0DH,0AH,0
+        LBR     FAIL
 PEND    EQU     $
         END

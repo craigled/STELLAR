@@ -1306,15 +1306,15 @@
   },
   {
    "path": "/BIN/XRAYSTL.PRG",
-   "size": 10744,
-   "sha": "2c242092fd725436b3a2c1d0696b197552df3b0d240c7530b343a31974375b53",
+   "size": 12545,
+   "sha": "a606ac27314603de7f81277731c49e43b66c96b8469397be5112f9da428a10a0",
    "kind": "system",
    "group": "Programs",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/2c242092fd725436b3a2c1d0.gz",
-   "since": "2026-12-29 11:19"
+   "obj": "o/a606ac27314603de7f812777.gz",
+   "since": "2026-12-30 07:52"
   },
   {
    "path": "/LIB/XRAYSTL.LIB",
@@ -3112,15 +3112,15 @@
   },
   {
    "path": "/MAN/XRAY.MAN",
-   "size": 10865,
-   "sha": "9e6e0d6c483c259ed7ab6b31a831401f3ec3fd4d7d3f2ff85a06c003d5702fb7",
+   "size": 11325,
+   "sha": "95302fe116e7ca38a300b9cc83cc14e21fa779db757d0503e616369ed566e9ea",
    "kind": "system",
    "group": "Manuals",
    "what": "Watch an 1802 work, from the inside: lessons, or your own code",
    "minmb": 0,
    "protect": true,
-   "obj": "o/9e6e0d6c483c259ed7ab6b31.gz",
-   "since": "2026-12-28 17:50"
+   "obj": "o/95302fe116e7ca38a300b9cc.gz",
+   "since": "2026-12-30 07:52"
   },
   {
    "path": "/MAN/ZPLAY.MAN",
@@ -4038,14 +4038,14 @@
   {
    "path": "/README.TXT",
    "size": 19462,
-   "sha": "84cb4d39d5f335f6007358cd714fb78d76d57286806d8edcd61417f0ddd01a49",
+   "sha": "d09f2546cf00b5460e24b8b68300898c76474cc0a9e9bb5bf1aedc6235ee3a8b",
    "kind": "file",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/84cb4d39d5f335f6007358cd.gz",
-   "since": "2026-12-29 11:19"
+   "obj": "o/d09f2546cf00b5460e24b8b6.gz",
+   "since": "2026-12-30 07:52"
   },
   {
    "path": "/LICENSE.TXT",
@@ -4094,12 +4094,12 @@
   }
  },
  "stellar": {
-  "version": "61.37",
+  "version": "61.39",
   "size": 12032,
-  "sha": "c9977c1ad6940f90aeae79f2b010a25269fe2c0771952875d5365c17df93a92d",
-  "obj": "o/c9977c1ad6940f90aeae79f2.gz"
+  "sha": "c931eae20b1927375eebce3bbf86f7504b8f8291e6348430e8a9a2444846ce02",
+  "obj": "o/c931eae20b1927375eebce3b.gz"
  },
- "made": "2026-12-29 11:19",
+ "made": "2026-12-30 07:52",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

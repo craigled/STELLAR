@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The Elf2K's own hardware from Tiny Stellar C (SC/tsc.py, and so SC.PRG) and Stellar C (scc.py) alike, on the
-firmware (V0061.37) with the DS12887 model (Firmware-Math/rtc_verify.py):
+firmware (V0061.39) with the DS12887 model (Firmware-Math/rtc_verify.py):
 
   * rtc(0) .. rtc(6): the BIOS's 2026-10-04 14:23:07 (a Sunday: weekday 0); rtc(7) 1 - and 0 with no clock chip
   * q(n): the Q line on for q(1), off for q(0); Tiny Stellar C takes a constant (if (x) q(1); else q(0);)
@@ -24,7 +24,7 @@ BIOS = {0x00: 7, 0x02: 23, 0x04: 14, 0x06: 1, 0x07: 4, 0x08: 10, 0x09: 54,      
 
 def run(pokes, present=True, ef=(0, 0, 0, 0), press=None, cap=20_000_000):
     """-> (what it printed, Q at the end, the step it finished at). press: (on at step, off at step) for EF4."""
-    c = S.boot(bytes(S.image('37')), pokes, keys=b'')
+    c = S.boot(bytes(S.image('39')), pokes, keys=b'')
     rtc = R.DS12887(c, present)
     for n, v in BIOS.items(): rtc.r[n] = v
     c.io_in[3] = R.Port3In(c.io_in[3], c.io_out[2], rtc)

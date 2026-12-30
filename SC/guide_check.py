@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Check every example in SC/GUIDE.md: each ```c block marked example=NAME is compiled and run in the
-simulator (V0061.37 as flashed - the docx, the DS12887 model set to 2026-10-04 14:23:07 in the
+simulator (V0061.39 as flashed - the docx, the DS12887 model set to 2026-10-04 14:23:07 in the
 Elf2K BIOS's mode, a strict VT100 screen), and what follows it must match:
 
     ```output        the serial output, exactly (CR LF shown as line ends)
@@ -104,7 +104,7 @@ def run(src, name, keys=b'', steps=20_000_000, gap=0, file=None):
         pokes = [(a + i, b) for a, bs, _, _ in p.em for i, b in enumerate(bs)] + \
                 [(0x4000 + a + i, b) for a, d in p.data.items() for i, b in enumerate(d)]
     else: pokes = prog.pokes(name + '.sc')        # several VMs: every D-line of the one .lst
-    img = bytearray(S.image('37'))
+    img = bytearray(S.image('39'))
     c = S.boot(bytes(img), pokes, keys=b'')
     rtc = V.DS12887(c)
     for n, v in BIOS.items(): rtc.r[n] = v

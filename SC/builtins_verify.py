@@ -26,7 +26,7 @@ BIOS = {0x00: 7, 0x02: 23, 0x04: 14, 0x06: 7, 0x07: 4, 0x08: 10, 0x09: 54,      
 
 
 def run(pokes, keys, mem=None, regs=BIOS):
-    img = bytearray(S.image('37'))
+    img = bytearray(S.image('39'))
     c = S.boot(bytes(mem), [], keys=b'') if mem else S.boot(bytes(img), pokes, keys=b'')
     rtc = V.DS12887(c)
     for n, v in regs.items(): rtc.r[n] = v

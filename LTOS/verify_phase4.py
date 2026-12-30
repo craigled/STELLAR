@@ -41,7 +41,7 @@ def main():
     def report(label, e):
         nonlocal ok
         print('%s: %s' % (label, 'OK' if not e else 'FAIL')); [print('    ' + x) for x in e]; ok &= not e
-    stl = S.image('37')[0:0x2F00]
+    stl = S.image('39')[0:0x2F00]
     new = bytearray(stl); new[0x2EF0:0x2F00] = b'NEW FIRMWARE!!!!'; new[0x0100] ^= 0xFF; new = bytes(new)
     hx = build.intel_hex({i: b for i, b in enumerate(new)}).replace('\n', '\r\n').encode()
     hx28 = build.intel_hex({0x2800 + i: b for i, b in enumerate(new[:512])}).replace('\n', '\r\n').encode()

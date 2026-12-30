@@ -653,7 +653,7 @@ case 1 twice
 
 Everything together: a function, a loop, `getline`, a `switch`, the terminal.
 
-```c example=hilo input="50\r25\rabc\r12\r18\r21\r23\rn\r"
+```c example=hilo input="50\r25\rabc\r12\r6\r9\r7\rn\r"
 u8  line[6];
 u16 secret, guess, tries, n, i, ok;
 
@@ -701,13 +701,13 @@ Your guess? 25
   lower
 Your guess? abc
 Your guess? 12
+  lower
+Your guess? 6
   higher
-Your guess? 18
-  higher
-Your guess? 21
-  higher
-Your guess? 23
-Yes! 23 in 6 tries.
+Your guess? 9
+  lower
+Your guess? 7
+Yes! 7 in 6 tries.
 Again (y/n)? n
 Bye.
 ```

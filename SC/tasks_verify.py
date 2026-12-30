@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Multitasking (task / shared / chan / wait / atomic): each program is compiled into one .lst for several
-VMs, loaded the way Craig loads it (its D-lines, claims included) into the V0061.37 image as flashed, and
+VMs, loaded the way Craig loads it (its D-lines, claims included) into the V0061.39 image as flashed, and
 run in the simulator with keys typed one at a time. Checked:
 
   tasks      examples/tasks.sc: keys go VM2 -> queue -> VM1 while VM3 counts; the total grows between keys,
@@ -36,7 +36,7 @@ def build(src, name='prog'):
 
 
 def boot(prog, dirty=None, mem=None):
-    m = bytearray(S.image('37') if mem is None else mem)
+    m = bytearray(S.image('39') if mem is None else mem)
     if dirty is not None:
         rng = random.Random(dirty)
         for a in range(0x4000, 0x7F00): m[a] = rng.randrange(256)

@@ -243,7 +243,7 @@ def main():
 
     # ---- 6 (5c): STELLAR finds the firmware and apps in this folder, else the root
     import opcode_sweep as S
-    stl = bytes(S.image('37')[0:0x2F00])
+    stl = bytes(S.image('39')[0:0x2F00])
     new = bytearray(stl); new[0x2EF0:0x2F00] = b'FIRMWARE IN FW/!'; new = bytes(new)
     lst = open(os.path.join(HERE, '..', 'APPLICATIONS', 'CLOCK', 'Time-Grab.lst')).read()
     stlapp = build.stl_of(lst)

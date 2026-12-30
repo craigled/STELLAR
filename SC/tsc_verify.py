@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""tsc (Tiny Stellar C, SC.PRG's reference) against scc: each program in TESTS compiled by both, run on V0061.37 in
+"""tsc (Tiny Stellar C, SC.PRG's reference) against scc: each program in TESTS compiled by both, run on V0061.39 in
 the simulator (keys typed where a program reads them); the output must be the same, and what the test says.
 Then each mistake in BAD must be refused with its line.
     python3 SC/tsc_verify.py [-v]
@@ -135,7 +135,7 @@ BAD = [('u16 a; void main() { a = b; }', 1, 'b not defined'),
 
 
 def run(img_pokes, keys):
-    c = S.boot(bytes(S.image('37')), img_pokes, keys=keys)
+    c = S.boot(bytes(S.image('39')), img_pokes, keys=keys)
     for _ in range(60_000_000):
         if not c.step() or c.R[c.P] == S.EXIT_IDL + 1: break
     return bytes(c.io_out.get(3, [])).decode('latin1'), c.M[0x304F]

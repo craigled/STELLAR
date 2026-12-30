@@ -58,7 +58,7 @@ OUT = os.path.join(LT, 'out')
 PAK = os.path.join(OUT, 'LTOS-ALL.PAK')
 INSTALL, INSTALL2 = os.path.join(OUT, 'INSTALL.HEX'), os.path.join(OUT, 'INSTALL2.HEX')
 CARDCHK = os.path.join(OUT, 'CARDCHK.HEX')   # what is on the card, asked from the monitor (cardchk.asm)
-FIRMWARE = os.path.join(TOP, 'stellar v6137.hex')
+FIRMWARE = os.path.join(TOP, 'stellar v6139.hex')
 KSYMS = os.path.join(OUT, 'ksyms.inc')
 STARTER = os.path.join(TOP, 'EMMA02', 'card-share.img')      # the Emma 02 kit's card: what a fresh card is given
 HOME = os.path.expanduser('~/Elf2K-backups')
@@ -106,7 +106,7 @@ class Build:
         fw = hex_image(FIRMWARE)
         s.fw_have = fw                                          # the bytes the firmware HEX gives
         s.fw = bytes(fw.get(a, 0) for a in range(STLSIZE))
-        s.fw_version = '%02X.%02X' % (fw.get(3, 0), fw.get(4, 0))     # 61.37: STELLAR V0061.37
+        s.fw_version = '%02X.%02X' % (fw.get(3, 0), fw.get(4, 0))     # 61.39: STELLAR V0061.39
         s.install, s.install2, s.cardchk = INSTALL, INSTALL2, CARDCHK
 
     def starter(self, say):

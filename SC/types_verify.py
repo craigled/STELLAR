@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Check 16-bit arrays, signed (i16) arithmetic and switch (examples/types.sc) on V0061.37 (as flashed): the
+"""Check 16-bit arrays, signed (i16) arithmetic and switch (examples/types.sc) on V0061.39 (as flashed): the
 compiled program's output must be, character for character, what Python works out for the same
 operations (C semantics: / rounds toward zero, % takes the dividend's sign, >> is arithmetic).
 Then from dirty memory, and a rerun without reloading.
@@ -45,7 +45,7 @@ def expected():
 
 
 def run(pokes, mem=None, dirty=False):
-    img = bytearray(S.image('37'))
+    img = bytearray(S.image('39'))
     if dirty:
         rnd = random.Random(7)
         for a in range(0x4000, 0x5000): img[a] = rnd.randrange(256)

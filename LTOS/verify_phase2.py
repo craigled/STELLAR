@@ -111,7 +111,7 @@ def main():
     def report(label, e):
         nonlocal ok
         print('%s: %s' % (label, 'OK' if not e else 'FAIL')); [print('    ' + x) for x in e]; ok &= not e
-    stl = S.image('37')[0:0x2F00]
+    stl = S.image('39')[0:0x2F00]
 
     for mb in (8, 32):
         n = mb * 2048
@@ -307,7 +307,7 @@ def main():
 
     # FW: the firmware into memory and the monitor, however LTOS started (RAM empty at the boot: MON leaves, FW loads)
     e = []
-    stl = S.image('37')[0:0x2F00]
+    stl = S.image('39')[0:0x2F00]
     cf, e2k, st = P1.installed_full(mem, 16384)
     for keys, ram, what in ((b'FW NOPE.BIN\rFW\r', True, 'RAM empty at the boot'), (b'FW STELLAR.BIN\r', False, 'STELLAR in RAM')):
         b = V.Elf2K(cf, keys=keys)

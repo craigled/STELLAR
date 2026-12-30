@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
 """tsn (Tiny Stellar C, native) against tsc: each program of tsc_verify.py compiled both ways; the .STL run on
-STELLAR V0061.37, the .PRG on a bare 1802 (LTOS's SCRT, F_TYPE / F_READ / K_MAIN stood in for); the output must
+STELLAR V0061.39, the .PRG on a bare 1802 (LTOS's SCRT, F_TYPE / F_READ / K_MAIN stood in for); the output must
 be the same. It also says what each costs: the bytes (code; code and strings for native) and the 1802
 instructions run (both counted on the same simulated 1802 - STELLAR's include its interpreter, the native ones
 the runtime's routines).
@@ -74,7 +74,7 @@ def runs():
 
 def run_stl(stl, keys):
     from opcode_sweep import boot, EXIT_IDL, image
-    c = boot(bytes(image('37')), TV.pokes_tsc(stl), keys=keys)
+    c = boot(bytes(image('39')), TV.pokes_tsc(stl), keys=keys)
     for _ in range(60_000_000):
         if not c.step() or c.R[c.P] == EXIT_IDL + 1: break
     return bytes(c.io_out.get(3, [])).decode('latin1'), c.steps

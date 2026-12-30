@@ -84,7 +84,7 @@ def main():
     def report(label, e):
         nonlocal ok
         print('%s: %s' % (label, 'OK' if not e else 'FAIL')); [print('    ' + x) for x in e]; ok &= not e
-    stl = S.image('37')
+    stl = S.image('39')
 
     for mb in (8, 32):
         n = mb * 2048

@@ -114,7 +114,7 @@ class Const:
 class Elf2K:
     def __init__(s, cf, keys=b'', later=()):
         mem = bytearray(0x10000)
-        mem[0:0x3000] = S.image('37')[0:0x3000]                    # STELLAR, as on Craig's Elf2K
+        mem[0:0x3000] = S.image('39')[0:0x3000]                    # STELLAR, as on Craig's Elf2K
         load_hex(ROM, mem, 0x8000)
         s.c = CPU(mem); s.cf = cf; s.u = UART(keys, later); s.rtc = None
         s.c.io_out[2] = []
@@ -233,7 +233,7 @@ def main():
             want = 'started it with R%s as the PC' % reg
             if st != 'stop' or want not in t or 'The boot path works' not in t:
                 e.append('%s: %s, %r' % (how, st, t[-200:]))
-            if 'STELLAR in RAM put back' not in t or bytes(b.c.M[0:0x2F00]) != S.image('37')[0:0x2F00]:
+            if 'STELLAR in RAM put back' not in t or bytes(b.c.M[0:0x2F00]) != S.image('39')[0:0x2F00]:
                 e.append('%s: STELLAR in RAM is not as it was after the boot' % how)
         report('%d MB card boots: through the ROM\'s own BOOT ($0106 with R3) and as BIOS 1.0.6 does ($0100 with R0); '
                'STELLAR in RAM put back byte for byte; back to the monitor' % mb, e)

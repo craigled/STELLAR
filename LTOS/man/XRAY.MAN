@@ -235,19 +235,26 @@ In a lesson you read a page or two, then type the program in, byte by
 byte. Enter types the next bytes for you. Then the keys are:
 
   Space, Enter, Down, Right   one instruction
-  B, Up, Left                 one back (16 at most)
+  B, Up, Left                 the last instruction undone (one only)
   R                           run; any key stops it
   + and -                     the speed, 1 to 9
   0                           from the start again
   M                           which memory to show, in hex
+  K                           a key for the program, for SERIN and SERST
   T                           type the lesson again
   L                           the lessons
   ?                           the keys
   Esc                         back to the lessons, or quit
 
-It knows 41 of STELLAR's most used opcodes, and has 3 KB of memory, from
+B puts back all that the last instruction changed: the registers, the
+accumulators, the flags, the stacks and the memory. It says which
+instruction it is at again. (Not one that wrote 768 bytes or more.)
+
+It knows 67 of STELLAR's most used opcodes, and has 3 KB of memory, from
 0000 to 0BFF. At any other opcode, or an address outside that memory, it
-stops and says so. It is a model of its own: nothing a program does can
+stops and says so. RUNMC, which runs 1802 code, is one it does not have.
+DLYI, SETMULTI and SETSIZE do nothing here, and RAND's numbers are not
+the ones the real STELLAR gives. It is a model of its own: nothing a program does can
 harm LTOS, and there is only one virtual machine, not four.
 
 A lesson of your own is like part 8's, but its first line is N: and its

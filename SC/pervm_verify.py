@@ -39,7 +39,7 @@ def main():
         text = build(os.path.join(HERE, 'examples', 'nativedemo.sc'), vm)
         base = 0x4000 + (vm - 1) * 0x1000
         good = ('loads at $%04X' % base) in text and ('D %04X CD' % base) in text
-        c = S.boot(bytes(S.image('37')), first + pokes(text), keys=b'2\r100\r')
+        c = S.boot(bytes(S.image('39')), first + pokes(text), keys=b'2\r100\r')
         r = V.run(c, 40_000_000)
         out = bytes(c.io_out[3]).decode('latin1')
         errs = [c.M[0x3000 + v * 0x400 + 0x4F] for v in range(4)]

@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Run examples/nativedemo.lst (the native { } demo) in the simulator on the V0061.37 image (as flashed),
+"""Run examples/nativedemo.lst (the native { } demo) in the simulator on the V0061.39 image (as flashed),
 from clean and from dirty memory, and check what it prints.
 
     python3 asm_verify.py
@@ -15,7 +15,7 @@ KEYS = b''
 WANT = '19900 = 19900\r\n4DBC\r\nnative!\r\n'
 
 def main():
-    img = bytearray(S.image('37'))
+    img = bytearray(S.image('39'))
     pokes = S.parse_dlines(open(LST))
     ok = True
     for label, fill in (('clean memory', None), ('dirty memory', 1802)):

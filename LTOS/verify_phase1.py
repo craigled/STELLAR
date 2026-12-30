@@ -61,7 +61,7 @@ def add_system(cf, rtc=None, ram=None):
     here = [os.path.join(build.OUT, nm) for nm in build.sysparts()] + [V.__file__, CV.__file__, S.__file__, __file__, sys.modules[V.CPU.__module__].__file__, V.ROM]
     for p in here:
         if os.path.exists(p): h.update(open(p, 'rb').read())
-    h.update(bytes(S.image('37')))
+    h.update(bytes(S.image('39')))
     d = os.path.join(build.OUT, 'cards'); os.makedirs(d, exist_ok=True); p = os.path.join(d, h.hexdigest()[:32])
     with open(p + '.lock', 'w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)                        # (a second test that wants the same card waits for it)
@@ -159,7 +159,7 @@ def main():
             if '0390 ' not in t or '03A0 ' in t or '008F ' in t: miss.append('DUMP: DUMP alone should go on $80 bytes from $0320')
             if miss: e.append('%s: missing %s' % (how, miss))
             if st != 'stop': e.append('%s: did not reach the monitor (%s)' % (how, st))
-            if bytes(b.c.M[0:0x2F00]) != S.image('37')[0:0x2F00]: e.append('%s: STELLAR in RAM not as it was' % how)
+            if bytes(b.c.M[0:0x2F00]) != S.image('39')[0:0x2F00]: e.append('%s: STELLAR in RAM not as it was' % how)
             if '-v' in sys.argv: print(t)
         report('%d MB: F installs a %d-sector kernel; both boot paths reach LTOS>; HELP ? VER CLS DUMP, unknown words, '
                'Ctrl-C, Backspace; MON puts STELLAR back byte for byte' % (mb, s0[0x32]), e)

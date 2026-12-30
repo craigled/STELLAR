@@ -56,7 +56,7 @@
   "line": 562
  },
  "hilo": {
-  "input": "50\\r25\\rabc\\r12\\r18\\r21\\r23\\rn\\r",
+  "input": "50\\r25\\rabc\\r12\\r6\\r9\\r7\\rn\\r",
   "line": 656
  },
  "pipeline": {
