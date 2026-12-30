@@ -1306,15 +1306,15 @@
   },
   {
    "path": "/BIN/XRAYSTL.PRG",
-   "size": 12545,
-   "sha": "a606ac27314603de7f81277731c49e43b66c96b8469397be5112f9da428a10a0",
+   "size": 12555,
+   "sha": "89045123d1e134404f7b02bd41f8abc6aae22eb83a9cb8a1b1da0709efe29770",
    "kind": "system",
    "group": "Programs",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/a606ac27314603de7f812777.gz",
-   "since": "2026-12-30 07:52"
+   "obj": "o/89045123d1e134404f7b02bd.gz",
+   "since": "2026-12-30 08:56"
   },
   {
    "path": "/LIB/XRAYSTL.LIB",
@@ -4099,7 +4099,7 @@
   "sha": "c931eae20b1927375eebce3bbf86f7504b8f8291e6348430e8a9a2444846ce02",
   "obj": "o/c931eae20b1927375eebce3b.gz"
  },
- "made": "2026-12-30 07:52",
+ "made": "2026-12-30 08:56",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

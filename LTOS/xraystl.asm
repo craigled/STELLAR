@@ -168,7 +168,10 @@ NOLES:  SEP     R4
         DW      TPIN
         DB      '/LIB/XRAYSTL.LIB (the lessons) is not on the card.',0DH,0AH,0
         LBR     FAIL
-QUIT:   SEP     R4
+QUIT:   LOAD    RF, SBOX        ; (the program's START off: $6000 is STELLAR's machine 3 too, and the next app would run it)
+        LDI     0
+        STR     RF
+        SEP     R4
         DW      TPIN
         DB      1BH,'[0m',1BH,'[2J',1BH,'[H',0
         LBR     K_MAIN
@@ -192,7 +195,7 @@ GI2:    SEP     R4
 GI3:    LDI     1
         SEP     R4
         DW      SCAN
-        LBDF    NOFILE
+        BDF     NOFILE
         LBR     LESSON
 NOFILE: SEP     R4
         DW      TPIN
@@ -349,11 +352,11 @@ LOADP:  LOAD    RF, NAMEB
         DW      GETC
         LBDF    LP8
         XRI     0CDH
-        LBNZ    LP2
+        BNZ     LP2
         GLO     RC
         STR     R8
         INC     R8
-        LBR     LP3
+        BR      LP3
 LP1:    SEP     R4
         DW      GETC
         BDF     LP8
@@ -770,7 +773,7 @@ HEXN:   LDN     R8
         SMI     7
         LBNF    HX9
         SMI     6
-        LBDF    HX9
+        BDF     HX9
         ADI     6
 HX1:    ADI     10
         PLO     RC
@@ -927,9 +930,9 @@ LKEY:   SEP     R4
         LBR     KSTEP
 LK1:    GLO     RC
         SMI     'a'
-        BNF     LK2
+        LBNF    LK2
         SMI     26
-        BDF     LK2
+        LBDF    LK2
         GLO     RC
         SMI     20H
         PLO     RC
@@ -942,7 +945,7 @@ LK3:    LDA     R8
         BZ      LK4
         INC     R8
         INC     R8
-        LBR     LK3
+        BR      LK3
 LK4:    LDA     R8
         PHI     R9
         LDN     R8
@@ -1072,7 +1075,7 @@ KM1:    GLO     RB
         GLO     RC
         SMI     'a'
         GLO     RC
-        LBNF    KM2
+        BNF     KM2
         ANI     0DFH
 KM2:    PLO     RC
         LOAD    R8, KTMP
@@ -1883,7 +1886,7 @@ CW2:    LDI     40H
         STR     RA
         GHI     RB
         SMI     UBH
-        LBDF    CW4
+        BDF     CW4
         SEP     R4
         DW      RFR7
         LOAD    RD, UBUF
@@ -2231,13 +2234,13 @@ HDECX:  LDI     VZ
         SEP     R4
         DW      GX
         GLO     RD
-        BNZ     DX1
+        LBNZ    DX1
         GHI     RD
-        BNZ     DX1
+        LBNZ    DX1
         DEC     RD
         SEP     R4
         DW      SX
-        BR      CF0
+        LBR     CF0
 DX1:    DEC     RD
         SEP     R4
         DW      SX
@@ -2586,7 +2589,7 @@ PUTS:   ANI     7FH
         XRI     0DH
         LBZ     RETN
         XRI     0DH XOR 0AH
-        LBZ     PUNL
+        BZ      PUNL
         LDI     SOX             ; the end of a line of 20?
         PLO     RA
         LDN     RA
@@ -2924,7 +2927,7 @@ FI1:    LDN     RA
         GLO     RB
         BNZ     FI1
         GHI     RB
-        BNZ     FI1
+        LBNZ    FI1
         SEP     R5
 HCOPYMXMY: LDI     VB2
         PLO     RA
@@ -3110,7 +3113,7 @@ HPOPX:  LDI     SSP
         LBNZ    PP1
         PHI     RD
         PLO     RD
-        BR      PP2
+        LBR     PP2
 PP1:    DEC     RF
         DEC     RF
         DEC     RF
@@ -3250,7 +3253,7 @@ HSTART: SEP     R4
         DW      R7D
 HS1:    GHI     R7
         SMI     SBE
-        BDF     HS9
+        LBDF    HS9
         SEP     R4
         DW      LENG
         LDI     VOP
@@ -3262,7 +3265,7 @@ HS1:    GHI     R7
         LDA     RA
         BNZ     HS2
         LDN     RA
-        BZ      HS8
+        LBZ     HS8
 HS2:    LDI     VOP
         PLO     RA
         LDN     RA
@@ -3290,7 +3293,7 @@ HS3:    LDI     VLEN
         GHI     R7
         ADCI    0
         PHI     R7
-        BR      HS1
+        LBR     HS1
 HS9:    LDI     22
         LBR     TRAP
 HS8:    LDI     SPC + OLD0      ; (START's own again)
@@ -3358,7 +3361,7 @@ TI1:    LDI     VLSN
         LOAD    R8, NAMEB
         SEP     R4
         DW      PSTR
-        LBR     TI3
+        BR      TI3
 TI2:    LOAD    R8, TITB
         SEP     R4
         DW      PSTR
@@ -3644,7 +3647,7 @@ CALLS:  LDI     SCSN
         PLO     RA
         LDN     RA
         XOR
-        LBNZ    CA0
+        BNZ     CA0
         LDI     VFULL
         PLO     RA
         LDN     RA
@@ -3829,7 +3832,7 @@ LI5:    LDI     VLC
         STXD
         GHI     R9
         SMI     8
-        LBDF    LI6
+        BDF     LI6
         ADI     8
         PLO     R9
         SEP     R4
@@ -3961,7 +3964,7 @@ IS2:    GLO     RF
         PLO     RC
 IS3:    LDN     R8
         XRI     ' '
-        LBZ     IS4
+        BZ      IS4
         LDA     R8
         SEP     R4
         DW      TXB
@@ -4490,7 +4493,7 @@ SD3:    SEP     R4
         DW      FREC
         SEP     R4
         DW      CHG
-        BNF     SD4
+        LBNF    SD4
         GLO     R9
         SEP     R4
         DW      FNAME
@@ -4516,7 +4519,7 @@ SD3:    SEP     R4
 SD4:    INC     R9
         GLO     R9
         XRI     23
-        BNZ     SD3
+        LBNZ    SD3
         LDI     SWN
         PLO     RA
         LDN     RA
@@ -4683,7 +4686,7 @@ D21:    GLO     RC
         BR      D21
 D22:    GHI     RC
         XRI     '0'
-        BZ      D23
+        LBZ     D23
         GHI     RC
         SEP     R4
         DW      TXB

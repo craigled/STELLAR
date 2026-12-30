@@ -312,6 +312,12 @@ def screens():
         t = go('H.STL', [('Ready', '')] + fast + [('@0.2', 'R'), ('@6', '')], {'/H.STL': p}); s = '\n'.join(last(t))
         return 'has ended' not in s or ' Hi' not in s or 'H.STL' not in s, s
     job('a .STL made by SC', f)
+    def f():                                    # XRAY's program is not left in STELLAR's machine 3 ($6000): the next app runs alone (Craig's card, 2026-12-30: HELLO in the checksums)
+        import elfser as ES
+        ck = ES.stl_of('D 4000 CD 11 01 00 20 C1 01 00 F0 00 00\nD 4020 41 4C 4F 4E 45 0D 0A 00\n'); hi = bytes.fromhex('CD 11010020 C101 00 F00000').ljust(32, b'\0') + b'HELLO\0'
+        t = W.steps({'/L.STL': hi, '/CK.STL': ck}, [('LTOS> ', 'XRAY -m STELLAR /L.STL\r'), ('Ready', '\x1b'), ('LTOS> ', 'STELLAR /CK.STL\r'), ('ALONE', ''), ('LTOS> ', '')])[0]
+        u = t[t.rindex('STELLAR /CK.STL'):]; return 'ALONE' not in u or 'HELLO' in u, u
+    job('a STELLAR app straight after XRAY runs alone', f)
     bad = {'CD B4 09 00 F0 00 00': 'no label', 'CD BE 00 00 F0 00 00': 'no CALL', 'CD 4D 12 00 F0 00 00': 'divided by 0', 'CD 11 01 0C 00 C1 01 00 F0 00 00': 'outside the 3 KB',
            'CD 09 00 F0 00 00': 'does not have this opcode', 'CD 73 01 00 F0 00 00': 'nothing pushed', 'CD 42 11 00 F0 00 00': 'this form', 'CD 20 00 00 F0 00 00': '20 01', 'CD 00': 'no F0 00 00', 'CD BD 00 01 00 F0 00 00': '16 CALLs'}
     for h, w in bad.items():
