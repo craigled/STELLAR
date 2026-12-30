@@ -7,7 +7,7 @@
 // n seconds). all: everything it put out.
 const fs = require('fs'), path = require('path');
 const W = process.env.STELLAR_WEB || path.join(process.env.HOME, 'Projects/STELLAR/web/js/');
-const E = require(W + 'elf2k.js'), firmware = require(W + 'firmware-0061-37.js');
+const E = require(W + 'elf2k.js'), firmware = require(W + 'firmware-0061-39.js');
 const bios = Uint8Array.from(Buffer.from(/LTOS_WEBBIOS = "([^"]+)"/.exec(fs.readFileSync(W + 'webbios.js', 'utf8'))[1], 'base64'));
 const raw = fs.readFileSync(process.argv[2]), CPS = 375000, QUIET = Number(process.env.STARTTIME_QUIET || 4), map = [];
 for (let l = 0; l < raw.length / 512; l++) { const s = raw.subarray(l * 512, l * 512 + 512); if (s.some(x => x)) map.push([l, s]); }

@@ -18,7 +18,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '..', 'web');
-const firmware = require(join(WEB, 'js', 'firmware-0061-37.js'));
+const firmware = require(join(WEB, 'js', 'firmware-0061-39.js'));
 const LIB = require(join(WEB, 'js', 'stellar-vm.js'));
 const E = require(join(WEB, 'js', 'elf2k.js'));
 const VT100 = require(join(WEB, 'js', 'vt100.js'));

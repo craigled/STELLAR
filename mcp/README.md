@@ -2,7 +2,7 @@
 
 This lets an AI agent, such as Claude Code, use the emulated Elf2K the way a person uses the website: boot LTOS, type at the terminal, read the screen, edit a file, start a STELLAR app, look at memory.
 
-It runs the same code as stellar-1802.dev. `server.mjs` imports the modules in `web/js` as they are (`stellar-vm.js`, `elf2k.js`, `vt100.js`, `cosmac.js`, the V0061.37 firmware, the web BIOS) and the baked card in `web/ltos`. Nothing under `web/`, `LTOS/` or `APPLICATIONS/` is changed.
+It runs the same code as stellar-1802.dev. `server.mjs` imports the modules in `web/js` as they are (`stellar-vm.js`, `elf2k.js`, `vt100.js`, `cosmac.js`, the V0061.39 firmware, the web BIOS) and the baked card in `web/ltos`. Nothing under `web/`, `LTOS/` or `APPLICATIONS/` is changed.
 
 It needs Node and nothing else. There is no `npm install` and no build step.
 

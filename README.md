@@ -11,7 +11,7 @@ You don't need any hardware to try them:
 - In a browser: https://stellar-1802.dev
 - In the Emma 02 emulator: see "Running on Emma 02" below.
 
-Current versions: STELLAR firmware V0061.37, LTOS 0.6.
+Current versions: STELLAR firmware V0061.39, LTOS 0.6.
 
 ## STELLAR
 

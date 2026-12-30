@@ -15,7 +15,7 @@ import path from 'path';
 const require = createRequire(import.meta.url);
 const WEB = path.dirname(path.dirname(new URL(import.meta.url).pathname));
 const E = require(WEB + '/js/elf2k.js'), VT = require(WEB + '/js/vt100.js');
-const firmware = require(WEB + '/js/firmware-0061-37.js');
+const firmware = require(WEB + '/js/firmware-0061-39.js');
 const bios = Uint8Array.from(Buffer.from(/LTOS_WEBBIOS = "([^"]+)"/.exec(fs.readFileSync(WEB + '/js/webbios.js', 'utf8'))[1], 'base64'));
 const CARD = new Uint8Array(require('zlib').gunzipSync(fs.readFileSync(WEB + '/ltos/ltos-card.bin.gz')));
 const CPS = 375000;                                  // the Elf2K's machine cycles a second

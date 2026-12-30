@@ -9,7 +9,7 @@
 const fs = require('fs'), path = require('path');
 const W = process.env.STELLAR_WEB || path.join(process.env.HOME, 'Projects/STELLAR/web/js/');
 const E = require(W + 'elf2k.js');
-const firmware = require(W + 'firmware-0061-37.js');
+const firmware = require(W + 'firmware-0061-39.js');
 const bios = Uint8Array.from(Buffer.from(/LTOS_WEBBIOS = "([^"]+)"/.exec(fs.readFileSync(W + 'webbios.js', 'utf8'))[1], 'base64'));
 const [inImg, outImg] = process.argv.slice(2);
 const cmds = JSON.parse(fs.readFileSync(0, 'utf8'));

@@ -24,7 +24,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const JS = join(HERE, '..', 'web', 'js');
 const E = require(join(JS, 'elf2k.js'));
 const LtosHost = require(join(JS, 'ltos-host.js'));
-const firmware = require(join(JS, 'firmware-0061-37.js'));
+const firmware = require(join(JS, 'firmware-0061-39.js'));
 const bios = Uint8Array.from(Buffer.from(/LTOS_WEBBIOS = "([^"]+)"/.exec(readFileSync(join(JS, 'webbios.js'), 'utf8'))[1], 'base64'));
 
 // ---- the command line

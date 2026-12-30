@@ -1,6 +1,6 @@
 # STELLAR TEST PROGRAMS V0.61.36: what the review found
 
-Every table in `STELLAR TEST PROGRAMS V0.61.36.docx` was read, then run in the website's emulator, on V0061.36 at first and now on V0061.37. The Opcodes page now holds %COUNT% worked examples, covering all 198 opcodes, and each one has been seen to give the result shown. None of this was run on the Elf2K itself.
+Every table in `STELLAR TEST PROGRAMS V0.61.36.docx` was read, then run in the website's emulator, on V0061.36 at first and now on V0061.39. The Opcodes page now holds %COUNT% worked examples, covering all 198 opcodes, and each one has been seen to give the result shown. None of this was run on the Elf2K itself.
 
 ## Firmware faults: fixed in V0061.37 (on the Elf2K 2026-11-05)
 
