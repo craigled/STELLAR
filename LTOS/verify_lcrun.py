@@ -9,7 +9,7 @@ when LC left its mark), a card with programs, a script, a tune, a Stellar C sour
     each comes back, the right pane still /DOCS and active, FIRST.STL there now
   * Enter on BOUNCE.STL: STELLAR runs it; Esc ends it; LTOS starts again and the kernel runs LC -r - LC as it was,
     no key needed; the mark gone after
-  * E on NOTE.TXT: NANO edits it (X typed, ^O, ^X) and LC is back as it was, no key; e on a .PRG: what E edits
+  * E on NOTE.TXT: NANO edits it (X typed, ^S, ^Q) and LC is back as it was, no key; e on a .PRG: what E edits
   * Enter on a .TXT: View; 9 on it: what Run runs; /_LC.DAT and /_LC.SH hidden; fsck_msdos: nothing wrong
 
     python3 LTOS/verify_lcrun.py [-v]
@@ -79,7 +79,7 @@ def main():
         """After a Run: (the key asked for, then) LC's screen as it was."""
         if waitkey:
             if 'a key goes back to it' not in st['acc'][-400:]: errs.append('%s: no "a key goes back" (%r)' % (label, st['acc'][-160:]))
-            yield from key(b' ', 12.0, ['Esc quit'])
+            yield from key(b' ', 12.0, ['^Q quit'])
         yield from recv(3.0)
         g = scr()
         want_top = '+- %s ' % left
@@ -97,8 +97,8 @@ def main():
             m, sy = build.assemble('lc'); M = st['b'].c.M
             print({k: M[sy[k]] for k in ('RESMODE', 'OVCUR', 'OVFND', 'OVSEG')}, 'LINE:', bytes(M[0x7000:0x7020]), flush=True)
             print('_LC.SH?', bytes(M[0x6B00:0x6B30]), flush=True)
-            yield from key(b' ', 12.0); yield from key(b'\x1b', 3.0); yield from key(b'\x1b', 3.0, ['LTOS> ']); return
-        if os.environ.get('SHORT'): yield from goto('HELLO.PRG'); yield from key(b'\x1b', 3.0); yield from key(b'\x1b', 3.0, ['LTOS> ']); return
+            yield from key(b' ', 12.0); yield from key(b'\x1b', 3.0); yield from key(b'\x11', 3.0, ['LTOS> ']); return
+        if os.environ.get('SHORT'): yield from goto('HELLO.PRG'); yield from key(b'\x1b', 3.0); yield from key(b'\x11', 3.0, ['LTOS> ']); return
         for k in range(3):                                      # HELLO.PRG, three times
             yield from goto('HELLO.PRG')
             yield from key(b'\r', 20.0, ['a key goes back to it'])
@@ -118,22 +118,22 @@ def main():
         yield from key(b'\t')
         yield from goto('BOUNCE.STL')
         yield from key(b'\r', 15.0)                             # STELLAR runs it; Esc ends it; LTOS again, LC -r
-        yield from key(b'\x1b', 90.0, ['Esc quit'])
+        yield from key(b'\x1b', 90.0, ['^Q quit'])
         yield from recv(4.0)
         if 'LTOS 0.6' not in st['acc'][-6000:]: errs.append('BOUNCE: LTOS did not start again (%r)' % st['acc'][-200:])
         yield from lc_back('BOUNCE.STL (back through the kernel)', 'BOUNCE.STL', right='/DOCS', waitkey=False)
         mark = bytes(st['b'].c.M[0x7EF8:0x7EFA])
         if mark[:2] == b'LC': errs.append('the mark still there: %r' % mark)
         yield from goto('NOTE.TXT')                             # E: NANO edits it, ^X: LC again, no key
-        yield from key(b'E', 25.0, ['NANO 1.1'])
-        if 'NANO 1.1' not in st['acc'][-3000:]: errs.append('E on NOTE.TXT: no NANO (%r)' % st['acc'][-200:])
+        yield from key(b'E', 25.0, ['NANO 1.2'])
+        if 'NANO 1.2' not in st['acc'][-3000:]: errs.append('E on NOTE.TXT: no NANO (%r)' % st['acc'][-200:])
         yield from recv(3.0)                                    # (NANO still draws after its title: a key now is lost)
-        yield from key(b'X\x0f', 15.0, ['bytes to'])
-        yield from key(b'\x18', 25.0, ['Esc quit'])
-        yield from lc_back('E on NOTE.TXT (NANO, ^O, ^X)', 'NOTE.TXT', right='/DOCS', waitkey=False)
+        yield from key(b'X\x13', 15.0, ['bytes to'])
+        yield from key(b'\x11', 25.0, ['^Q quit'])
+        yield from lc_back('E on NOTE.TXT (NANO, ^S, ^Q)', 'NOTE.TXT', right='/DOCS', waitkey=False)
         if 'a key goes back' in st['acc'][-3000:]: errs.append('Edit: a key was asked for')
-        yield from key(b'E', 25.0, ['NANO 1.1'])                # again, from the LC that LC -e started: ^X, no change
-        yield from key(b'\x18', 25.0, ['Esc quit'])
+        yield from key(b'E', 25.0, ['NANO 1.2'])                # again, from the LC that LC -e started: ^X, no change
+        yield from key(b'\x11', 25.0, ['^Q quit'])
         yield from lc_back('E again (from LC -e)', 'NOTE.TXT', right='/DOCS', waitkey=False)
         yield from goto('HELLO.PRG')
         yield from key(b'e')
@@ -143,7 +143,7 @@ def main():
         if not r22().startswith('Run: .PRG .SH .STL'): errs.append('9 on a .TXT: %r' % r22())
         yield from key(b'\r', 4.0)
         if not scr()[0].startswith(' /NOTE.TXT'): errs.append('Enter on a .TXT: not View (%r)' % scr()[0])
-        yield from key(b'\x1b', 4.0); yield from key(b'\x1b', 4.0, ['LTOS> '])
+        yield from key(b'\x1b', 4.0); yield from key(b'\x11', 4.0, ['LTOS> '])
     def g2():
         while not UARTS or getattr(UARTS[-1], 'board', None) is None: yield ('recv', 1, 0.01)
         st['b'] = UARTS[-1].board

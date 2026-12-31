@@ -44,7 +44,7 @@ WOUT:   SEP     R4
         LBNZ    WO1
         SEP     R4
         DW      MSGI
-        DB      'Mark the text first (Alt-A)',0
+        DB      'Mark the text first (^B)',0
         LDI     0
         SEP     R5
 WO1:    SEP     R4              ; QA = the smaller of the mark and the cursor, QN = the bytes between

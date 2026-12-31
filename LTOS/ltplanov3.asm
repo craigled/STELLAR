@@ -15,6 +15,52 @@
         LBR     USAGE3          ; OVLA + 3: the usage, then FAILST
         LBR     LISTP3          ; OVLA + 6: -l NAME
         LBR     HEADED          ; OVLA + 9: H, then KCHG
+        LBR     PKEYS           ; OVLA + 12: ? on a project, then SCREEN
+        LBR     OKEYS           ; OVLA + 15: ? on the projects, then OVERVIEW
+PKEYS:  SEP     R4
+        DW      PIN
+        DB      1BH,'[2J',1BH,'[H',1BH,'[7m LTPLAN - every key for a project ',1BH,'[0m',0DH,0AH
+        DB      0DH,0AH
+        DB      ' Up Down  choose a task',0DH,0AH
+        DB      ' Space    next: to do, going on, done',0DH,0AH
+        DB      ' W        waiting',0DH,0AH
+        DB      ' A        add a task',0DH,0AH
+        DB      ' E        edit its text',0DH,0AH
+        DB      ' T        its due date',0DH,0AH
+        DB      ' S        its start date',0DH,0AH
+        DB      ' U        urgent, or not',0DH,0AH
+        DB      ' M        a milestone, or not',0DH,0AH
+        DB      ' P        the tasks it comes after',0DH,0AH
+        DB      ' D Del    remove it',0DH,0AH
+        DB      ' H        the title, status, end date and note',0DH,0AH
+        DB      ' L        the timeline (there: arrows, D days, W weeks)',0DH,0AH
+        DB      0DH,0AH
+        DB      ' Esc      save, and back to the projects; drops a question',0DH,0AH
+        DB      ' ^Q       save and leave',0DH,0AH
+        DB      0DH,0AH
+        DB      ' Any key: back.',0
+        SEP     R4
+        DW      RKEYV
+        LBR     SCREEN
+OKEYS:  SEP     R4
+        DW      PIN
+        DB      1BH,'[2J',1BH,'[H',1BH,'[7m LTPLAN - every key for the projects ',1BH,'[0m',0DH,0AH
+        DB      0DH,0AH
+        DB      ' Up Down  choose a project',0DH,0AH
+        DB      ' Enter    open it',0DH,0AH
+        DB      ' A        a new one',0DH,0AH
+        DB      ' S        its status',0DH,0AH
+        DB      ' R        a report of it',0DH,0AH
+        DB      ' C        archive it (done, to /PLANS/DONE)',0DH,0AH
+        DB      ' Y        sync with TODO',0DH,0AH
+        DB      0DH,0AH
+        DB      ' ^Q       leave',0DH,0AH
+        DB      ' Esc      drops a question',0DH,0AH
+        DB      0DH,0AH
+        DB      ' Any key: back.',0
+        SEP     R4
+        DW      RKEYV
+        LBR     OVERVIEW
 
 USAGE3: SEP     R4
         DW      PIN

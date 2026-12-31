@@ -135,16 +135,16 @@ def main():
     if chosen(1):
         t, stuck, out = steps(img, [
             ('LTOS> ', 'CD PROJ\r'), ('/PROJ> ', 'IDE HELLO.C\r'),
-            ('Quit', '\x02'),                                   # ^B: CC fails
-            ('FAILED', ''), ('Quit', '\x0a'),                     # ^J: NANO at line 3
-            ('NANO 1.1', '\x03'), ('Line 3', '\x0b\x0f'),        # ^C (where), ^K the line, ^O
-            ('bytes to', '\x18'),                                 # ^X: IDE again
-            ('Quit', '\x02'), ('worked', ''), ('Quit', '\x12'),   # ^B: it builds; ^R: HELLO runs
-            ('a key to go back', ' '), ('Quit', '\x18'),         # ^X; IDE OLD.BAS: Enter on it
+            ('Quit', 'b'),                                   # ^B: CC fails
+            ('FAILED', ''), ('Quit', 'j'),                     # ^J: NANO at line 3
+            ('NANO 1.2', '\x1bc'), ('Line 3', '\x18\x13'),        # ^C (where), ^K the line, ^O
+            ('bytes to', '\x11'),                                 # ^X: IDE again
+            ('Quit', 'b'), ('worked', ''), ('Quit', 'r'),   # ^B: it builds; ^R: HELLO runs
+            ('a key to go back', ' '), ('Quit', '\x11'),         # ^X; IDE OLD.BAS: Enter on it
             ('/PROJ> ', 'IDE OLD.BAS\r'), ('Quit', '\r'),
-            ('own form', '\x01'), ('New file', 'NEW.C\r'),            # ^A NEW.C: NANO, then back
-            ('NANO 1.1', 'int x;\x0f'), ('bytes to', '\x18'),
-            ('Quit', '\x18'), ('/PROJ> ', 'FSCK\r'), ('/PROJ> ', '')])
+            ('own form', 'a'), ('New file', 'NEW.C\r'),            # ^A NEW.C: NANO, then back
+            ('NANO 1.2', 'int x;\x13'), ('bytes to', '\x11'),
+            ('Quit', '\x11'), ('/PROJ> ', 'FSCK\r'), ('/PROJ> ', '')])
         p = plain(t)
         if v: print(p[-6000:])
         e = []
@@ -173,11 +173,11 @@ def main():
     if chosen(2):
         t, stuck, out = steps(img, [
             ('LTOS> ', 'CD MK\r'), ('/MK> ', 'IDE\r'),
-            ('Quit', '\x02'), ('FAILED', ''), ('Quit', '\x0f'),     # ^B: MAKE fails; ^O: the output
-            ('a key to go back', ' '), ('Quit', '\x0a'),           # ^J: NANO at P.C line 2
-            ('NANO 1.1', '\x03'), ('Line 2', '\x0b\x0f'), ('bytes to', '\x18'),
-            ('Quit', '\x02'), ('worked', ''), ('Quit', '\x12'),     # ^B, then ^R: RUN=P
-            ('a key to go back', ' '), ('Quit', '\x18'), ('/MK> ', '')])
+            ('Quit', 'b'), ('FAILED', ''), ('Quit', 'o'),     # ^B: MAKE fails; ^O: the output
+            ('a key to go back', ' '), ('Quit', 'j'),           # ^J: NANO at P.C line 2
+            ('NANO 1.2', '\x1bc'), ('Line 2', '\x18\x13'), ('bytes to', '\x11'),
+            ('Quit', 'b'), ('worked', ''), ('Quit', 'r'),     # ^B, then ^R: RUN=P
+            ('a key to go back', ' '), ('Quit', '\x11'), ('/MK> ', '')])
         p = plain(t)
         if v: print(p[-6000:])
         e = []
@@ -195,7 +195,7 @@ def main():
     if chosen(3):
         t, stuck, out = steps(img, [
             ('LTOS> ', 'CD PROJ\r'), ('/PROJ> ', 'IDE GUESS.SC\r'),
-            ('Quit', '\x02'), ('FAILED', ''), ('Quit', '\x18'), ('/PROJ> ', '')])
+            ('Quit', 'b'), ('FAILED', ''), ('Quit', '\x11'), ('/PROJ> ', '')])
         p = plain(t)
         if v: print(p[-3000:])
         e = []
@@ -206,10 +206,10 @@ def main():
     if chosen(4):
         t, stuck, out = steps(img, [
             ('LTOS> ', 'CD PROJ\r'), ('/PROJ> ', 'IDE MESSY.C\r'),
-            ('Quit', '\x06'), ('a key to go back', ' '),         # ^F: CFMT -w
-            ('Quit', '\x14'), ('Back', '\x0e\r'),                # ^T: the functions; Down, Enter
-            ('NANO 1.1', '\x03'), ('Line 5', '\x18'),
-            ('Quit', '\x18'), ('/PROJ> ', '')])
+            ('Quit', 'f'), ('a key to go back', ' '),         # ^F: CFMT -w
+            ('Quit', 't'), ('Back', '\x0e\r'),                # ^T: the functions; Down, Enter
+            ('NANO 1.2', '\x1bc'), ('Line 5', '\x11'),
+            ('Quit', '\x11'), ('/PROJ> ', '')])
         p = plain(t)
         if v: print(p[-4000:])
         e = []
@@ -224,12 +224,12 @@ def main():
     if chosen(5):
         t, stuck, out = steps(img, [
             ('LTOS> ', 'CD DB\r'), ('/DB> ', 'IDE G.C\r'),
-            ('Quit', '\x04'), ('stop at line', '15\r'),             # ^D 15: CC -g, ASM, DBG -i -b 15 G
+            ('Quit', 'd'), ('stop at line', '15\r'),             # ^D 15: CC -g, ASM, DBG -i -b 15 G
             ('dbg> ', 'p stk\r'), ('dbg> ', 'b\r'), ('dbg> ', 'd\r'), ('dbg> ', 'g\r'),
             ('a key to go back', ' '),                             # it ended (K_MAIN): back to IDE
-            ('Quit', '\x04'), ('stop at line', '\r'),               # ^D Enter: at main(); q: back to IDE
+            ('Quit', 'd'), ('stop at line', '\r'),               # ^D Enter: at main(); q: back to IDE
             ('dbg> ', 'q\r'), ('a key to go back', ' '),
-            ('Quit', '\x14'), ('Back', '\x1b'), ('Quit', '\x18'),  # (IDE as before)
+            ('Quit', 't'), ('Back', '\x1b'), ('Quit', '\x11'),  # (IDE as before)
             ('/DB> ', 'G\r'), ('/DB> ', 'FSCK\r'), ('/DB> ', '')])   # K_MAIN as before: G ends at the prompt
         p = plain(t)
         if v: print(p[-5000:])
@@ -252,12 +252,12 @@ def main():
     if chosen(6):
         t, stuck, out = steps(img, [
             ('LTOS> ', 'CD GF\r'), ('/GF> ', 'IDE\r'),
-            ('Quit', '\x07'), ('Back', '\x0e\x0e\r'),             # ^G: / .. SUB - Down Down Enter: SUB
-            ('Quit', '\x18'), ('/GF/SUB> ', 'IDE\r'),                # ^X: the prompt is in SUB too
-            ('Quit', '\x07'), ('Back', '\x0e\r'),                   # ^G: .. - back in /GF
-            ('Quit', '\x07'), ('Back', '\r'),                       # ^G: / - the root
-            ('Quit', '\x07'), ('Back', '\x1b'),                     # ^G Esc: back, nothing changed
-            ('Quit', '\x18'), ('LTOS> ', 'FSCK\r'), ('LTOS> ', '')])
+            ('Quit', 'g'), ('Back', '\x0e\x0e\r'),             # ^G: / .. SUB - Down Down Enter: SUB
+            ('Quit', '\x11'), ('/GF/SUB> ', 'IDE\r'),                # ^X: the prompt is in SUB too
+            ('Quit', 'g'), ('Back', '\x0e\r'),                   # ^G: .. - back in /GF
+            ('Quit', 'g'), ('Back', '\r'),                       # ^G: / - the root
+            ('Quit', 'g'), ('Back', '\x1b'),                     # ^G Esc: back, nothing changed
+            ('Quit', '\x11'), ('LTOS> ', 'FSCK\r'), ('LTOS> ', '')])
         p = plain(t)
         if v: print(p[-6000:])
         e = []
@@ -277,15 +277,15 @@ def main():
     if chosen(7):
         e, secs = [], []
         for clock in ('10:20:00', '23:59:58', '10:59:59'):                # the same build: across midnight, an hour
-            t, stuck, out = steps(img, [('LTOS> ', 'CD PROJ\r'), ('/PROJ> ', 'IDE HELLO.C\r'), ('Quit', '\x02'),
-                                         ('FAILED', ''), ('Quit', '\x18'), ('/PROJ> ', '')], keep=False, clock=clock)
+            t, stuck, out = steps(img, [('LTOS> ', 'CD PROJ\r'), ('/PROJ> ', 'IDE HELLO.C\r'), ('Quit', 'b'),
+                                         ('FAILED', ''), ('Quit', '\x11'), ('/PROJ> ', '')], keep=False, clock=clock)
             p = plain(t)
             if stuck: e.append('%s: stuck at %r' % (clock, stuck))
             if 'Time:' in p: e.append('%s: a time for a failed build' % clock)
         img2, _ = P2.mac(img, lambda m: open(os.path.join(m, 'PROJ', 'HELLO.C'), 'wb').write(HELLO.replace(b'    oops;\n', b'')))
         for clock in ('10:20:00', '23:59:58', '10:59:59'):
-            t, stuck, out = steps(img2, [('LTOS> ', 'CD PROJ\r'), ('/PROJ> ', 'IDE HELLO.C\r'), ('Quit', '\x02'),
-                                          ('worked', ''), ('Quit', '\x0c'), ('Quit', '\x18'), ('/PROJ> ', '')], keep=False, clock=clock)
+            t, stuck, out = steps(img2, [('LTOS> ', 'CD PROJ\r'), ('/PROJ> ', 'IDE HELLO.C\r'), ('Quit', 'b'),
+                                          ('worked', ''), ('Quit', '\x0c'), ('Quit', '\x11'), ('/PROJ> ', '')], keep=False, clock=clock)
             p = plain(t)
             m = re.findall(r'Time: +(\d+) seconds?', p)
             if stuck: e.append('%s: stuck at %r' % (clock, stuck))
@@ -314,11 +314,11 @@ def main():
         img8, _ = P2.mac(img, put8)
         t, stuck, out = steps(img8, [
             ('LTOS> ', 'CD SORT\r'), ('/SORT> ', 'IDE\r'),
-            ('Quit', '\x1b[6~'), ('more below', '\x13'),          # PgDn; ^S
-            ('Quit', '\x18'), ('/SORT> ', 'IDE\r'),               # ^X, IDE again: the order kept
-            ('Quit', '\x13'), ('Quit', '\x18'),                   # ^S: by name again
+            ('Quit', '\x1b[6~'), ('more below', 's'),          # PgDn; ^S
+            ('Quit', '\x11'), ('/SORT> ', 'IDE\r'),               # ^X, IDE again: the order kept
+            ('Quit', 's'), ('Quit', '\x11'),                   # ^S: by name again
             ('/SORT> ', 'CD /BIG\r'), ('/BIG> ', 'IDE\r'), ('Quit', '\x1b[F'),   # End
-            ('at most', '\x18'), ('/BIG> ', 'FSCK\r'), ('/BIG> ', '')])
+            ('at most', '\x11'), ('/BIG> ', 'FSCK\r'), ('/BIG> ', '')])
         p = plain(t)
         if v: print(p[-9000:])
         e = []
@@ -350,8 +350,8 @@ def main():
         img9, _ = P2.mac(img, lambda m: (os.makedirs(os.path.join(m, 'SCP')),
                                          open(os.path.join(m, 'SCP', 'GOOD.SC'), 'wb').write(GOOD)))
         t, stuck, out = steps(img9, [
-            ('LTOS> ', 'CD SCP\r'), ('/SCP> ', 'IDE GOOD.SC\r'), ('Quit', '\x02'), ('worked', ''),
-            ('Quit', '\x18'), ('/SCP> ', 'DIR\r'), ('/SCP> ', 'FSCK\r'), ('/SCP> ', '')])
+            ('LTOS> ', 'CD SCP\r'), ('/SCP> ', 'IDE GOOD.SC\r'), ('Quit', 'b'), ('worked', ''),
+            ('Quit', '\x11'), ('/SCP> ', 'DIR\r'), ('/SCP> ', 'FSCK\r'), ('/SCP> ', '')])
         p = plain(t)
         if v: print(p[-5000:])
         e = []
@@ -376,9 +376,9 @@ def main():
             open(os.path.join(m, 'PRT', 'S.C'), 'wb').write(b'void main() { print("s"); }\n')
         imga, _ = P2.mac(img, putp)
         t, stuck, out = steps(imga, [
-            ('LTOS> ', 'CD PRT\r'), ('/PRT> ', 'IDE BG.C\r'), ('Quit', '\x02'), ('worked', ''),
-            ('Quit', '\x0c'), ('Quit', '\x04'), ('Esc: no', '6\r'), ('dbg> ', 'g\r'), ('IDE', ' '),
-            ('Quit', '\x18'), ('/PRT> ', 'IDE S.C\r'), ('Quit', '\x02'), ('worked', ''), ('Quit', '\x18'),
+            ('LTOS> ', 'CD PRT\r'), ('/PRT> ', 'IDE BG.C\r'), ('Quit', 'b'), ('worked', ''),
+            ('Quit', '\x0c'), ('Quit', 'd'), ('Esc: no', '6\r'), ('dbg> ', 'g\r'), ('IDE', ' '),
+            ('Quit', '\x11'), ('/PRT> ', 'IDE S.C\r'), ('Quit', 'b'), ('worked', ''), ('Quit', '\x11'),
             ('/PRT> ', 'FSCK\r'), ('/PRT> ', '')])
         p = plain(t)
         if v: print(p[-6000:])
@@ -405,9 +405,9 @@ def main():
                 open(os.path.join(m, 'MVE', f), 'wb').write(d)
         imgb, _ = P2.mac(img, putb)
         t, stuck, out = steps(imgb, [
-            ('LTOS> ', 'CD MVE\r'), ('/MVE> ', 'IDE BAD.C\r'), ('Quit', '\x02'), ('FAILED', ''), ('Quit', '\x18'),
-            ('/MVE> ', 'IDE X.C\r'), ('Quit', '\x02'), ('worked', ''), ('Quit', 'y'),
-            ('X.PRG is in /BIN now', ''), ('Quit', '\x18'), ('/MVE> ', 'T\r'), ('/MVE> ', '')])
+            ('LTOS> ', 'CD MVE\r'), ('/MVE> ', 'IDE BAD.C\r'), ('Quit', 'b'), ('FAILED', ''), ('Quit', '\x11'),
+            ('/MVE> ', 'IDE X.C\r'), ('Quit', 'b'), ('worked', ''), ('Quit', 'y'),
+            ('X.PRG is in /BIN now', ''), ('Quit', '\x11'), ('/MVE> ', 'T\r'), ('/MVE> ', '')])
         p = plain(t)
         if v: print(p[-5000:])
         e = ['stuck at %r: %r' % (stuck, p[-800:])] if stuck else []
@@ -419,8 +419,8 @@ def main():
         if 'one\nstatus 3\none\nfailed\n' not in r or 'never' in r: e.append('exit(3): %r' % r)
         imgc, _ = P2.mac(out, lambda m: open(os.path.join(m, 'MVE', 'X.C'), 'wb').write(X2))
         t, stuck, out = steps(imgc, [
-            ('LTOS> ', 'CD MVE\r'), ('/MVE> ', 'IDE X.C\r'), ('Quit', '\x04'), ('Esc: no', '2\r'), ('dbg> ', 'g\r'),
-            ('a key to go back', ' '), ('Quit', '\x02'), ('worked', ''), ('Quit', 'n'), ('@3', '\x18'), ('/MVE> ', '')])
+            ('LTOS> ', 'CD MVE\r'), ('/MVE> ', 'IDE X.C\r'), ('Quit', 'd'), ('Esc: no', '2\r'), ('dbg> ', 'g\r'),
+            ('a key to go back', ' '), ('Quit', 'b'), ('worked', ''), ('Quit', 'n'), ('@3', '\x11'), ('/MVE> ', '')])
         p = plain(t)
         if v: print(p[-5000:])
         if stuck: e.append('stuck at %r: %r' % (stuck, p[-800:]))
@@ -429,8 +429,8 @@ def main():
         g2 = files(out, ['MVE/X.PRG', 'BIN/X.PRG'])
         if g2['BIN/X.PRG'] != g1['BIN/X.PRG'] or not g2['MVE/X.PRG']: e.append('N: something moved')
         t, stuck, out = steps(out, [
-            ('LTOS> ', 'CD MVE\r'), ('/MVE> ', 'IDE X.C\r'), ('Quit', '\x02'), ('worked', ''), ('Quit', 'Y'),
-            ('X.PRG is in /BIN now', ''), ('Quit', '\x12'), ('a key to go back', ' '), ('Quit', '\x18'),
+            ('LTOS> ', 'CD MVE\r'), ('/MVE> ', 'IDE X.C\r'), ('Quit', 'b'), ('worked', ''), ('Quit', 'Y'),
+            ('X.PRG is in /BIN now', ''), ('Quit', 'r'), ('a key to go back', ' '), ('Quit', '\x11'),
             ('/MVE> ', 'CD /\r'), ('LTOS> ', 'X\r'), ('LTOS> ', 'FSCK\r'), ('LTOS> ', '')])
         p = plain(t)
         if v: print(p[-5000:])
@@ -451,10 +451,10 @@ def main():
         imgd, _ = P2.mac(img, putd)
         t, stuck, out = steps(imgd, [
             ('LTOS> ', 'PROTECT /BIN/P.PRG\r'), ('LTOS> ', 'CD MW\r'),
-            ('/MW> ', 'IDE GOOD.SC\r'), ('Quit', '\x02'), ('worked', ''), ('Quit', 'y'), ('GOOD.STL is in /BIN now', ''), ('Quit', '\x18'),
-            ('/MW> ', 'IDE BG.C\r'), ('Quit', '\x02'), ('worked', ''), ('Quit', 'y'), ('BG.PRG is in /BIN now', ''), ('Quit', '\x18'),
-            ('/MW> ', 'IDE P.C\r'), ('Quit', '\x02'), ('worked', ''), ('Quit', 'y'), ('@3', '\x18'),
-            ('/MW> ', 'CD /BIN\r'), ('/BIN> ', 'IDE IN.C\r'), ('Quit', '\x02'), ('worked', ''), ('Quit', 'y'), ('@3', '\x18'),
+            ('/MW> ', 'IDE GOOD.SC\r'), ('Quit', 'b'), ('worked', ''), ('Quit', 'y'), ('GOOD.STL is in /BIN now', ''), ('Quit', '\x11'),
+            ('/MW> ', 'IDE BG.C\r'), ('Quit', 'b'), ('worked', ''), ('Quit', 'y'), ('BG.PRG is in /BIN now', ''), ('Quit', '\x11'),
+            ('/MW> ', 'IDE P.C\r'), ('Quit', 'b'), ('worked', ''), ('Quit', 'y'), ('@3', '\x11'),
+            ('/MW> ', 'CD /BIN\r'), ('/BIN> ', 'IDE IN.C\r'), ('Quit', 'b'), ('worked', ''), ('Quit', 'y'), ('@3', '\x11'),
             ('/BIN> ', 'CD /\r'), ('LTOS> ', 'BG\r'), ('LTOS> ', 'FSCK\r'), ('LTOS> ', '')])
         p = plain(t)
         if v: print(p[-7000:])
@@ -481,13 +481,13 @@ def main():
             open(os.path.join(m, 'NONE', 'N.H'), 'wb').write(b'\n')
             for i in range(98): open(os.path.join(m, 'FULL', 'LONGNM%02d.ASM' % i), 'wb').write(ASMG)
         imge, _ = P2.mac(img, pute)
-        runs = {'all': [('LTOS> ', 'CD ALL\r'), ('/ALL> ', 'IDE\r'), ('Quit', '\x0b'), ('Esc: no', '\r'), ('Compiled:', ''), ('Quit', '\x0a'),
-                        ('NANO 1.1', '\x03'), ('Line 3', '\x18'), ('Quit', '\x0b'), ('Esc: no', '.sc\r'), ('Compiled:', ''), ('Quit', '\x18'),
-                        ('/ALL> ', 'RM B.C\r'), ('/ALL> ', 'IDE\r'), ('Quit', '\x0b'), ('Esc: no', 'c\r'), ('Compiled:', ''), ('Quit', '\x18'),
+        runs = {'all': [('LTOS> ', 'CD ALL\r'), ('/ALL> ', 'IDE\r'), ('Quit', 'k'), ('Esc: no', '\r'), ('Compiled:', ''), ('Quit', 'j'),
+                        ('NANO 1.2', '\x1bc'), ('Line 3', '\x11'), ('Quit', 'k'), ('Esc: no', '.sc\r'), ('Compiled:', ''), ('Quit', '\x11'),
+                        ('/ALL> ', 'RM B.C\r'), ('/ALL> ', 'IDE\r'), ('Quit', 'k'), ('Esc: no', 'c\r'), ('Compiled:', ''), ('Quit', '\x11'),
                         ('/ALL> ', 'FSCK\r'), ('/ALL> ', '')],
-                'words': [('LTOS> ', 'CD NONE\r'), ('/NONE> ', 'IDE\r'), ('Quit', '\x0b'), ('Esc: no', 'bas\r'), ('or Enter for all three.', '\x0b'),
-                          ('Esc: no', '\x1b'), ('@2', '\x0b'), ('Esc: no', '*.c\r'), ('No such file here to compile.', '\x18'), ('/NONE> ', '')],
-                '98': [('LTOS> ', 'CD FULL\r'), ('/FULL> ', 'IDE\r'), ('Quit', '\x0b'), ('Esc: no', 'asm\r'), ('Compiled:', '', 3000), ('Quit', '\x18'), ('/FULL> ', '')]}
+                'words': [('LTOS> ', 'CD NONE\r'), ('/NONE> ', 'IDE\r'), ('Quit', 'k'), ('Esc: no', 'bas\r'), ('or Enter for all three.', 'k'),
+                          ('Esc: no', '\x1b'), ('@2', 'k'), ('Esc: no', '*.c\r'), ('No such file here to compile.', '\x11'), ('/NONE> ', '')],
+                '98': [('LTOS> ', 'CD FULL\r'), ('/FULL> ', 'IDE\r'), ('Quit', 'k'), ('Esc: no', 'asm\r'), ('Compiled:', '', 3000), ('Quit', '\x11'), ('/FULL> ', '')]}
         import concurrent.futures
         with concurrent.futures.ThreadPoolExecutor(3) as ex: got = dict(zip(runs, ex.map(lambda k: steps(imge, runs[k]), runs)))
         e = []
@@ -516,9 +516,9 @@ def main():
                 os.makedirs(os.path.join(m, d), exist_ok=True)
                 for i in range(n): open(os.path.join(m, d, 'P%02d.C' % (i + 1)), 'wb').write(b'int x;\n')
         img14, _ = P2.mac(img, put14)
-        save = [('NANO 1.1', ''), ('@1', '// hello '), ('@1', '\x0f'), ('Wrote', '\x18')]
+        save = [('NANO 1.2', ''), ('@1', '// hello '), ('@1', '\x13'), ('Wrote', '\x11')]
         def one(d): return steps(img14, [('LTOS> ', 'CD %s\r' % d), ('/%s> ' % d, 'IDE P05.C\r'), ('Quit', '\r')] + save +
-                                 [('Quit', '\x18'), ('/%s> ' % d, 'IDE\r'), ('Quit', '\x18'), ('/%s> ' % d, 'FSCK\r'), ('/%s> ' % d, '')])
+                                 [('Quit', '\x11'), ('/%s> ' % d, 'IDE\r'), ('Quit', '\x11'), ('/%s> ' % d, 'FSCK\r'), ('/%s> ' % d, '')])
         import concurrent.futures
         with concurrent.futures.ThreadPoolExecutor(2) as ex: got = dict(zip(('MANY', 'MORE'), ex.map(one, ('MANY', 'MORE'))))
         e = []

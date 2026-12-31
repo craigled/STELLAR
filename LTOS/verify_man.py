@@ -67,8 +67,8 @@ def main():
              ('LTOS> ', b'MAN LTPSYNC > O4.OUT\r'), ('LTOS> ', b'MAN NOSUCH\r'), ('LTOS> ', b'MAN\r'), ('LTOS> ', b'MAN > O5.OUT\r'),
              ('LTOS> ', b'CD DOCS\r'), ('LTOS /DOCS> ', b'MAN NANO\r'),
              (L(1), b' '), (L(23), b'\x1b[F'), (L(n - 22), b'/zzqqxx\r'),
-             ('   Not found  ', b'\x1b[H'), (L(1), b'/cut, copy\r'), (L(k + 1), b'q'),
-             ('LTOS /DOCS> ', b'MAN LTPLAN\r'), (' part 1/2  line 1 of ', b'/LTPSYNC\r'), (' part 2/2  line ', b'\x1b'),
+             ('   Not found  ', b'\x1b[H'), (L(1), b'/cut, copy\r'), (L(k + 1), b'?'), ('Any key: back', b' '), (L(k + 1), b'\x11'),
+             ('LTOS /DOCS> ', b'MAN LTPLAN\r'), (' part 1/2  line 1 of ', b'/LTPSYNC\r'), (' part 2/2  line ', b'\x11'),
              ('LTOS /DOCS> ', b'CD /\r'), ('LTOS> ', b'MON\r')]
     b = V.Elf2K(cf, keys=b'', later=steps); b.rtc = P3.clock()
     st = b.boot_rom(12_000_000_000)

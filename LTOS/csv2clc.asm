@@ -7,7 +7,9 @@
 ;   or past 60 characters, is left out. Moved out of LTCALC itself (Craig, 2026-11-24: room for the sheet).
 ; CSV2CLC -L NAME.CSV (how LTCALC opens a CSV: LTCALC NAME.CSV, or ^O): the sheet into /_CSV.CLC (hidden), then
 ;   LTCALC -C, which opens it as a sheet with no name yet.
-; Memory: the CSV at IBUF ($3700-$4FFF, 6,000 bytes at most), the sheet's lines at OBUF ($5000-$6BFF).
+; Too much for LTCALC (over 256 filled cells, or over CLMAX bytes of lines): said, with how much there is, and nothing
+;   written (Craig, 2026-12-30). What is past either limit is counted, not kept, so OBUF cannot be overrun.
+; Memory: the CSV at IBUF ($3900-$50FF, 6,000 bytes at most), the sheet's lines at OBUF ($5100 up, CLMAX + a line).
         CPU     1802
         INCL    "ltos.inc"
         INCL    "kapi.inc"
@@ -15,8 +17,9 @@
 NROW    EQU     254
 INMAX   EQU     60
 CSVMAX  EQU     6000
-IBUF    EQU     3700H
-OBUF    EQU     5000H
+CLMAX   EQU     4284            ; LTCALC's room for a sheet's lines: POOLE - POOL there (build.py checks it)
+IBUF    EQU     3900H
+OBUF    EQU     5100H
 
         ORG     PRGORG - 6
         DW      START, PEND - START, START
@@ -109,6 +112,34 @@ OLD:    SEP     R4
 ; CVEND: the lines made, OBUF .. RA. -L: into /_CSV.CLC (hidden), then LTCALC -C; else NAME.CLC beside the CSV.
 CVEND:  SEP     R4              ; (the spinner rubbed out)
         DW      SPINEND
+        LOAD    RD, CELLS       ; more than LTCALC holds?
+        LDA     RD
+        PHI     RC
+        LDN     RD
+        PLO     RC
+        GLO     RC
+        SMI     LOW(257)
+        GHI     RC
+        SMBI    HIGH(257)
+        LBNF    CV1
+        SEP     R4
+        DW      K_PIN
+        DB      'Too many filled cells: ',0
+        GHI     RC
+        PHI     RD
+        GLO     RC
+        PLO     RD
+        SEP     R4
+        DW      K_PDEC
+        SEP     R4
+        DW      K_PIN
+        DB      ', and a sheet holds 256.',0DH,0AH,0
+        SEP     R4
+        DW      TXBIG
+        LBR     K_MAIN
+CV1:    SEP     R4
+        DW      TXBIG
+        LBDF    K_MAIN
         GLO     RA              ; RC = their length
         SMI     LOW(OBUF)
         PLO     RC
@@ -200,6 +231,37 @@ CV8:    LDA     RF
         INC     RD
         LBNZ    CV8
         LBR     K_EXEC
+; TXBIG: DF = 1 if the lines are more than CLMAX bytes, and that said
+TXBIG:  LOAD    RD, TBYTES
+        LDA     RD
+        PHI     RC
+        LDN     RD
+        PLO     RC
+        GLO     RC
+        SMI     LOW(CLMAX + 1)
+        GHI     RC
+        SMBI    HIGH(CLMAX + 1)
+        LBNF    TX9
+        SEP     R4
+        DW      K_PIN
+        DB      'Too much text: ',0
+        GHI     RC
+        PHI     RD
+        GLO     RC
+        PLO     RD
+        SEP     R4
+        DW      K_PDEC
+        SEP     R4
+        DW      K_PIN
+        DB      ' bytes, and a sheet holds ',0
+        LOAD    RD, CLMAX
+        SEP     R4
+        DW      K_PDEC
+        SEP     R4
+        DW      K_PCRLF
+        LDI     1
+        SHR
+TX9:    SEP     R5
 NOSAVE: SEP     R4
         DW      K_PIN
         DB      'Not saved: the card or the folder may be full.',0DH,0AH,0
@@ -226,8 +288,16 @@ CSVIN:  LOAD    RD, KS_LDDST
         INC     RD              ; CCOL
         LDI     0
         STR     RD
-        LOAD    RD, CPAST
+        LOAD    RD, CPAST       ; (CELLS and TBYTES follow it)
         LDI     0
+        STR     RD
+        INC     RD
+        STR     RD
+        INC     RD
+        STR     RD
+        INC     RD
+        STR     RD
+        INC     RD
         STR     RD
         SEP     R4
         DW      ATEND
@@ -401,6 +471,47 @@ CIEND:  LOAD    RD, FLEN        ; a line for it? something in it, within IV and 
         LDI     0AH
         STR     RA
         INC     RA
+        LOAD    RD, CELLS + 1   ; one more cell
+        LDN     RD
+        ADI     1
+        STR     RD
+        DEC     RD
+        LDN     RD
+        ADCI    0
+        STR     RD
+        LOAD    RD, FSTART + 1  ; RC = its line's length
+        SEX     RD
+        GLO     RA
+        SM
+        PLO     RC
+        DEC     RD
+        GHI     RA
+        SMB
+        PHI     RC
+        LOAD    RD, TBYTES + 1
+        GLO     RC
+        ADD
+        STR     RD
+        DEC     RD
+        GHI     RC
+        ADC
+        STR     RD
+        SEX     R2
+        LDA     RD              ; past either limit: counted, not kept
+        PHI     RC
+        LDN     RD
+        SMI     LOW(CLMAX + 1)
+        GHI     RC
+        SMBI    HIGH(CLMAX + 1)
+        LBDF    CIDROP
+        LOAD    RD, CELLS
+        LDA     RD
+        PHI     RC
+        LDN     RD
+        SMI     LOW(257)
+        GHI     RC
+        SMBI    HIGH(257)
+        LBDF    CIDROP
         LBR     CINX
 CIDROP: LOAD    RD, FSTART
         LDA     RD
@@ -601,7 +712,9 @@ LMODE:  DS      1               ; 1: -L (from LTCALC)
 NAME11: DS      11
 CROW:   DS      1
 CCOL:   DS      1
-CPAST:  DS      1               ; 1: a field past column IV
+CPAST:  DS      1               ; 1: a field past column IV (CELLS and TBYTES follow it)
+CELLS:  DS      2               ; the filled cells
+TBYTES: DS      2               ; the bytes of their lines
 FSTART: DS      2
 FLEN:   DS      1
         END

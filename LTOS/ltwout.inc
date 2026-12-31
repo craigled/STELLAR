@@ -25,10 +25,10 @@ OP1:    SEP     R4
         LBDF    OP9
         LDN     R8
         XRI     ' '
-        LBNZ     OP2
+        BNZ      OP2
         INC     R8
         INC     RB
-        LBR      OP1
+        BR       OP1
 OP2:    LOAD    RD, PIND
         GLO     RB
         STR     RD
@@ -46,9 +46,9 @@ OP2:    LOAD    RD, PIND
         DW      OTOK
         LDN     R8              ; - or * and a space: a list line
         XRI     '-'
-        LBZ      OP3
+        BZ       OP3
         XRI     '-' XOR '*'
-        LBNZ    OP4
+        BNZ     OP4
 OP3:    LDN     R8
         PHI     RB
         INC     R8
@@ -66,30 +66,30 @@ OP4:    LDI     0               ; the token: 1-4 letters or digits. RC.1: 1 a di
         PHI     RC
 OP5:    SEP     R4
         DW      ATEND
-        LBDF     OP6
+        BDF      OP6
         LDN     R8
         SMI     '0'
-        LBNF     OP6
+        BNF      OP6
         SMI     10
-        LBNF     OP5D
+        BNF      OP5D
         LDN     R8
         ORI     20H
         PLO     RB
         SMI     'a'
-        LBNF     OP6
+        BNF      OP6
         SMI     26
-        LBDF     OP6
+        BDF      OP6
         LOAD    RD, ROMS        ; Roman's letters?
 OP5R:   LDA     RD
-        LBZ      OP5N
+        BZ       OP5N
         STR     R2
         GLO     RB
         XOR
-        LBNZ     OP5R
+        BNZ      OP5R
         LDI     2
-        LBR      OP5E
+        BR       OP5E
 OP5N:   LDI     6
-        LBR      OP5E
+        BR       OP5E
 OP5D:   LDI     1
 OP5E:   STR     R2
         GHI     RC
@@ -100,41 +100,41 @@ OP5E:   STR     R2
         GLO     RC
         SMI     5
         LBDF    OP9
-        LBR      OP5
+        BR       OP5
 OP6:    GLO     RC              ; none, or digits and letters: not a label
-        LBZ     OP9
+        BZ      OP9
         LOAD    RD, PTLEN
         GLO     RC
         STR     RD
         GHI     RC
         ANI     3
         XRI     3
-        LBZ     OP9
+        BZ      OP9
         SEP     R4              ; the term: . or ), then a space or the line's end
         DW      ATEND
-        LBDF    OP9
+        BDF     OP9
         LOAD    RD, PTERM
         LDN     R8
         STR     RD
         XRI     '.'
-        LBZ      OP7
+        BZ       OP7
         XRI     '.' XOR ')'
-        LBNZ    OP9
+        BNZ     OP9
 OP7:    INC     R8
         SEP     R4
         DW      ATEND
-        LBDF     OP7B
+        BDF      OP7B
         LDN     R8
         XRI     0AH
-        LBZ      OP7B
+        BZ       OP7B
         XRI     0AH XOR ' '
-        LBNZ    OP9
+        BNZ     OP9
         INC     R8
 OP7B:   GHI     RC              ; digits
         XRI     1
-        LBNZ     OP7C
+        BNZ      OP7C
         LDI     K_DEC
-        LBR     OP8
+        BR      OP8
 OP7C:   SEP     R4              ; letters: PUP from the first
         DW      GVA
         DW      OTOK
@@ -145,15 +145,15 @@ OP7C:   SEP     R4              ; letters: PUP from the first
         STR     RD
         GHI     RC              ; one not Roman's: a letter (one alone)
         ANI     4
-        LBNZ     OP7L
+        BNZ      OP7L
         LOAD    RD, PTLEN       ; Roman's letters only: more than one, Roman; i, Roman; another alone, the
         LDN     RD              ;  level's style says
         XRI     1
-        LBNZ     OP7R
+        BNZ      OP7R
         LDN     R7
         ORI     20H
         XRI     'i'
-        LBZ     OP7R
+        BZ      OP7R
         LOAD    RD, PUP
         LDN     RD
         STXD
@@ -168,13 +168,13 @@ OP7C:   SEP     R4              ; letters: PUP from the first
         LOAD    RD, PKIND
         LDN     RD
         XRI     K_ROM
-        LBNZ     OP7M
+        BNZ      OP7M
 OP7R:   LDI     K_ROM
-        LBR      OP8
+        BR       OP8
 OP7L:   LOAD    RD, PTLEN
         LDN     RD
         XRI     1
-        LBNZ     OP9
+        BNZ      OP9
 OP7M:   LDI     K_LET
 OP8:    PHI     RA
         LOAD    RD, PKIND
@@ -192,7 +192,7 @@ OP9:    SEP     R4              ; PEOL: its LF (or TEND)
         DEC     RC
         LDN     RC
         XRI     0AH
-        LBZ     OP9A
+        BZ      OP9A
         INC     RC
 OP9A:   GHI     RC
         PHI     R7
@@ -210,20 +210,20 @@ ROMS:   DB      'ivxlc',0
 ;   goes with the labelled line above it (the item's other lines, after a wrap). (R7 R8 RA RB RC RD used)
 OFHEAD: SEP     R4
         DW      OFPAR
-        LBZ     OHD8
+        BZ      OHD8
         XRI     1
-        LBNZ    OHD9
+        BNZ     OHD9
 OHD1:   SEP     R4
         DW      ATTOP
-        LBDF    OHD9
+        BDF     OHD9
         DEC     R8
         SEP     R4
         DW      OLSTRT
         SEP     R4
         DW      OFPAR
-        LBZ     OHD8
+        BZ      OHD8
         XRI     1
-        LBZ     OHD1
+        BZ      OHD1
 OHD9:   SMI     0
         SEP     R5
 OHD8:   ADI     0
@@ -242,10 +242,10 @@ OFPAR:  GHI     R8
         PHI     R8
         LOAD    RD, PKIND
         LDN     RD
-        LBNZ    OPR0
+        BNZ     OPR0
         LOAD    RD, PIND
         LDN     RD
-        LBZ     OPR2
+        BZ      OPR2
         STR     R2              ; blank: its spaces reach its LF (PEOL)
         GLO     R8
         ADD
@@ -260,12 +260,12 @@ OFPAR:  GHI     R8
         STR     R2
         GLO     RB
         XOR
-        LBNZ    OPR1
+        BNZ     OPR1
         GHI     R7
         STR     R2
         GHI     RB
         XOR
-        LBNZ    OPR1
+        BNZ     OPR1
 OPR2:   LDI     2
         SEP     R5
 OPR1:   LDI     1
@@ -307,7 +307,7 @@ ON1:    GHI     RC
         BZ      ON9
         LDA     RC
         XRI     0AH
-        LBNZ     ON1
+        BNZ      ON1
 ON9:    SEP     R5
 ; OLSTRT: R8 back to its line's start. ATTOP: R8 = OTXB (the text's start)? DF = 1. ATEND: R8 = TEND? DF = 1.
 OLSTRT: SEP     R4

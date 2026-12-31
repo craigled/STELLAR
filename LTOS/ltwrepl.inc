@@ -20,7 +20,7 @@ HREPL:  LOAD    R8, RFT
         LBDF    LOOP
         LOAD    R8, INB         ; something typed: the new text to find, in upper case (Enter alone: the last)
         LDN     R8
-        LBZ      QR1
+        BZ       QR1
         LOAD    R9, FINDB
 QR0:    LDA     R8
         PLO     RB
@@ -34,7 +34,7 @@ QR0:    LDA     R8
 QR0A:   GLO     RB
         STR     R9
         INC     R9
-        LBNZ     QR0
+        BNZ      QR0
 QR1:    LOAD    R8, FINDB
         LDN     R8
         LBZ     LOOP
@@ -67,12 +67,12 @@ QR2:    LDA     R8
 RNEXT:  SEP     R4
         DW      CUROFF
         GLO     R7
-        LBNZ     RN1
+        BNZ      RN1
         GHI     R7
-        LBNZ     RN1
+        BNZ      RN1
         SEP     R4              ; at the part's top: a match right here? (FN1 would look from just past it)
         DW      ATMAT
-        LBNF    RCHK1
+        BNF     RCHK1
         LBR     FN1
 RN1:    DEC     R7
         SEP     R4
@@ -84,7 +84,7 @@ RCHK:   XRI     2
         LBZ     UP9B            ; asking: the key does it
 RCHK1:  SEP     R4              ; a match at the cursor, at RMIN or after?
         DW      ATMAT
-        LBDF    RDONE
+        BDF     RDONE
         SEP     R4
         DW      ABSPOS
         GHI     R7
@@ -102,7 +102,7 @@ RCHK1:  SEP     R4              ; a match at the cursor, at RMIN or after?
         STR     R2
         GHI     RB
         SMB
-        LBNF    RDONE           ; before RMIN: the search went round
+        BNF     RDONE           ; before RMIN: the search went round
         GHI     RB
         PHI     R7
         GLO     RB
@@ -113,7 +113,7 @@ RCHK1:  SEP     R4              ; a match at the cursor, at RMIN or after?
         LOAD    RD, RSTAT
         LDN     RD
         XRI     3
-        LBZ     RDO
+        BZ      RDO
         LDI     2
         STR     RD
         SEP     R4
@@ -141,13 +141,13 @@ RDONE:  LOAD    RD, RSTAT
 LTWKEY: LOAD    RD, RSTAT
         LDN     RD
         XRI     2
-        LBZ      QK1
+        BZ       QK1
         LOAD    R8, KTABW
         LBR     LP3
 QK1:    GLO     RC
         ANI     0DFH
         XRI     'Y'
-        LBZ     QK2
+        BZ      QK2
         XRI     'Y' XOR 'A'
         BZ      QK3
         XRI     'A' XOR 'N'
@@ -157,12 +157,12 @@ QK1:    GLO     RC
         BZ      RDONE2
         XRI     1BH XOR 03H
         LBNZ    LOOP            ; any other key: still asking
-RDONE2: LBR     RDONE
+RDONE2: BR      RDONE
 QK2:    LDI     1               ; Y
         BR      QK5
 QK3:    LDI     3               ; A
 QK5:    STR     RD
-        LBR     RDO
+        BR      RDO
 QK4:    LDI     1               ; N: on from just past it
         STR     RD
         SEP     R4
@@ -204,12 +204,12 @@ RDO:    SEP     R4              ; room: the gap + the match's length >= the new 
         PLO     R7
         GHI     R7
         ADCI    0
-        LBNZ    QX1
+        BNZ     QX1
         GHI     RC
         STR     R2
         GLO     R7
         SM
-        LBDF    QX1
+        BDF     QX1
         LOAD    RD, RSTAT
         LDI     0
         STR     RD
@@ -294,7 +294,7 @@ QX2:    LDA     R9
         BZ      QX3
         STR     R8
         INC     R8
-        LBR      QX2
+        BR       QX2
 QX3:    SEP     R4
         DW      PW8
         DB      V_GL

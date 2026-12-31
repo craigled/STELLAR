@@ -14,7 +14,7 @@ const STEPS = [
   ['A file to work on. STELLAR has four VMs, each with a core and a program block; I will type them into NANO out of order.',
    'command', { line: 'NANO VMS.TXT' }],
   ['A newline in the text is the Enter key. NANO redraws as it goes, so 108 keys take a few seconds of the Elf2K\'s time.', 'type', { text: 'VM3 core 3800 program 6000\nVM1 core 3000 program 4000\nVM4 core 3C00 program 7000\nVM2 core 3400 program 5000\n' }],
-  ['Ctrl-O writes the file, Ctrl-X leaves.', 'press', { keys: ['Ctrl-O', 'Ctrl-X'] }],
+  ['Ctrl-S writes the file, Ctrl-Q leaves.', 'press', { keys: ['Ctrl-S', 'Ctrl-Q'] }],
   ['The 1802 sorts it.', 'command', { line: 'SORT VMS.TXT' }],
   ['Which VM has the block at $6000?', 'command', { line: 'GREP -n 6000 VMS.TXT' }],
   ['awk, in 1802 code: the first and last word of each line.', 'command', { line: "AWK '{ print $1, $5 }' VMS.TXT" }],
@@ -25,7 +25,7 @@ const STEPS = [
   ['Three steps left, fire, and a second and a half for the shot to get there.', 'press', { keys: ['Left', 'Left', 'Left', 'Space'], max_seconds: 1.5 }],
   ['The game is a STELLAR program in VM1. Its core should be where VMS.TXT says: $3000, with the program at $4000.', 'vm_core', { vm: 1 }],
   ['The first bytes of that core, as they sit in memory.', 'peek', { address: '$3000', length: 32 }],
-  ['Esc quits every app.', 'press', { keys: ['Esc'] }],
+  ['Esc quits every STELLAR app.', 'press', { keys: ['Esc'] }],
   ['Now the bare firmware with no LTOS, and one sample program in VM1.', 'stellar_load', { programs: [{ sample: 'Mandelbrot.lst' }], max_seconds: 60 }],
   ['It is still drawing. Let it finish.', 'run', { seconds: 600 }],
   ['Where everything stands.', 'status', {}]

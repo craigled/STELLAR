@@ -3,7 +3,7 @@
 """TODO.PRG on the simulated Elf2K, its clock at Monday 2026-11-30. One boot: tasks added from the command line
 (-u, -t with YYYY-MM-DD, T, +n, MM-DD this year and next), -l (numbered, "(today)" "(overdue)", the counts),
 -d, -r, bad dates, no such task, usage, -b SHOP (.TXT added); the whole screen (Down, Space, A with no date,
-U, T +1, E with Backspace, D + Y, T emptied, Esc saves); -c; a file made by hand with odd lines; a full list
+U, T +1, E with Backspace, D + Y, T emptied, ? the keys, ^Q saves); -c; a file made by hand with odd lines; a full list
 and one too long. The Mac then reads every list back, byte for byte, and fsck.
 
     python3 LTOS/verify_todo.py [-v]
@@ -42,8 +42,8 @@ def main():
         nonlocal ok
         print('%s: %s' % (label, 'OK' if not e else 'FAIL')); [print('    ' + x) for x in e[:12]]; ok &= not e
     _, syms = build.assemble('todo')
-    report('TODO.PRG fits (code to $%04X, the tasks from $%04X; variables $%04X-$%04X)' % (syms['PEND'], syms['RECS'], syms['VARS'], syms['VEND']),
-           [] if syms['PEND'] <= syms['RECS'] and syms['FUND'] < syms['VARS'] and syms['VEND'] <= 0x7C00 else ['the code ends at $%04X, the variables at $%04X' % (syms['PEND'], syms['VEND'])])
+    report('TODO.PRG fits (code to $%04X, the tasks from $%04X; variables $%04X-$%04X)' % (syms['CEND'], syms['RECS'], syms['VARS'], syms['VEND']),
+           [] if syms['CEND'] <= syms['RECS'] and syms['FUND'] < syms['VARS'] and syms['VEND'] <= 0x7C00 else ['the code ends at $%04X, the variables at $%04X' % (syms['PEND'], syms['VEND'])])
 
     kimg, _ = build.kernel()
     mem, _, _ = build.build(kimg)
@@ -66,11 +66,11 @@ def main():
     later = [(P, c.encode() + b'\r') for c in cmds1]
     keys = (b'\x1b[B' + b' ' + b'a' + b'Fix the Q LED\r' + b'\r' + b'u' + b't' + b'+1\r' + b'e' + b'\x08\x7f\x08' +
             b'LEDs\r' + b'\x1b[B' + b'd' + b'y' + b't' + b'\x08' * 10 + b'\r' + b'f' + b'someday\r' + b'\x08' * 7 +
-            b'week\r' + b'\x1b')
-    later += [(P, b'TODO\r'), ('Esc quit', keys)]
+            b'week\r' + b'?' + b'x' + b'\x11')
+    later += [(P, b'TODO\r'), ('^Q quit', keys)]
     cmds2 = ['TODO -c', 'TODO -c', 'TODO -r 1', 'TODO -b ODD -l', 'TODO -b ODD -c', 'TODO -b FULL x', 'TODO -b TOOMANY -l']
     later += [(P, c.encode() + b'\r') for c in cmds2]
-    later += [(P, b'TODO -b EMPTY\r'), ('Esc quit', b'a'), ('New task: ', b'\x1b'), ('\x1b[?25l', b'\x1b')]
+    later += [(P, b'TODO -b EMPTY\r'), ('^Q quit', b'a'), ('New task: ', b'\x1b'), ('\x1b[?25l', b'\x11')]
     later += [(P, b'MON\r')]
     b = V.Elf2K(cf, keys=b'', later=later)
     b.rtc = P3.clock(26, 11, 30)
@@ -162,7 +162,7 @@ def main():
     if body != 'No done tasks to clear.\n' or rc != 0: e.append('-c again: %r %r' % (body, rc))
     c, body, rc = seg('TODO -r 1')
     if body != 'Removed: Ring the bank\n' or rc != 0: e.append('-r 1: %r %r' % (body, rc))
-    report('the screen: the top line (counts, Monday 2026-11-30), today bold, F someday (asked again) then week, Esc saves; -c twice, -r 1', e)
+    report('the screen: the top line (counts, Monday 2026-11-30), today bold, F someday (asked again) then week, ? the keys, ^Q saves; -c twice, -r 1', e)
 
     e = []
     c, body, rc = seg('TODO -b ODD -l')

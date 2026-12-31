@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var V = '288';                                    // the ?v= the card is fetched with
+  var V = '289';                                    // the ?v= the card is fetched with
   var KEY = null;                                   // what saved changes are kept under: this card's fingerprint
   var ELF2K = 170000;                               // 1802 instructions a second on Craig's 3 MHz Elf2K
   var CPS = 375000;                                 // its machine cycles a second (3 MHz / 8)
@@ -21,16 +21,16 @@
     ['HELP', 'every command'],
     ['TYPE README.TXT', 'what is on this card'],
     ['DIR /BIN', 'the programs, and the STELLAR apps (.STL)'],
-    ['LC', 'LTOS Commander: two folders side by side - Tab the other pane, 3 View, 5 Copy, 9 or Enter Run, E Edit with NANO (it comes back after); 1 every key, Esc quits'],
+    ['LC', 'LTOS Commander: two folders side by side - Tab the other pane, 3 View, 5 Copy, 9 or Enter Run, E Edit with NANO (it comes back after); ? every key, Ctrl-Q quits'],
     ['SH -x TEST', 'each line shown as it runs'],
     ['SPLASH', 'the Stellar LTOS welcome screen: each group of programs in turn, the names dropping in (about 40 s; SPLASH -l goes round and round until Esc or Ctrl-X); what it shows is the text file /BIN/SPLASH.DEF, so NANO /BIN/SPLASH.DEF changes it'],
     ['CAL', 'a calendar, as Unix cal lays it out: this month, today reversed; CAL 2026 a year; CAL 9 1752 the month with 11 days gone'],
     ['VERSE JOHN 3:16', 'the King James Bible at the prompt: a verse, a range (VERSE PS 23:1-3) or a chapter; VERSE -b IRISH JOHN 3:16 for the Irish Bible'],
     ['SEARCH SHEPHERD', 'every verse with the words you give (SEARCH -b IRISH for the Irish Bible)'],
-    ['LTWRITER DOCS/LETTER.TXT', 'LTWRITER: a word processor in 1802 code, built on NANO - outlines, undo, find and replace; Alt-S checks the spelling. Alt-x is Esc then x (Esc never leaves: Ctrl-X does); Ctrl-G lists every key'],
+    ['LTWRITER DOCS/LETTER.TXT', 'LTWRITER: a word processor in 1802 code, built on NANO - outlines, undo, find and replace; Alt-S checks the spelling. Alt-x is Esc then x; Ctrl-S saves, Ctrl-Q leaves, Ctrl-K lists every key'],
     ['SPELL DOCS/LETTER.TXT', 'SPELL: the words in a file that are not in its 45,000-word English list (SCOWL), each with the line it is first on'],
-    ['NANO DOCS/CHRISTMS.TXT', 'NANO: a small editor in 1802 code - Dickens\' long paragraphs wrapped, Shift+arrow selects (Ctrl-G: every key)'],
-    ['LTCALC DOCS/BUDGET', 'LTCALC: a small spreadsheet in 1802 code; change a number and watch the totals; ^G goes to a cell (try AB120), Home back to A1'],
+    ['NANO DOCS/CHRISTMS.TXT', 'NANO: a small editor in 1802 code - Dickens\' long paragraphs wrapped, Ctrl-B marks, Ctrl-C copies, Ctrl-V pastes; Ctrl-S saves, Ctrl-Q leaves (Ctrl-K: every key)'],
+    ['LTCALC DOCS/BUDGET', 'LTCALC: a small spreadsheet in 1802 code; change a number and watch the totals; ^G goes to a cell (try AB120), Home back to A1; ^D the column as bars, ^C and ^V copy and paste, ^K every key, ^Q leaves'],
     ['PLAY -s 3 /MUSIC/ODE', 'music on Q: press Sound first - it sets the clock to Elf2K (-s 3: this Elf2K runs at 3 MHz). Also TWINKLE, GRACE, CHIMES; HELP PLAY'],
     ['COSMO', 'COSMO KID: a platform game in 1802 code - arrows move, Up or Space jumps, Esc quits (Sound on: Q\u2019s tunes)'],
     ['AT-MAN', 'AT-MAN: a maze game in 1802 code - eat the dots, dodge the Glitches; arrows or W A S D, Esc quits (Sound on: its ticks)'],
@@ -48,11 +48,11 @@
     ['RUNNING', 'the same man in 1802 code (a blur at 10x: choose Elf2K first)'],
     ['MEMVERSE', 'a verse picked at random, wrapped at the words'],
     ['TIMER', 'a countdown: answer 0, 0, 10 and B for a big clock (choose Sound to hear the alarm at the end; Esc stops it). Written in C: TYPE /SRC/TIMER.C'],
-    ['TODO Buy stamps', 'a to-do list: add a few (TODO -u -t +2 Ring the bank: urgent, due in 2 days), TODO -l lists them, TODO -l week (or today, tomorrow, nextweek, month, overdue, +7, a date or two) what is due then; TODO alone shows the list on the screen (Space ticks one done, A adds, F shows what is due when, Esc saves)'],
+    ['TODO Buy stamps', 'a to-do list: add a few (TODO -u -t +2 Ring the bank: urgent, due in 2 days), TODO -l lists them, TODO -l week (or today, tomorrow, nextweek, month, overdue, +7, a date or two) what is due then; TODO alone shows the list on the screen (Space ticks one done, A adds, F shows what is due when, ? every key, Ctrl-Q saves and leaves)'],
     ['LTPLAN', 'a planner: the overview of five example projects with progress bars (Enter opens one; L shows its timeline, R on the overview a report); LTPLAN -c XMAS draws the timeline as text; each project\'s ready tasks go into TODO (Y on the overview syncs), and HELP LTPLAN tells the rest'],
     ['SNAP LETTER.TXT', 'keeps a version of /DOCS/LETTER.TXT: change it with NANO, then SNAP -l LETTER.TXT lists the versions and SNAP -r LETTER.TXT 1 puts the first back'],
     ['NOTE buy milk', 'a quick note with its date, kept in /DOCS/NOTES.TXT; NOTE shows them all, NOTE -l T those of today, NOTE -l 12-01 12-20 a range of days'],
-    ['MAN', 'the user manuals, a line each; MAN ZPLAY or MAN NANO shows one, a page at a time (Esc leaves it)'],
+    ['MAN', 'the user manuals, a line each; MAN ZPLAY or MAN NANO shows one, a page at a time (Ctrl-Q leaves it)'],
     ['CONTACTS', 'an address book: it asks NAME, ADDRESS ... NOTE; then CONTACTS london finds it (-e edits, -d deletes)'],
     ['SC PRIMES', 'Tiny Stellar C, compiled on the 1802: PRIMES.SC made into PRIMES.STL; then type PRIMES (TYPE PRIMES.SC: the program)'],
     ['XRAY', 'watch an 1802 work, from the inside. The menu: 1-9 lessons to watch, A a lesson where you type the program, N an empty 1802 for your own code, P the programs in /BIN/RAW - Space the next beat, B back, R runs it, E types bytes in, W saves them, ? the keys, Esc leaves. Written in assembly too: CD /SRC, ASM -o T.BIN 9TIMES, XRAY T; MAN XRAY has things to try'],

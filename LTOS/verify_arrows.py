@@ -4,7 +4,7 @@
 a UART that holds one character (Craig 2026-12-23: [A and [B put into the text, from screen and picocom on Linux).
 
   * 60 arrows 200 ms apart, 33 ms apart (a key held down), and 3 in a row back to back: the file as it was;
-  * the 200 ms ones all taken: ^C says where the cursor must be;
+  * the 200 ms ones all taken: Alt-C says where the cursor must be;
   * Home, End, Page Up and Down, Shift + arrows likewise, 33 ms apart; typing "ABCD[A~6~" at a hand's speed: all of it typed.
 
     python3 LTOS/verify_arrows.py [nano] [ltwriter]
@@ -31,7 +31,7 @@ def main():
     BASE = V.image(P1.installed_full(mem, 32768)[0], 32768)
     LTW = dict(('%s.%s' % (n[:8].decode().strip(), n[8:].decode()), d) for n, d in build.ltwriter_files())
     def clean(t): return re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', ' ', t)
-    def session(prog, keys, gap, then=b'\x0f'):
+    def session(prog, keys, gap, then=b'\x13'):
         cf = P1.CV.CF(sectors=32768); P1.load_image(cf, BASE)
         def put(m):
             open(os.path.join(m, 'ARR.TXT'), 'wb').write(TEXT)
@@ -39,9 +39,9 @@ def main():
                 for d in ('BIN', 'LIB'): os.makedirs(os.path.join(m, d), exist_ok=True)
                 for n, d in LTW.items(): open(os.path.join(m, 'LIB' if n.endswith('OVL') else 'BIN', n), 'wb').write(d)
         P1.load_image(cf, P2.mac(V.image(cf, 32768), put)[0])
-        wait = [b''] * int(3000 * MS / gap)                    # (the screen drawn first; and time to do the last of them)
-        b = V.Elf2K(cf, keys=b'', later=[('LTOS> ', prog.encode() + b' ARR.TXT\r'), ('Line 12', wait + keys + wait + [b'\x03'], 'timed', gap),
-                                          (', bytes ', then), ('bytes to ARR.TXT', b'\x18'), ('LTOS> ', b'MON\r')])
+        wait = [b''] * int(3000 * MS / gap)                    # (the screen drawn first; and 12 s to do the last of them, 36 s with whole pages drawn: Alt-C is two bytes, its Esc lost if the editor is still busy)
+        b = V.Elf2K(cf, keys=b'', later=[('LTOS> ', prog.encode() + b' ARR.TXT\r'), ('Line 12', wait + keys + wait * (12 if b'\x1b[5~' in keys else 4) + [b'\x1bc'], 'timed', gap),
+                                          (', bytes ', then), ('bytes to ARR.TXT', b'\x11'), ('LTOS> ', b'MON\r')])
         b.rtc = P3.clock(); st = b.boot_rom(4_000_000_000); t = clean(b.text())
         _, fl = P2.mac(V.image(cf, 32768), P5.walk)
         m = re.search(r'Line (\d+) col (\d+), bytes', t)

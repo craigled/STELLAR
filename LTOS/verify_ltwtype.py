@@ -8,7 +8,7 @@ LTWRITER's own code. The other tests type faster than LTWRITER reads, or wait fo
 (Much faster than 9 a second, on and on, its ring of 128 keys fills
 and keys are lost: that is not tested.)
 
-Six journals side by side, each at its own speed, saved with ^O and left with ^X: every one written, and the file what was
+Six journals side by side, each at its own speed, saved with ^S and left with ^Q: every one written, and the file what was
 typed, broken as WCHAR breaks it (verify_ltwriter.py's wrap_typed).
 
     python3 LTOS/verify_ltwtype.py [a card image to try instead of this build's]
@@ -36,7 +36,7 @@ def main():
     def one(k):
         t = journal(k, 2600); gap = (0.112, 0.12, 0.131, 0.143, 0.16, 0.19)[k]
         st = [('LTOS> ', 'LTWRITER /JRN%d.TXT\r' % k), (' LTWRITER ', ''), ('@3', '')] + [('@%.3f' % gap, c) for c in t] \
-            + [('@5', '\x0f'), ('Wrote ', '', 60), ('@1', '\x18'), ('LTOS> ', '')]
+            + [('@5', '\x13'), ('Wrote ', '', 60), ('@1', '\x11'), ('LTOS> ', '')]
         try: _, card = W.steps({}, st, img=img)
         except RuntimeError as e: return k, gap, 'stuck: ' + str(e)[-160:]
         got, want = card.read('/JRN%d.TXT' % k), wrap_typed(t.replace('\r', '\n'), 72)

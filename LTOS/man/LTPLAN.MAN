@@ -36,8 +36,8 @@ LTPLAN   5 projects, 3 active                       Thursday 2026-12-03
   SHELVES  Kitchen shelves  on hold #####.....  2/4
 
 Move with the Up and Down arrows and press Enter to open a project. Press
-L there to see its timeline. Esc always takes you back a step, and Esc on
-the overview returns you to LTOS.
+L there to see its timeline. Esc always takes you back a step, ^Q leaves
+LTPLAN from anywhere, and ? shows every key.
 
 Five example projects come in /PLANS to try it on: XMAS, ELF2K, TRIP,
 GARDEN and SHELVES. Change them, or remove them once you have your own.
@@ -105,13 +105,14 @@ The keys:
 
   Up / Down   choose a project
   Enter       open it (see 4); Esc there brings you back here
-  N           a new project: it asks for the name, then the title
+  A           a new project: it asks for the name, then the title
               (Enter alone: the title is the name)
   S           change its status: P planned, A active, H on hold, D done
   R           its report, a screen at a time (see 7)
-  A           archive it: asks "Y/N" first (see 7)
+  C           archive it: asks "Y/N" first (see 7)
   Y           sync with TODO now (see 6), then back to the overview
-  Esc         quit LTPLAN
+  ?           all the keys
+  ^Q          quit LTPLAN
 
 
 4. A PROJECT'S SCREEN
@@ -148,7 +149,9 @@ The keys (the two lines at the foot of the screen remind you):
   D or Del    remove the task (asks Y/N)
   H           the project itself: its title, status, end date and note
   L           the timeline (see 5)
-  Esc         save and go back. If anything changed, LTPLAN saves the
+  ?           all the keys
+  Esc         save and go back to the overview, if you came from there
+  ^Q          save and leave. If anything changed, LTPLAN saves the
               project and then syncs with TODO as it closes.
 
 When a task is marked done, LTPLAN notes today's date as the day it was

@@ -99,9 +99,9 @@ def main():
            'SYS); DUP: /BIN\'s own wins, TWO: SYS\'s (listed first); DEEP (GAMES/OLD) and NOPE: Unknown command', e)
 
     e = []
-    s, t, _ = go([c('NANO NOTE.TXT'), ('NANO 1.1', b'\x18'), c('MON')])
-    if s != 'stop' or 'NANO 1.1' not in t or 'missing' in t: e.append('the end %s: %r' % (s, t[-400:]))
-    report('NANO (NANO.PRG in GAMES): NANO.OVL and ATTACH.PRG found in SYS, NANO opens and ^X leaves', e)
+    s, t, _ = go([c('NANO NOTE.TXT'), ('NANO 1.2', b'\x11'), c('MON')])
+    if s != 'stop' or 'NANO 1.2' not in t or 'missing' in t: e.append('the end %s: %r' % (s, t[-400:]))
+    report('NANO (NANO.PRG in GAMES): NANO.OVL and ATTACH.PRG found in SYS, NANO opens and ^Q leaves', e)
 
     e = []
     P1.load_image(cf, base)

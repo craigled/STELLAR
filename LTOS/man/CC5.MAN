@@ -60,7 +60,7 @@ ASM says how full each one is:
 
 As a rough guide, 4 KB is 100 to 150 lines of C. If a part is too big,
 ASM says by how much and saves nothing: give some of its functions
-another number. IDE shows the same sizes after ^B.
+another number. IDE shows the same sizes after B.
 
 CC's own limits (section 23) still count for the whole program: 1 KB of
 text, about 120 names at once. A text in print(), fopen() or run() goes

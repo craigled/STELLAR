@@ -10,12 +10,12 @@ same file, to the machine cycle.
 Power on.
 
 ```
-[+1.691 s of Elf2K time (634112 cycles), 1.691 s since power-on | waiting for a key | cursor row 5 col 7]
+[+1.679 s of Elf2K time (629496 cycles), 1.679 s since power-on | waiting for a key | cursor row 5 col 7]
 ---- screen ----
 
 LTOS: loading the kernel .....................done.
 
-LTOS 0.5 - LiteOS for the Elf2K.  Type HELP for the commands.
+LTOS 0.6 - LiteOS for the Elf2K.  Type HELP for the commands.
 LTOS>
 ```
 
@@ -24,21 +24,22 @@ LTOS>
 What is this?
 
 ```
-[+1.535 s of Elf2K time (575793 cycles), 3.226 s since power-on | waiting for a key | cursor row 14 col 7]
+[+1.783 s of Elf2K time (668812 cycles), 3.462 s since power-on | waiting for a key | cursor row 15 col 7]
 ---- screen ----
 
 LTOS: loading the kernel .....................done.
 
-LTOS 0.5 - LiteOS for the Elf2K.  Type HELP for the commands.
+LTOS 0.6 - LiteOS for the Elf2K.  Type HELP for the commands.
 LTOS> VER
-LTOS 0.5 - LiteOS for the Elf2K
+LTOS 0.6 - LiteOS for the Elf2K
 Free software, GPL-3.0-or-later: HELP LICENSE
-Kernel:     $0300-$2C98 (10649 bytes)
+Kernel:     $0300-$2CDA (10715 bytes)
+Built:      2026-12-31 07:34
 Programs:   $3000-$6BFF
 Booted:     the boot sector started with R3
 Card:       LTOS web card
-Size:       8 MB
-STELLAR:    STELLAR.BIN at sector $0100 - in RAM at boot: MON puts it back
+Size:       30 MB
+STELLAR:    STELLAR.BIN at sector $026A - in RAM at boot: MON puts it back
 LTOS>
 ```
 
@@ -47,7 +48,7 @@ LTOS>
 A file to work on. STELLAR has four VMs, each with a core and a program block; I will type them into NANO out of order.
 
 ```
-[+4.637 s of Elf2K time (1738778 cycles), 7.863 s since power-on | waiting for a key | cursor row 1 col 1]
+[+5.771 s of Elf2K time (2164297 cycles), 9.234 s since power-on | waiting for a key | cursor row 1 col 1]
 ---- screen ----
 
 
@@ -72,7 +73,7 @@ A file to work on. STELLAR has four VMs, each with a core and a program block; I
 
 
 
- NANO 1.1   VMS.TXT  Line 1  Col 1   ^G Help
+ NANO 1.2   VMS.TXT  Line 1  Col 1   ^K Keys
 ```
 
 ## 4. type {"text":"VM3 core 3800 program 6000\nVM1 core 3000 program 4000\nVM4 core 3C00 program 7000\nVM2 core 3400 program 5000\n"}
@@ -80,7 +81,7 @@ A file to work on. STELLAR has four VMs, each with a core and a program block; I
 A newline in the text is the Enter key. NANO redraws as it goes, so 108 keys take a few seconds of the Elf2K's time.
 
 ```
-[+7.145 s of Elf2K time (2679250 cycles), 15.008 s since power-on | waiting for a key | cursor row 5 col 1]
+[+7.147 s of Elf2K time (2679989 cycles), 16.380 s since power-on | waiting for a key | cursor row 5 col 1]
 ---- screen ----
 VM3 core 3800 program 6000
 VM1 core 3000 program 4000
@@ -105,15 +106,15 @@ VM2 core 3400 program 5000
 
 
 
- NANO 1.1   VMS.TXT  Line 5  Col 1  Modified   ^G Help
+ NANO 1.2   VMS.TXT  Line 5  Col 1  Modified   ^K Keys
 ```
 
-## 5. press {"keys":["Ctrl-O","Ctrl-X"]}
+## 5. press {"keys":["Ctrl-S","Ctrl-Q"]}
 
-Ctrl-O writes the file, Ctrl-X leaves.
+Ctrl-S writes the file, Ctrl-Q leaves.
 
 ```
-[+0.534 s of Elf2K time (200066 cycles), 15.541 s since power-on | waiting for a key | cursor row 1 col 7]
+[+0.533 s of Elf2K time (200020 cycles), 16.914 s since power-on | waiting for a key | cursor row 1 col 7]
 ---- screen ----
 LTOS>
 ```
@@ -123,7 +124,7 @@ LTOS>
 The 1802 sorts it.
 
 ```
-[+1.778 s of Elf2K time (666604 cycles), 17.319 s since power-on | waiting for a key | cursor row 6 col 7]
+[+2.363 s of Elf2K time (886009 cycles), 19.276 s since power-on | waiting for a key | cursor row 6 col 7]
 ---- screen ----
 LTOS> SORT VMS.TXT
 VM1 core 3000 program 4000
@@ -138,7 +139,7 @@ LTOS>
 Which VM has the block at $6000?
 
 ```
-[+1.995 s of Elf2K time (748114 cycles), 19.314 s since power-on | waiting for a key | cursor row 8 col 7]
+[+3.077 s of Elf2K time (1153726 cycles), 22.353 s since power-on | waiting for a key | cursor row 8 col 7]
 ---- screen ----
 LTOS> SORT VMS.TXT
 VM1 core 3000 program 4000
@@ -155,7 +156,7 @@ LTOS>
 awk, in 1802 code: the first and last word of each line.
 
 ```
-[+3.423 s of Elf2K time (1283702 cycles), 22.737 s since power-on | waiting for a key | cursor row 13 col 7]
+[+3.581 s of Elf2K time (1342707 cycles), 25.933 s since power-on | waiting for a key | cursor row 13 col 7]
 ---- screen ----
 LTOS> SORT VMS.TXT
 VM1 core 3000 program 4000
@@ -177,7 +178,7 @@ LTOS>
 Sorted the other way, into a new file.
 
 ```
-[+2.147 s of Elf2K time (805255 cycles), 24.884 s since power-on | waiting for a key | cursor row 14 col 7]
+[+3.014 s of Elf2K time (1130206 cycles), 28.947 s since power-on | waiting for a key | cursor row 14 col 7]
 ---- screen ----
 LTOS> SORT VMS.TXT
 VM1 core 3000 program 4000
@@ -211,7 +212,7 @@ VM1 core 3000 program 4000
 A game. LTOS loads the STELLAR firmware and the app.
 
 ```
-[+4.984 s of Elf2K time (1868855 cycles), 29.868 s since power-on | waiting for a key | cursor row 22 col 50 (hidden)]
+[+7.237 s of Elf2K time (2714001 cycles), 36.185 s since power-on | waiting for a key | cursor row 22 col 50 (hidden)]
 ---- screen ----
 
 
@@ -232,7 +233,7 @@ A game. LTOS loads the STELLAR firmware and the app.
                        Left / Right arrows (or Z / X): move
                        SPACE: fire     P: pause
                        R: restart    Esc: quit
-
+                       S: sound on / off
 
                            Press any key to start
 ```
@@ -242,7 +243,7 @@ A game. LTOS loads the STELLAR firmware and the app.
 Any key starts it. One second of the Elf2K's time, then stop and look.
 
 ```
-[+1.000 s of Elf2K time (375016 cycles), 30.868 s since power-on | time ran out (still busy or still drawing) | cursor row 23 col 42 (hidden)]
+[+0.852 s of Elf2K time (319637 cycles), 37.037 s since power-on | waiting for a key | cursor row 1 col 66 (hidden)]
 ---- screen ----
  STELLAR GALAXIA     SCORE 00000   HIGH 00000   WAVE  1   SHIPS 3
 
@@ -266,8 +267,8 @@ Any key starts it. One second of the Elf2K's time, then stop and look.
 
 
 
-                                      /^\
- Arrows or Z X: move   SPACE: fire   P: pause   R: restart   Esc: quit
+
+ Arrows/Z X: move  SPACE: fire  P: pause  R: restart  S: sound on   Esc: quit
 ```
 
 ## 13. press {"keys":["Left","Left","Left","Space"],"max_seconds":1.5}
@@ -275,19 +276,19 @@ Any key starts it. One second of the Elf2K's time, then stop and look.
 Three steps left, fire, and a second and a half for the shot to get there.
 
 ```
-[+1.500 s of Elf2K time (562525 cycles), 32.368 s since power-on | time ran out (still busy or still drawing) | cursor row 11 col 69 (hidden)]
+[+1.500 s of Elf2K time (562509 cycles), 38.537 s since power-on | time ran out (still busy or still drawing) | cursor row 11 col 68 (hidden)]
 ---- screen ----
  STELLAR GALAXIA     SCORE 00030   HIGH 00030   WAVE  1   SHIPS 3
 
-                                 =W=            =W=
+                                =W=            =W=
 
-                            }@{  }@{  }@{  }@{  }@{  }@{
+                           }@{  }@{  }@{  }@{  }@{  }@{
 
-                       <O>  <O>  <O>  <O>  <O>  <O>  <O>  <O>
+                      <O>  <O>  <O>  <O>  <O>  <O>  <O>  <O>
 
-                  /V\  /V\  /V\  /V\  /V\  /V\  /V\  /V\  /V\  /V\
+                 /V\  /V\  /V\  /V\  /V\  /V\  /V\  /V\  /V\  /V\
 
-                  /V\  /V\  /V\       /V\  /V\  /V\  /V\  /V\  /V\
+                 /V\  /V\  /V\       /V\  /V\  /V\  /V\  /V\  /V\
 
 
 
@@ -300,7 +301,7 @@ Three steps left, fire, and a second and a half for the shot to get there.
 
 
                                 /^\
- Arrows or Z X: move   SPACE: fire   P: pause   R: restart   Esc: quit
+ Arrows/Z X: move  SPACE: fire  P: pause  R: restart  S: sound on   Esc: quit
 ```
 
 ## 14. vm_core {"vm":1}
@@ -309,11 +310,11 @@ The game is a STELLAR program in VM1. Its core should be where VMS.TXT says: $30
 
 ```
 VM1: active, core at $3000, program block $4000 (the VM running now)
-registers  R0=0F2A R1=0005 R2=0000 R3=0000 R4=0000 R5=0021 R6=0000 R7=0000
-           R8=0013 R9=0003 RA=001E RB=0017 RC=0000 RD=0000 RE=1382 RF=1370
+registers  R0=0FFB R1=0005 R2=0000 R3=0000 R4=0000 R5=0021 R6=0000 R7=0001
+           R8=0000 R9=0012 RA=0002 RB=001E RC=0000 RD=0000 RE=0028 RF=14E9
 ACC=0000  MA=00000000 rem 0000 sign 00  DA=00000003
-PL=4A23 (the command at it: $39)  commands run: 3462
-flags  test=0 carry=0 overflow=0 hexdec=0  memmode=1
+PL=4A87 (the command at it: $39)  commands run: 2782
+flags  test=1 carry=0 overflow=0 hexdec=0  memmode=1
 ```
 
 ## 15. peek {"address":"$3000","length":32}
@@ -321,22 +322,22 @@ flags  test=0 carry=0 overflow=0 hexdec=0  memmode=1
 The first bytes of that core, as they sit in memory.
 
 ```
-3000  0F 2A 00 05 00 00 00 00 00 00 00 21 00 00 00 00  .*.........!....
-3010  00 13 00 03 00 1E 00 17 00 00 00 00 13 82 13 70  ...............p
+3000  0F FB 00 05 00 00 00 00 00 00 00 21 00 00 00 01  ...........!....
+3010  00 00 00 12 00 02 00 1E 00 00 00 00 00 28 14 E9  .............(..
 ```
 
 ## 16. press {"keys":["Esc"]}
 
-Esc quits every app.
+Esc quits every STELLAR app.
 
 ```
-[+1.834 s of Elf2K time (687810 cycles), 34.202 s since power-on | waiting for a key | cursor row 6 col 7]
+[+1.833 s of Elf2K time (687530 cycles), 40.371 s since power-on | waiting for a key | cursor row 6 col 7]
 ---- screen ----
 Thanks for playing STELLAR GALAXIA.
 
 LTOS: loading the kernel .....................done.
 
-LTOS 0.5 - LiteOS for the Elf2K.  Type HELP for the commands.
+LTOS 0.6 - LiteOS for the Elf2K.  Type HELP for the commands.
 LTOS>
 ```
 

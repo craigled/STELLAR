@@ -33,7 +33,7 @@ It should end with `ELF2K MCP: ALL PASS`.
 | `boot` | Power on and boot LTOS to its prompt. Again for a reset. `restore_card` puts the card back as baked. |
 | `command` | Type a line at `LTOS>`, press Enter, run until the machine waits for a key. |
 | `type` | Type text as it is, for an editor or a program's own prompt. |
-| `press` | Press named keys: Enter, Esc, arrows, Ctrl-X and the rest. |
+| `press` | Press named keys: Enter, Esc, arrows, Ctrl-Q and the rest. |
 | `run` | Let the machine run with no keys, for a time. |
 | `screen` | The 24 rows of 80 as text, and the cursor. Runs nothing. |
 | `list_apps` | The `.STL` apps in `/BIN` on the card, and the `.lst` samples in `web/samples`. |

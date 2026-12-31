@@ -120,6 +120,8 @@ VK2:    LDA     RF
         LBR     JMPV
 VKTAB:  DB      ESC
         DW      DRAWALL
+        DB      11H             ; ^Q
+        DW      QUIT
         DB      'q'
         DW      DRAWALL
         DB      'Q'

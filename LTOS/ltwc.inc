@@ -47,7 +47,7 @@ WCHAR:  SEP     R4
         PHI     R9              ; R9 the last space (0: none yet)
 WW1:    GLO     R8
         XRI     LOW(TS)
-        LBNZ    WW2
+        BNZ     WW2
         GHI     R8
         XRI     HIGH(TS)
         BZ      WW5
@@ -109,13 +109,13 @@ ITEMQ:  GHI     R8
         PLO     RA
         LDN     RA
         XRI     ' '
-        LBZ     IQY
+        BZ      IQY
         XRI     ' ' XOR '-'
-        LBZ     IQY
+        BZ      IQY
         XRI     '-' XOR '*'
-        LBZ     IQY
+        BZ      IQY
         XRI     '*' XOR '.'
-        LBZ     IQY
+        BZ      IQY
         LDI     0
         PLO     RD
 IQ1:    LDN     RA
@@ -133,18 +133,18 @@ IQA:    INC     RA
         INC     RD
         GLO     RD
         SMI     5
-        LBDF    IQN
+        BDF     IQN
         BR      IQ1
 IQ2:    GLO     RD
-        LBZ     IQN
+        BZ      IQN
         LDA     RA
         XRI     '.'
-        LBZ     IQ3
+        BZ      IQ3
         XRI     '.' XOR ')'
-        LBNZ    IQN
+        BNZ     IQN
 IQ3:    LDN     RA
         XRI     ' '
-        LBNZ    IQN
+        BNZ     IQN
 IQY:    SMI     0
         SEP     R5
 IQN:    ADI     0

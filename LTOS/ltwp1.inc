@@ -25,10 +25,10 @@ ATMAT:  SEP     R4
         DB      V_GH
         LOAD    R9, FINDB
 AM1:    LDN     R9
-        LBZ     AMY
+        BZ      AMY
         GHI     R7
         XRI     HIGH(TEND)
-        LBZ     AMN
+        BZ      AMN
         LDA     R7
         PLO     RB
         SMI     'a'
@@ -42,8 +42,8 @@ AM2:    LDA     R9
         STR     R2
         GLO     RB
         XOR
-        LBNZ    AMN
-        LBR     AM1
+        BNZ     AMN
+        BR      AM1
 AMY:    ADI     0
         SEP     R5
 AMN:    SMI     0
@@ -95,12 +95,12 @@ UCHK:   SEP     R4
         STR     R2
         GLO     RB
         XOR
-        LBNZ    UC1
+        BNZ     UC1
         GHI     R7
         STR     R2
         GHI     RB
         XOR
-        LBNZ    UC1
+        BNZ     UC1
         ADI     0
         SEP     R5
 UC1:    SMI     0

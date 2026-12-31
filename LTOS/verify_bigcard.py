@@ -80,9 +80,9 @@ def main():
     c = lambda x: ('> ', x.encode() + b'\r')
     b = V.Elf2K(cf, keys=b'', later=[
         ('LTOS> ', b'MKDIR SRC\r'), c('CD SRC'),
-        c('NANO MENU.C'), ('NANO 1.1', b'int main() {\r}\r\x0f'), ('Wrote ', b'\x18'),
-        c('NANO MENU.C'), ('NANO 1.1', b'// the menu\r\x0f'), ('Wrote ', b'\x18'),
-        c('LTWRITER L.TXT'), (' LTWRITER ', b'Written past sector 65,535.\r\x0f'), ('bytes to L.TXT', b'\x18'),
+        c('NANO MENU.C'), ('NANO 1.2', b'int main() {\r}\r\x13'), ('Wrote ', b'\x11'),
+        c('NANO MENU.C'), ('NANO 1.2', b'// the menu\r\x13'), ('Wrote ', b'\x11'),
+        c('LTWRITER L.TXT'), (' LTWRITER ', b'Written past sector 65,535.\r\x13'), ('bytes to L.TXT', b'\x11'),
         c('TYPE MENU.C'), c('TYPE L.TXT'), c('FSCK'), c('MON')]); b.rtc = P3.clock()
     s = b.boot_rom(16_000_000_000)
     t = clean(b.text())

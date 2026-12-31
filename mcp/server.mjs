@@ -15,7 +15,7 @@ const elf = new Elf2K();
 const INSTRUCTIONS =
   'An RCA 1802 computer (a COSMAC Elf 2000 at 3 MHz) running Craig Ledbetter\'s real firmware: LTOS, a disk ' +
   'operating system with a Unix-like shell, and STELLAR, a multitasking virtual machine. Start with boot, then ' +
-  'command("HELP") and command("DIR /BIN"). The terminal is a VT100, 24 rows of 80. Esc leaves every app. ' +
+  'command("HELP") and command("DIR /BIN"). The terminal is a VT100, 24 rows of 80. Ctrl-Q leaves the editors and lists (NANO, TODO, LC, MAN ...), Esc the games and STELLAR apps. ' +
   'Time is the Elf2K\'s own, counted in machine cycles (375,000 a second), and every result says how much passed. ' +
   'A result ends "waiting for a key" when the machine has gone quiet and is asking the keyboard; "time ran out" ' +
   'means it was still busy or still drawing, so look at the screen and call run or press again.';
@@ -37,8 +37,8 @@ const TOOLS = [
     props: { text: { type: 'string' }, enter: { type: 'boolean', description: 'Press Enter after the text.' }, max_seconds: seconds(30) },
     required: ['text'] },
   { name: 'press',
-    description: 'Press named keys, in order, then run until the machine waits for a key. Keys: Enter, Esc, Tab, Space, Backspace, Delete, Up, Down, Left, Right, Home, End, PageUp, PageDown, Ctrl-A to Ctrl-Z, or one character such as "y". Esc leaves every app. In a game, give a small max_seconds (0.2) to move a step at a time; the screen may then be caught part-way through a redraw.',
-    props: { keys: { type: 'array', items: { type: 'string' }, description: 'For example ["Ctrl-O", "Enter", "Ctrl-X"].' }, max_seconds: seconds(5) },
+    description: 'Press named keys, in order, then run until the machine waits for a key. Keys: Enter, Esc, Tab, Space, Backspace, Delete, Up, Down, Left, Right, Home, End, PageUp, PageDown, Ctrl-A to Ctrl-Z, or one character such as "y". Ctrl-Q leaves the editors and lists, Esc the games and STELLAR apps. In a game, give a small max_seconds (0.2) to move a step at a time; the screen may then be caught part-way through a redraw.',
+    props: { keys: { type: 'array', items: { type: 'string' }, description: 'For example ["Ctrl-S", "Ctrl-Q"].' }, max_seconds: seconds(5) },
     required: ['keys'] },
   { name: 'run',
     description: 'Let the machine run with no keys: for a program that is still working (FSCK, PI) or to watch a game or a clock move. In a game, short runs with stop_when_waiting false show where things are; a screen may be caught part-way through a redraw.',
@@ -174,7 +174,7 @@ const HANDLERS = {
     if (elf.mode !== 'ltos') throw new Error('launch_app starts an app from LTOS. Call boot first.');
     const name = String(a.name).toUpperCase().replace(/\.STL$/, '');
     if (!stlApps().includes(name)) throw new Error('There is no ' + name + '.STL in /BIN or its folders. list_apps shows them.');
-    if (!elf.atPrompt()) throw new Error('The machine is not at the LTOS> prompt (see screen). Esc leaves the program that is running.');
+    if (!elf.atPrompt()) throw new Error('The machine is not at the LTOS> prompt (see screen). Ctrl-Q or Esc leaves the program that is running.');
     elf.type(textBytes(name + '\r'));
     return report(elf.run(budget(a.max_seconds, 30)));
   },

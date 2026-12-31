@@ -57,7 +57,7 @@ CNLF:   GLO     R8
         STR     R2
         GLO     RB
         XOR
-        BNZ     CN2
+        LBNZ    CN2
         GHI     R8
         STR     R2
         GHI     RB

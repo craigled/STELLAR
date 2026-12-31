@@ -22,8 +22,10 @@ KTABW:  DB      7FH             ; LTWRITER's keys first (the first that matches 
         DW      UDEL
         DB      04H
         DW      UDEL
-        DB      0BH
+        DB      18H
         DW      UCUT
+        DB      16H
+        DW      UPST
         DB      15H
         DW      UPST
         DB      0AH
@@ -72,8 +74,8 @@ KTABW:  DB      7FH             ; LTWRITER's keys first (the first that matches 
         DW      HBM4
         INCL    "enkeys.inc"
         DB      0
-ALTTW:  DB      'j',K_REFL,'z',K_REDO,'Z',K_STAB,09H,K_STAB,'n',K_RENUM,'p',K_PRNT,'l',K_LAYT,'d',K_DATE,'v',K_VERS,'s',K_SPEL,'m',K_BMS,'i',K_INS,'o',K_WOUT,'k',K_DELL,'1',K_BM1,'2',K_BM1+1,'3',K_BM1+2,'4',K_BM1+3
-        DB      5CH,K_TOP,'/',K_BOT,'a',K_MARK,'A',K_UP,'B',K_DN,'C',K_RT,'D',K_LT,'6',K_COPY,0     ; (as ALTT)
+ALTTW:  DB      1BH,1BH,'j',K_REFL,'z',K_REDO,'Z',K_STAB,09H,K_STAB,'n',K_RENUM,'p',K_PRNT,'l',K_LAYT,'d',K_DATE,'v',K_VERS,'s',K_SPEL,'m',K_BMS,'i',K_INS,'o',K_WOUT,'k',K_DELL,'1',K_BM1,'2',K_BM1+1,'3',K_BM1+2,'4',K_BM1+3
+        DB      5CH,K_TOP,'/',K_BOT,'a',K_MARK,'A',K_UP,'B',K_DN,'C',K_RT,'D',K_LT,'6',K_COPY,'c',K_POS,0     ; (as ALTT)
 
 ESCTW:  DB      'Z',K_STAB,'A',K_UP,'B',K_DN,'C',K_RT,'D',K_LT,'H',K_HOME,'F',K_END,0     ; (as ESCT)
 
@@ -164,9 +166,9 @@ HBMS:   SEP     R4
         SEP     R4
         DW      RKEY
         SMI     '1'
-        LBNF    BMX
+        BNF     BMX
         SMI     4
-        LBDF    BMX
+        BDF     BMX
         ADI     4
         SHL
         ADI     LOW(BMT)
@@ -216,9 +218,9 @@ HBM:    ADI     LOW(BMT)
         LDN     R9
         PHI     RB
         GLO     RB
-        LBNZ    HBM5
+        BNZ     HBM5
         GHI     RB
-        LBNZ    HBM5
+        BNZ     HBM5
         SEP     R4
         DW      MSGI
         DB      'No bookmark there (Alt-M sets one)',0
@@ -230,7 +232,7 @@ BMT:    DW      0, 0, 0, 0      ; (low byte first) the lines + 1
 ;   OV4 asks for the verse and puts LTWRITER -v n path ref in KS_LINE (VGO): written, then left for it (ltwscan.inc)
 HVERS:  LOAD    RD, VFLG
         LDN     RD
-        LBZ     HV1
+        BZ      HV1
         LDI     0
         STR     RD
         LOAD    RF, VNAME
@@ -238,7 +240,7 @@ HVERS:  LOAD    RD, VFLG
 HV0:    LDA     RF
         STR     RD
         INC     RD
-        LBNZ    HV0
+        BNZ     HV0
         LDI     62H     
         LBR     OVRUNL
 HV1:    LOAD    RF, HVGO
@@ -270,7 +272,17 @@ HDATE:  LDI     41H            ; Alt-D: the date (LTWRITER.OV4)
         LBR     OVRUNL
 HLAYT:  LDI     30H            ; Alt-L: the layout menu (LTWRITER.OV3: OVT's fourth)
         LBR     OVRUNL
-; ^G: LTWRITEH.OVL (packed as NANO's help: 80H + n is n spaces), a sector at a time
+; ^O: leave for another file: its name asked for, then as ^Q; QUIT runs this editor again with it
+HOPEN:  LOAD    R8, OPENT
+        SEP     R4
+        DW      PROMPT
+        LBDF    LOOP
+        LOAD    RD, INB
+        LDN     RD
+        LBZ     LOOP
+        LDI     1
+        LBR     HX0
+; ^K: LTWRITEH.OVL (packed as NANO's help: 80H + n is n spaces), a sector at a time
 HHELP:  LOAD    RA, OVT + 10    ; (the third in OVT)
         LDA     RA
         LBZ     HH8
@@ -460,7 +472,7 @@ OUTQ:   STXD
         IRX
         LDX
         LBDF    OVRUN
-        LBR     OVJF
+        BR      OVJF
 OVJF:   GHI     RF              ; (an LBR to RF)
         PHI     R7
         GLO     RF
@@ -542,9 +554,9 @@ UPOST:  LOAD    RA, UOP
         LOAD    RD, LTYP
         LDN     RD
         XRI     'I'
-        LBZ     UPI
+        BZ      UPI
         XRI     'I' XOR 'X'
-        LBZ     UPX
+        BZ      UPX
         GHI     RC              ; 'B' / 'D': one character less, else nothing to log
         XRI     0FFH
         LBNZ    UP9
@@ -612,7 +624,7 @@ UPX:    GLO     RC              ; 'X': RC bytes fewer - the cut buffer's last RC
         SEP     R4
         DW      PVA
         DW      UPOS
-        LBR     UPL2
+        BR      UPL2
 UPL1:   SEP     R4
         DW      PVA
         DW      USRC
@@ -621,7 +633,7 @@ UPL2:   LOAD    RD, UN
         STR     RD
         SEP     R4
         DW      LOGADD
-        LBR      UP9
+        BR       UP9
 UP8:    SEP     R4
         DW      LOGCLR
 UP9:    LOAD    RD, RSTAT       ; replacing (^R)? ltwrepl.inc
@@ -636,7 +648,7 @@ UP9B:   SEP     R4              ; AUTOSAVE=
 ;   changed. (The minute register as it is: only its changes count. No clock: it never changes.)
 ASAVE:  LOAD    RD, ASN
         LDN     RD
-        LBZ      AS9
+        BZ       AS9
         LDI     82H
         SEP     R4
         DW      KS_RTCRD
@@ -644,7 +656,7 @@ ASAVE:  LOAD    RD, ASN
         LOAD    RD, ASLM
         LDN     RD
         XOR
-        LBZ      AS9
+        BZ       AS9
         LDN     R2
         STR     RD
         INC     RD              ; ASCN + 1
@@ -655,14 +667,14 @@ ASAVE:  LOAD    RD, ASN
         LOAD    RD, ASN         ; ASN reached?
         LDN     RD
         SD
-        LBNF     AS9
+        BNF      AS9
         LOAD    RD, ASCN
         LDI     0
         STR     RD
         SEP     R4
         DW      GB
         DB      V_MOD
-        LBZ      AS9
+        BZ       AS9
         SEP     R4
         DW      SAVE
 AS9:    SEP     R5
@@ -832,7 +844,7 @@ QA2:    SEP     R4              ; a new step: no redo past it
         LBNZ    QA5
         GLO     R7
         XRI     LOW(LOGB)
-        LBNZ     QA3
+        BNZ      QA3
         GHI     R7
         XRI     HIGH(LOGB)
         LBZ     QA5
@@ -886,9 +898,9 @@ QA3:    DEC     R7              ; R7 at its last n
         LDN     R7
         INC     R7
         XRI     ' '
-        LBZ     QA3S
+        BZ      QA3S
         XRI     ' ' XOR 0AH
-        LBNZ    QA4
+        BNZ     QA4
 QA3S:   LOAD    RD, USRC
         LDA     RD
         PHI     R9
@@ -896,7 +908,7 @@ QA3S:   LOAD    RD, USRC
         PLO     R9
         LDN     R9
         XRI     ' '
-        LBZ      QA4
+        BZ       QA4
         XRI     ' ' XOR 0AH
         LBNZ    QA5
 QA4:    LOAD    RD, UN          ; room: R8 = the new end (R7 + n + 1), at most LOGE
@@ -966,7 +978,7 @@ QA5:    SEP     R4              ; a new record: room for n + 5 (the oldest go)
         BZ      QA7
 QA6:    SEP     R4
         DW      LDROP
-        LBR     QA5
+        BR      QA5
 QA7:    LOAD    RD, LTYP
         LDN     RD
         STR     R7
@@ -1021,16 +1033,16 @@ QD1:    GLO     RA
         STR     R2
         GLO     R7
         XOR
-        LBNZ    QD2
+        BNZ     QD2
         GHI     RA
         STR     R2
         GHI     R7
         XOR
-        LBZ      QD3
+        BZ       QD3
 QD2:    LDA     RA
         STR     R8
         INC     R8
-        LBR     QD1
+        BR      QD1
 QD3:    GHI     R8
         PHI     R7
         GLO     R8
@@ -1101,7 +1113,7 @@ INSN:   SEP     R4
         STR     R2
         GLO     R7
         SM
-        LBNF    INF
+        BNF     INF
 IN1:    SEP     R4
         DW      GWB
         DB      V_CLN
@@ -1121,7 +1133,7 @@ IN2:    LDA     R9
         INC     RB
 IN3:    DEC     RC
         GLO     RC
-        LBNZ     IN2
+        BNZ      IN2
         SEP     R4
         DW      PW8
         DB      V_GL

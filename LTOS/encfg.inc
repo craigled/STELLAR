@@ -74,7 +74,7 @@ CFGRD:
         DW      K_SKIPSP
         LDN     RF
         XRI     '-'
-        LBZ     ST0A
+        BZ      ST0A
         SEP     R4
         DW      STUPM
 ST0A:
@@ -201,11 +201,11 @@ CR1:    LDN     R8
         LOAD    RC, LASTK
         SEP     R4
         DW      KEYM
-        LBNF    CRL
+        BNF     CRL
         LOAD    RC, TABK
         SEP     R4
         DW      KEYM
-        LBNF    CRT
+        BNF     CRT
         LOAD    RC, INDK
         SEP     R4
         DW      KEYM
@@ -218,7 +218,7 @@ CR1:    LDN     R8
         LOAD    RC, WIDK
         SEP     R4
         DW      KEYM
-        LBNF    CRW
+        BNF     CRW
         LOAD    RC, ASK
         SEP     R4
         DW      KEYM
@@ -227,45 +227,45 @@ CR1:    LDN     R8
         LOAD    RC, CMK
         SEP     R4
         DW      KEYM
-        LBNF    CRM
+        BNF     CRM
         ENDI
 CRN:    LDA     R8              ; the next line
-        LBZ     CR8Z
+        BZ      CR8Z
         XRI     0AH
-        LBNZ    CRN
-        LBR     CR1
+        BNZ     CRN
+        BR      CR1
 CR8Z:   DEC     R8
-        LBR     CR1
+        BR      CR1
 CRL:    LOAD    RD, CFGLP       ; LAST=path
 CRL1:   LDN     R8
         SMI     21H             ; (a CR, LF, space or 0 ends it)
-        LBNF    CRL2
+        BNF     CRL2
         LDA     R8
         STR     RD
         INC     RD
-        LBR     CRL1
+        BR      CRL1
 CRL2:   LDI     0
         STR     RD
-        LBR     CRN
+        BR      CRN
 CRT:    LDN     R8              ; TAB=n: 1, 2, 4 or 8
         SMI     '1'
-        LBNF    CRN
+        BNF     CRN
         SMI     8
-        LBDF    CRN
+        BDF     CRN
         ADI     8               ; D = n - 1: n a power of 2 when (n - 1) AND n = 0
         PLO     RC
         ADI     1
         STR     R2
         GLO     RC
         AND
-        LBNZ    CRN
+        BNZ     CRN
         LOAD    RD, HTANI + 1   ; ANI n - 1
         GLO     RC
         STR     RD
         LOAD    RD, HTSDI + 1   ; SDI n
         LDN     R2
         STR     RD
-        LBR     CRN
+        BR      CRN
         IF      LTW
 CRW:    LDI     0               ; WIDTH=n: 20 to 79
         PLO     RB
@@ -302,7 +302,7 @@ CRW2:   GLO     RB
 CRM:    LOAD    RD, CMOFF       ; CMODE=0
         LDI     1
         STR     RD
-        LBR     CRN
+        BR      CRN
         ENDI
 CRI:    LOAD    RD, HENTER      ; INDENT=1: LBR AIND
         LDI     0C0H
@@ -325,7 +325,7 @@ CRC1:   LDA     RF
         INC     RD
         LDA     RF
         STR     RD
-        LBR     CRC1
+        BR      CRC1
 CRLFT:  DW      WBL1, CLEN, WBL2, CLEN, XSL1, CLEN, WBP1, FPUTC, WBP2, FPUTC
         DB      0
 CR8:    LOAD    RD, CFGP
@@ -351,18 +351,18 @@ CR9:    SEP     R4
         INC     RA
 CRP1:   LDN     RA              ; past the digits and the spaces after them
         SMI     '0'
-        BNF     CRP2
+        LBNF    CRP2
         SMI     10
-        BDF     CRP2
+        LBDF    CRP2
         INC     RA
         LBR     CRP1
 CRP2:   LDN     RA
         XRI     ' '
         BNZ     CRP3
         INC     RA
-        LBR     CRP2
+        BR      CRP2
 CRP3:   LDN     RA              ; no name after it: +n left as it is
-        LBZ     CRP9
+        BZ      CRP9
         GHI     RA              ; RC = the name; RA back to the digits
         PHI     RC
         GLO     RA
@@ -425,7 +425,7 @@ ASKNM:
         DB      'File name',0
         LOAD    RD, CFGLP
         LDN     RD
-        LBZ     AN1
+        BZ      AN1
         SEP     R4
         DW      K_PIN
         DB      ' (Enter: ',0
@@ -449,7 +449,7 @@ AN1:    SEP     R4
         SEP     R4
         DW      K_SKIPSP
         LDN     RF
-        LBNZ    AN9
+        BNZ     AN9
         LOAD    RF, CFGLP       ; Enter: the last file, if there is one
         LDN     RF
         LBZ     K_MAIN
@@ -511,10 +511,10 @@ CW2:    LOAD    RD, SAVEN
         LDN     RD
         PLO     RA
 CW3:    LDA     RF
-        LBZ     CW3E
+        BZ      CW3E
         STR     RA
         INC     RA
-        LBR     CW3
+        BR      CW3
 CW3E:   LDI     '/'
         STR     RA
         INC     RA
@@ -534,17 +534,17 @@ CW6:    LDA     RD
         LDA     RC
         XOR
         IF      LTW
-        LBNZ    CW7
+        BNZ     CW7
         ELSE
         BNZ     CW7
         ENDI
         LDN     R2
         IF      LTW
-        LBNZ    CW6
+        BNZ     CW6
         ELSE
         BNZ     CW6
         ENDI
-        LBR     CW9
+        BR      CW9
 CW7:    DEC     RF              ; its 0 a LF
         LDI     0AH
         STR     RF
@@ -555,7 +555,7 @@ CW7:    DEC     RF              ; its 0 a LF
         ENDI
         LOAD    R8, CFGP        ; then the other lines (a LAST= line left out)
 CW8:    LDN     R8
-        LBZ     CWW
+        BZ      CWW
         LOAD    RC, LASTK
         SEP     R4
         DW      KEYM
@@ -566,19 +566,19 @@ CW8:    LDN     R8
         BDF     CW8S
         ENDI
 CW8C:   LDA     R8              ; copy the line, its LF too
-        LBZ     CW8Z
+        BZ      CW8Z
         STR     RF
         INC     RF
         XRI     0AH
         BNZ     CW8C
-        LBR     CW8
+        BR      CW8
 CW8S:   LDA     R8              ; skip the line
-        LBZ     CW8Z
+        BZ      CW8Z
         XRI     0AH
-        LBNZ    CW8S
+        BNZ     CW8S
         SKP                     ; (past the DEC)
 CW8Z:   DEC     R8
-        LBR     CW8
+        BR      CW8
 CWW:    LOAD    RD, CFGR        ; the end, kept
         GHI     RF
         STR     RD
@@ -589,7 +589,7 @@ CWW:    LOAD    RD, CFGR        ; the end, kept
         LOAD    RD, CFG11
         SEP     R4
         DW      K_PARSE         ; WDIR = /CFG
-        LBDF    CW9
+        BDF     CW9
         LOAD    RD, CFGR        ; RC = the bytes
         LDA     RD
         PHI     RC
@@ -612,10 +612,10 @@ CW9:    LBR     CFGEND
 ; CMSET: C mode for a .C, .SC, .ASM or .H file (unless CMODE=0): LBR CIND at HENTER, CINS in HCHAR (encmode.inc)
 CMSET:  LOAD    RD, CMOFF
         LDN     RD
-        LBNZ    CMS9
+        BNZ     CMS9
         LOAD    RF, CMEXT
 CMS1:   LDN     RF
-        LBZ     CMS9            ; none of them
+        BZ      CMS9            ; none of them
         LOAD    RD, NOTE + V_DOCNM + 8
         LDI     3
         PLO     RC
@@ -632,7 +632,7 @@ CMS3:   DEC     RC
         GLO     RC
         BNZ     CMS2
         GLO     RB
-        LBNZ    CMS1
+        BNZ     CMS1
         LOAD    RD, HENTER
         LDI     0C0H
         STR     RD

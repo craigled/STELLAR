@@ -2,25 +2,25 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; ltide.asm - IDE.PRG: IDE [name] - a project screen for coding on LTOS: the folder's .C .SC .ASM .BAS .H .MK
 ;   files (and its MAKEFILE) in a list, and NANO-style keys that hand each job to the tool that does it:
-;     ^E Enter  edit the file (NANO)          ^B  build: MAKE (a MAKEFILE here, or the .MK chosen), else
-;     ^D        debug: the line asked, CC -g, then DBG -i [-b n] (IDE -r -d n starts it, not in a script)
-;     ^R        run it (IDE.CFG RUN=, else         CC + ASM (.C), SC (.SC), ASM (.ASM)
-;               by the file: NAME, RCBASIC)  ^J  go to the build's mistake (NANO +line file)
-;     ^O        the build's whole output     ^A  a new file (its name asked; NANO makes it)
-;     ^S        the order: by name / newest first (kept in /_IDE.DAT); a MAKEFILE is always first
+;     E Enter  edit the file (NANO)          B  build: MAKE (a MAKEFILE here, or the .MK chosen), else
+;     D        debug: the line asked, CC -g, then DBG -i [-b n] (IDE -r -d n starts it, not in a script)
+;     R        run it (IDE.CFG RUN=, else         CC + ASM (.C), SC (.SC), ASM (.ASM)
+;               by the file: NAME, RCBASIC)  J  go to the build's mistake (NANO +line file)
+;     O        the build's whole output     A  a new file (its name asked; NANO makes it)
+;     S        the order: by name / newest first (kept in /_IDE.DAT); a MAKEFILE is always first
 ;     PgUp PgDn Home End  move a page, or to the first / last file; rows 2 and 21 say how many more
-;     Up Down ^P ^N  choose a file           ^L  draw again      ^X Esc  quit
-;     ^K        compile all: C, SC, ASM or all three asked, then every such file in the list in turn (one that fails does
+;     Up Down   choose a file  ?  the keys   ^L  draw again      ^Q  quit
+;     K        compile all: C, SC, ASM or all three asked, then every such file in the list in turn (one that fails does
 ;               not stop the rest); row 22 says how many, and which failed (COMPALL)
-;     ^G        a folder: the ones here (and / ..); Enter: CD there, IDE -r (^X leaves you there)
-;   A ^B that worked asks on row 22 if the .PRG or .STL (and a big program's .OVL files) is to move to /BIN (ASKMV):
+;     G        a folder: the ones here (and / ..); Enter: CD there, IDE -r (^Q leaves you there)
+;   A B that worked asks on row 22 if the .PRG or .STL (and a big program's .OVL files) is to move to /BIN (ASKMV):
 ;     Y does it (a job: MV, then IDE -r -m, which says how it went); any other key: no, and it does its own job.
 ;   A .ASM with a .C of the same name (CC's output) is not listed.
 ;   (The source is ltide.asm: ide.asm is LTOS's CompactFlash driver.)
 ;
 ; Coming back (PLANS/LTOS-IDE.md section 2): each job is a script, /_IDE.SH (hidden), that IDE writes and runs
 ;   with K_EXEC "SH /_IDE"; its last line is IDE -r, so IDE comes back as it was when the job ends:
-;     NANO HELLO.C / IDE -r                 (edit; ^J: NANO +12 HELLO.C)
+;     NANO HELLO.C / IDE -r                 (edit; J: NANO +12 HELLO.C)
 ;     ECHO IDE build > /_IDE.OUT / echo CC HELLO ... / CC HELLO >> /_IDE.OUT && echo ASM HELLO ... &&
 ;       ASM HELLO >> /_IDE.OUT / IDE -r -b $?      (echo, SH's own: the step, on the screen)
 ;     HELLO / IDE -r -k                     (run: -k waits for a key, so the program's output can be read)
@@ -31,7 +31,7 @@
 ;   end, so the next one starts afresh instead of inside it.
 ;
 ; Memory: the code from $3000 (to $5DFF); the files $5E00 (96 x 16), their dates $7700 (96 x 4); IDE.CFG $6400; the state $6500
-;   (/_IDE.DAT); ^K's script, or ^T's functions $6600; the script $6B00; a line of /_IDE.OUT $7900; the key ring $7A00;
+;   (/_IDE.DAT); K's script, or T's functions $6600; the script $6B00; a line of /_IDE.OUT $7900; the key ring $7A00;
 ;   the variables $7B00.
         CPU     1802
         INCL    "ltos.inc"
@@ -55,7 +55,7 @@ S_CNM   EQU     ST + 117        ;  the chosen file's name (11): found again by i
 S_T0    EQU     ST + 128        ;  the build's start: its second, minute, hour (3)
 S_TV    EQU     ST + 131        ;  1: S_T0 holds a build's start; 2: S_BTM holds the last build's seconds
 S_BTM   EQU     ST + 132        ;  (2) the seconds the last build took (it worked)
-S_ORD   EQU     ST + 196        ;  the order: 0 by name, 1 newest first (the last byte: ^G and IDE keep it)
+S_ORD   EQU     ST + 196        ;  the order: 0 by name, 1 newest first (the last byte: G and IDE keep it)
 S_PTS   EQU     ST + 136        ;  a program in parts: how full each is, as text (6 each): the main part, part 1 ... 9
 STSZ    EQU     197
 CFGB    EQU     6400H           ; IDE.CFG (255 bytes at most)
@@ -93,22 +93,22 @@ SPTR    EQU     7B0CH           ;  (2) and where
 LBN     EQU     7B0EH           ;  the line's length
 GOTE    EQU     7B0FH           ;  1: a mistake found in the output
 OLDC    EQU     7B10H           ;  the row chosen before a move
-NFN     EQU     7B12H           ;  ^T: the functions found
-FCUR    EQU     7B13H           ;  ^T: the one chosen
-DBGF    EQU     7B14H           ;  1: ^D's build (CC -g, then IDE -r -b $? -d n)
+NFN     EQU     7B12H           ;  T: the functions found
+FCUR    EQU     7B13H           ;  T: the one chosen
+DBGF    EQU     7B14H           ;  1: D's build (CC -g, then IDE -r -b $? -d n)
 DFL     EQU     7B15H           ;  1: -d [n] - DBG next, if the build worked
-DLN     EQU     7B16H           ;  ^D's line, as text (5 + 0); "" main()
-GMODE   EQU     7B1CH           ;  1: the chooser lists folders (^G), 0: functions (^T)
+DLN     EQU     7B16H           ;  D's line, as text (5 + 0); "" main()
+GMODE   EQU     7B1CH           ;  1: the chooser lists folders (G), 0: functions (T)
 NMORE   EQU     7B1DH           ;  1: the folder has more files than FT holds
-ORDCH   EQU     7B1EH           ;  1: ^S changed the order (saved at ^X)
-LNT     EQU     7BE8H           ;  ^T: the line's number as 5 digits, a 0 (6)
+ORDCH   EQU     7B1EH           ;  1: S changed the order (saved at ^Q)
+LNT     EQU     7BE8H           ;  T: the line's number as 5 digits, a 0 (6)
 BLDF    EQU     7B11H           ;  1: the job is a build
 ASKF    EQU     7B1FH           ;  row 22 asks "move to /BIN?": 1 it is new there, 2 /BIN has one (0: not asked)
 N11     EQU     7B20H           ;  an 11-byte name
 NAMEB   EQU     7B30H           ;  IDE name: the name typed (64)
 RUNC    EQU     7B70H           ;  IDE.CFG's RUN= (64)
 TB      EQU     7BB0H           ;  a name as text (16)
-INB     EQU     7BC0H           ;  ^A's name typed (40)
+INB     EQU     7BC0H           ;  A's name typed (40)
 SEC     EQU     7BEEH           ;  the clock (RTCGET): SEC MIN HOUR DAY MON YY
 MIN     EQU     7BEFH
 HOUR    EQU     7BF0H
@@ -116,13 +116,13 @@ DAY     EQU     7BF1H
 MON     EQU     7BF2H
 YY      EQU     7BF3H
 MVF     EQU     7BF4H           ;  1: -m (back from the move)
-BIGS    EQU     7BF5H           ;  1: the script is at BB, not SB (^K's)
+BIGS    EQU     7BF5H           ;  1: the script is at BB, not SB (K's)
 VEND    EQU     7BF6H
-OT      EQU     6600H           ; ^T: the functions, [the line's number (6), its text (34)] each
+OT      EQU     6600H           ; T: the functions, [the line's number (6), its text (34)] each
 OTSZ    EQU     40
 OTMAX   EQU     18
-MBUF    EQU     6600H           ; (the same place, ^T not in use:) ASKMV's question (80)
-BB      EQU     6600H           ; (the same place too:) ^K's script (1.5 KB: 96 lines of 11 at most, and COMPALL's own ~450: verify_ide 13)
+MBUF    EQU     6600H           ; (the same place, T not in use:) ASKMV's question (80)
+BB      EQU     6600H           ; (the same place too:) K's script (1.5 KB: 96 lines of 11 at most, and COMPALL's own ~450: verify_ide 13)
 BNAM    EQU     6680H           ;  the program built, NAME.PRG or NAME.STL (13)
 BPTH    EQU     6690H           ;  /BIN/ and it (18)
 
@@ -147,7 +147,7 @@ ZV:     LDI     0
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    ZV
+        BNZ     ZV
         LOAD    RD, ST
         LDI     STSZ
         PLO     RC
@@ -156,44 +156,44 @@ ZS:     LDI     0
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    ZS
+        BNZ     ZS
 ; ---- the words typed: -r -k -b n, or a name
 AR1:    SEP     R4
         DW      K_SKIPSP
         LDN     RF
-        LBZ     AR9
+        BZ      AR9
         XRI     '-'
-        LBNZ    AR5
+        BNZ     AR5
         INC     RF
         LDA     RF
         ANI     0DFH
         XRI     'R'
-        LBNZ    AR2
+        BNZ     AR2
         LOAD    RD, RES
-        LBR     AR4
+        BR      AR4
 AR2:    XRI     'R' XOR 'K'
-        LBNZ    AR3
+        BNZ     AR3
         LOAD    RD, KWT
-        LBR     AR4
+        BR      AR4
 AR3:    XRI     'K' XOR 'B'
-        LBNZ    AR3D
+        BNZ     AR3D
         LOAD    RD, BFL
         LDI     1
         STR     RD
         SEP     R4
         DW      K_SKIPSP
         LDN     RF
-        LBZ     AR1
+        BZ      AR1
         LDA     RF              ; $?'s first digit (LOAD uses D: kept in RC.0)
         PLO     RC
         LOAD    RD, BSTAT
         GLO     RC
         STR     RD
-        LBR     AR6
+        BR      AR6
 AR3D:   XRI     'B' XOR 'M'     ; -m: back from the move to /BIN
-        LBNZ    AR3M
+        BNZ     AR3M
         LOAD    RD, MVF
-        LBR     AR4
+        BR      AR4
 AR3M:   XRI     'M' XOR 'D'     ; -d [n]: the debug build's end - DBG -i [-b n] next, if it worked
         LBNZ    USE
         LOAD    RD, DFL
@@ -206,43 +206,43 @@ AR3M:   XRI     'M' XOR 'D'     ; -d [n]: the debug build's end - DBG -i [-b n] 
         PLO     RC
 AR3E:   LDN     RF
         SMI     '0'
-        LBNF    AR3F
+        BNF     AR3F
         SMI     10
-        LBDF    AR3F
+        BDF     AR3F
         LDA     RF
         STR     RD
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    AR3E
+        BNZ     AR3E
 AR3F:   LDI     0
         STR     RD
-        LBR     AR1
+        BR      AR1
 AR4:    LDI     1
         STR     RD
 AR6:    LDN     RF              ; to the word's end
-        LBZ     AR1
+        BZ      AR1
         XRI     ' '
-        LBZ     AR1
+        BZ      AR1
         INC     RF
-        LBR     AR6
+        BR      AR6
 AR5:    LOAD    RD, NAMEB       ; a name: kept (the list starts on it)
         LDI     63
         PLO     RC
 AR5A:   LDN     RF
-        LBZ     AR5B
+        BZ      AR5B
         XRI     ' '
-        LBZ     AR5B
+        BZ      AR5B
         LDA     RF
         STR     RD
         INC     RD
         DEC     RC
         GLO     RC
         LBZ     USE
-        LBR     AR5A
+        BR      AR5A
 AR5B:   LDI     0
         STR     RD
-        LBR     AR1
+        BR      AR1
 ; ---- back from a job: the state as it was; the build's output read
 AR9:    SEP     R4              ; the state kept (IDE alone: only its order - the last byte)
         DW      LDSTATE
@@ -260,14 +260,14 @@ AR9Z:   LDI     0
         LBNZ    AR9Z
 AR9B:   LOAD    RD, BFL
         LDN     RD
-        LBZ     AR9C
+        BZ      AR9C
         SEP     R4
         DW      READOUT
         SEP     R4
         DW      BTIME
 AR9C:   LOAD    RD, KWT         ; -k: a key first (the program's output stays to be read)
         LDN     RD
-        LBZ     AR9D
+        BZ      AR9D
         SEP     R4
         DW      TPIN
         DB      0DH,0AH,1BH,'[7m',' IDE: a key to go back ',1BH,'[0m',0
@@ -275,7 +275,7 @@ AR9C:   LOAD    RD, KWT         ; -k: a key first (the program's output stays to
         DW      GETK
 AR9D:   LOAD    RD, NAMEB       ; IDE name: start on it; back from a job: on the one chosen before (LIST needs to know)
         LDN     RD
-        LBZ     AR9K
+        BZ      AR9K
         LOAD    RF, NAMEB
         LOAD    RD, N11
         SEP     R4
@@ -283,7 +283,7 @@ AR9D:   LOAD    RD, NAMEB       ; IDE name: start on it; back from a job: on the
         LOAD    RC, S_CNM
         LDI     0
         STR     RC
-        LBDF    AR9K            ; (not a name)
+        BDF     AR9K            ; (not a name)
         LOAD    RD, N11
         LDI     11
         PLO     RB
@@ -292,7 +292,7 @@ AR9N:   LDA     RD
         INC     RC
         DEC     RB
         GLO     RB
-        LBNZ    AR9N
+        BNZ     AR9N
 AR9K:
         SEP     R4              ; (over 5 seconds at 1.75 MHz; the first screen clears it)
         DW      K_PIN
@@ -303,7 +303,7 @@ AR9K:
         DW      READCFG
         LOAD    RD, S_CNM
         LDN     RD
-        LBZ     AR9F
+        BZ      AR9F
         LOAD    RC, N11
         LDI     11
         PLO     RB
@@ -312,7 +312,7 @@ AR9M:   LDA     RD
         INC     RC
         DEC     RB
         GLO     RB
-        LBNZ    AR9M
+        BNZ     AR9M
         SEP     R4
         DW      FINDN
 AR9F:   LOAD    RD, S_CUR       ; the file chosen: still in the list; the top: it on the screen
@@ -321,7 +321,7 @@ AR9F:   LOAD    RD, S_CUR       ; the file chosen: still in the list; the top: i
         LOAD    RD, NF
         LDN     RD
         SD
-        LBNF    AR9J
+        BNF     AR9J
         LOAD    RD, S_CUR
         LDI     0
         STR     RD
@@ -329,10 +329,10 @@ AR9J:   SEP     R4
         DW      TOPFIX
         LOAD    RD, DFL         ; -d: the build worked - DBG
         LDN     RD
-        LBNZ    AR9G
-        SEP     R4              ; ^B worked: move it to /BIN?  -m: moved?
+        BNZ     AR9G
+        SEP     R4              ; B worked: move it to /BIN?  -m: moved?
         DW      ASKMV
-        LBR     DRAW
+        BR      DRAW
 AR9G:
         LOAD    RD, S_BST
         LDN     RD
@@ -357,7 +357,7 @@ LOOP:   SEP     R4
         DB      1BH,'[22;1H',1BH,'[K',0
 LP0:    LOAD    RD, ASKF        ; "move to /BIN?" was asked: Y; any other key, its own job
         LDN     RD
-        LBZ     LP1
+        BZ      LP1
         PLO     RB
         LDI     0
         STR     RD
@@ -365,7 +365,15 @@ LP0:    LOAD    RD, ASKF        ; "move to /BIN?" was asked: Y; any other key, i
         ANI     0DFH
         XRI     'Y'
         LBZ     MOVEB
-LP1:    GLO     RC
+LP1:    GLO     RC              ; a letter, small or capital (Craig 2026-12-30: plain letters, as TODO's and LTPLAN's)
+        SMI     'a'
+        BNF     LP2
+        SMI     26
+        BDF     LP2
+        GLO     RC
+        ANI     0DFH
+        PLO     RC
+LP2:    GLO     RC
         XRI     KUP
         LBZ     KYUP
         GLO     RC
@@ -381,43 +389,43 @@ LP1:    GLO     RC
         XRI     0DH             ; Enter
         LBZ     EDIT
         GLO     RC
-        XRI     05H             ; ^E
+        XRI     'E'
         LBZ     EDIT
         GLO     RC
-        XRI     02H             ; ^B
+        XRI     'B'
         LBZ     BUILD
         GLO     RC
-        XRI     12H             ; ^R
+        XRI     'R'
         LBZ     RUN
         GLO     RC
-        XRI     04H             ; ^D
+        XRI     'D'
         LBZ     DEBUG
         GLO     RC
-        XRI     0AH             ; ^J
+        XRI     'J'
         LBZ     JUMP
         GLO     RC
-        XRI     0FH             ; ^O
+        XRI     'O'
         LBZ     OUTPUT
         GLO     RC
-        XRI     01H             ; ^A
+        XRI     'A'
         LBZ     NEWF
         GLO     RC
         XRI     0CH             ; ^L
         LBZ     DRAW
         GLO     RC
-        XRI     06H             ; ^F
+        XRI     'F'
         LBZ     LAYOUT
         GLO     RC
-        XRI     14H             ; ^T
+        XRI     'T'
         LBZ     FUNCS
         GLO     RC
-        XRI     07H             ; ^G
+        XRI     'G'
         LBZ     GFOLD
         GLO     RC
-        XRI     0BH             ; ^K
+        XRI     'K'
         LBZ     COMPALL
         GLO     RC
-        XRI     13H             ; ^S
+        XRI     'S'
         LBZ     SORTK
         GLO     RC
         XRI     KPGDN
@@ -432,15 +440,41 @@ LP1:    GLO     RC
         XRI     KEND
         LBZ     KYEND
         GLO     RC
-        XRI     18H             ; ^X
-        LBZ     QUIT
+        XRI     '?'
+        BZ      KEYS
         GLO     RC
-        XRI     1BH             ; Esc
+        XRI     0BH             ; ^K, as ?
+        BZ      KEYS
+        GLO     RC
+        XRI     11H             ; ^Q
         LBZ     QUIT
         LBR     LOOP
-QUIT:   LOAD    RD, ORDCH       ; ^S used: the order kept for next time
+; ---- ? (^K): every key
+KEYS:   SEP     R4
+        DW      TPIN
+        DB      1BH,'[0m',1BH,'[2J',1BH,'[H',1BH,'[7m IDE - every key ',1BH,'[0m',0DH,0AH,0DH,0AH
+        DB      ' Up Down PgUp PgDn Home End   choose a file',0DH,0AH,0DH,0AH
+        DB      ' E or Enter  edit it (NANO: ^Q comes back here)',0DH,0AH
+        DB      ' A   a new file',0DH,0AH
+        DB      ' B   build it (or a MAKEFILE)',0DH,0AH
+        DB      ' J   jump to the first mistake',0DH,0AH
+        DB      ' O   the build',27H,'s whole output',0DH,0AH
+        DB      ' R   run it',0DH,0AH
+        DB      ' D   debug it',0DH,0AH,0DH,0AH
+        DB      ' K   compile all: C, SC, ASM',0DH,0AH
+        DB      ' F   lay the file out (CFMT)',0DH,0AH
+        DB      ' T   its functions: Enter goes there',0DH,0AH
+        DB      ' G   another folder',0DH,0AH
+        DB      ' S   the order: by name, or newest first',0DH,0AH
+        DB      ' ^L  draw the screen again',0DH,0AH,0DH,0AH
+        DB      ' ^Q  leave      Esc  drops a question, or goes back',0DH,0AH,0DH,0AH
+        DB      ' Any key: back.',0
+        SEP     R4
+        DW      RKEY
+        LBR     DRAW
+QUIT:   LOAD    RD, ORDCH       ; S used: the order kept for next time
         LDN     RD
-        LBZ     QU1
+        BZ      QU1
         SEP     R4
         DW      SAVEST
 QU1:    SEP     R4
@@ -458,12 +492,12 @@ SAVEST: LOAD    RD, S_MAG
         LOAD    RA, ST
         LOAD    RC, STSZ
         LBR     SAVEH
-; ---- ^S: the other order (by name / newest first); the file chosen stays chosen
+; ---- S: the other order (by name / newest first); the file chosen stays chosen
 SORTK:  LDI     0
         PLO     R9              ; R9.0 = 1: a file was chosen (its name in N11)
         SEP     R4
         DW      CURF
-        LBDF    SK1
+        BDF     SK1
         SEP     R4
         DW      FTENT
         LOAD    RC, N11
@@ -474,7 +508,7 @@ SK0:    LDA     RD
         INC     RC
         DEC     RB
         GLO     RB
-        LBNZ    SK0
+        BNZ     SK0
         LDI     1
         PLO     R9
 SK1:    LOAD    RD, S_ORD
@@ -493,7 +527,7 @@ SK1:    LOAD    RD, S_ORD
         LDI     0
         STR     RD
         GLO     R9
-        LBZ     SK2
+        BZ      SK2
         SEP     R4
         DW      FINDN
 SK2:    SEP     R4
@@ -512,23 +546,23 @@ KYPGD:  LOAD    RD, NF
         STR     R2
         GLO     RC
         SM
-        LBDF    KPG1            ; last >= it
+        BDF     KPG1            ; last >= it
         GLO     RC
         PHI     RC
 KPG1:   GHI     RC
         STR     RD
-        LBR     KPGM
+        BR      KPGM
 KYPGU:  LOAD    RD, S_CUR
         LDN     RD
         SMI     NROW
-        LBDF    KPU1
+        BDF     KPU1
         LDI     0
 KPU1:   STR     RD
-        LBR     KPGM
+        BR      KPGM
 KYHOM:  LOAD    RD, S_CUR
         LDI     0
         STR     RD
-        LBR     KPGM
+        BR      KPGM
 KYEND:  LOAD    RD, NF
         LDN     RD
         LBZ     LOOP
@@ -579,7 +613,7 @@ KYMV:   LOAD    RD, S_TOP
         STR     R2
         GHI     R8
         XOR
-        LBZ     KYMV2
+        BZ      KYMV2
         SEP     R4
         DW      DRLIST
         LBR     LOOP
@@ -610,29 +644,29 @@ TOPFIX: LOAD    RD, S_CUR
         STR     R2
         GLO     RC
         SM
-        LBDF    TF1             ; CUR >= TOP
+        BDF     TF1             ; CUR >= TOP
         GLO     RC
         STR     RD
         SEP     R5
 TF1:    SMI     NROW            ; CUR - TOP >= NROW: TOP = CUR - NROW + 1
-        LBNF    TF9
+        BNF     TF9
         GLO     RC
         SMI     NROW - 1
         STR     RD
 TF9:    SEP     R5
 
 ; ==== the jobs: a script, then SH /_IDE
-; ---- Edit (Enter, ^E): NANO name / IDE -r
+; ---- Edit (Enter, E): NANO name / IDE -r
 EDIT:   SEP     R4
         DW      CURF
-        LBDF    NOFILE
+        BDF     NOFILE
         XRI     K_BAS
-        LBZ     NOBAS
+        BZ      NOBAS
         LOAD    RA, SB
         SEP     R4
         DW      SPI
         DB      'NANO ',0
-EDNAM:  SEP     R4              ; (^A comes in here with the name in INB)
+EDNAM:  SEP     R4              ; (A comes in here with the name in INB)
         DW      CURNM
 ED2:    SEP     R4
         DW      SPI
@@ -652,7 +686,7 @@ NOFILE: LOAD    RD, MSGP
         LDI     LOW(MNOF)
         STR     RD
         LBR     SHMSG
-; ---- ^A: a new file - its name, then NANO
+; ---- A: a new file - its name, then NANO
 NEWF:   SEP     R4
         DW      TPIN
         DB      1BH,'[22;1H',1BH,'[K',1BH,'[?25h','New file (as HELLO.C; Esc: no): ',0
@@ -690,25 +724,25 @@ NW1:    SEP     R4
         DW      GETK
         PLO     RC
         XRI     1BH
-        LBZ     TYNO
+        BZ      TYNO
         GLO     RC
         XRI     0DH
-        LBZ     NW5
+        BZ      NW5
         GLO     RC
         XRI     08H
-        LBZ     NW3
+        BZ      NW3
         GLO     RC
         XRI     7FH
-        LBZ     NW3
+        BZ      NW3
         GLO     RC              ; a character: kept (39 at most)
         SMI     21H
-        LBNF    NW1
+        BNF     NW1
         GLO     RC
         SMI     7FH
-        LBDF    NW1
+        BDF     NW1
         GLO     RB
         XRI     39
-        LBZ     NW1
+        BZ      NW1
         GLO     RC
         STR     RA
         INC     RA
@@ -716,15 +750,15 @@ NW1:    SEP     R4
         GLO     RC
         SEP     R4
         DW      TXB
-        LBR     NW1
+        BR      NW1
 NW3:    GLO     RB              ; Backspace
-        LBZ     NW1
+        BZ      NW1
         DEC     RA
         DEC     RB
         SEP     R4
         DW      TPIN
         DB      08H,' ',08H,0
-        LBR     NW1
+        BR      NW1
 NW5:    LDI     0
         STR     RA
         SHR                     ; DF = 0
@@ -732,28 +766,28 @@ NW5:    LDI     0
 TYNO:   LDI     1
         SHR
         SEP     R5
-; ---- ^K: compile all. The kind asked, then a script with a function for each kind and a line for each file:
+; ---- K: compile all. The kind asked, then a script with a function for each kind and a line for each file:
 ;     E=0; G=0; W=
 ;     k() { ... }                       (each: the step said, the compiler's words to /_IDE.OUT, G or E counted)
 ;     c HELLO / s GUESS / a TOOL ...
 ;     echo "Compiled: $G, failed: $E$W" >> /_IDE.OUT / IDE -r -b $E
-;   So Build: and ^J show the first mistake, and row 22 has the "Compiled:" line (READOUT).
+;   So Build: and J show the first mistake, and row 22 has the "Compiled:" line (READOUT).
 COMPALL: SEP    R4
         DW      TPIN
         DB      1BH,'[22;1H',1BH,'[K',1BH,'[?25h','Compile all: C, SC, ASM, or Enter for all three (Esc: no): ',0
         SEP     R4
         DW      TYPED
-        LBDF    NWNO
+        BDF     NWNO
         LOAD    RF, INB         ; past "*." or "."; then C, SC (or CS), ASM; nothing: all
 CA1:    LDN     RF
         XRI     '*'
-        LBZ     CA2
+        BZ      CA2
         XRI     '*' XOR '.'
-        LBNZ    CA3
+        BNZ     CA3
 CA2:    INC     RF
         LBR     CA1
 CA3:    LDN     RF
-        LBNZ    CA3A
+        BNZ     CA3A
         PLO     R9              ; R9.0: the kind wanted, 0 all
         LBR     CA6
 CA3A:   LOAD    RD, CATAB       ; [its letters, 0, its kind] ..., 0
@@ -764,23 +798,23 @@ CA4:    LDN     RD
         GLO     RF
         PLO     RA
 CA4A:   LDN     RD
-        LBZ     CA5
+        BZ      CA5
         LDN     RA
         ANI     0DFH
         STR     R2
         LDN     RD
         XOR
-        LBNZ    CA4B
+        BNZ     CA4B
         INC     RA
         INC     RD
-        LBR     CA4A
+        BR      CA4A
 CA4B:   LDA     RD              ; not this one: the next
-        LBNZ    CA4B
+        BNZ     CA4B
         INC     RD
-        LBR     CA4
+        BR      CA4
 CA5:    INC     RD              ; the letters match: the word ends there?
         LDN     RA
-        LBZ     CA5A
+        BZ      CA5A
         INC     RD
         LBR     CA4
 CA5A:   LDN     RD
@@ -820,19 +854,19 @@ CA7:    GLO     R8
         LDN     RC
         PLO     RB
         XRI     K_C
-        LBZ     CA7C
+        BZ      CA7C
         XRI     K_C XOR K_SC
-        LBZ     CA7S
+        BZ      CA7S
         XRI     K_SC XOR K_ASM
         LBNZ    CA8
         LDI     'a'
-        LBR     CA7K
+        BR      CA7K
 CA7C:   LDI     'c'
-        LBR     CA7K
+        BR      CA7K
 CA7S:   LDI     's'
 CA7K:   STR     RA              ; (written; kept only if RA moves past it)
         GLO     R9
-        LBZ     CA7W
+        BZ      CA7W
         STR     R2
         GLO     RB
         XOR
@@ -859,7 +893,7 @@ CA9:    GHI     R8
         DB      'echo "Compiled: $G, failed: $E$W',0
         LOAD    RD, NMORE       ; the folder has more than the list holds: said
         LDN     RD
-        LBZ     CA9A
+        BZ      CA9A
         SEP     R4
         DW      SPI
         DB      ' (the 96 listed only)',0
@@ -873,7 +907,7 @@ CABAD:  LOAD    RD, MSGP
         INC     RD
         LDI     LOW(MCABAD)
         STR     RD
-        LBR     CAMSG
+        BR      CAMSG
 CANONE: LOAD    RD, MSGP
         LDI     HIGH(MCANON)
         STR     RD
@@ -891,10 +925,10 @@ CAMSG:  SEP     R4
         DB      1BH,'[?25l',0
         LBR     SHMSG
 CATAB:  DB      'C',0,K_C,'SC',0,K_SC,'CS',0,K_SC,'ASM',0,K_ASM,0
-; ---- ^J: go to the build's mistake - NANO +n file / IDE -r
+; ---- J: go to the build's mistake - NANO +n file / IDE -r
 JUMP:   LOAD    RD, S_ERRL
         LDN     RD
-        LBZ     NOERR
+        BZ      NOERR
         LOAD    RA, SB
         SEP     R4
         DW      SPI
@@ -916,13 +950,13 @@ NOERR:  LOAD    RD, MSGP
         LDI     LOW(MNOERR)
         STR     RD
         LBR     SHMSG
-; ---- ^O: the build's output - TYPE /_IDE.OUT / IDE -r -k
+; ---- O: the build's output - TYPE /_IDE.OUT / IDE -r -k
 OUTPUT: LOAD    RA, SB
         SEP     R4
         DW      SPI
         DB      'TYPE /_IDE.OUT',0AH,'IDE -r -k',0AH,0
         LBR     GOJOB
-; ---- ^B: build - MAKE, or by the file's kind; the output to /_IDE.OUT, then IDE -r -b $?
+; ---- B: build - MAKE, or by the file's kind; the output to /_IDE.OUT, then IDE -r -b $?
 BUILD:  LOAD    RD, BLDF        ; (GOJOB: "building" said)
         LDI     1
         STR     RD
@@ -932,17 +966,17 @@ BUILD:  LOAD    RD, BLDF        ; (GOJOB: "building" said)
         DB      'ECHO IDE build > /_IDE.OUT',0AH,0
         LOAD    RD, HASMF       ; a MAKEFILE: MAKE
         LDN     RD
-        LBZ     BU1
+        BZ      BU1
         SEP     R4
         DW      SPI
         DB      'MAKE',0
-        LBR     BUMK
+        BR      BUMK
 BU1:    SEP     R4
         DW      CURF
         LBDF    NOFILE
         PLO     R7
         XRI     K_MK            ; X.MK: MAKE -f X.MK
-        LBNZ    BU2
+        BNZ     BU2
         SEP     R4
         DW      SPI
         DB      'MAKE -f ',0
@@ -977,7 +1011,7 @@ BU2:    GLO     R7
         SEP     R4
         DW      CURBASE
         LBR     BU8
-; WCC: "CC name" (^D: "CC -g name") -> RA
+; WCC: "CC name" (D: "CC -g name") -> RA
 WCC:    SEP     R4
         DW      SPI
         DB      'CC ',0
@@ -990,7 +1024,7 @@ WCC:    SEP     R4
         LBR     CURBASE
 BU3:    GLO     R7
         XRI     K_SC
-        LBNZ    BU4
+        BNZ     BU4
         SEP     R4
         DW      SPI
         DB      'echo SC ',0
@@ -1019,9 +1053,9 @@ BU8:    SEP     R4
 BU9:    SEP     R4
         DW      SPI
         DB      0AH,'IDE -r -b $?',0
-        LOAD    RD, DBGF        ; ^D: -d [n]
+        LOAD    RD, DBGF        ; D: -d [n]
         LDN     RD
-        LBZ     BU9A
+        BZ      BU9A
         SEP     R4
         DW      SPI
         DB      ' -d ',0
@@ -1037,7 +1071,7 @@ BU9A:   LDI     0AH
 MOVEB:  LOAD    RA, SB
         GLO     RB
         XRI     2
-        LBNZ    MB1
+        BNZ     MB1
         SEP     R4
         DW      SPI
         DB      'RM ',0
@@ -1057,7 +1091,7 @@ MB1:    LOAD    RD, S_PTS       ; in parts?
         LDI     '1'
         PLO     RC
 MB2:    LDN     RD
-        LBZ     MB3
+        BZ      MB3
         LDI     ' '
         STR     RA
         INC     RA
@@ -1070,7 +1104,7 @@ MB3:    GLO     RD              ; (S_PTS is inside one page)
         INC     RC
         GLO     RC
         XRI     '9' + 1
-        LBNZ    MB2
+        BNZ     MB2
         SEP     R4
         DW      SPI
         DB      '; do RM /LIB/',0
@@ -1102,39 +1136,39 @@ BST1:   LDA     RF
         XRI     '.'
         STR     RA
         INC     RA
-        LBR     BST1
-; ASKMV: back from ^B, and it worked: the question for row 22 (MSGP, ASKF), if the program is a .PRG or .STL in this
+        BR      BST1
+; ASKMV: back from B, and it worked: the question for row 22 (MSGP, ASKF), if the program is a .PRG or .STL in this
 ;   folder and this is not /BIN.  Back from the move (-m): how it went, on row 22.
 ASKMV:  LOAD    RD, MVF
         LDN     RD
-        LBNZ    AM1
+        BNZ     AM1
         LOAD    RD, BFL
         LDN     RD
-        LBZ     AM9
+        BZ      AM9
         LOAD    RD, S_BST
         LDN     RD
         XRI     1
-        LBNZ    AM9
+        BNZ     AM9
 AM1:    LOAD    RF, S_ERRM      ; "Saved NAME.PRG: ..." -> BNAM (a path: not asked)
         LOAD    RD, SSAVED
         SEP     R4
         DW      HEADIS
-        LBDF    AM9
+        BDF     AM9
         LOAD    RA, BNAM
         LDI     13
         PLO     RB
 AM2:    LDA     RF
-        LBZ     AM9
+        BZ      AM9
         XRI     ':'
-        LBZ     AM3
+        BZ      AM3
         XRI     ':' XOR '/'
-        LBZ     AM9
+        BZ      AM9
         XRI     '/'
         STR     RA
         INC     RA
         DEC     RB
         GLO     RB
-        LBNZ    AM2
+        BNZ     AM2
 AM9:    SEP     R5
 AM3:    STR     RA              ; (D = 0)
         LOAD    RF, BNAM
@@ -1164,7 +1198,7 @@ AM4:    GLO     RB              ; not here: not asked
         LOAD    RD, N11 + 8     ; a .PRG or a .STL
         LDN     RD
         XRI     'P'
-        LBZ     AM5
+        BZ      AM5
         XRI     'P' XOR 'S'
         LBNZ    AM9
 AM5:    LOAD    RA, BPTH
@@ -1178,7 +1212,7 @@ AM5:    LOAD    RA, BPTH
         STR     RA
         LOAD    RD, S_PTS       ; in parts: /LIB must be there for them
         LDN     RD
-        LBZ     AM6
+        BZ      AM6
         LOAD    RF, SLIBX
         LOAD    RD, N11
         SEP     R4
@@ -1196,7 +1230,7 @@ AM6:    LOAD    RF, BPTH
         STR     R2
         LDA     RC
         XOR
-        LBNZ    AM7
+        BNZ     AM7
         LDN     RD
         STR     R2
         LDN     RC
@@ -1227,7 +1261,7 @@ AM7P:   SEP     R4              ; there, and protected (or a folder): not asked,
         SEP     R4
         DW      SPI
         DB      ' already, and it is protected: this one stays here.',0
-        LBR     AM8
+        BR      AM8
 AM7N:   SEP     R4
         DW      SPI
         DB      'Move ',0
@@ -1256,21 +1290,21 @@ AMFIND: LOAD    RD, N11
         SEP     R4
         DW      K_PARSE
         LDI     0FFH
-        LBDF    AF9
+        BDF     AF9
         LOAD    RD, N11
         SEP     R4
         DW      KS_FINDN
         LDI     0
-        LBDF    AF9
+        BDF     AF9
         LOAD    RD, KS_DATTR
         LDN     RD
         ANI     11H
-        LBZ     AF1
+        BZ      AF1
         LDI     2
         SEP     R5
 AF1:    LDI     1
 AF9:    SEP     R5
-; ---- ^D: debug - the line to stop at asked; a build with CC -g (a MAKEFILE: MAKE, as its lines say), then
+; ---- D: debug - the line to stop at asked; a build with CC -g (a MAKEFILE: MAKE, as its lines say), then
 ;   IDE -r -b $? -d n: if it worked, IDE starts DBG -i [-b n] name (DBG ends with IDE -r -k)
 DEBUG:  LOAD    RD, HASMF
         LDN     RD
@@ -1280,13 +1314,13 @@ DEBUG:  LOAD    RD, HASMF
         LBDF    NOFILE
         PLO     R7
         XRI     K_C
-        LBZ     DB1
+        BZ      DB1
         GLO     R7
         XRI     K_ASM
-        LBZ     DB1
+        BZ      DB1
         GLO     R7
         XRI     K_MK
-        LBZ     DB1
+        BZ      DB1
         LOAD    RD, MSGP
         LDI     HIGH(MNODBG)
         STR     RD
@@ -1307,21 +1341,21 @@ DB2:    SEP     R4
         LBZ     NWNO
         GLO     RC
         XRI     0DH
-        LBZ     DB5
+        BZ      DB5
         GLO     RC
         XRI     08H
-        LBZ     DB3
+        BZ      DB3
         GLO     RC
         XRI     7FH
-        LBZ     DB3
+        BZ      DB3
         GLO     RC              ; a digit: kept (5 at most)
         SMI     '0'
-        LBNF    DB2
+        BNF     DB2
         SMI     10
-        LBDF    DB2
+        BDF     DB2
         GLO     RB
         XRI     5
-        LBZ     DB2
+        BZ      DB2
         GLO     RC
         STR     RA
         INC     RA
@@ -1329,15 +1363,15 @@ DB2:    SEP     R4
         GLO     RC
         SEP     R4
         DW      TXB
-        LBR     DB2
+        BR      DB2
 DB3:    GLO     RB              ; Backspace
-        LBZ     DB2
+        BZ      DB2
         DEC     RA
         DEC     RB
         SEP     R4
         DW      TPIN
         DB      08H,' ',08H,0
-        LBR     DB2
+        BR      DB2
 DB5:    LDI     0
         STR     RA
         LOAD    RD, DBGF
@@ -1352,7 +1386,7 @@ DBGGO:  LOAD    RA, SB
         DB      'DBG -i ',0
         LOAD    RD, DLN
         LDN     RD
-        LBZ     DG1
+        BZ      DG1
         SEP     R4
         DW      SPI
         DB      '-b ',0
@@ -1390,7 +1424,7 @@ DG3:    LDI     0
 DG4:    LDA     RF
         STR     RD
         INC     RD
-        LBNZ    DG4
+        BNZ     DG4
         SEP     R4
         DW      TPIN
         DB      1BH,'[0m',1BH,'[2J',1BH,'[1;1H',1BH,'[?25h',0
@@ -1401,22 +1435,22 @@ NOBLD:  LOAD    RD, MSGP
         INC     RD
         LDI     LOW(MNOBLD)
         STR     RD
-        LBR     SHMSG
-; ---- ^R: run - IDE.CFG's RUN=, else by the file's kind; then IDE -r -k
+        BR      SHMSG
+; ---- R: run - IDE.CFG's RUN=, else by the file's kind; then IDE -r -k
 RUN:    LOAD    RA, SB
         LOAD    RD, RUNC
         LDN     RD
-        LBZ     RU1
+        BZ      RU1
         LOAD    RF, RUNC
         SEP     R4
         DW      SPUT
-        LBR     RU9
+        BR      RU9
 RU1:    SEP     R4
         DW      CURF
         LBDF    NOFILE
         PLO     R7
         XRI     K_BAS           ; X.BAS: RCBASIC (it has no name to take: LOAD "X.BAS" there)
-        LBNZ    RU2
+        BNZ     RU2
         SEP     R4
         DW      SPI
         DB      'echo ',27H,'Rc/Basic: LOAD ',22H,0
@@ -1426,13 +1460,13 @@ RU1:    SEP     R4
         SEP     R4
         DW      SPI
         DB      22H,' then RUN',27H,0AH,'RCBASIC',0
-        LBR     RU9
+        BR      RU9
 RU2:    GLO     R7
         XRI     K_H
-        LBZ     NORUN
+        BZ      NORUN
         GLO     R7
         XRI     K_MKF
-        LBZ     NORUN
+        BZ      NORUN
         SEP     R4              ; X.C X.ASM X.SC X.MK: X (its .PRG or .STL)
         DW      CURBASE
 RU9:    SEP     R4
@@ -1449,7 +1483,7 @@ SHMSG:  SEP     R4
         DW      DRMSG
         LBR     LOOP
 
-; ---- ^F: lay out the file (CFMT -w name), then IDE -r -k (what CFMT said, read)
+; ---- F: lay out the file (CFMT -w name), then IDE -r -k (what CFMT said, read)
 LAYOUT: SEP     R4
         DW      CURF
         LBDF    NOFILE
@@ -1477,20 +1511,20 @@ NOLAY:  LOAD    RD, MSGP
 ; ISC: R7.0 = a kind: DF = 0 if it is .C .SC or .H
 ISC:    GLO     R7
         XRI     K_C
-        LBZ     IS0
+        BZ      IS0
         GLO     R7
         XRI     K_SC
-        LBZ     IS0
+        BZ      IS0
         GLO     R7
         XRI     K_H
-        LBZ     IS0
+        BZ      IS0
         LDI     1
         SHR
         SEP     R5
 IS0:    ADI     0
         SEP     R5
 
-; ---- ^T: the file's functions (a line starting void, u16, int or u8, with a '(' and no ';' at its end): one
+; ---- T: the file's functions (a line starting void, u16, int or u8, with a '(' and no ';' at its end): one
 ;   chosen, Enter: NANO +line name; Esc: back
 FUNCS:  LOAD    RD, GMODE
         LDI     0
@@ -1501,7 +1535,7 @@ FUNCS:  LOAD    RD, GMODE
         PLO     R7
         SEP     R4
         DW      ISC
-        LBDF    NOLAY
+        BDF     NOLAY
         LOAD    RD, NFN
         LDI     0
         STR     RD
@@ -1516,7 +1550,7 @@ FU0:    LDI     '0'
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    FU0
+        BNZ     FU0
         LDI     0
         STR     RD
         LOAD    RD, KS_CWD      ; the file, in this folder
@@ -1547,11 +1581,11 @@ FU1:    SEP     R4
         LOAD    RD, LNT + 4     ; the line's number + 1
 FU2:    LDN     RD
         XRI     '9'
-        LBNZ    FU3
+        BNZ     FU3
         LDI     '0'
         STR     RD
         DEC     RD
-        LBR     FU2
+        BR      FU2
 FU3:    LDN     RD
         ADI     1
         STR     RD
@@ -1561,16 +1595,16 @@ FU3:    LDN     RD
         LBZ     FU9
         LOAD    RC, FNWD        ; it starts with one of the words?
 FU4:    LDN     RC
-        LBZ     FU1
+        BZ      FU1
         LOAD    RD, LB
 FU5:    LDA     RC
         LBZ     FU6             ; the word matched
         STR     R2
         LDA     RD
         XOR
-        LBZ     FU5
+        BZ      FU5
 FU5A:   LDA     RC              ; not this one: the next
-        LBNZ    FU5A
+        BNZ     FU5A
         LBR     FU4
 FU6:    LDA     RD              ; a '(' in it, and not ';' last
         LBZ     FU1
@@ -1600,7 +1634,7 @@ FU7:    LDA     RF
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    FU7
+        BNZ     FU7
         LOAD    RF, LB
         LDI     33
         PLO     RC
@@ -1610,7 +1644,7 @@ FU8:    LDA     RF
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    FU8
+        BNZ     FU8
         LDI     0
         STR     RD
         LBR     FU1
@@ -1623,7 +1657,7 @@ FUDRAW: SEP     R4
         DB      1BH,'[0m',1BH,'[?25l',1BH,'[2J',1BH,'[1;1H',1BH,'[7m',' IDE  the ',0
         LOAD    RD, GMODE
         LDN     RD
-        LBNZ    FUDG
+        BNZ     FUDG
         SEP     R4
         DW      TPIN
         DB      'functions in ',0
@@ -1635,8 +1669,8 @@ FUDRAW: SEP     R4
         LOAD    R8, TB
         SEP     R4
         DW      TSTR
-        LBR     FUDH
-FUDG:   SEP     R4              ; ^G: the folder (the root: /)
+        BR      FUDH
+FUDG:   SEP     R4              ; G: the folder (the root: /)
         DW      TPIN
         DB      'folders in ',0
         SEP     R4
@@ -1646,7 +1680,7 @@ FUDG:   SEP     R4              ; ^G: the folder (the root: /)
         GLO     RF
         PLO     R8
         LDN     R8
-        LBNZ    FUDG1
+        BNZ     FUDG1
         LDI     '/'
         SEP     R4
         DW      TXB
@@ -1667,7 +1701,7 @@ FUDH2:  SEP     R4
         DB      'go there',0
 FUDH3:  SEP     R4
         DW      TPIN
-        DB      '  ',1BH,'[7m^P^N',1BH,'[0m Choose  ',1BH,'[7mEsc',1BH,'[0m Back',0
+        DB      '  ',1BH,'[7mUp Down',1BH,'[0m Choose  ',1BH,'[7mEsc',1BH,'[0m Back',0
         LDI     0
         PLO     R8
 FUD1:   SEP     R4
@@ -1678,15 +1712,15 @@ FUD1:   SEP     R4
         LOAD    RD, NFN
         LDN     RD
         XOR
-        LBNZ    FUD1
+        BNZ     FUD1
 FUK:    SEP     R4
         DW      RKEY
         PLO     RC
         XRI     1BH
         LBZ     DRAW
         GLO     RC
-        XRI     18H
-        LBZ     DRAW
+        XRI     11H
+        LBZ     QUIT
         GLO     RC
         XRI     0DH
         LBZ     FUGO
@@ -1695,13 +1729,13 @@ FUK:    SEP     R4
         PLO     R8
         GLO     RC
         XRI     KUP
-        LBZ     FUUP
+        BZ      FUUP
         GLO     RC
         XRI     10H
-        LBZ     FUUP
+        BZ      FUUP
         GLO     RC
         XRI     KDN
-        LBZ     FUDN
+        BZ      FUDN
         GLO     RC
         XRI     0EH
         LBNZ    FUK
@@ -1713,7 +1747,7 @@ FUDN:   GLO     R8
         XOR
         LBZ     FUK
         LDN     R2
-        LBR     FUMV
+        BR      FUMV
 FUUP:   GLO     R8
         LBZ     FUK
         SMI     1
@@ -1747,9 +1781,9 @@ FUGO:   LOAD    RD, GMODE
         PLO     RF
 FUG1:   LDN     RF              ; (its leading 0s left out)
         XRI     '0'
-        LBNZ    FUG2
+        BNZ     FUG2
         INC     RF
-        LBR     FUG1
+        BR      FUG1
 FUG2:   SEP     R4
         DW      SPUT
         LDI     ' '
@@ -1758,7 +1792,7 @@ FUG2:   SEP     R4
         SEP     R4
         DW      CURNM
         LBR     ED2
-; ---- ^G: the folders here (with / and .., not at the root) in ^T's chooser; Enter: CD there, then IDE -r
+; ---- G: the folders here (with / and .., not at the root) in T's chooser; Enter: CD there, then IDE -r
 GFOLD:  LOAD    RD, GMODE
         LDI     1
         STR     RD
@@ -1771,7 +1805,7 @@ GFOLD:  LOAD    RD, GMODE
         SEP     R4              ; (before DOPEN: it walks the folders itself)
         DW      KS_WHERE
         LDN     RF
-        LBZ     GF1
+        BZ      GF1
         LOAD    RF, SROOT
         SEP     R4
         DW      GADD
@@ -1793,7 +1827,7 @@ GF2:    LDI     '?'
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    GF2
+        BNZ     GF2
         SEP     R4
         DW      KS_DOPEN
 GF3:    SEP     R4
@@ -1803,10 +1837,10 @@ GF3:    SEP     R4
         LDN     RD
         ANI     16H
         XRI     10H
-        LBNZ    GF3
+        BNZ     GF3
         LDN     RF
         XRI     '.'
-        LBZ     GF3
+        BZ      GF3
         GHI     RF
         PHI     RD
         GLO     RF
@@ -1840,7 +1874,7 @@ GFG1:   LDI     0
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    GFG1
+        BNZ     GFG1
         LOAD    RD, NF
         LDI     0
         STR     RD
@@ -1883,18 +1917,18 @@ GA0:    LDI     ' '
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    GA0
+        BNZ     GA0
         STR     RD
         INC     RD
         LDI     13
         PLO     RC
 GA1:    LDA     RF
         STR     RD
-        LBZ     GA9
+        BZ      GA9
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    GA1
+        BNZ     GA1
         LDI     0
         STR     RD
 GA9:    SEP     R5
@@ -1927,7 +1961,7 @@ FUROW:  GLO     R8
         STR     R2
         GLO     R8
         XOR
-        LBNZ    FR1
+        BNZ     FR1
         SEP     R4
         DW      TPIN
         DB      1BH,'[7m',0
@@ -1948,14 +1982,14 @@ FR1:    GHI     R8
         PLO     RB
 FR2:    LDN     R8
         XRI     '0'
-        LBNZ    FR3
+        BNZ     FR3
         INC     R8
         LDI     ' '
         SEP     R4
         DW      TXB
         DEC     RB
         GLO     RB
-        LBNZ    FR2
+        BNZ     FR2
 FR3:    SEP     R4
         DW      TSTR
         SEP     R4
@@ -2012,7 +2046,7 @@ GOJOB:  LDI     0
         LOAD    RA, SB
         LOAD    RD, BIGS
         LDN     RD
-        LBZ     GJ00
+        BZ      GJ00
         LOAD    RA, BB
 GJ00:   GHI     RA
         STR     R2
@@ -2042,7 +2076,7 @@ GJ0:    LDA     RD
         INC     RC
         DEC     RB
         GLO     RB
-        LBNZ    GJ0
+        BNZ     GJ0
 GJ1:    LOAD    RD, BLDF        ; a build: its start, from the clock (none: no time shown)
         LDN     RD
         LBZ     GJ1B
@@ -2051,7 +2085,7 @@ GJ1:    LOAD    RD, BLDF        ; a build: its start, from the clock (none: no t
         STR     RD
         SEP     R4
         DW      RTCGET
-        LBDF    GJ1B
+        BDF     GJ1B
         LOAD    RF, SEC
         LOAD    RD, S_T0
         LDA     RF
@@ -2073,7 +2107,7 @@ GJ1B:   LOAD    RF, SDATN
         LBDF    JOBERR
         LOAD    RD, RES         ; IDE -r (its script's last line): that script ends here
         LDN     RD
-        LBZ     GJ2
+        BZ      GJ2
         LOAD    RD, K_SHHOOK
         LDI     0
         STR     RD
@@ -2082,16 +2116,16 @@ GJ2:    LOAD    RF, SRUN        ; LINE = SH /_IDE; the screen cleared, the curso
 GJ3:    LDA     RF
         STR     RD
         INC     RD
-        LBNZ    GJ3
+        BNZ     GJ3
         SEP     R4
         DW      TPIN
         DB      1BH,'[0m',1BH,'[2J',1BH,'[1;1H',1BH,'[?25h',0
         LOAD    RD, BLDF        ; a build: said, as it can take minutes
         LDN     RD
-        LBZ     GJ5
+        BZ      GJ5
         SEP     R4
         DW      TPIN
-        DB      'IDE: building - the output goes to /_IDE.OUT (^O shows it) ...',0DH,0AH,0
+        DB      'IDE: building - the output goes to /_IDE.OUT (O shows it) ...',0DH,0AH,0
 GJ5:    LBR     K_EXEC
 JOBERR: LOAD    RD, MSGP
         LDI     HIGH(MJOBE)
@@ -2118,7 +2152,7 @@ LI0:    LDI     '?'
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    LI0
+        BNZ     LI0
         SEP     R4
         DW      KS_DOPEN
 LI1:    SEP     R4
@@ -2135,7 +2169,7 @@ LI1:    SEP     R4
         LOAD    RD, NF          ; full: no more (but said: row 21) - only the file chosen (NANO's save can move it to
         LDN     RD              ;   the folder's end), in the last one's place
         XRI     FTMAX
-        LBNZ    LI1A
+        BNZ     LI1A
         LOAD    RD, NMORE
         LDI     1
         STR     RD
@@ -2153,14 +2187,14 @@ LI1B:   LDA     RA
         LBNZ    LI1
         DEC     RB
         GLO     RB
-        LBNZ    LI1B
+        BNZ     LI1B
         LOAD    RD, NF
         LDI     FTMAX - 1
         STR     RD
 LI1A:   GLO     R9
         PLO     R9
         XRI     K_MKF
-        LBNZ    LI2
+        BNZ     LI2
         LOAD    RD, HASMF
         LDI     1
         STR     RD
@@ -2176,18 +2210,18 @@ LI3:    LDA     RF
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    LI3
+        BNZ     LI3
         LOAD    RF, KS_DSIZE    ; the size (big-endian): over 65,535 shown as 65,535
         LDA     RF
-        LBNZ    LI4
+        BNZ     LI4
         LDA     RF
-        LBNZ    LI4
+        BNZ     LI4
         LDA     RF
         STR     RD
         INC     RD
         LDN     RF
         STR     RD
-        LBR     LI5
+        BR      LI5
 LI4:    LDI     0FFH
         STR     RD
         INC     RD
@@ -2273,7 +2307,7 @@ HA3:    LDA     RA
         STR     R2
         LDA     RD
         XOR
-        LBNZ    HA4
+        BNZ     HA4
         DEC     RC
         GLO     RC
         LBNZ    HA3
@@ -2288,7 +2322,7 @@ HA5:    LDA     RA
         INC     RF
         GHI     RA
         XRI     HIGH(FT + FTMAX * FTSZ)
-        LBNZ    HA5
+        BNZ     HA5
         SEP     R4              ; and its date: the ones after it down one
         DW      FDENT
 HA6:    LDA     RD
@@ -2296,10 +2330,10 @@ HA6:    LDA     RD
         INC     RC
         GLO     RD
         XRI     LOW(FD + FTMAX * 4)
-        LBNZ    HA6
+        BNZ     HA6
         GHI     RD
         XRI     HIGH(FD + FTMAX * 4)
-        LBNZ    HA6
+        BNZ     HA6
         LOAD    RD, NF
         LDN     RD
         SMI     1
@@ -2315,7 +2349,7 @@ HA9:    SEP     R5
 SORTF:  LOAD    RD, NF
         LDN     RD
         SMI     2
-        LBNF    SO9
+        BNF     SO9
         LDI     1
         PHI     R8              ; R8.1: i
 SO1:    LOAD    RD, NF
@@ -2323,22 +2357,22 @@ SO1:    LOAD    RD, NF
         STR     R2
         LDN     RD
         SM
-        LBZ     SO9             ; i = NF: done
+        BZ      SO9             ; i = NF: done
         GHI     R8
         PLO     R8              ; R8.0: j
 SO2:    GLO     R8
-        LBZ     SO8
+        BZ      SO8
         DEC     R8              ; j - 1 (R8.0 > 0: R8.1 kept)
         SEP     R4
         DW      SGT
-        LBNF    SO8             ; j - 1 before j: in order
+        BNF     SO8             ; j - 1 before j: in order
         SEP     R4
         DW      SSWAP
-        LBR     SO2
+        BR      SO2
 SO8:    GHI     R8
         ADI     1
         PHI     R8
-        LBR     SO1
+        BR      SO1
 SO9:    SEP     R5
 ; SGT: R8.0 = x -> DF = 1: file x goes after file x + 1. R8 kept.
 SGT:    SEP     R4
@@ -2361,13 +2395,13 @@ SGT:    SEP     R4
         PHI     RB              ; RB.1: x + 1's
         GLO     RB
         XRI     K_MKF
-        LBZ     SG0             ; a MAKEFILE first
+        BZ      SG0             ; a MAKEFILE first
         GHI     RB
         XRI     K_MKF
-        LBZ     SG1
+        BZ      SG1
         LOAD    RD, S_ORD
         LDN     RD
-        LBZ     SGN
+        BZ      SGN
         SEP     R4              ; newest first: the dates (an older one after)
         DW      FDENT
         LDI     4
@@ -2376,20 +2410,20 @@ SGD:    LDA     RC
         STR     R2
         LDA     RD
         SM                      ; x + 1's - x's: DF = 1 (x + 1 newer) when it differs
-        LBNZ    SGR
+        BNZ     SGR
         DEC     RB
         GLO     RB
-        LBNZ    SGD
+        BNZ     SGD
 SGN:    LDI     11              ; by name
         PLO     RB
 SGM:    LDA     RF
         STR     R2
         LDA     RA
         SD                      ; x's - x + 1's: DF = 1 (x after) when it differs
-        LBNZ    SGR
+        BNZ     SGR
         DEC     RB
         GLO     RB
-        LBNZ    SGM
+        BNZ     SGM
 SG0:    LDI     0
         SHR
         SEP     R5
@@ -2413,7 +2447,7 @@ SW1:    LDN     RF
         INC     RA
         DEC     RB
         GLO     RB
-        LBNZ    SW1
+        BNZ     SW1
         SEP     R4
         DW      FDENT
         LDI     4
@@ -2469,7 +2503,7 @@ FN1:    GLO     R8
         LOAD    RD, NF
         LDN     RD
         SD
-        LBDF    FN9
+        BDF     FN9
         SEP     R4
         DW      FTENT
         LOAD    RC, N11
@@ -2479,16 +2513,16 @@ FN2:    LDA     RD
         STR     R2
         LDA     RC
         XOR
-        LBNZ    FN3
+        BNZ     FN3
         DEC     RB
         GLO     RB
-        LBNZ    FN2
+        BNZ     FN2
         LOAD    RD, S_CUR
         GLO     R8
         STR     RD
 FN9:    SEP     R5
 FN3:    INC     R8
-        LBR     FN1
+        BR      FN1
 ; KINDOF: RF -> an entry's 11-byte name -> D = its kind (Z: none). RF kept.
 KINDOF: GHI     RF
         PHI     RA
@@ -2501,10 +2535,10 @@ KO1:    LDA     RA
         STR     R2
         LDA     RC
         XOR
-        LBNZ    KO3
+        BNZ     KO3
         DEC     RB
         GLO     RB
-        LBNZ    KO1
+        BNZ     KO1
         LDI     K_MKF
         SEP     R5
 KO3:    LOAD    RC, EXTT        ; its extension against EXTT: [3 bytes, its kind] each
@@ -2524,7 +2558,7 @@ KO5:    LDA     RA
         STR     R2
         LDA     RC
         XOR
-        LBZ     KO6
+        BZ      KO6
         LDI     1
         PLO     RB
 KO6:    GHI     RB
@@ -2557,7 +2591,7 @@ FTENT:  GLO     R8
 ; CURF: the file chosen: DF = 1 none; else DF = 0, D = its kind, R8.0 = its number
 CURF:   LOAD    RD, NF
         LDN     RD
-        LBZ     CF9
+        BZ      CF9
         LOAD    RD, S_CUR
         LDN     RD
         PLO     R8
@@ -2577,7 +2611,7 @@ CF9:    LDI     1
         SEP     R5
 ; CURNM: the chosen file's name (NAME.EXT) to RA.  CURBASE: its name alone (NAME).  CURNM1: D = 1 / 0 as those.
 CURNM:  LDI     1
-        LBR     CURNM1
+        BR      CURNM1
 CURBASE: LDI    0
 CURNM1: PHI     R9
         LOAD    RD, S_CUR
@@ -2592,7 +2626,7 @@ NM2T:   PHI     R9
         PLO     RC
 NT1:    LDA     RD
         XRI     ' '
-        LBZ     NT2
+        BZ      NT2
         XRI     ' '
         STR     RA
         INC     RA
@@ -2611,20 +2645,20 @@ NT2:    DEC     RC
         PLO     RC
 NT3:    LDA     RD
         XRI     ' '
-        LBZ     NT4
+        BZ      NT4
         XRI     ' '
         STR     RA
         INC     RA
 NT4:    DEC     RC
         GLO     RC
-        LBNZ    NT3
+        BNZ     NT3
 NT9:    SEP     R5
 ; SPI: the text after the call -> RA.  SPUT: the text at RF -> RA.  (No 0 after it.)
 SPI:    LDA     R6
         LBZ     SP9
         STR     RA
         INC     RA
-        LBR     SPI
+        BR      SPI
 SPUT:   LDA     RF
         LBZ     SP9
         STR     RA
@@ -2638,17 +2672,17 @@ LDSTATE: LOAD   RF, SDATN
         LOAD    RD, N11
         SEP     R4
         DW      K_PARSE
-        LBDF    LS9
+        BDF     LS9
         LOAD    RD, N11
         SEP     R4
         DW      KS_FINDN
-        LBDF    LS9
+        BDF     LS9
         LOAD    RD, KS_DSIZE + 2
         LDA     RD
-        LBNZ    LS9
+        BNZ     LS9
         LDN     RD
         XRI     STSZ
-        LBNZ    LS9
+        BNZ     LS9
         SEP     R4              ; (hidden: K_LOADF would not find it - FOPEN, byte by byte)
         DW      KS_FOPEN
         LOAD    RD, SREM
@@ -2659,19 +2693,19 @@ LDSTATE: LOAD   RF, SDATN
         LOAD    RA, ST
 LS2:    SEP     R4
         DW      GETBS
-        LBDF    LS3
+        BDF     LS3
         STR     RA
         INC     RA
         GLO     RA
         XRI     LOW(ST + STSZ)
-        LBNZ    LS2
+        BNZ     LS2
 LS3:    LOAD    RD, S_MAG       ; not IDE's: nothing kept
         LDA     RD
         XRI     'I'
-        LBNZ    LS8
+        BNZ     LS8
         LDN     RD
         XRI     'D'
-        LBZ     LS9
+        BZ      LS9
 LS8:    LOAD    RD, ST
         LDI     STSZ
         PLO     RC
@@ -2680,7 +2714,7 @@ LS8A:   LDI     0
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    LS8A
+        BNZ     LS8A
 LS9:    SEP     R5
 ; READCFG: IDE.CFG here (if any): RUN=command -> RUNC
 READCFG: LOAD   RF, SCFGN
@@ -2732,17 +2766,17 @@ RC1:    LDN     RA              ; each line: RUN= ?
         LDI     63
         PLO     RC
 RC2:    LDN     RA
-        LBZ     RC3
+        BZ      RC3
         XRI     0DH
-        LBZ     RC3
+        BZ      RC3
         XRI     0DH XOR 0AH
-        LBZ     RC3
+        BZ      RC3
         LDA     RA
         STR     RD
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    RC2
+        BNZ     RC2
 RC3:    LDI     0
         STR     RD
         SEP     R5
@@ -2750,7 +2784,7 @@ RC5:    LDN     RA              ; to the next line
         LBZ     RC9
         LDA     RA
         XRI     0AH
-        LBNZ    RC5
+        BNZ     RC5
         LBR     RC1
 RC9:    SEP     R5
 
@@ -2779,7 +2813,7 @@ BTIME:  LOAD    RD, S_TV
         PLO     RB
         GLO     RC
         ANI     80H
-        LBZ     BS1
+        BZ      BS1
         GLO     RC
         ADI     60
         PLO     RC
@@ -2797,7 +2831,7 @@ BS1:    LDA     RF              ; the minutes: m2 - m1 - borrowed
         PLO     RB
         GHI     RC
         ANI     80H
-        LBZ     BS2
+        BZ      BS2
         GHI     RC
         ADI     60
         PHI     RC
@@ -2812,7 +2846,7 @@ BS2:    LDA     RF              ; the hours: h2 - h1 - borrowed (below 0: + 24, 
         SD
         PLO     RB
         ANI     80H
-        LBZ     BS3
+        BZ      BS3
         GLO     RB
         ADI     24
         PLO     RB
@@ -2836,7 +2870,7 @@ BS4:    GHI     RC
         PHI     RC
         LBR     BS4
 BS5:    GLO     RB
-        LBZ     BS6
+        BZ      BS6
         GLO     R7
         ADI     LOW(3600)
         PLO     R7
@@ -2844,7 +2878,7 @@ BS5:    GLO     RB
         ADCI    HIGH(3600)
         PHI     R7
         DEC     RB
-        LBR     BS5
+        BR      BS5
 BTBIG:  LDI     0FFH
         PHI     R7
         PLO     R7
@@ -2868,7 +2902,7 @@ READOUT: LOAD   RD, S_BST       ; worked or failed, by $?
         LOAD    RD, BSTAT
         LDN     RD
         XRI     '0'
-        LBZ     RO0
+        BZ      RO0
         LOAD    RD, S_BST
         LDI     2
         STR     RD
@@ -2904,12 +2938,12 @@ RO1:    SEP     R4              ; a line -> LB (LBN)
         LBDF    RO9
         LOAD    RD, LBN         ; empty: passed over
         LDN     RD
-        LBZ     RO1
-        LOAD    RF, LB          ; ^K's last line: row 22 (its programs' parts not shown)
+        BZ      RO1
+        LOAD    RF, LB          ; K's last line: row 22 (its programs' parts not shown)
         LOAD    RD, SCOMP
         SEP     R4
         DW      HEADIS
-        LBDF    RO2
+        BDF     RO2
         SEP     R4
         DW      PTCLR
         LOAD    RF, LB
@@ -2919,10 +2953,10 @@ RO1:    SEP     R4              ; a line -> LB (LBN)
 RO1A:   LDA     RF
         STR     RD
         INC     RD
-        LBZ     RO1B
+        BZ      RO1B
         DEC     RC
         GLO     RC
-        LBNZ    RO1A
+        BNZ     RO1A
         STR     RD
 RO1B:   LOAD    RD, MSGP
         LDI     HIGH(MBUF)
@@ -2930,17 +2964,17 @@ RO1B:   LOAD    RD, MSGP
         INC     RD
         LDI     LOW(MBUF)
         STR     RD
-        LBR     RO3
+        BR      RO3
 RO2:    SEP     R4              ; a part's size: kept in S_PTS
         DW      PARTLN
-        LBNF    RO1
+        BNF     RO1
 RO3:    LOAD    RD, GOTE        ; a mistake kept already: nothing more
         LDN     RD
-        LBNZ    RO1
+        BNZ     RO1
         LOAD    RD, S_BST       ; it failed: a mistake's line?
         LDN     RD
         XRI     2
-        LBNZ    RO5
+        BNZ     RO5
         SEP     R4
         DW      ISERR
         LBNF    RO1
@@ -2954,7 +2988,7 @@ RO6:    LDA     RF
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    RO6
+        BNZ     RO6
         LDI     0
         STR     RD
         LBR     RO1
@@ -2968,7 +3002,7 @@ PTC1:   LDI     0
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    PTC1
+        BNZ     PTC1
         SEP     R5
 ; PARTLN: LB ASM's "The main part: n of 11264 ..." or (after one) "Saved NAMEd.OVL: n of 4096 ..."? n -> S_PTS, DF = 0
 PARTLN: LOAD    RF, LB
@@ -2994,7 +3028,7 @@ PL1:    LOAD    RD, S_PTS
         DW      HEADIS
         LBDF    PLNO
 PL2:    LDA     RF              ; to its '.', the digit before it
-        LBZ     PLNO
+        BZ      PLNO
         XRI     '.'
         LBNZ    PL2
         DEC     RF
@@ -3002,9 +3036,9 @@ PL2:    LDA     RF              ; to its '.', the digit before it
         LDA     RF
         INC     RF
         SMI     '1'
-        LBNF    PLNO
+        BNF     PLNO
         SMI     9
-        LBDF    PLNO
+        BDF     PLNO
         ADI     10              ; (1-9)
         STR     R2              ; RD = S_PTS + 6 x it
         SHL
@@ -3017,7 +3051,7 @@ PL2:    LDA     RF              ; to its '.', the digit before it
         LOAD    RD, SPOVL
         SEP     R4
         DW      HEADIS
-        LBDF    PLNO
+        BDF     PLNO
         GHI     RB
         PHI     RD
         GLO     RB
@@ -3026,15 +3060,15 @@ PL4:    LDI     5               ; the digits
         PLO     RC
 PL5:    LDN     RF
         SMI     '0'
-        LBNF    PL6
+        BNF     PL6
         SMI     10
-        LBDF    PL6
+        BDF     PL6
         LDA     RF
         STR     RD
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    PL5
+        BNZ     PL5
 PL6:    LDI     0
         STR     RD
 PL9:    ADI     0               ; DF = 0
@@ -3044,13 +3078,13 @@ PLNO:   LDI     1
         SEP     R5
 ; HEADIS: the text at RF starts with the one at RD? DF = 0, RF past it; else DF = 1
 HEADIS: LDN     RD
-        LBZ     HI9
+        BZ      HI9
         LDA     RD
         STR     R2
         LDA     RF
         XOR
-        LBZ     HEADIS
-        LBR     PLNO
+        BZ      HEADIS
+        BR      PLNO
 HI9:    ADI     0
         SEP     R5
 SCOMP:  DB      'Compiled: ',0
@@ -3141,21 +3175,21 @@ DPN:    STXD
         LDI     5
         PLO     R7
 DPN1:   LDA     RF
-        LBZ     DPN2
+        BZ      DPN2
         DEC     R7
-        LBR     DPN1
+        BR      DPN1
 DPN2:   GLO     R7
-        LBZ     DPN3
+        BZ      DPN3
         DEC     R7
         LDI     ' '
         SEP     R4
         DW      TXB
-        LBR     DPN2
+        BR      DPN2
 DPN3:   SEP     R4
         DW      TSTR
         IRX
         LDX
-        LBZ     DPN4
+        BZ      DPN4
         SEP     R4
         DW      TPIN
         DB      ' of 11264',0
@@ -3171,13 +3205,13 @@ ISERR:  LOAD    RF, LB
 IE1:    LDA     RF
         LBZ     IENO
         XRI     ' '
-        LBZ     IE2
+        BZ      IE2
         XRI     ' ' XOR '.'
-        LBNZ    IE1A
+        BNZ     IE1A
         INC     RB
 IE1A:   XRI     '.' XOR ':'
         LBZ     IENO
-        LBR     IE1
+        BR      IE1
 IE2:    GLO     RB
         LBZ     IENO
         GHI     RF              ; RA = the number (after "line " if it is there)
@@ -3186,12 +3220,12 @@ IE2:    GLO     RB
         PLO     RA
         LOAD    RD, SLINE
 IE3:    LDN     RD
-        LBZ     IE4
+        BZ      IE4
         LDA     RA
         STR     R2
         LDA     RD
         XOR
-        LBZ     IE3
+        BZ      IE3
         GHI     RF
         PHI     RA
         GLO     RF
@@ -3204,9 +3238,9 @@ IE4:    GHI     RA              ; RC = the digits' start
         PLO     RB
 IE5:    LDN     RA
         SMI     '0'
-        LBNF    IE6
+        BNF     IE6
         SMI     10
-        LBDF    IE6
+        BDF     IE6
         INC     RA
         INC     RB
         GLO     RB
@@ -3225,7 +3259,7 @@ IE6:    GLO     RB              ; digits, then ':'
 IE7:    LDA     RC
         STR     RD
         INC     RD
-        LBNZ    IE7
+        BNZ     IE7
         DEC     RF              ; the file: LB up to its space
         LDI     0
         STR     RF
@@ -3235,27 +3269,27 @@ IE7:    LDA     RC
         PLO     RC
 IE8:    LDA     RF
         STR     RD
-        LBZ     IE9
+        BZ      IE9
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    IE8
+        BNZ     IE8
         LDI     0
         STR     RD
 IE9:    LDN     RA              ; the words: after ": "
         XRI     ' '
-        LBNZ    IE10
+        BNZ     IE10
         INC     RA
 IE10:   LOAD    RD, S_ERRM
         LDI     65
         PLO     RC
 IE11:   LDA     RA
         STR     RD
-        LBZ     IE12
+        BZ      IE12
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    IE11
+        BNZ     IE11
         LDI     0
         STR     RD
 IE12:   LOAD    RD, GOTE
@@ -3296,26 +3330,26 @@ RDLINE: LOAD    RA, LB
         PHI     RB              ; RB.1: 1 when a byte came
 RL1:    SEP     R4
         DW      GETBS
-        LBDF    RL8
+        BDF     RL8
         PLO     RC
         LDI     1
         PHI     RB
         GLO     RC
         XRI     0AH
-        LBZ     RL9
+        BZ      RL9
         GLO     RC
         XRI     0DH
-        LBZ     RL1
+        BZ      RL1
         GLO     RB
         XRI     LBMAX
-        LBZ     RL1
+        BZ      RL1
         GLO     RC
         STR     RA
         INC     RA
         INC     RB
-        LBR     RL1
+        BR      RL1
 RL8:    GHI     RB              ; the end: a last line without LF counts
-        LBZ     RLEND
+        BZ      RLEND
 RL9:    LDI     0
         STR     RA
         LOAD    RD, LBN
@@ -3339,7 +3373,7 @@ DRAWALL: SEP    R4
         GLO     RF
         PLO     R8
         LDN     R8
-        LBNZ    DA1
+        BNZ     DA1
         LDI     '/'
         SEP     R4
         DW      TXB
@@ -3353,7 +3387,7 @@ DA1:    SEP     R4
         DB      '   (MAKEFILE)',0
 DA2:    LOAD    RD, S_ORD       ; the order
         LDN     RD
-        LBNZ    DA2N
+        BNZ     DA2N
         SEP     R4
         DW      TPIN
         DB      '   by name',0
@@ -3371,10 +3405,10 @@ DA2E:   SEP     R4
         DB      1BH,'[3;42H','Build: ',0
         LOAD    RD, S_BST
         LDN     RD
-        LBNZ    DA3
+        BNZ     DA3
         SEP     R4
         DW      TPIN
-        DB      'not yet (^B)',0
+        DB      'not yet (B)',0
         LBR     DA6
 DA3:    XRI     1
         LBNZ    DA4
@@ -3384,7 +3418,7 @@ DA3:    XRI     1
         LOAD    RD, S_TV        ; and how long it took
         LDN     RD
         XRI     2
-        LBNZ    DA5
+        BNZ     DA5
         SEP     R4
         DW      TPIN
         DB      1BH,'[4;42H','Time:  ',0
@@ -3404,11 +3438,11 @@ DA3:    XRI     1
         DW      TPIN
         DB      ' second',0
         GLO     R9
-        LBZ     DA5
+        BZ      DA5
         LDI     's'
         SEP     R4
         DW      TXB
-        LBR     DA5
+        BR      DA5
 DA4:    SEP     R4
         DW      TPIN
         DB      1BH,'[7m','FAILED',1BH,'[0m',0
@@ -3429,7 +3463,7 @@ DA5:    LOAD    RD, S_ERRF      ; the mistake: its file and line
         DW      TSTR
         SEP     R4
         DW      TPIN
-        DB      ':  (^J goes there)',0
+        DB      ':  (J goes there)',0
 DA5A:   SEP     R4              ; it worked, "Saved NAME: n bytes ...": Saved: and Size: rows
         DW      DRSAVED
         LBNF    DA6
@@ -3449,13 +3483,13 @@ DA6:    SEP     R4
         SEP     R4
         DW      TPIN
         DB      1BH,'[23;1H'
-        DB      1BH,'[7m^E',1BH,'[0m Edit  ',1BH,'[7m^B',1BH,'[0m Build  ',1BH,'[7m^R',1BH,'[0m Run  '
-        DB      1BH,'[7m^D',1BH,'[0m Debug  ',1BH,'[7m^J',1BH,'[0m Mistake  ',1BH,'[7m^O',1BH,'[0m Output  '
-        DB      1BH,'[7m^F',1BH,'[0m Lay out'
+        DB      1BH,'[7m E ',1BH,'[0m Edit  ',1BH,'[7m B ',1BH,'[0m Build  ',1BH,'[7m R ',1BH,'[0m Run  '
+        DB      1BH,'[7m D ',1BH,'[0m Debug  ',1BH,'[7m J ',1BH,'[0m Mistake  ',1BH,'[7m O ',1BH,'[0m Output  '
+        DB      1BH,'[7m F ',1BH,'[0m Lay out'
         DB      1BH,'[24;1H'
-        DB      1BH,'[7m^A',1BH,'[0m New  ',1BH,'[7m^K',1BH,'[0m Compile all  ',1BH,'[7m^T',1BH,'[0m Functions  ',1BH,'[7m^P^N',1BH,'[0m Choose  '
-        DB      1BH,'[7m^G',1BH,'[0m Folder  ',1BH,'[7m^S',1BH,'[0m Sort  '
-        DB      1BH,'[7m^X',1BH,'[0m Quit',0
+        DB      1BH,'[7m A ',1BH,'[0m New ',1BH,'[7m K ',1BH,'[0m Compile all ',1BH,'[7m T ',1BH,'[0m Functions '
+        DB      1BH,'[7m G ',1BH,'[0m Folder ',1BH,'[7m S ',1BH,'[0m Sort ',1BH,'[7m ? ',1BH,'[0m Keys '
+        DB      1BH,'[7m ^Q ',1BH,'[0m Quit',0
         SEP     R5
 ; DRSAVED: the build worked and its last line is "Saved NAME: words." (ASM, SC, CC): row 6 "Saved: NAME", row 7
 ;   "Size:  words" (no full stop), DF = 0; else nothing drawn, DF = 1
@@ -3471,16 +3505,16 @@ DS1:    LDN     RD              ; "Saved " ?
         STR     R2
         LDA     RF
         XOR
-        LBZ     DS1
-        LBR     DS8
+        BZ      DS1
+        BR      DS8
 DS2:    GHI     RF              ; R8 = the name; a ':' after it?
         PHI     R8
         GLO     RF
         PLO     R8
 DS3:    LDA     RF
-        LBZ     DS8
+        BZ      DS8
         XRI     ':'
-        LBNZ    DS3
+        BNZ     DS3
         SEP     R4
         DW      TPIN
         DB      1BH,'[6;42H','Saved: ',0
@@ -3488,20 +3522,20 @@ DS3:    LDA     RF
         PHI     R7
 DS4:    LDN     R8
         XRI     ':'
-        LBZ     DS5
+        BZ      DS5
         GHI     R7
-        LBZ     DS4A
+        BZ      DS4A
         SMI     1
         PHI     R7
         LDN     R8
         SEP     R4
         DW      TXB
 DS4A:   INC     R8
-        LBR     DS4
+        BR      DS4
 DS5:    INC     R8              ; past ": "
         LDN     R8
         XRI     ' '
-        LBNZ    DS6
+        BNZ     DS6
         INC     R8
 DS6:    SEP     R4
         DW      TPIN
@@ -3509,19 +3543,19 @@ DS6:    SEP     R4
         LDI     32              ; (to column 80)
         PHI     R7
 DS7:    LDA     R8
-        LBZ     DS9
+        BZ      DS9
         PLO     R7
         XRI     '.'             ; the full stop at the end: left out
-        LBNZ    DS7A
+        BNZ     DS7A
         LDN     R8
-        LBZ     DS9
+        BZ      DS9
 DS7A:   GLO     R7
         SEP     R4
         DW      TXB
         GHI     R7
         SMI     1
         PHI     R7
-        LBNZ    DS7
+        BNZ     DS7
 DS9:    ADI     0               ; DF = 0
         SEP     R5
 DS8:    LDI     1
@@ -3529,7 +3563,7 @@ DS8:    LDI     1
         SEP     R5
 ; DRWRAP: R8 -> text: up to 38 of it at row R9.1, column 42; R8 past them
 DRWRAP: LDN     R8
-        LBZ     DW9
+        BZ      DW9
         LDI     42
         PLO     R9
         SEP     R4
@@ -3537,14 +3571,14 @@ DRWRAP: LDN     R8
         LDI     38
         PHI     R7
 DW1:    LDN     R8
-        LBZ     DW9
+        BZ      DW9
         INC     R8
         SEP     R4
         DW      TXB
         GHI     R7
         SMI     1
         PHI     R7
-        LBNZ    DW1
+        BNZ     DW1
 DW9:    SEP     R5
 ; DRMSG: row 22's message (MSGP), if any
 DRMSG:  LOAD    RD, MSGP
@@ -3553,7 +3587,7 @@ DRMSG:  LOAD    RD, MSGP
         LDN     RD
         PLO     R8
         GHI     R8
-        LBZ     DM9
+        BZ      DM9
         SEP     R4
         DW      TPIN
         DB      1BH,'[22;1H',1BH,'[K',0
@@ -3582,7 +3616,7 @@ DRMORE: SEP     R4
         DB      1BH,'[2;1H',1BH,'[K',0
         LOAD    RD, S_TOP
         LDN     RD
-        LBZ     DM2
+        BZ      DM2
         SEP     R4
         DW      TPIN
         DB      '  ... ',0
@@ -3603,8 +3637,8 @@ DM2:    SEP     R4
         LOAD    RD, NF
         LDN     RD
         SM                      ; NF - (TOP + 18)
-        LBNF    DM3
-        LBZ     DM3
+        BNF     DM3
+        BZ      DM3
         STXD
         SEP     R4
         DW      TPIN
@@ -3619,7 +3653,7 @@ DM2:    SEP     R4
         SEP     R5
 DM3:    LOAD    RD, NMORE
         LDN     RD
-        LBZ     DM4
+        BZ      DM4
         SEP     R4
         DW      TPIN
         DB      '  ... and more: IDE lists 96 files at most',0
@@ -3659,7 +3693,7 @@ DRROW:  GLO     R8              ; on the screen?
         LBNZ    DR1
         SEP     R4
         DW      TPIN
-        DB      '  (none here: ^A makes one, ^G a folder)',0
+        DB      '  (none here: A makes one, G a folder)',0
         SEP     R5
 DR1:    SEP     R4
         DW      TPIN
@@ -3670,11 +3704,11 @@ DR2:    LOAD    RD, S_CUR       ; the chosen one: reversed
         STR     R2
         GLO     R8
         XOR
-        LBNZ    DR3
+        BNZ     DR3
         SEP     R4
         DW      TPIN
         DB      1BH,'[7m','> ',0
-        LBR     DR4
+        BR      DR4
 DR3:    SEP     R4
         DW      TPIN
         DB      '  ',0
@@ -3693,12 +3727,12 @@ DR4:    GHI     R8
         PLO     RB
 DR5:    GLO     RB
         XRI     14
-        LBZ     DR6
+        BZ      DR6
         LDI     ' '
         STR     RA
         INC     RA
         INC     RB
-        LBR     DR5
+        BR      DR5
 DR6:    LDI     0
         STR     RA
         LOAD    R8, TB
@@ -3742,9 +3776,9 @@ P61:    LDA     RC
         LDA     RC
         PLO     RB
         GHI     RB
-        LBNZ    P62
+        BNZ     P62
         GLO     RB
-        LBZ     P69
+        BZ      P69
 P62:    GLO     RB              ; R7 >= it: no more spaces
         STR     R2
         GLO     R7
@@ -3753,11 +3787,11 @@ P62:    GLO     RB              ; R7 >= it: no more spaces
         STR     R2
         GHI     R7
         SMB
-        LBDF    P69
+        BDF     P69
         LDI     ' '
         SEP     R4
         DW      TXB
-        LBR     P61
+        BR      P61
 P69:    SEP     R5
 P6T:    DW      10000, 1000, 100, 10, 0
 ; GOTO: the cursor to row R9.1, column R9.0
@@ -3820,11 +3854,11 @@ SAVEH:  GHI     RF
         LOAD    RD, N11
         SEP     R4
         DW      K_PARSE
-        LBDF    SHOK
+        BDF     SHOK
         LOAD    RD, N11
         SEP     R4
         DW      KS_FINDN
-        LBDF    SHOK
+        BDF     SHOK
         GLO     RF
         ADI     11
         PLO     RF
@@ -3874,19 +3908,19 @@ SLIBX:  DB      '/LIB/X',0
 SOUTN:  DB      '/_IDE.OUT',0
 SCFGN:  DB      'IDE.CFG',0
 SRUN:   DB      'SH /_IDE',0
-MNOF:   DB      'No file chosen: ^A makes one.',0
-MNOBAS: DB      'A .BAS file is Rc/Basic',27H,'s own form, not text: ^R runs it (LOAD in Rc/Basic).',0
-MNOERR: DB      'No mistake to go to: ^B builds, and the first mistake is kept.',0
-MNOBLD: DB      'Nothing to build: ^B makes a .C .SC .ASM or .MK (or a MAKEFILE here).',0
+MNOF:   DB      'No file chosen: A makes one.',0
+MNOBAS: DB      'A .BAS file is Rc/Basic',27H,'s own form, not text: R runs it (LOAD in Rc/Basic).',0
+MNOERR: DB      'No mistake to go to: B builds, and the first mistake is kept.',0
+MNOBLD: DB      'Nothing to build: B makes a .C .SC .ASM or .MK (or a MAKEFILE here).',0
 MCABAD: DB      'Compile all what? C, SC or ASM, or Enter for all three.',0
 MCANON: DB      'No such file here to compile.',0
-MNOLAY: DB      '^F and ^T are for a .C .SC or .H file.',0
+MNOLAY: DB      'F and T are for a .C .SC or .H file.',0
 MNODIR: DB      'No folders here.',0
 SROOT:  DB      '/',0
 SUP:    DB      '..',0
 MNOFN:  DB      'No functions found (a line starting void, u16, int or u8, with a ( in it).',0
-MNODBG: DB      '^D debugs a .C or .ASM file, or a MAKEFILE project (HELP IDE).',0
-MNORUN: DB      'Nothing to run: IDE.CFG with RUN=command says what ^R runs.',0
+MNODBG: DB      'D debugs a .C or .ASM file, or a MAKEFILE project (HELP IDE).',0
+MNORUN: DB      'Nothing to run: IDE.CFG with RUN=command says what R runs.',0
 MJOBE:  DB      '/_IDE.SH or /_IDE.DAT could not be written (the card full?).',0
 
         INCL    "getb.inc"

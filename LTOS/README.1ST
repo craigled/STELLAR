@@ -16,7 +16,8 @@ from 1976, at 2 to 3 MHz, with 32 KB of RAM and a CompactFlash card.
 
 TRY IT NOW, WITH NOTHING TO INSTALL:   https://stellar-1802.dev/ltos
 The real LTOS boots there in your browser, on an emulated 1802. Click the
-terminal and type any of the lines below. Esc leaves nearly everything.
+terminal and type any of the lines below. Ctrl-Q leaves the editors and
+the lists (NANO, LTCALC, IDE, TODO ...); Esc leaves nearly all the rest.
 
 
 1. SEE INSIDE THE CHIP                                               XRAY

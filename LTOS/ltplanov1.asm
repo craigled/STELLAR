@@ -143,6 +143,9 @@ TK:     SEP     R4              ; a key
         XRI     1BH
         LBZ     SCREEN          ; Esc: the project again
         GLO     R7
+        XRI     11H             ; ^Q: saved, and out
+        LBZ     KQUIT
+        GLO     R7
         XRI     KUP
         LBZ     TUP
         GLO     R7

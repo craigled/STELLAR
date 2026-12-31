@@ -143,8 +143,8 @@ Usage:  HEXEDIT name             (12,288 bytes at most)
 Shows the file 16 bytes a row, in hex and as characters, a screen at a
 time. Type hex digits over a byte; Tab to the characters' side to type
 characters instead. Bytes are changed, never put in or taken out.
-  Arrows PgUp PgDn  move     ^T ^B (Home End)  the top, the end
-  ^G  go to an offset (hex)  ^S  save        Esc  quit (asks to save)
+  Arrows PgUp PgDn  move     ^T (or Home)  the top; again (or End): the end
+  ^G  go to an offset (hex)  ^S  save   ^K  all the keys   ^Q  quit
 The bottom row shows the byte's offset and value in hex, decimal, binary.
 
   HEXEDIT GAME.PRG
@@ -522,7 +522,7 @@ FSCK -F frees the lost clusters (it asks first). Nothing else is changed.
 Usage:  LC
 
 Two panes, each a folder; the keys work on the tagged files, or on the one
-under the cursor. Esc goes back to LTOS.
+under the cursor. ^Q goes back to LTOS; ? shows every key.
 
   Up Down PgUp PgDn Home End   move       Tab (Left, Right)   the other pane
   Enter      into a folder (.. up); on a file: Run it, or View it
@@ -534,7 +534,7 @@ Copy and Move go to the other pane's folder, folders with all inside.
 Delete puts files in /TRASH (EMPTY empties it); an empty folder goes.
 Run: a .PRG, a .SH (SH), a .STL (STELLAR), a .MUS (PLAY) or a .SC (SC
 compiles it); then a key (after a STELLAR app, Esc) brings LC back as it was.
-Edit: NANO on a .SC .TXT .SH .RF .LOG or .TAB file; ^X brings LC back.
+Edit: NANO on a .SC .TXT .SH .RF .LOG or .TAB file; ^Q brings LC back.
 @LOAD Load a file into memory
 +memory read
 Usage:  LOAD name [a]
@@ -880,7 +880,7 @@ with } one less), no spaces at a line's end, CR LF made LF. Nothing in
 "...", '...' or a comment changes, so CC and SC see the same program.
   CFMT X.C            the laid-out text, shown (or > file: kept there)
   CFMT -w X.C         X.C itself laid out (up to 11 KB of text)
-IDE's ^F runs CFMT -w on the file chosen.
+IDE's F runs CFMT -w on the file chosen.
 
   CFMT -w /SRC/MENU.C
 @DBG The debugger: stop a program, step it, look at it
@@ -926,31 +926,31 @@ Usage:  IDE [name]           (in the project's folder; name: start on it)
 
 Lists the folder's .C .SC .ASM .BAS .H .MK files and its MAKEFILE (not
 a .ASM that CC makes from a .C of its name): the MAKEFILE first, then
-by name, or newest first after ^S. Up to 96; rows 2 and 21 say how many
+by name, or newest first after S. Up to 96; rows 2 and 21 say how many
 more are above and below the screen. It hands each job to the tool
 that does it, coming back when it ends:
-  ^E Enter  edit the file in NANO          ^A  a new file (NANO makes it)
-  ^B        build: MAKE (a MAKEFILE here, or the .MK chosen), else
-            CC + ASM (.C), SC (.SC), ASM (.ASM)
-  ^K        compile all: type C, SC, ASM, or Enter for all three. Each
-            such file in turn; one that fails does not stop the rest
-  ^J        go to the build's first mistake: NANO opens on its line
-  ^O        the build's whole output       ^R  run (NAME, or RCBASIC)
-  ^D        debug: asks the line to stop at (Enter: main()), builds
-            with CC -g, then DBG; when it ends, back to IDE
-  ^F        lay the file out (CFMT -w)     ^T  its functions: Enter goes
-  ^P ^N     choose a file (or the arrows; PgUp PgDn Home End too)
-  ^S        the order: by name / newest first (kept for next time)
-  ^L        draw again                     ^X Esc  quit
-  ^G        another folder: Enter goes there (^X leaves you in it)
+  E Enter  edit the file in NANO           A  a new file (NANO makes it)
+  B        build: MAKE (a MAKEFILE here, or the .MK chosen), else
+           CC + ASM (.C), SC (.SC), ASM (.ASM)
+  K        compile all: type C, SC, ASM, or Enter for all three. Each
+           such file in turn; one that fails does not stop the rest
+  J        go to the build's first mistake: NANO opens on its line
+  O        the build's whole output        R  run (NAME, or RCBASIC)
+  D        debug: asks the line to stop at (Enter: main()), builds
+           with CC -g, then DBG; when it ends, back to IDE
+  F        lay the file out (CFMT -w)      T  its functions: Enter goes
+  Arrows   choose a file (PgUp PgDn Home End too)
+  S        the order: by name / newest first (kept for next time)
+  G        another folder: Enter goes there (^Q leaves you in it)
+  ?        all the keys    ^L  draw again  ^Q quit (Esc drops a question)
 The screen names each step as it starts (CC HELLO ...); the build's
 output is kept in /_IDE.OUT. One that worked shows its
 time under Build: (Time: 25 seconds), by the Elf2K's clock; for a
 program in parts, how full each part is too (HELP CCPARTS). Then it
 asks whether to move the .PRG or .STL to /BIN: Y does it (a program in
 parts: its .OVL files to /LIB), any other key does not. IDE.CFG
-in the folder, a line RUN=command, says what ^R runs (as RUN=RPN for
-a MAKEFILE's program), and what ^D debugs. A MAKEFILE builds as its
+in the folder, a line RUN=command, says what R runs (as RUN=RPN for
+a MAKEFILE's program), and what D debugs. A MAKEFILE builds as its
 lines say: give its CC lines -g for C lines in DBG.
 .C .SC .ASM .H files are edited in NANO's C mode (HELP NANO).
 
@@ -1168,7 +1168,7 @@ Bold and italic show in elfprint's PDF; on the screen they are left out.
   EROFF EROFF.RF > EROFF.TXT
                   then on the PC/Mac/Linux: elfprint -p EROFF.TXT
 @LTCALC A small spreadsheet
-+table calculate sum numbers excel budget chart graph bars
++table calculate sum numbers excel budget chart graph bars copy paste
 Usage:  LTCALC [name]
 
 256 columns (A-IV) by 254 rows, any 256 cells of them filled. The screen
@@ -1184,11 +1184,14 @@ The functions are SUM AVG MIN MAX COUNT. Numbers keep two decimals, up to
 too big, dividing by 0, or a cell that needs itself.
 
 Arrows, Tab and Enter move, and finish what you typed. Esc drops what you
-typed, or leaves. Backspace empties a cell. ^E edits it. ^S saves, ^A saves
-under a new name, ^O opens another sheet. ^G goes to a cell (AB120), PgUp
-and PgDn 20 rows, Home to A1.
-^B draws the numbers of the cursor's column as bars, 20 rows a page. The
+typed. Backspace empties a cell. ^E edits it. ^S saves, ^A saves under a new
+name, ^O opens another sheet, ^Q leaves. ^G goes to a cell (AB120), PgUp and
+PgDn 20 rows, Home to A1.
+^D draws the numbers of the cursor's column as bars, 20 rows a page. The
 names beside them are column A's. Esc comes back to the sheet.
+^C copies: then C the cell, R its row, L its column. ^V pastes at the cursor,
+as often as you like; formulas follow (=A1+B1 a row down is =A2+B2).
+^K shows all the keys on one screen.
 ^R then I inserts a row above the cursor's, D deletes its row; ^L then I
 inserts a column left of the cursor's, D deletes its column. Formulas follow
 (=SUM(A1:A3) becomes A1:A4); one naming a deleted cell shows ERR. Not if
@@ -1207,11 +1210,12 @@ and name.
 Usage:  LTPLAN [NAME] | -n NAME [title] | -l [NAME] | -d NAME n | -c NAME
         -r NAME | -a NAME | -t OLD NEW [date] | -s
 
-  LTPLAN            the projects: progress bars; Enter open, N new,
-                    S status, R report, A archive, Y sync, Esc quit
+  LTPLAN            the projects: progress bars; Enter open, A new,
+                    S status, R report, C archive, Y sync, ? keys, ^Q quit
   LTPLAN XMAS       a project's tasks: Space next status ([ ] [~] [x])
                     W waiting [?], A add, E edit, T due, S start, U urgent,
                     M milestone, P comes after, D remove, H title, L timeline
+                    (? the keys, Esc the projects, ^Q quit)
   LTPLAN -c XMAS    the timeline as text (days, or weeks if it is long)
   LTPLAN -r XMAS    a report: late, ready now, waiting, done
   LTPLAN -a XMAS    archive a finished one into /PLANS/DONE
@@ -1227,7 +1231,7 @@ Usage:  LTWRITER [name]      (no name: the recent ones; a number picks)
 
 For letters, notes, outlines and chapters up to 60,000 bytes. NANO's keys
 (HELP NANO), and typing wraps at the margin (WIDTH=72) with real line
-ends. ^G shows every key. Alt-x is Esc, then x (or Alt, if sent).
+ends. ^K shows every key. Alt-x is Esc, then x (or Alt, if sent).
   ^Z Alt-Z   undo, redo          ^R      find and replace (Y N A Esc)
   Alt-J      fill the paragraph  Alt-D   type today's date
   Alt-M n    bookmark 1-4        Alt-1..4 go to a bookmark
@@ -1255,18 +1259,19 @@ bytes of a long file are in memory at a time. Moving past a part's top or
 end brings in the next part - and WRITES the file first, if it changed.
 A long line is shown whole, wrapped onto more rows; the file keeps it one
 line. The bottom row tells the name, line and column when you stop typing.
-  ^O ^S  write the file          ^X Esc  leave (asks if it changed)
-  ^W ^F  find (any case)         ^C      the line, column and bytes
-  ^K     cut the line (more ^K: more lines, 768 bytes)   ^U  paste
-  ^A ^E  start / end of line     ^Y ^V   a screen up / down
-  ^P ^N  line up / down          ^T ^B   the file's top / end
-  ^_     go to a line            ^L      draw the screen again
+  ^S     save the file           ^Q      leave (asks if it changed)
+  ^O     open another file       ^K      all the keys
+  ^F     find (any case)         ^G      go to a line
+  ^B     begin marking, then move; ^C copies to there, ^X cuts
+  ^C ^X  nothing marked: the line (more ^X: more lines, 768 bytes)
+  ^V     paste                   ^T      the file's top; again: its end
+  ^A ^E  start / end of line     ^P ^N   line up / down
   ^D Del delete at the cursor    Bksp    delete before it
-  ^G     all the keys            Tab     spaces to the next 4th column
+  ^L     draw the screen again   Tab     spaces to the next 4th column
 Arrows, Home, End, PgUp, PgDn and Delete work too. A CR LF becomes LF.
-Selecting: ^^ or Alt-A (Esc, then a) marks a spot, or hold Shift with an
-arrow; the text from there to the cursor is shown highlighted. ^K cuts it,
-Alt-6 copies it, ^U pastes it; Esc drops the mark. NANO needs NANO.OVL.
+Shift with an arrow marks too. The marked text is shown highlighted; Esc or
+^B again drops the mark (Esc never leaves). Alt-C (Esc, then c): the line,
+column and bytes. NANO needs NANO.OVL.
 C mode, for .C .SC .ASM .H: Enter keeps the line's indent, 4 more after
 a {, and a } typed first on a line goes 4 back (CMODE=0: off).
 Settings in /CFG/NANO.CFG: TAB=n (2, 4, 8), INDENT=1, LINES=CRLF, CMODE=0
@@ -1294,7 +1299,7 @@ Up to 450 lines.
   CHART SALES.CSV | PRINT      on paper: the bars are made of #
   SEQ 10 | CHART
 
-An LTCALC sheet itself (.CLC) is cells, not rows: press ^B in LTCALC.
+An LTCALC sheet itself (.CLC) is cells, not rows: press ^D in LTCALC.
 @NOTE Quick notes, each with its date
 +memo diary remember write
 Usage:  NOTE [text]  |  NOTE -l date [date]
@@ -1356,7 +1361,8 @@ screen.
 Usage:  TODO [-b file] [-u] [-t date] [text] | -l [when] | -d n | -r n | -c
 
   TODO              on the screen: Space done, A add, E edit, T date,
-                    U urgent, D remove, C clear, F show when, Esc
+                    U urgent, D remove, C clear, F show when,
+                    ? the keys, ^Q saves and leaves
   TODO -u -t +2 Ring the bank   add one: -u urgent, -t due date
   TODO -l [when]    numbered; when: today tomorrow week nextweek month
                     overdue, +7 (next 7 days), a date, or two (from-to);
@@ -1881,7 +1887,7 @@ MAN alone lists the manuals, a line each. MAN name shows
 /MAN/NAME.MAN (and NAME2.MAN ... when it is in parts) from any
 folder; with no manual, the HELP page for name.
   Up Down PgUp PgDn (Space b)  move      Home End (g G)  top, end
-  /  find (any case)   n  the next one   Esc q  quit
+  /  find (any case)   n  the next one   ?  the keys   ^Q  quit
 With > it writes the manual out instead: MAN CC > CC.TXT
 
   MAN             what there is

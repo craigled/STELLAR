@@ -33,7 +33,7 @@ Then type TODO alone to see the list on the screen:
   [ ]              Buy stamps
 
 Urgent tasks (!) come first, then the rest by date, then those with no
-date. Move with the arrows, press Space to tick one done, and Esc to save
+date. Move with the arrows, press Space to tick one done, and ^Q to save
 and leave.
 
 
@@ -79,7 +79,8 @@ TODO alone shows the whole list. The keys:
   C           clear: remove every done task (asks Y/N)
   F           show what is due when (see 5): type today, week, a date ...
               F then Enter alone shows the whole list again
-  Esc         save (if anything changed) and leave
+  ?           all the keys
+  ^Q          save (if anything changed) and leave
 
 The list is kept in order as you work: not done before done, urgent first,
 then by date, soonest first.

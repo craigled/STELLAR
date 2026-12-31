@@ -50,7 +50,7 @@ def settle(quiet, cap=12000):
         idle += 0.02
         if lc_waiting() or idle >= quiet: break
     return got
-KEYBAR = ' 1Help 2Info 3View 4Ren 5Copy 6Move 7MkDir 8Del 9Run EEdit  Tab pane  Esc quit'
+KEYBAR = ' 1Help 2Info 3View 4Ren 5Copy 6Move 7MkDir 8Del 9Run EEdit  ? keys  ^Q quit'
 NOTYET = ' Not in this LC yet.'  # (9: Run)
 VFOOT = ' Space next page   b back   Home  End   H hex or text   Esc back to the panes'
 KINDS = {'PRG': 'a program', 'OVL': 'the rest of a program (its overlay)', 'STL': 'a STELLAR app', 'MUS': 'music for PLAY',
@@ -344,7 +344,7 @@ class LC:
 
 KEYS = {'up': b'\x1b[A', 'down': b'\x1b[B', 'pgup': b'\x1b[5~', 'pgdn': b'\x1b[6~', 'home': b'\x1b[H', 'end': b'\x1b[F',
         'tab': b'\t', 'enter': b'\r', 'back': b'\x7f', 'tag': b' ', 'tagall': b'*', 'untag': b'-', 'reload': b'\x12',
-        'notyet': b'9', 'f1': b'\x1bOP', 'esc': b'\x1b', 'view': b'3', 'info': b'2', 'vnext': b' ', 'vprev': b'b',
+        'notyet': b'9', 'f1': b'?', 'esc': b'\x11', 'view': b'3', 'info': b'2', 'vnext': b' ', 'vprev': b'b',
         'vend': b'\x1b[F', 'vhome': b'\x1b[H', 'vhex': b'H', 'vesc': b'\x1b', 'iesc': b'\x1b'}
 
 
@@ -594,6 +594,7 @@ def main():
         yield from CFm.cmd('CD DOCS')                   # LC from a folder: the left pane there, the right the root
         yield from CFm.typed('LC')
         shots.append(('lc2', (yield from upto(6.0))))
+        yield ('send', b'\x1b'); shots.append(('escno', (yield from upto(1.5))))     # Esc alone: LC stays
         yield ('send', KEYS['esc']); shots.append(('esc2', (yield from CFm.until([b'LTOS /DOCS> '], 3.0))))
         yield from CFm.cmd('CD /')
         yield from CFm.typed('LC')                      # the jobs that change the card, checked as they go
@@ -603,7 +604,7 @@ def main():
     for i, (k, o) in enumerate(shots):
         acc += o.decode('latin1')
         if k in ('lc3', 'esc3') or k[:1] == '3': break
-        if k in ('f1', 'esc', 'lc2', 'esc2'): continue
+        if k in ('f1', 'esc', 'lc2', 'escno', 'esc2'): continue
         if k == 'enter' and i and shots[i - 1][0] == 'f1': k = 'none'
         if k != 'LC' and k != 'none': lc.key(k)
         if os.environ.get('DUMP') == k: print(repr(o[:1500]))
@@ -646,22 +647,23 @@ def main():
     hs = next(o for k, o in shots if k == 'f1').decode('latin1')
     hl = vt100(hs)[0]
     if VERB: print('\n'.join(hl))
-    e = [] if hl[0].startswith(' LTOS Commander - the keys') and any(l.startswith('  Esc ') for l in hl) else ['%r' % hl[:4]]
+    e = [] if hl[0].startswith(' LTOS Commander - the keys') and any(l.startswith('  ^Q ') for l in hl) else ['%r' % hl[:4]]
     if not hl[-1].strip() == '' or len([l for l in hl if l.strip()]) > 22: e.append('more than a screen')
     lines = re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', '', hs).replace('\r', '\n').split('\n')
     e += ['a line of %d characters: %r' % (len(l), l) for l in lines if len(l) > 79]
-    report('F1: the help screen (and a key: the panes again, checked above)', e)
+    report('?: the help screen (and a key: the panes again, checked above)', e)
     lc2 = LC(card, '/DOCS')
     g2, r2, _ = vt100(next(o for k, o in shots if k == 'lc2').decode('latin1').split('\x1b[0m\x1b[?25l', 1)[-1])
     w2, wr2 = lc2.screen()
     e = ['row %d:\n      got  %r\n      want %r' % (r + 1, g2[r], w2[r]) for r in range(1, 24) if g2[r] != w2[r] or (r < 21 and r2[r] != wr2[r])]
     report('LC typed in /DOCS: the left pane /DOCS, the right the root', e)
+    e0 = [] if b'LTOS /DOCS>' not in next(o for k, o in shots if k == 'escno') else ['Esc alone left LC']
     tail = next(o for k, o in shots if k == 'esc').decode('latin1')
-    e = []
+    e = e0
     if '\x1b[?25h' not in tail or not tail.endswith('LTOS> '): e.append('the end: %r' % tail[-80:])
     if not next(o for k, o in shots if k == 'esc2').endswith(b'LTOS /DOCS> '): e.append('from /DOCS, the end')
     if u.lost: e.append('%d bytes lost at the UART' % u.lost)
-    report('Esc: back to LTOS> with the cursor shown; no byte lost', e)
+    report('Esc alone stays; ^Q: back to LTOS> with the cursor shown; no byte lost', e)
     print('ALL PASS' if ok else 'SOME FAILED')
     return ok
 

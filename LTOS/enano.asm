@@ -4,7 +4,8 @@
 ;   Lite-Writer 3's way with a long document: ATTACH.PRG lays the file out in one run of sectors (up to 60,000
 ;   bytes; 64 KB kept for it); a part of it is in memory (up to RLIM bytes read, the rest of TS-TEND to type in);
 ;   moving past the part's top or end brings in the next part - the document is written first if it changed.
-;   ^O (or ^S) writes it; ^X (or Esc) leaves, asking first if it changed.
+;   ^S writes it; ^Q leaves, asking first if it changed; ^O leaves for another file. (The keys all LTOS's apps share:
+;   ^S ^O ^X ^C ^V ^B ^F ^G ^K ^Q - Craig 2026-12-30.)
 ;
 ; Memory ($3000-$6BFF, all of it):
 ;   $3000-$32FF  code (part 1)
@@ -14,7 +15,7 @@
 ;   $6800-$6DFF  NANO.OVL's first half (enovla.inc)          $7700-$7BFF  its second half (enovlb.inc)
 ; and, while it runs, LTOS's buffers (none of them is kept from one command to the next; LTOS's FAT sector is
 ; forgotten when it leaves - KS_FATCUR):
-;   $6E00-$70FF  the cut buffer (^K / ^U)       $7100-$71FF  the key ring, the search text, the typed line
+;   $6E00-$70FF  the cut buffer (^X ^C / ^V)       $7100-$71FF  the key ring, the search text, the typed line
 ;   $7200-$75FF  IB, OB: the card's two sector buffers
 ; The text holds LF line ends (a CR LF or a lone CR read from the card becomes one LF; LF is written).
 ; The terminal: the UART directly (as Lite-Writer 3): a key that arrives while the screen is written (or a long
@@ -104,7 +105,7 @@ V_PREVF EQU     0A9H
 V_CMODE EQU     0AAH
 V_TRNC  EQU     0ABH
 V_SUBC  EQU     0ACH
-V_CUTSQ EQU     0ADH            ; 1: the last key was ^K (another adds to the cut)
+V_CUTSQ EQU     0ADH            ; 1: the last key was ^X (another adds to the cut)
 V_MSGF  EQU     0AEH            ; 1: a message on row 22
 V_RDF   EQU     0AFH            ; to redraw: 1 all, 2 from DFROM on, 4 the cursor's row, 8 row OROW
 V_RHEAD EQU     0B0H            ; the key ring (RTAIL follows RHEAD)
@@ -133,6 +134,7 @@ V_CLR   EQU     0D3H            ; the cursor's line's rows
 V_PCLR  EQU     0D4H            ;  ... as the last FIXUP found them
 V_SDIRTY EQU    0D5H            ; 1: the status line to be drawn
 V_MKON  EQU     0D6H            ; 1: the mark is set
+V_OPN   EQU     0D7H            ; 1: leaving for another file (^O; its name in INB)
 V_CLP   EQU     0D8H            ; the cursor's line's start (a place in memory)
 V_PGAP  EQU     0DAH            ; GH - GL as the last FIXUP found it (it changed: an edit)
 V_PCLN  EQU     0DCH            ; CLN as the last FIXUP found it
@@ -181,6 +183,7 @@ K_WOUT  EQU     9EH             ; LTWRITER: Alt-O (the marked text written out)
 K_VERS  EQU     9FH             ; LTWRITER: Alt-V (a Bible verse put in)
 K_SPEL  EQU     0A0H            ; LTWRITER: Alt-S (SPELL)
 K_DELL  EQU     0A1H            ; LTWRITER: Alt-K (lines deleted by number)
+K_POS   EQU     0A2H            ; Alt-C (where am I)
 V_WID   EQU     0F7H            ; LTWRITER: the right margin (WIDTH=; after V_DNX)
 
         ORG     PRGORG - 6
@@ -340,7 +343,7 @@ LP1:    SEP     R4
         DW      GB
         DB      V_KEY
         PLO     RC
-        XRI     0BH             ; any key but ^K: the next ^K starts a new cut
+        XRI     18H             ; any key but ^X: the next ^X starts a new cut
         BZ      LP2
         LDI     0
         SEP     R4
@@ -452,17 +455,17 @@ PW8:    GHI     R8
         PHI     R7
         GLO     R8
         PLO     R7
-        LBR     PW
+        BR      PW
 PW9:    GHI     R9
         PHI     R7
         GLO     R9
         PLO     R7
-        LBR     PW
+        BR      PW
 PWB:    GHI     RB
         PHI     R7
         GLO     RB
         PLO     R7
-        LBR     PW
+        BR      PW
 ; SETRD: RDF |= D
 SETRD:  PLO     RF
         SEP     R4
@@ -575,7 +578,7 @@ FINDP:  SEP     R4
         DW      GWD_
         SEP     R4              ; (LIBFN: /LIB, else /BIN, then its folders)
         DW      LIBFN
-        LBNF    FDP9
+        BNF     FDP9
 FDP1:    LOAD    RD, KS_CWD
         LOAD    RC, KS_WDIR
         LDA     RD
@@ -797,11 +800,21 @@ POPK:   LOAD    RD, NOTE + V_RHEAD
 PP9:    SHR                     ; DF = 0
         SEP     R5
 ; GETK: D = the next key (waits)
+;   (its own look at the UART, with nothing between two looks: RXWAIT again and again left ~95 instructions, more than a
+;   character, and now and then the Esc of an Alt key was lost in them - its letter typed)
 GETK:   SEP     R4
         DW      POPK
         BDF     GK9
+GK1:    LDI     15H
+        STR     R2
+        OUT     SELPORT
+        DEC     R2
+        INP     DATPORT
+        ANI     01H
+        BZ      GK1
+        LDN     R2              ; (D = the status: the call writes over it at R2)
         SEP     R4
-        DW      RXWAIT
+        DW      RXGOT
         BR      GETK
 GK9:    SEP     R5
 ; ESCW: the next key if it comes soon (a sequence's next byte): DF = 1, D. DF = 0: none (~90 ms). R9 used.
@@ -814,7 +827,7 @@ EW1:    SEP     R4
         DW      RXWAIT
         DEC     R9
         GLO     R9
-        LBNZ    EW1
+        BNZ     EW1
         SHR
 EW9:    SEP     R5
 ; RKL (RKEY): RC.0 = a character with something lost before it. [ - an ESC [ whose ESC is gone; A-D F H - an arrow's,
@@ -898,7 +911,7 @@ SP1:    SEP     R4
         LDI     ' '
         SEP     R4
         DW      TXB
-        LBR     SP1
+        BR      SP1
 ; GOTOL: to row D, column 1. GOTO: to row GR, column GC.
 GOTOL:  SEP     R4
         DW      PB
@@ -968,12 +981,12 @@ PDC2:   GLO     R9
         STR     R2
         GHI     R7
         SMB
-        LBNF    PDC3
+        BNF     PDC3
         PHI     R7
         GLO     RF
         PLO     R7
         INC     RB
-        LBR     PDC2
+        BR      PDC2
 PDC3:   GLO     RB
         BNZ     PDC4
         GHI     RB
@@ -989,17 +1002,17 @@ PDC4:   LDI     1
         DW      TXB
 PDC5:   GLO     R9
         XRI     1
-        LBNZ    PDC1
+        BNZ     PDC1
         SEP     R5
 DECT:   DW      10000, 1000, 100, 10, 1
 ; ---- messages on row 24: MSGI the text after the call, in [ ]; MSGB / MSGE its start and end; CLRMSG
 MSGI:   SEP     R4
         DW      MSGB
 MI1:    LDA     R6
-        LBZ     MSGE
+        BZ      MSGE
         SEP     R4
         DW      TXB
-        LBR     MI1
+        BR      MI1
 MSGB:   LDI     24
         SEP     R4
         DW      GOTOL
@@ -1116,7 +1129,7 @@ MOVETO: GHI     R7
         GHI     RB
         SMB
         PHI     RF
-        LBNF    MTB
+        BNF     MTB
 MTF:    LDI     15H             ; (a key in? kept)
         STR     R2
         OUT     SELPORT
@@ -1131,15 +1144,15 @@ MTFP:
         GLO     RF              ; on: the bytes after the gap to before it
         BNZ     MTF1
         GHI     RF
-        LBZ     MTX
+        BZ      MTX
 MTF1:   DEC     RF
         LDA     R9
         STR     R8
         INC     R8
         XRI     0AH
-        LBNZ    MTF
+        BNZ     MTF
         INC     RC
-        LBR     MTF
+        BR      MTF
 MTB:    LDI     15H             ; (a key in? kept)
         STR     R2
         OUT     SELPORT
@@ -1154,16 +1167,16 @@ MTBP:
         GLO     RF              ; back (RF counts up to 0)
         BNZ     MTB1
         GHI     RF
-        LBZ     MTX
+        BZ      MTX
 MTB1:   INC     RF
         DEC     R8
         DEC     R9
         LDN     R8
         STR     R9
         XRI     0AH
-        LBNZ    MTB
+        BNZ     MTB
         DEC     RC
-        LBR     MTB
+        BR      MTB
 MTX:    GHI     R8
         PHI     R7
         GLO     R8
@@ -1206,7 +1219,7 @@ LS2P:
         DEC     R8
         LDN     R8
         XRI     0AH
-        LBNZ    LS1
+        BNZ     LS1
         INC     R8
 LS3:    GLO     R8
         SMI     LOW(TS)
@@ -1334,9 +1347,9 @@ WOFFZ:  SEP     R4
         DW      GW
         DB      V_WOFF
         GLO     R7
-        LBNZ    WZ1
+        BNZ     WZ1
         GHI     R7
-        LBNZ    WZ1
+        BNZ     WZ1
         SMI     0
         SEP     R5
 WZ1:    ADI     0
@@ -1356,10 +1369,10 @@ AUTONX: SEP     R4
         DB      V_GL
         GLO     R7
         XRI     LOW(TS)
-        LBNZ    AX1
+        BNZ     AX1
         GHI     R7
         XRI     HIGH(TS)
-        LBZ     AX2
+        BZ      AX2
 AX1:    DEC     R7
         LDN     R7
         XRI     0AH
@@ -1489,7 +1502,7 @@ BS1:    SEP     R4
         DB      V_GL
         LDN     R7
         XRI     0AH
-        LBNZ    BS2
+        BNZ     BS2
         SEP     R4
         DW      GW
         DB      V_CLN
@@ -1521,15 +1534,15 @@ HDEL:   SEP     R4
         DB      V_GH
         GLO     RB
         XRI     0AH
-        LBNZ    BS2
+        BNZ     BS2
         LDI     2
-        LBR     BS3
+        BR      BS3
 HLEFT:  SEP     R4
         DW      CUROFF
         GLO     R7
-        LBNZ    HL1
+        BNZ     HL1
         GHI     R7
-        LBNZ    HL1
+        BNZ     HL1
         SEP     R4
         DW      WOFFZ
         LBDF    LOOP
@@ -1559,7 +1572,7 @@ HRIGHT: SEP     R4
         LDI     1
         SEP     R4
         DW      PART
-        LBR     HSETD
+        BR      HSETD
 HR1:    SEP     R4
         DW      CUROFF
         INC     R7
@@ -1567,17 +1580,17 @@ HR1:    SEP     R4
         DW      MOVETO
         SEP     R4
         DW      AUTONX
-        LBR     HSETD
+        BR      HSETD
 HHOME:  SEP     R4
         DW      LSTART
         SEP     R4
         DW      MOVETO
-        LBR     HSETD
+        BR      HSETD
 HEND:   SEP     R4
         DW      LEND
         SEP     R4
         DW      MOVETO
-        LBR     HSETD
+        BR      HSETD
 ; LINEUP / LINEDN: the line above / below, column DCOL; across parts. DF = 1: there is none.
 LINEUP: SEP     R4
         DW      GW
@@ -1666,7 +1679,7 @@ PGX:    SEP     R4              ; the cursor kept on its line of the screen: TLN
         GHI     RB
         SMBI    0
         PHI     R7
-        LBDF    PG2
+        BDF     PG2
         LOAD    R7, 0
 PG2:    SEP     R4
         DW      PW
@@ -1685,18 +1698,24 @@ PGDEC:  SEP     R4
         SEP     R5
 HTOP:   SEP     R4
         DW      WOFFZ
-        LBDF    HT2
+        BDF     HT2
         LDI     4
         SEP     R4
         DW      PART
-        LBR     HSETD
-HT2:    LOAD    R7, 0
+        BR      HSETD
+HT2:    SEP     R4              ; at the top already: the end (^T ^T)
+        DW      CUROFF
+        GLO     R7
+        BNZ     HT3
+        GHI     R7
+        LBZ     HBOT
+HT3:    LOAD    R7, 0
         SEP     R4
         DW      MOVETO
         LBR     HSETD
 HBOT:   SEP     R4
         DW      LASTP
-        LBDF    HB2
+        BDF     HB2
         LDI     5
         SEP     R4
         DW      PART
@@ -1709,7 +1728,13 @@ HB2:    SEP     R4
 HREFR:  SEP     R4
         DW      FULLD
         LBR     LOOP
-; ^K: the cursor's line (and its line end) to the cut buffer - after the last ^K's, if that was the key before
+; HCOPL: ^C with nothing marked - the cursor's line copied: as ^X, but the text and the cursor stay
+HCOPL:  SEP     R4
+        DW      CUROFF
+        SEP     R4
+        DW      PW
+        DB      V_SC
+; ^X: the cursor's line (and its line end) to the cut buffer - after the last ^X's, if that was the key before
 HCUT:   SEP     R4
         DW      GB
         DB      V_CUTSQ
@@ -1726,8 +1751,6 @@ CU1:    LDI     1
         DW      LSTART
         SEP     R4
         DW      MOVETO
-        SEP     R4
-        DW      MARK
         SEP     R4
         DW      GW8
         DB      V_GH
@@ -1755,14 +1778,7 @@ CU2:    GHI     R8
         BNZ     CU2
         BR      CU3
 CU4:    INC     RC
-CU3:    GHI     R8
-        PHI     R7
-        GLO     R8
-        PLO     R7
-        SEP     R4
-        DW      PW
-        DB      V_GH
-        GLO     R9
+CU3:    GLO     R9
         SMI     LOW(CLIP)
         PLO     R7
         GHI     R9
@@ -1771,16 +1787,44 @@ CU3:    GHI     R8
         SEP     R4
         DW      PW
         DB      V_CLIPN
+        SEP     R4
+        DW      GB
+        DB      V_KEY
+        XRI     18H
+        BZ      CU5
+        GLO     RC              ; ^C: the cursor back
+        STXD
+        SEP     R4
+        DW      GW
+        DB      V_SC
+        SEP     R4
+        DW      MOVETO
+        IRX
+        LDX
+        BNZ     CU6
+        SEP     R4
+        DW      MSGI
+        DB      'Copied',0
+        LBR     LOOP
+CU5:    GHI     R8              ; ^X: gone from the text
+        PHI     R7
+        GLO     R8
+        PLO     R7
+        SEP     R4
+        DW      PW
+        DB      V_GH
+        SEP     R4
+        DW      MARK
         LDI     2
         SEP     R4
         DW      SETRD
         GLO     RC
         LBZ     LOOP
-        SEP     R4
+CU6:    SEP     R4
         DW      MSGI
-        DB      'Cut buffer full',0
+        DB      'Buffer full',0
         LBR     LOOP
-; ^U: the cut buffer into the text at the cursor
+; ^V (^U): the cut buffer into the text at the cursor
 HPASTE: SEP     R4
         DW      GW
         DB      V_CLIPN
@@ -1815,11 +1859,11 @@ PA0:    SEP     R4              ; room? (GH - GL >= CLIPN)
         STR     R2
         GHI     RB
         SMB
-        LBDF    PA1
+        BDF     PA1
         SEP     R4
         DW      FULLP
         LBDF    LOOP
-        LBR     PA0
+        BR      PA0
 PA1:    GHI     R7
         PHI     RC
         GLO     R7
@@ -1831,17 +1875,17 @@ PA1:    GHI     R7
         DB      V_CLN
         LOAD    R9, CLIP
 PA2:    GLO     RC
-        LBNZ    PA3
+        BNZ     PA3
         GHI     RC
-        LBZ     PA4
+        BZ      PA4
 PA3:    DEC     RC
         LDA     R9
         STR     R8
         INC     R8
         XRI     0AH
-        LBNZ    PA2
+        BNZ     PA2
         INC     RB
-        LBR     PA2
+        BR      PA2
 PA4:    GHI     R8
         PHI     R7
         GLO     R8
@@ -1856,7 +1900,7 @@ PA4:    GHI     R8
         SEP     R4
         DW      SETRD
         LBR     LOOP
-; ^C: where the cursor is
+; Alt-C: where the cursor is
 HPOS:   SEP     R4
         DW      MSGB
         SEP     R4
@@ -1912,13 +1956,13 @@ HPOS:   SEP     R4
         SEP     R4
         DW      MSGE
         LBR     LOOP
-; ^O, ^S: write it out
+; ^S: write it out
 HSAVE:  SEP     R4
         DW      SAVE
         LBR     LOOP
 SAVE:   SEP     R4
         DW      MSGI
-        DB      'Writing ...',0
+        DB      'Writing',0
         SEP     R4
         DW      XSAVE
         BDF     SVF
@@ -1955,7 +1999,7 @@ XMSG:   SEP     R4
         DW      GB
         DB      V_XERR
         XRI     4
-        LBZ     XM4
+        BZ      XM4
         SEP     R4
         DW      MSGI
         DB      'The card failed',0
@@ -2058,14 +2102,30 @@ PRC:    SEP     R4
         DW      CLRMSG
         SMI     0
         SEP     R5
-; ^X, Esc: leave (asked first if it changed)
-HEXIT:  SEP     R4
+        IF      LTW = 0
+; ^O: leave for another file: its name asked for, then as ^Q; QUIT runs this editor again with it
+HOPEN:  LOAD    R8, OPENT
+        SEP     R4
+        DW      PROMPT
+        LBDF    LOOP
+        LOAD    RD, INB
+        LDN     RD
+        LBZ     LOOP
+        LDI     1
+        BR      HX0
+        ENDI                    ; (LTWRITER's: ltwundo.inc)
+; ^Q: leave (asked first if it changed)
+HEXIT:  LDI     0
+HX0:    SEP     R4
+        DW      PB
+        DB      V_OPN
+        SEP     R4
         DW      GB
         DB      V_MOD
         LBZ     QUIT
         SEP     R4
         DW      MSGI
-        DB      'Save the changes?  Y yes   N no   ^C back',0
+        DB      'Save the changes? Y N (Esc: back)',0
 HX1:    SEP     R4
         DW      RKEY
         ORI     20H
@@ -2094,17 +2154,33 @@ QUIT:   SEP     R4              ; the screen cleared; the kernel's FAT sector fo
         LOAD    RD, KS_FATDIRTY
         LDI     0
         STR     RD
+        SEP     R4
+        DW      GB
+        DB      V_OPN
+        BNZ     QUO
         IF      LTW
 QUITJ:                          ; (Alt-P makes it K_EXEC)
         ENDI
         LBR     K_MAIN
-        IF      LTW             ; LTWRITER: ^G reads LTWRITER.HLP; the outline line reader in this room - the
-LTWOS:                          ;  same room (701 bytes), so the code after it is where it is in NANO
+QUO:    LOAD    RF, OPCMD       ; ^O: the command line: this editor, the name typed
+        LOAD    RD, KS_LINE
+QUO1:   LDA     RF
+        BZ      QUO2
+        STR     RD
+        INC     RD
+        BR      QUO1
+QUO2:   LOAD    RF, INB
+QUO3:   LDA     RF
+        STR     RD
+        INC     RD
+        BNZ     QUO3
+        LBR     K_EXEC
+        IF      LTW             ; LTWRITER: ^K reads LTWRITEH.OVL; the outline line reader in this room
+LTWOS:
         INCL    "ltwout.inc"
 LTWOE:
-        DS      701 - (LTWOE - LTWOS)
         ELSE
-; ^G: the help screen
+; ^K: the help screen
 HHELP:  SEP     R4
         DW      TPIN
         DB      1BH,'[0m',1BH,'[2J',1BH,'[H',0
@@ -2115,26 +2191,21 @@ HHELP:  SEP     R4
         DW      RKEY
         LBR     HREFR
 HELPT:
-        IF      LTW
-        DB      ' LTWRITER - every key'
-        ELSE
-        DB      ' NANO 1.1 - every key'
+        DB      ' NANO 1.2 - every key',08FH,'^ is the Ctrl key;',082H,'Alt-x: Esc, then x',0DH,0AH
+        DB      ' MOVING',09DH,'CUT, COPY, PASTE',0DH,0AH,082H,'Arrows',086H,'move about',08EH,'^B'
+        DB      085H,'begin marking: then move',0DH,0AH,082H,'^A',082H,'Home',084H,'line start',095H
+        DB      'to the end of the text',0DH,0AH,082H,'^E',082H,'End',085H,'line end',090H,'^X',085H
+        DB      'cut the marked text',0DH,0AH,082H,'PgUp PgDn',083H,'a page',092H,'^C',085H,'copy it'
+        DB      0DH,0AH,082H,'^T',08AH,'top (again: end)',088H,'^V',085H,'paste',0DH,0AH,082H,'^G'
+        DB      08AH,'go to a line',08CH,'Esc',084H,'drop the mark',0DH,0AH,082H,'^F',08AH
+        DB      'find (Enter: again)',085H,'Nothing marked: ^X ^C take the line',0DH,0AH,' FILE',0A1H
+        DB      '(^X again: the next line too)',0DH,0AH,082H,'^S',08AH,'save',093H,'EDITING',0DH,0AH
+        DB      082H,'^O',08AH,'open another',08CH,'Enter',082H,'new line',085H,'Tab',082H,'tab',0DH
+        DB      0AH,082H,'^Q',08AH,'leave',093H,'BkSp',083H,'delete left',0DH,0AH,082H,'^K',08AH
+        DB      'this help',08FH,'^D Del delete here',0DH,0AH,082H,'^L',08AH,'redraw',092H,'Alt-C'
+        DB      082H,'where am I',0DH,0AH,0DH,0AH,' Press a key.',0
         ENDI
-        DB      093H,'^ is the Ctrl key;  Alt-x: Esc, then x',0DH,0AH,' ','MOVING'
-        DB      0A2H,'EDITING',0DH,0AH,'  Arrows',087H,'move about',091H,'Enter',087H,'new line',0DH,0AH
-        DB      '  ^P  ^N',087H,'up, down',093H,'Tab',089H,'tab',0DH,0AH,'  ^A  Home',085H,'line start'
-        DB      091H,'^H  BkSp',084H,'delete left',0DH,0AH,'  ^E  End',086H,'line end',093H,'^D  Del',085H
-        DB      'delete here',0DH,0AH,'  ^Y  PgUp',085H,'page up',094H,'^K',08AH,'cut the line (again:',0DH
-        DB      0AH,'  ^V  PgDn',085H,'page down',09EH,'the next goes too)',0DH,0AH,'  ^T  Alt-',5CH,''
-        DB      084H,'top of file',090H,'^U',08AH,'paste',0DH,0AH,'  ^B  Alt-/',084H,'end of file',0DH,0AH
-        DB      '  ^_',08BH,'go to a line',08EH,'MARKING (select)',0DH,0AH,0AAH,'^^  Alt-A',083H,'mark',' '
-        DB      'here (again: off)',0DH,0AH,' FILE',0A5H,'Shift+arrow mark and move',0DH,0AH,'  ^O  ^S'
-        DB      087H,'write',096H,'^K',08AH,'cut marked text',0DH,0AH,'  ^X  Esc',086H,'leave',096H,'Alt-6'
-        DB      087H,'copy marked text',0DH,0AH,'  ^W  ^F',087H,'find (Enter: again)',088H,'^U',08AH
-        DB      'paste it',0DH,0AH,'  ^C',08BH,'where am I',091H,'Esc',089H,'drop the mark',0DH,0AH,'  '
-        DB      '^L',08BH,'redraw',0DH,0AH,'  ^G',08BH,'this help',0DH,0AH,0DH,0AH,' Press a key.',0
-        ENDI
-; ^W, ^F: find (any case) from the cursor on, through the parts after this one; then from this part's top
+; ^F (^W): find (any case) from the cursor on, through the parts after this one; then from this part's top
 HFIND:  LOAD    R8, FINDT
         SEP     R4
         DW      PROMPT
@@ -2148,7 +2219,7 @@ FN0:    LDA     R8
         SMI     'a'
         LBNF    FN0A
         SMI     26
-        BDF     FN0A
+        LBDF    FN0A
         GLO     RB
         SMI     20H
         PLO     RB
@@ -2161,7 +2232,7 @@ FN1:    LOAD    R8, FINDB
         LBZ     LOOP
         SEP     R4
         DW      MSGI
-        DB      'Searching ...',0
+        DB      'Searching',0
         SEP     R4
         DW      MOVV
         DB      V_WOFF, V_SW
@@ -2196,7 +2267,7 @@ FN2:    SEP     R4              ; the gap to the end: the text is all at [TS, GL
         LBNF    FOUND
         SEP     R4              ; not in this part: the next, if there is one
         DW      LASTP
-        LBDF    FN3
+        BDF     FN3
         LDI     1
         SEP     R4
         DW      PB
@@ -2209,7 +2280,7 @@ FN2:    SEP     R4              ; the gap to the end: the text is all at [TS, GL
         SEP     R4
         DW      PW
         DB      V_T2
-        LBR     FN2
+        BR      FN2
 FN3:    SEP     R4              ; the end: back to the part it started in, and from its top
         DW      GB
         DB      V_SMOV
@@ -2255,7 +2326,7 @@ FN4:    SEP     R4
         STR     R2
         GHI     R8
         SMB
-        LBDF    FN6
+        BDF     FN6
         SEP     R4
         DW      FOUND1
         SEP     R4
@@ -2316,14 +2387,14 @@ SCN1:   GLO     R9
         STR     R2
         GHI     R8
         SMB
-        LBDF    SCNO            ; R8 >= R9: not there
+        BDF     SCNO            ; R8 >= R9: not there
         GHI     R8
         PHI     RA
         GLO     R8
         PLO     RA
         LOAD    RB, FINDB
 SCN2:   LDN     RB
-        LBZ     SCYES
+        BZ      SCYES
         GLO     RA              ; the text's end: no
         STR     R2
         GLO     R9
@@ -2333,11 +2404,11 @@ SCN2:   LDN     RB
         STR     R2
         GHI     R9
         XOR
-        LBZ     SCN5
+        BZ      SCN5
 SCN3:   LDA     RA
         PLO     RF
         SMI     'a'
-        LBNF    SCN4
+        BNF     SCN4
         SMI     26
         BDF     SCN4
         GLO     RF
@@ -2347,9 +2418,9 @@ SCN4:   LDA     RB
         STR     R2
         GLO     RF
         XOR
-        LBZ     SCN2
+        BZ      SCN2
 SCN5:   INC     R8
-        LBR     SCN1
+        BR      SCN1
 SCYES:  GLO     R8
         SMI     LOW(TS)
         PLO     R8
@@ -2369,9 +2440,9 @@ HGOTO:  LOAD    R8, GOTOT
         LOAD    RB, 0
 GO1:    LDA     R8
         SMI     '0'
-        LBNF    GO2
+        BNF     GO2
         SMI     10
-        LBDF    GO2
+        BDF     GO2
         ADI     10
         PLO     RC
         GLO     RB              ; RB = RB x 10 + it
@@ -2410,11 +2481,11 @@ GO1:    LDA     R8
         GHI     RB
         ADCI    0
         PHI     RB
-        LBR     GO1
+        BR      GO1
 GO2:    GLO     RB              ; line n: n - 1 lines before it (0: the first)
-        LBNZ    GO3
+        BNZ     GO3
         GHI     RB
-        LBZ     GO4
+        BZ      GO4
 GO3:    DEC     RB
 GO4:    GHI     RB
         PHI     R7
@@ -2482,7 +2553,7 @@ GO7B:   LDA     R8
         XRI     0AH
         BNZ     GO7B
         DEC     RB
-        BR      GO7A
+        LBR     GO7A
 GO7C:   GLO     R8
         SMI     LOW(TS)
         PLO     R8
@@ -2527,12 +2598,12 @@ IOPEN:  SEP     R4
         DW      OPN
         DB      V_ISEC, HIGH(IB)
         LOAD    R9, IB
-        LBR     RDSEC
+        BR      RDSEC
 OOPEN:  SEP     R4
         DW      OPN
         DB      V_OSEC, HIGH(OB)
         LOAD    R9, OB
-        LBR     RDSEC
+        BR      RDSEC
 ; IOPENB / OOPENB: R7 = an end (> 0): the reader / writer goes down from it (OOPENB reads nothing)
 IOPENB: DEC     R7
         SEP     R4
@@ -2549,7 +2620,7 @@ IOPENB: DEC     R7
         DW      GWB
         DB      V_ISEC
         LOAD    R9, IB
-        LBR     RDSEC
+        BR      RDSEC
 OOPENB: DEC     R7
         SEP     R4
         DW      OPN
@@ -2638,13 +2709,13 @@ INEXT:  SEP     R4
         LOAD    R9, IB
         SEP     R4
         DW      RDSEC
-        LBDF    FP9
+        BDF     FP9
         LOAD    R7, IB
         SEP     R4
         DW      PW
         DB      V_IPTR
         LOAD    R8, IB
-        LBR     FPOK
+        BR      FPOK
 ; FPUT: CNT bytes from R8 into the writer; R8 moves on. DF = 1: failed. (R7 R9 RB RC used)
 FPUT:   SEP     R4
         DW      GWB
@@ -2652,7 +2723,7 @@ FPUT:   SEP     R4
         GLO     RB
         BNZ     FPU1
         GHI     RB
-        LBZ     FPOK
+        BZ      FPOK
 FPU1:   SEP     R4
         DW      GW9
         DB      V_OPTR
@@ -2699,17 +2770,17 @@ FPD:    GHI     R9
         DB      V_OPTR
         GHI     R9
         XRI     HIGH(OB + 512)
-        LBNZ    FPUT
+        BNZ     FPUT
         SEP     R4
         DW      PW8
         DB      V_SRCP
         SEP     R4
         DW      OUTB
-        LBDF    FP9
+        BDF     FP9
         SEP     R4
         DW      GW8
         DB      V_SRCP
-        LBR     FPUT
+        BR      FPUT
 FPOK:   ADI     0
 FP9:    SEP     R5
 ; FCOPY: NREM bytes from the reader to the writer (forwards). DF = 1: failed.
@@ -2717,12 +2788,12 @@ FCOPY:  SEP     R4
         DW      GW
         DB      V_NREM
         GLO     R7
-        LBNZ    FC1
+        BNZ     FC1
         GHI     R7
-        LBZ     FPOK
+        BZ      FPOK
 FC1:    SEP     R4
         DW      INEXT
-        LBDF    FP9
+        BDF     FP9
         SEP     R4
         DW      RTAKE           ; RC = what IB still holds, at most NREM; NREM less; IPTR on
         GHI     RC
@@ -2734,8 +2805,8 @@ FC1:    SEP     R4
         DB      V_CNT
         SEP     R4
         DW      FPUT
-        LBDF    FP9
-        LBR     FCOPY
+        BDF     FP9
+        BR      FCOPY
 ; RTAKE: R8 = IPTR: RC = IB + 512 - R8, at most NREM; NREM -= RC; IPTR = R8 + RC (R7 RB used)
 RTAKE:  SEP     R4
         DW      GWB
@@ -2784,7 +2855,7 @@ OFLUSH: SEP     R4
         DW      GW
         DB      V_OPTR
         GLO     R7
-        BNZ     OF1
+        LBNZ    OF1
         GHI     R7
         XRI     HIGH(OB)
         LBZ     FPOK
@@ -2823,10 +2894,10 @@ BCOPY:  SEP     R4
 BC0:    SEP     R4
         DW      GW8
         DB      V_IPTR
-        LBNZ    BC1
+        BNZ     BC1
         GHI     R8
         XRI     HIGH(IB)
-        LBNZ    BC1
+        BNZ     BC1
         SEP     R4              ; IB used up: the sector before
         DW      GW
         DB      V_ISEC
@@ -2910,10 +2981,10 @@ BC3:    GHI     R8
         DW      PW9
         DB      V_OPTR
         GLO     R9
-        LBNZ    BCOPY
+        BNZ     BCOPY
         GHI     R9
         XRI     HIGH(OB)
-        LBNZ    BCOPY
+        BNZ     BCOPY
         SEP     R4              ; OB full: out as OSEC; OSEC - 1, OPTR = OB + 512
         DW      GWB
         DB      V_OSEC
@@ -2932,7 +3003,7 @@ BC3:    GHI     R8
         SEP     R4
         DW      PW
         DB      V_OPTR
-        LBR     BCOPY
+        BR      BCOPY
 ; OFLUSHB: the backwards writer's last (lowest) sector - the bytes before OPTR as they are on the card - out
 OFLUSHB: SEP    R4
         DW      GW
@@ -3017,14 +3088,14 @@ WBL1:   DW      GLEN            ; (LINES=CRLF: CLEN - encfg.inc puts it here)
         STR     R2
         GHI     R7
         SMB
-        LBDF    WBF
+        BDF     WBF
         SEP     R4
         DW      GW
         DB      V_NREM
         GLO     R7
         BNZ     WBG
         GHI     R7
-        LBZ     WBF
+        BZ      WBF
 WBG:    SEP     R4
         DW      GW
         DB      V_FLEN
@@ -3079,9 +3150,9 @@ WBP2:   DW      FPUT            ; (LINES=CRLF: FPUTC)
         DW      GW
         DB      V_NREM
         GLO     R7
-        LBNZ    WBR
+        BNZ     WBR
         GHI     R7
-        LBZ     WBE
+        BZ      WBE
 WBR:    SEP     R4
         DW      GW
         DB      V_S0
@@ -3145,7 +3216,7 @@ XSL1:   DW      GLEN            ; (LINES=CRLF: CLEN)
         LOAD    RD, NOTE + 7
         LDN     RD
         SM
-        LBNF    XFULL
+        BNF     XFULL
         LOAD    RD, NOTE + 3    ; the note's L, the entry's size (little-endian)
         GHI     R7
         STR     RD
@@ -3226,7 +3297,7 @@ XK3:    GLO     R7
         GLO     R7
         BNZ     XF7
         GHI     R7
-        LBZ     XE
+        BZ      XE
 XF7:    SEP     R4
         DW      FATW
         LBDF    FP9
@@ -3241,7 +3312,7 @@ XE1:    LDA     R8
         INC     R9
         DEC     RC
         GLO     RC
-        LBNZ    XE1
+        BNZ     XE1
         LOAD    RD, NOTE + 15
         LDA     RD
         PHI     R7
@@ -3265,7 +3336,7 @@ OZ1:    STR     R9
         XRI     HIGH(OB + 512)
         LBZ     TP9
         LDI     0
-        BR      OZ1
+        LBR     OZ1
 OBWR:   LDI     0
 OBWD:   PLO     R8
         LDI     0
@@ -3326,7 +3397,7 @@ PART:   SEP     R4
         DW      PB
         DB      V_SUBC
         XRI     3
-        LBZ     PTSV
+        BZ      PTSV
         XRI     3
         BZ      PT0
         XRI     4
@@ -3344,7 +3415,7 @@ PTCK:   SEP     R4
         BZ      PTNS
 PTSV:   SEP     R4
         DW      MSGI
-        DB      'Writing ...',0
+        DB      'Writing',0
         SEP     R4
         DW      XSAVE
         LBDF    PTF
@@ -3365,7 +3436,7 @@ PTNS:   LDI     0
         SEP     R4
         DW      GB
         DB      V_SUBC
-        LBZ     PS0
+        BZ      PS0
         XRI     1
         LBZ     PS1
         XRI     1 XOR 3
@@ -3377,7 +3448,7 @@ PTNS:   LDI     0
         SEP     R4              ; 5: the last - from FLEN - RLIM (or 0), the cursor at its end
         DW      GW
         DB      V_FLEN
-        LBR     PSB
+        BR      PSB
 PS0:    SEP     R4              ; 0: the one before, ending at WOFF
         DW      MOVV
         DB      V_WOFF, V_CEND
@@ -3387,7 +3458,7 @@ PSB:    GLO     R7
         GHI     R7
         SMBI    HIGH(RLIM)
         PHI     R7
-        LBDF    PSB2
+        BDF     PSB2
         LOAD    R7, 0
 PSB2:   SEP     R4
         DW      PW
@@ -3423,7 +3494,7 @@ PS1:    SEP     R4              ; 1, 6: the next - LOFF + this part's lines (the
         SEP     R4
         DW      PB
         DB      V_CMODE
-        LBR     PTLD
+        BR      PTLD
 PS3:    SEP     R4              ; 3: LOFF + CLN; CURC = the column; from the cursor's line's start
         DW      GW
         DB      V_CLN
@@ -3460,7 +3531,7 @@ PS3:    SEP     R4              ; 3: LOFF + CLN; CURC = the column; from the cur
         SEP     R4
         DW      PB
         DB      V_CMODE
-        LBR     PTLD
+        BR      PTLD
 PS4:    LOAD    R7, 0           ; 4: the first
         SEP     R4
         DW      PW
@@ -3470,11 +3541,11 @@ PS4:    LOAD    R7, 0           ; 4: the first
         DB      V_LOFF
 PTLD:   SEP     R4
         DW      WLD
-        LBDF    PTF
+        BDF     PTF
         SEP     R4
         DW      GB
         DB      V_SUBC
-        LBNZ    PT5
+        BNZ     PT5
         SEP     R4              ; 0: LOFF - its lines
         DW      GWB
         DB      V_NLIN
@@ -3493,7 +3564,7 @@ PT5:    SEP     R4
         BNZ     PTOK
         SEP     R4
         DW      CNTLF
-        LBDF    PTF
+        BDF     PTF
 PTOK:   LDI     1
         SEP     R4
         DW      SETRD
@@ -3536,7 +3607,7 @@ WLD:    LDI     3
         DW      GW
         DB      V_NREM
         GLO     R7
-        LBNZ    W2
+        BNZ     W2
         GHI     R7
         LBZ     W5
 W2:     SEP     R4
@@ -3561,14 +3632,14 @@ W3A:    SEP     R4
         DW      GW9
         DB      V_SRCP
 W4:     GLO     RC
-        BNZ     W4A
+        LBNZ    W4A
         GHI     RC
-        BZ      W4E
+        LBZ     W4E
 W4A:    DEC     RC
         LDA     R8
         STR     R9
         INC     R9
-        BR      W4
+        LBR     W4
 W4E:    GHI     R9
         PHI     R7
         GLO     R9
@@ -3587,7 +3658,7 @@ W5:     SEP     R4
         GLO     R7
         BNZ     W5A
         GHI     R7
-        LBZ     W8
+        BZ      W8
 W5A:    LOAD    R8, TS
         SEP     R4
         DW      GWB
@@ -3595,7 +3666,7 @@ W5A:    LOAD    R8, TS
 W6:     GLO     RB
         BNZ     W6A
         GHI     RB
-        LBZ     W8
+        BZ      W8
 W6A:    DEC     RB
         LDA     R8
         XRI     0AH
@@ -3603,7 +3674,7 @@ W6A:    DEC     RB
         GLO     RB              ; (a line end last: all kept)
         BNZ     W6B
         GHI     RB
-        LBZ     W8
+        BZ      W8
 W6B:    GHI     RB
         PHI     R7
         GLO     RB
@@ -3637,7 +3708,7 @@ W6B:    GHI     RB
 W7:     GLO     RC
         BNZ     W7A
         GHI     RC
-        LBZ     W8
+        BZ      W8
 W7A:    DEC     RC
         LDA     R8
         STR     R9
@@ -3680,14 +3751,14 @@ W8A:    SEP     R4
         SEP     R4
         DW      GB
         DB      V_TRNC
-        LBZ     WA
+        BZ      WA
         SEP     R4
         DW      GW
         DB      V_LLA
         GLO     R7
-        LBNZ    W9
+        BNZ     W9
         GHI     R7
-        LBZ     WA
+        BZ      WA
 W9:     GLO     R7              ; cut after the last line end
         SMI     LOW(TS)
         PLO     R7
@@ -3743,13 +3814,13 @@ WB3:    GHI     RB
         SEP     R4
         DW      GB
         DB      V_CMODE
-        BZ      WC0
+        LBZ     WC0
         XRI     1
         LBZ     FPOK
         SEP     R4
         DW      GW
         DB      V_CURC
-        BR      WC2
+        LBR     WC2
 WC0:    LDI     0               ; (R7 = 0, as LOAD R7, 0: 2 bytes less)
         PHI     R7
         PLO     R7
@@ -3798,18 +3869,18 @@ CVL:    GHI     R8
         SEP     R4
         DW      PW9
         DB      V_LLR
-        LBR     CV1
+        BR      CV1
 CVCR:   LDI     1
         PHI     RC
         LDI     0AH
         STR     R9
         INC     R9
-        LBR     CV1
+        BR      CV1
 CVO:    LDI     0
         PHI     RC
         SEP     R4              ; (CVMAP, in NANO.OVL: it stores the byte - curly quotes, dashes: ASCII)
         DW      CVMAP
-        LBR     CV1
+        BR      CV1
         INCL    "binfn.inc"
         INCL    "libfn.inc"
 ; CNTLF: LOFF = the line ends (LF) in the file before WOFF. DF = 1: failed.

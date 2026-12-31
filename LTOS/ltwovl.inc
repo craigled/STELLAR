@@ -49,7 +49,7 @@ OVRUN:  PHI     RA
         ADCI    0
         PHI     RA
         LDN     RA              ; there?
-        LBZ     OVMIS
+        BZ      OVMIS
         SEP     R4              ; the cursor to the top: the text all at [GH, TEND)
         DW      CUROFF
         SEP     R4
@@ -156,7 +156,7 @@ OVPCX:  SEP     R4
         DW      SAVE
         LBDF    LOOP
         LDI     75H
-        LBR     OVRUNL
+        BR      OVRUNL
 OVPCF:  SEP     R4
         DW      FULLP
         LBR     LOOP

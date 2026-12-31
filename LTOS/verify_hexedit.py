@@ -32,12 +32,12 @@ def main():
         open(os.path.join(m, 'BIG.TXT'), 'wb').write(b'x' * 12289)
     img, _ = P2.mac(V.image(cf, 16384), put)
     P1.load_image(cf, img)
-    steps = [('LTOS> ', b'HEXEDIT /DOCS/H.BIN\r'), ('Esc quit', b'4'), ('(changed)', b'1'), ('Offset 0001', b'42'),
+    steps = [('LTOS> ', b'HEXEDIT /DOCS/H.BIN\r'), ('^Q quit', b'4'), ('(changed)', b'1'), ('Offset 0001', b'42'),
              ('Offset 0002', b'\x1b[C'), ('Offset 0003', b'\t'), ('Offset 0003', b'Z'), ('Offset 0004', b'\x13'),
              ('Saved.', b'\x07'), ('Go to (hex)', b'21\r'), ('Offset 0021 (33)', b'\tFf'),
-             ('Offset 0022', b'\x02'), ('Offset 0027 (39)', b'\x1b[H'), ('Offset 0000', b'\x1b[6~'),
-             ('Offset 0027', b'\x1b'), ('Save the changes?', b'y'),
-             ('LTOS> ', b'HEXEDIT L.BIN\r'), ('Esc quit', b'\x1b[6~'), ('Offset 0140', b'00'), ('(changed)', b'\x1b'),
+             ('Offset 0022', b'\x14'), ('Offset 0000', b'\x0b'), ('Any key: back', b' '), ('Offset 0000', b'\x14'), ('Offset 0027 (39)', b'\x1b[H'), ('Offset 0000', b'\x1b[6~'),
+             ('Offset 0027', b'\x11'), ('Save the changes?', b'y'),
+             ('LTOS> ', b'HEXEDIT L.BIN\r'), ('^Q quit', b'\x1b[6~'), ('Offset 0140', b'00'), ('(changed)', b'\x11'),
              ('Save the changes?', b'n'),
              ('LTOS> ', b'HEXEDIT NONE.BIN\r'), ('LTOS> ', b'HEXEDIT E.TXT\r'), ('LTOS> ', b'HEXEDIT BIG.TXT\r'),
              ('LTOS> ', b'HEXEDIT\r'), ('LTOS> ', b'MON\r')]
@@ -58,7 +58,7 @@ def main():
                  ('HEXEDIT BIG.TXT\r', 'Too big for HEXEDIT'), ('HEXEDIT\r', 'HEXEDIT name - ')]:
         if w not in P2.session_out(t, c): e.append('%s: %r' % (c.strip(), P2.session_out(t, c)))
     [print('    ' + x) for x in e]
-    print('\nHEXEDIT (hex and text typed, ^S, ^G, ^B, Home, PgDn, Esc Y / N, bad names): %s' % ('ALL PASS' if not e else 'FAIL'))
+    print('\nHEXEDIT (hex and text typed, ^S, ^G, ^T ^T, ^K, Home, PgDn, ^Q Y / N, bad names): %s' % ('ALL PASS' if not e else 'FAIL'))
     return not e
 
 

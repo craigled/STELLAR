@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=288">
+<link rel="stylesheet" href="css/site.css?v=289">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,15 @@
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
+    <li><span class="d">31 Dec</span><div><span class="k">better</span><strong>The same keys in every program</strong>.
+      NANO, LTWRITER, LTCALC and HEXEDIT now share <code>^S</code> save, <code>^O</code> open, <code>^Q</code> leave,
+      <code>^X</code> <code>^C</code> <code>^V</code> cut, copy and paste, <code>^F</code> find, <code>^G</code> go to and
+      <code>^K</code> all the keys (each has the ones it needs). To mark text, press <code>^B</code> and move. The list
+      programs (IDE, LTPLAN, TODO, LC and MAN) use plain letters, with <code>?</code> for all the keys. In all nine,
+      <code>^Q</code> leaves and <code>Esc</code> only cancels. In NANO, <code>^X</code> used to leave: now it cuts.</div></li>
+    <li><span class="d">31 Dec</span><div><span class="k">better</span><strong>LTCALC copies and pastes</strong>:
+      <code>^C</code> takes a cell, a row or a column, <code>^V</code> puts it down, and formulas follow. The bars are on
+      <code>^D</code> now. A CSV or sheet that is too big says how much there is and how much fits.</div></li>
     <li><span class="d">30 Dec</span><div><span class="k">fix</span><strong>XRAY leaves nothing behind</strong>. After
       <code>XRAY -m STELLAR</code>, its program stayed in memory, and the next STELLAR app ran it alongside: a
       <em>HELLO</em> from lesson 1 could turn up in another app's text. XRAY now clears it when you quit.</div></li>
@@ -105,7 +114,7 @@
       <code>TIME</code>, <code>TIMER</code> and <code>TYPE</code> are in <code>/SRC</code> as short C programs. Build one with
       <code>CC /SRC/ECHO</code> and <code>ASM /SRC/ECHO</code>, run it with <code>/SRC/ECHO hello</code>, then change it.</div></li>
     <li><span class="d">27 Dec</span><div><span class="k">new</span><strong>README.1ST: where to start</strong>.
-      <a href="downloads/README-1ST.txt?v=288">README.1ST</a> goes through the best parts of LTOS and STELLAR, with what to
+      <a href="downloads/README-1ST.txt?v=289">README.1ST</a> goes through the best parts of LTOS and STELLAR, with what to
       type to see each one. It is on the card (<code>TYPE /README.1ST</code>) and in the downloads.</div></li>
     <li><span class="d">27 Dec</span><div><span class="k">better</span><strong>A menu you can change without compiling</strong>.
       <code>/SRC/MENU.C</code> now reads its programs from a text file, <code>/BIN/MENU.DEF</code>, one line each. Build it
@@ -727,6 +736,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=288"></script>
+<script src="js/nav.js?v=289"></script>
 </body>
 </html>

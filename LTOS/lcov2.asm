@@ -26,7 +26,7 @@ OHELP:  SEP     R4
         DB      '  Space or Ins                 tag a file (or untag it), then down',0DH,0AH
         DB      '  * or +   -                   tag every file;  untag all',0DH,0AH
         DB      '  Ctrl-R                       read both folders again',0DH,0AH
-        DB      '  1 or F1                      this help',0DH,0AH
+        DB      '  ? (or 1, F1)                 this help',0DH,0AH
         DB      '  2 or F2                      Info: a box about the file or folder',0DH,0AH
         DB      '  3 or F3                      View a file (text or hex): Space b Home End H',0DH,0AH
         DB      '  4 or F4                      Rename (the name offered to edit; Esc: no)',0DH,0AH
@@ -36,7 +36,7 @@ OHELP:  SEP     R4
         DB      '  8, F8 or Del                 Delete: files to /TRASH, empty folders go',0DH,0AH
         DB      '  9 or F9                      Run: .PRG .SH .STL .MUS .SC, then back to LC',0DH,0AH
         DB      '  E                            Edit with NANO: .SC .TXT .SH .RF .LOG .TAB',0DH,0AH
-        DB      '  Esc                          back to LTOS',0DH,0AH,0AH
+        DB      '  ^Q                           back to LTOS (Esc drops a question)',0DH,0AH,0AH
         DB      ' A key goes back to the panes.',0
         SEP     R4
         DW      KEY

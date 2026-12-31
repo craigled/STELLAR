@@ -74,16 +74,16 @@ async function session(check) {
 
   e = [];
   r = await call('command', { line: 'NANO LIST.TXT' });
-  if (!/NANO 1\.1\s+LIST\.TXT/.test(r.data.screen[23])) e.push('NANO did not start: ' + tail(r));
+  if (!/NANO 1\.2\s+LIST\.TXT/.test(r.data.screen[23])) e.push('NANO did not start: ' + tail(r));
   r = await call('type', { text: NOTES });
   if (r.data.screen.slice(0, 3).join(',') !== 'pear,apple,fig' || !r.data.screen[23].includes('Modified')) e.push('typed: ' + tail(r));
-  r = await call('press', { keys: ['Ctrl-O'] });
-  if (!r.data.screen[23].includes('Wrote 15 bytes to LIST.TXT')) e.push('Ctrl-O: ' + tail(r));
-  r = await call('press', { keys: ['Ctrl-X'] });
-  if (cursorLine(r) !== 'LTOS>') e.push('Ctrl-X: ' + tail(r));
+  r = await call('press', { keys: ['Ctrl-S'] });
+  if (!r.data.screen[23].includes('Wrote 15 bytes to LIST.TXT')) e.push('Ctrl-S: ' + tail(r));
+  r = await call('press', { keys: ['Ctrl-Q'] });
+  if (cursorLine(r) !== 'LTOS>') e.push('Ctrl-Q: ' + tail(r));
   r = await call('command', { line: 'SORT LIST.TXT' });
   if (!r.data.screen.join('\n').includes('LTOS> SORT LIST.TXT\napple\nfig\npear\nLTOS>')) e.push('SORT: ' + tail(r));
-  check('NANO: three lines typed, Ctrl-O, Ctrl-X; SORT puts them in order', e);
+  check('NANO: three lines typed, Ctrl-S, Ctrl-Q; SORT puts them in order', e);
 
   e = [];
   r = await call('launch_app', { name: 'GALAXIA' });

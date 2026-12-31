@@ -13,7 +13,7 @@ Contents
   3. Moving and typing
   4. Numbers and text
   5. Formulas
-  6. Rows and columns
+  6. Rows and columns, copy and paste
   7. Saving and opening
   8. CSV: sheets from a PC or Mac
   9. Charts: a column as bars
@@ -35,7 +35,7 @@ opens BUDGET.CLC, or starts a new sheet of that name. Try:
   in A3 type  Total       in B3  =B1+B2
 
 B3 shows 570.00. Change B2 to 150, and B3 becomes 600.00 at once.
-Press ^S to save, then Esc to leave.
+Press ^S to save, then ^Q to leave.
 
 
 2. THE SCREEN
@@ -58,7 +58,9 @@ time left or right.
 
 The bottom line reminds you of the main keys:
 
-  ^S save  ^A save as  ^O open  ^E edit  ^G go to  Esc quit
+  ^S save  ^O open  ^E edit  ^C copy  ^V paste  ^K keys  ^Q quit
+
+^K shows every key on one screen; any key brings the sheet back.
 
 
 3. MOVING AND TYPING
@@ -122,8 +124,8 @@ ERR in a cell means the formula could not be worked out:
   - it needs itself, directly or through other cells (A1 =B1, B1 =A1).
 
 
-6. ROWS AND COLUMNS
--------------------
+6. ROWS AND COLUMNS, COPY AND PASTE
+-----------------------------------
 
   ^R then I    insert an empty row above the cursor's row
   ^R then D    delete the cursor's row
@@ -137,15 +139,35 @@ becomes =SUM(A1:A4). A formula that named a deleted cell shows ERR.
 Inserting is refused if it would push something off the sheet: when row
 254 or column IV is not empty, LTCALC says so and does nothing.
 
+To copy, put the cursor on the cell and press ^C, then:
+
+  C            copy the cell
+  R            copy its whole row
+  L            copy its whole column
+
+Move to where it should go and press ^V. Paste as often as you like. A row
+goes on the cursor's row and a column on the cursor's column, whichever
+cell of it you are in.
+
+Formulas follow: =A1+B1 pasted one row down becomes =A2+B2, and one column
+right =B1+C1. A cell that would be off the sheet becomes A0: ERR.
+
+If something is there already, LTCALC asks before it pastes over it. A row
+or column is replaced whole: where the one you copied is empty, so is the
+new one. ^V copies what the cell, row or column holds when you press ^V,
+so if you change it after ^C, you paste the changed one.
+
 
 7. SAVING AND OPENING
 ---------------------
 
   ^S       save the sheet under its name
   ^A       save as: type a new name
-  ^O       open another sheet (if this one has changed, it asks first)
-  Esc      leave (if the sheet has changed, it asks "Quit without
-           saving? Y/N")
+  ^O       open another sheet
+  ^Q       leave
+
+If the sheet has changed, ^O and ^Q ask "Save the changes? Y N (Esc: back)":
+Y saves it and goes on, N goes on without saving, Esc takes you back.
 
 A name with no extension gets .CLC: BUDGET is saved as BUDGET.CLC. A name
 with its own extension, such as CHURCH.CAL, is used as it is.
@@ -179,7 +201,7 @@ bytes.
 9. CHARTS: A COLUMN AS BARS
 ---------------------------
 
-Put the cursor anywhere in a column of numbers and press ^B:
+Put the cursor anywhere in a column of numbers and press ^D ("draw"):
 
   Column B: Cost
 
@@ -231,18 +253,27 @@ So TYPE shows it, NANO edits it, and GREP and AWK work on it:
         for. Empty one, or start a second sheet.
   "No such cell."
         ^G goes from A1 to IV254.
-  "Row 254 is not empty: nothing done."  (and "Column IV ...")
-        Inserting would push it off: empty it first.
+  "Row 254 is not empty."  (and "Column IV is not empty.")
+        Inserting would push it off, so nothing was done: empty it first.
   "No room to do that."
-        Not enough memory to move the rows or columns.
+        Not enough memory to move the rows or columns, or to paste.
+  "Nothing copied yet (^C)."
+        ^V needs ^C first. ^R, ^L and ^O make LTCALC forget what you copied.
+  "Nothing there to copy."
+        The cell, row or column is empty.
   "No numbers in this column."
-        ^B needs a column with at least one number.
-  "Update LTOS: ^B needs its own /LIB/LTCALC.OVL"
-        The chart is a file of its own, and it is missing or old.
+        ^D needs a column with at least one number.
+  "This needs its own /LIB/LTCALC.OVL"
+        ^C ^D ^V and ^K are in a file of their own, and it is missing or
+        from another version. Update LTOS.
   "There is no such file."
         Check the name (with ^O, or LTCALC NAME).
-  "That file cannot be opened as a sheet."
-        It is too big: over 256 filled cells, or over about 4,100 bytes.
+  "Too big: over 256 cells or 4,200 bytes."
+        The sheet's file is too big (or it is a folder).
+  "Too many filled cells: 262, and a sheet holds 256."
+  "Too much text: 4900 bytes, and a sheet holds 4284."
+        A .CSV file too big for a sheet. Take out a column or some rows,
+        or make two files of it. (The bytes count each cell's name too.)
   "Not saved: the card or the folder may be full."
         Free some room (FREE shows how much), then ^S again.
 
@@ -254,14 +285,18 @@ meanwhile are kept, not lost.
 ----------------
 
   Arrows Tab Enter   move (and finish what you typed)
-  Esc                drop what you typed; on its own, leave
+  Esc                drop what you typed
   Backspace          empty the cell
   PgUp PgDn Home     a screenful up or down; cell A1
   ^G                 go to a cell
   ^E                 edit the cell
-  ^B                 the column as bars
+  ^C  C / R / L      copy the cell, its row or its column
+  ^V                 paste at the cursor
+  ^K                 all the keys on one screen
+  ^D                 the column drawn as bars
   ^S                 save
   ^A                 save as (a name ending .CSV: save the values as CSV)
   ^O                 open another sheet or a .CSV file
   ^R  I / D          insert a row above / delete this row
   ^L  I / D          insert a column left / delete this column
+  ^Q                 leave

@@ -33,7 +33,7 @@ OS1:    GLO     RC              ; its name's 8th letter: OVXT + RC.0 (LTWRITE1.O
         PHI     RA
         LDX
         PLO     RA
-        LBDF    OS8
+        BDF     OS8
         LOAD    RD, KS_DSIZE + 2 ; its size (< 64 KB: the low half) -> sectors
         LDA     RD
         PHI     R7
@@ -43,14 +43,14 @@ OS1:    GLO     RC              ; its name's 8th letter: OVXT + RC.0 (LTWRITE1.O
         ADCI    1
         SHR
         PLO     RB              ; RB.0 = (size + 511) / 512
-        LBZ     OS8
+        BZ      OS8
         SMI     OVMAXS + 1
-        LBDF    OS8
+        BDF     OS8
         LOAD    RD, KS_DSIZE    ; (its high half: 0)
         LDA     RD
-        LBNZ    OS8
+        BNZ     OS8
         LDN     RD
-        LBNZ    OS8
+        BNZ     OS8
         LOAD    RD, KS_DCLUS    ; RC: its first cluster; R9 the same, as it walks
         LDA     RD
         PHI     R9
@@ -70,7 +70,7 @@ OS2:    GHI     R9              ; the next cluster: the one after it, or the end
         PLO     RC
         SEP     R4
         DW      KS_FATNEXT
-        LBDF    OS7
+        BDF     OS7
         GHI     RC
         XRI     0FFH
         BNZ     OS3
@@ -82,12 +82,12 @@ OS3:    INC     R9
         STR     R2
         GLO     RC
         XOR
-        LBNZ    OS7
+        BNZ     OS7
         GHI     R9
         STR     R2
         GHI     RC
         XOR
-        LBNZ    OS7
+        BNZ     OS7
         BR      OS2
 OS4:    LOAD    RD, KS_DCLUS    ; in one run: its first sector
         LDA     RD
@@ -121,7 +121,7 @@ OS4:    LOAD    RD, KS_DCLUS    ; in one run: its first sector
         IRX
         LDX
         PLO     RC
-        LBR     OS9
+        BR      OS9
 OS7:    IRX                     ; in pieces
         LDXA
         LDXA
@@ -401,11 +401,11 @@ DLTW:
         LOAD    RD, SCRB
         SEP     R4
         DW      K_PARSE
-        BDF     LKD1
+        LBDF    LKD1
         LOAD    RD, SCRB
         SEP     R4
         DW      KS_FINDN
-        BDF     LKD1
+        LBDF    LKD1
         SEP     R4
         DW      KS_DELENT
 LKD1:   IRX
@@ -437,7 +437,7 @@ VSKW:   LDN     RF
         SMI     21H
         LBNF    K_SKIPSP
         INC     RF
-        BR      VSKW
+        LBR     VSKW
 VPN:    DW      0
 VPP:    DW      0
 VPR:    DW      0
@@ -449,7 +449,7 @@ CPZ:    LDA     RD
         BZ       CZ9
         STR     RA
         INC     RA
-        BR       CPZ
+        LBR      CPZ
 CZ9:    SEP     R5
 ; CPP: the path at RF (to a space or its end) -> RA (RA on, RF kept); RB: where its last '.' went (after any '/';
 ;   0: none)
@@ -486,7 +486,7 @@ CPRN:   SEP     R4
         GLO     RB
         PLO     RA
 QCR1:    LOAD    RD, SCPRN
-        LBR      CPZ
+        BR       CPZ
 SCRB    EQU     6000H           ; the script, made here (free at the start)
 SCER:   DB      'EROFF ',0
 SCGT:   DB      ' > ',0
@@ -505,13 +505,13 @@ RECW:   LOAD    RD, RECC
         STR     RD
         LOAD    RD, CFGLP
         LDN     RD
-        BZ       RW9
+        LBZ      RW9
         LOAD    RD, RECK
 RW1:    LDA     RD
         BZ      RW2
         STR     RF
         INC     RF
-        BR      RW1
+        LBR     RW1
 RW2:    LOAD    RD, CFGLP
 RW3:    LDA     RD
         BZ      RW4
@@ -608,11 +608,11 @@ RECL:   LOAD    RD, CFGLP
         PLO     RA
         LOAD    R8, CFGP
 RL1:    LDN     R8
-        BZ      RL9
+        LBZ     RL9
         LOAD    RC, RECK
         SEP     R4
         DW      KEYM
-        BDF     RL3
+        LBDF    RL3
         SEP     R4
         DW      K_PIN
         DB      '  ',0
@@ -629,9 +629,9 @@ RL3:    LDA     R8              ; to the next line
         BZ      RL8
         XRI     0AH
         BNZ     RL3
-        BR      RL1
+        LBR     RL1
 RL8:    DEC     R8
-        BR      RL1
+        LBR     RL1
 RL9:    SEP     R4
         DW      K_PIN
         DB      'A number picks one.',0DH,0AH,0
@@ -639,11 +639,11 @@ RL9:    SEP     R4
 ; RLP: the path at R8 (to below 21H), a new line (R8 left at its end)
 RLP:    LDN     R8
         SMI     21H
-        BNF     RLP9
+        LBNF    RLP9
         LDA     R8
         SEP     R4
         DW      TXB
-        BR      RLP
+        LBR     RLP
 RLP9:   LBR     K_PCRLF
 ; RECN (ASKNM's end): RF the name typed - 1 to 5 alone: that recent file's path instead
 RECN:   LDN     RF
@@ -659,7 +659,7 @@ RECN:   LDN     RF
         SMI     21H
         LBDF    RN9
         GLO     RA
-        BNZ     RN2
+        LBNZ    RN2
         LOAD    RF, CFGLP       ; 1: the last file
         SEP     R5
 RN2:    LOAD    R8, CFGP        ; 2-5: the RECENT= lines, in their order
@@ -682,7 +682,7 @@ RN4:    LDA     R8
         INC     RF
         DEC     RC
         GLO     RC
-        LBNZ    RN4
+        BNZ     RN4
 RN4E:   LDI     0
         STR     RF
         LOAD    RF, INB
@@ -721,7 +721,7 @@ TPLCP:  LOAD    RD, TPLN
         LDI     0
         PLO     RB
 TC1:    LDA     RD
-        BZ      TC2
+        LBZ     TC2
         STR     RA
         INC     RA
         XRI     '.'
@@ -729,7 +729,7 @@ TC1:    LDA     RD
         INC     RB
         BR      TC1
 TC2:    GLO     RB
-        BNZ     TC3
+        LBNZ    TC3
         LOAD    RD, TPLX
 TC2A:   LDA     RD
         STR     RA
@@ -819,9 +819,9 @@ CRA:    LDI     0
         PLO     RB
 CA1:    LDN     R8
         SMI     '0'
-        LBNF    CA2
+        BNF     CA2
         SMI     10
-        LBDF    CA2
+        BDF     CA2
         GLO     RB
         SHL
         STR     R2
@@ -835,7 +835,7 @@ CA1:    LDN     R8
         PLO     RB
         SMI     100
         LBDF    CRN
-        LBR     CA1
+        BR      CA1
 CA2:    GLO     RB
         LBZ     CRN
         SMI     61

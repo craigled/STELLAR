@@ -3,55 +3,57 @@
 ; enkeys.inc - NANO's keys: (the key, its handler) - KTAB in NANO.PRG; LTWRITER's KTABW (ltwc.inc) has them after its own.
         DB      01H
         DW      HHOME
-        DB      02H
-        DW      HBOT
-        DB      03H
-        DW      HPOS
+        DB      02H             ; ^B: begin marking
+        DW      HMARK
+        DB      03H             ; ^C: copy
+        DW      HCOPY
         DB      04H
         DW      HDEL
         DB      05H
         DW      HEND
-        DB      06H
+        DB      06H             ; ^F
         DW      HFIND
-        DB      07H
-        DW      HHELP
+        DB      07H             ; ^G: go to a line
+        DW      HGOTO
         DB      08H
         DW      HBS
         DB      09H
         DW      HTAB
         DB      0AH
         DW      HENTER
-        DB      0BH
-        DW      HCUTX
+        DB      0BH             ; ^K: every key
+        DW      HHELP
         DB      0CH
         DW      HREFR
         DB      0DH
         DW      HENTER
         DB      0EH
         DW      HDOWN
-        DB      0FH
-        DW      HSAVE
+        DB      0FH             ; ^O: another file
+        DW      HOPEN
         DB      10H
         DW      HUP
-        DB      13H
-        DW      HSAVE
-        DB      14H
-        DW      HTOP
-        DB      15H
-        DW      HPASTE
-        DB      16H
-        DW      HPGDN
-        DB      17H
-        DW      HFIND
-        DB      18H
+        DB      11H             ; ^Q: leave
         DW      HEXIT
+        DB      13H             ; ^S: save
+        DW      HSAVE
+        DB      14H             ; ^T: the top, again: the end
+        DW      HTOP
+        DB      15H             ; (^U, as before)
+        DW      HPASTE
+        DB      16H             ; ^V: paste
+        DW      HPASTE
+        DB      17H             ; (^W, as before)
+        DW      HFIND
+        DB      18H             ; ^X: cut
+        DW      HCUTX
         DB      19H
         DW      HPGUP
         DB      1BH
         DW      HESC
-        DB      1EH
+        DB      1EH             ; (^^, as before)
         DW      HMARK
-        DB      1FH
+        DB      1FH             ; (^_, as before)
         DW      HGOTO
         DB      7FH
         DW      HBS
@@ -89,3 +91,5 @@
         DW      HMARK
         DB      K_COPY
         DW      HCOPY
+        DB      K_POS
+        DW      HPOS

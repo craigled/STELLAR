@@ -55,10 +55,10 @@ Some things to try:
   HELP              every command          HELP SCRIPTS   what a script can do
   DIR /BIN          the programs           TYPE DEMO.SH   a shell script
   DEMO you          run DEMO.SH            SH -x TEST     each line as it runs
-  LTWRITER DOCS/LETTER.TXT  the word processor (^G: its keys)
+  LTWRITER DOCS/LETTER.TXT  the word processor (^K: its keys)
   STWRITER DOCS/BOOK.TXT    Lite-Writer 3: a 20 KB file, a part at a time
   LTCALC DOCS/BUDGET        a small spreadsheet (= starts a formula)
-  NANO DOCS/BOOK.TXT        a small editor; Shift+arrow selects (^G: keys)
+  NANO DOCS/BOOK.TXT        a small editor; ^S saves, ^Q leaves (^K: keys)
   GALAXIA           a game (Esc quits)     ZPLAY /GAMES/ZORK1   Zork I
   EROFF EROFF.RF    a small nroff: plain text made into pages
   DIR /BIN | GREP PRG | WC     a pipe (HELP PIPE): SORT, UNIQ, AWK ... too
@@ -78,8 +78,8 @@ DOCS. LTOS reads and writes it a 512-byte sector at a time, exactly as it does
 on Craig's Elf2K.
 
 LTWRITER is the word processor, in 1802 code: word wrap, outlines, spelling
-and more. Ctrl-G shows its keys; Ctrl-O writes the letter back onto the card,
-and Ctrl-X leaves.
+and more. Ctrl-K shows its keys; Ctrl-S writes the letter back onto the card,
+and Ctrl-Q leaves.
 
 Best wishes,
 The 1802

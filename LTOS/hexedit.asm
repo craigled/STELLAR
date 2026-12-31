@@ -2,10 +2,10 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; hexedit.asm - HEXEDIT.PRG: HEXEDIT name - a file's bytes on the whole screen, to look at and change one by one.
 ;   Each row: the offset (hex), 16 bytes in hex, the same as characters (. for one that does not print).
-;     Arrows     a byte left / right, a row up / down       PgUp PgDn  20 rows       ^T ^B (Home End)  the top, the end
+;     Arrows     a byte left / right, a row up / down       PgUp PgDn  20 rows       ^T  the top; again: the end (Home End)
 ;     0-9 A-F    the byte at the cursor typed in hex (its high digit, then its low one)
 ;     Tab        to the characters' side and back: there a key typed is the byte
-;     ^G         go to an offset (hex)      ^S (^O)  save        Esc (^X)  quit (asks first if it was changed)
+;     ^G         go to an offset (hex)      ^S  save      ^K  all the keys      ^Q  quit (asks first if it was changed)
 ;   The status line: the byte's offset and its value in hex, decimal and binary. Bytes are changed, never put in
 ;   or taken out, so the file keeps its size. Up to 12,288 bytes ($3C00-$6BFF); the key ring $7A00, the variables
 ;   $7B00. verify_hexedit.py runs it on the simulated Elf2K.
@@ -62,7 +62,7 @@ ZV:     LDI     0
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    ZV
+        BNZ     ZV
         SEP     R4              ; the name, kept (^S parses it again)
         DW      K_SKIPSP
         LDN     RF
@@ -71,46 +71,46 @@ ZV:     LDI     0
         LDI     63
         PLO     RC
 NM1:    LDN     RF
-        LBZ     NM2
+        BZ      NM2
         XRI     ' '
-        LBZ     NM2
+        BZ      NM2
         LDA     RF
         STR     RD
         INC     RD
         DEC     RC
         GLO     RC
         LBZ     USE
-        LBR     NM1
+        BR      NM1
 NM2:    SEP     R4              ; found?
         DW      PARSEN
-        LBDF    NOF
+        BDF     NOF
         LOAD    RD, FN11
         SEP     R4
         DW      KS_FINDN
-        LBDF    NOF
+        BDF     NOF
         LOAD    RD, KS_DATTR
         LDN     RD
         ANI     10H
-        LBNZ    NOF
+        BNZ     NOF
         LOAD    RD, KS_DSIZE    ; (high first) 12,288 bytes at most
         LDA     RD
-        LBNZ    BIG
+        BNZ     BIG
         LDA     RD
-        LBNZ    BIG
+        BNZ     BIG
         LDA     RD
         PHI     R7
         LDN     RD
         PLO     R7
         GHI     R7
         SMI     HIGH(BUFMAX)
-        LBNF    LD1
-        LBNZ    BIG
+        BNF     LD1
+        BNZ     BIG
         GLO     R7
-        LBNZ    BIG
+        BNZ     BIG
 LD1:    GHI     R7              ; empty: nothing to change
-        LBNZ    LD2
+        BNZ     LD2
         GLO     R7
-        LBZ     EMP
+        BZ      EMP
 LD2:    LOAD    RD, SIZE
         GHI     R7
         STR     RD
@@ -147,19 +147,19 @@ NOF:    SEP     R4
 BIG:    SEP     R4
         DW      K_PIN
         DB      'Too big for HEXEDIT (12,288 bytes at most): ',0
-        LBR     PNAME
+        BR      PNAME
 RDF:    SEP     R4
         DW      K_PIN
         DB      'It could not be read: ',0
 PNAME:  LOAD    RF, NAMEB
 PNM0:   LDA     RF
-        LBZ     PNM1
+        BZ      PNM1
         SEP     R4
         DW      F_TYPE
-        LBR     PNM0
+        BR      PNM0
 PNM1:   SEP     R4
         DW      K_PCRLF
-        LBR     ST1
+        BR      ST1
 USE:    SEP     R4
         DW      K_PIN
         DB      'HEXEDIT name - its bytes in hex, to change one by one',0DH,0AH,0
@@ -183,7 +183,7 @@ LOOP:   SEP     R4              ; the cursor's row on the screen (TOP moved if i
         DW      SHOWC
         LOAD    RD, DIRTY
         LDN     RD
-        LBZ     LP1
+        BZ      LP1
         SEP     R4
         DW      DRAW
 LP1:    SEP     R4
@@ -218,7 +218,7 @@ LK2:    LDA     R8
         INC     R8
         GLO     RA
         STR     R8
-LKJ:    LBR     LOOP
+LKJ:    LBR     LOOP            ; (patched: stays an LBR)
 LK3:    LOAD    RD, SIDE        ; not a key of the table: a byte typed
         LDN     RD
         LBNZ    TYPEC
@@ -227,10 +227,10 @@ LK3:    LOAD    RD, SIDE        ; not a key of the table: a byte typed
         DW      HEXV
         LBDF    LOOP
         LBR     TYPEH
-KEYT:   DB      1BH
+KEYT:   DB      11H             ; ^Q
         DW      QUIT
-        DB      18H
-        DW      QUIT
+        DB      0BH             ; ^K
+        DW      KEYS
         DB      KRT
         DW      RIGHT
         DB      KLT
@@ -241,11 +241,7 @@ KEYT:   DB      1BH
         DW      DOWN
         DB      KPGUP
         DW      PGUP
-        DB      19H
-        DW      PGUP
         DB      KPGDN
-        DW      PGDN
-        DB      16H
         DW      PGDN
         DB      KHOME
         DW      HTOP
@@ -253,15 +249,11 @@ KEYT:   DB      1BH
         DW      HTOP
         DB      KEND
         DW      HEND
-        DB      02H
-        DW      HEND
         DB      09H
         DW      TABK
         DB      07H
         DW      GOTO
         DB      13H
-        DW      SAVE
-        DB      0FH
         DW      SAVE
         DB      0CH
         DW      REDRAW
@@ -269,11 +261,11 @@ KEYT:   DB      1BH
 
 ; ---- moving: each keeps CUR within the file (NIB back to the high digit)
 RIGHT:  LOAD    R7, 1
-        LBR     MOVE
+        BR      MOVE
 LEFT:   LOAD    R7, 0FFFFH
-        LBR     MOVE
+        BR      MOVE
 DOWN:   LOAD    R7, 16
-        LBR     MOVE
+        BR      MOVE
 UP:     LOAD    R7, 0FFF0H
 MOVE:   SEP     R4
         DW      TRYMV
@@ -281,12 +273,12 @@ MOVE:   SEP     R4
 PGDN:   LOAD    R7, 16 * NROW   ; (past the end: the last byte)
         SEP     R4
         DW      TRYMV
-        LBDF    HEND
+        BDF     HEND
         LBR     LOOP
 PGUP:   LOAD    R7, 10000H - 16 * NROW ; (before the start: the first)
         SEP     R4
         DW      TRYMV
-        LBDF    HTOP
+        BDF     HTOP
         LBR     LOOP
 ; TRYMV: CUR + R7 (a signed step), if that is still in the file (DF = 0); else nothing (DF = 1)
 TRYMV:  LOAD    RD, NIB
@@ -306,13 +298,13 @@ TRYMV:  LOAD    RD, NIB
         PHI     R8              ; R8 = the new place; DF = the carry
         GHI     R7              ; a step back that went below 0: no
         ANI     80H
-        LBZ     MV1
-        LBNF    MVNO
-        LBR     MV2
-MV1:    LBDF    MVNO            ; a step on past $FFFF: no
+        BZ      MV1
+        BNF     MVNO
+        BR      MV2
+MV1:    BDF     MVNO            ; a step on past $FFFF: no
 MV2:    SEP     R4              ; past the last byte: no
         DW      INFILE
-        LBDF    MVNO
+        BDF     MVNO
         LOAD    RD, CUR
         GHI     R8
         STR     RD
@@ -330,7 +322,12 @@ SETCUR: LOAD    RD, CUR
         GLO     R8
         STR     RD
         LBR     LOOP
-HTOP:   LOAD    R8, 0
+HTOP:   LOAD    R8, CUR         ; at the start already: the end (^T ^T)
+        LDA     R8
+        BNZ     HTOP1
+        LDN     R8
+        BZ      HEND
+HTOP1:  LOAD    R8, 0
         LBR     MV0
 HEND:   LOAD    RD, SIZE        ; the last byte
         LDA     RD
@@ -358,6 +355,25 @@ REDRAW: LOAD    RD, DIRTY
         STR     RD
         LBR     LOOP
 ; INFILE: DF = 1 if R8 is not below SIZE
+; ---- ^K: every key; then the screen again
+KEYS:   SEP     R4
+        DW      TPIN
+        DB      1BH,'[2J',1BH,'[H HEXEDIT - every key (^S is Ctrl and S)',0DH,0AH,0DH,0AH
+        DB      ' Arrows PgUp PgDn  move',0DH,0AH
+        DB      ' ^T  the top; again: the end',0DH,0AH
+        DB      ' ^G  go to an offset, in hex',0DH,0AH
+        DB      ' 0-F type over a byte',0DH,0AH
+        DB      ' Tab the text side; the hex side',0DH,0AH
+        DB      ' ^S  save',0DH,0AH
+        DB      ' ^Q  leave',0DH,0AH
+        DB      ' ^L  draw it again',0DH,0AH,0DH,0AH
+        DB      ' Any key: back.',0
+        SEP     R4
+        DW      GETK
+        SEP     R4
+        DW      TPIN
+        DB      1BH,'[2J',0
+        LBR     REDRAW
 INFILE: LOAD    RD, SIZE + 1
         LDN     RD
         STR     R2
@@ -376,7 +392,7 @@ TYPEH:  PLO     RC
         DW      BYTEP           ; R9 -> the byte
         LOAD    RD, NIB
         LDN     RD
-        LBNZ    TH2
+        BNZ     TH2
         GLO     RC              ; the high digit
         SHL
         SHL
@@ -390,7 +406,7 @@ TYPEH:  PLO     RC
         LOAD    RD, NIB
         LDI     1
         STR     RD
-        LBR     TH3
+        BR      TH3
 TH2:    GLO     RC              ; the low digit, then the next byte
         STR     R2
         LDN     R9
@@ -445,15 +461,15 @@ GCUR:   LOAD    RD, CUR         ; R8 = CUR
 ; HEXV: D a hex digit (0-9 A-F a-f) -> its value, DF = 0; not one: DF = 1
 HEXV:   PLO     RE
         SMI     '0'
-        LBNF    HV9
+        BNF     HV9
         SMI     10
-        LBNF    HV1
+        BNF     HV1
         GLO     RE
         ORI     20H
         SMI     'a'
-        LBNF    HV9
+        BNF     HV9
         SMI     6
-        LBDF    HV9
+        BDF     HV9
         ADI     6 + 10
         ADI     0
         SEP     R5
@@ -475,31 +491,31 @@ GO1:    SEP     R4
         DW      GETK
         PLO     RC
         XRI     0DH
-        LBZ     GO5
+        BZ      GO5
         GLO     RC
         XRI     1BH
         LBZ     LOOP
         GLO     RC
         XRI     08H
-        LBZ     GO2
+        BZ      GO2
         GLO     RC
         XRI     7FH
-        LBNZ    GO3
+        BNZ     GO3
 GO2:    GLO     R9
-        LBZ     GO1
+        BZ      GO1
         DEC     R9
         DEC     R8
         SEP     R4
         DW      TPIN
         DB      08H,' ',08H,0
-        LBR     GO1
+        BR      GO1
 GO3:    GLO     RC              ; a hex digit: 4 at most
         SEP     R4
         DW      HEXV
-        LBDF    GO1
+        BDF     GO1
         GLO     R9
         XRI     4
-        LBZ     GO1
+        BZ      GO1
         GLO     RC
         STR     R8
         INC     R8
@@ -507,7 +523,7 @@ GO3:    GLO     RC              ; a hex digit: 4 at most
         GLO     RC
         SEP     R4
         DW      TXB
-        LBR     GO1
+        BR      GO1
 GO5:    GLO     R9
         LBZ     LOOP
         LOAD    RA, INL         ; R8 = the number
@@ -526,19 +542,19 @@ GO7:    GLO     R8
         PHI     R8
         DEC     RB
         GLO     RB
-        LBNZ    GO7
+        BNZ     GO7
         GLO     R8
         OR
         PLO     R8
         DEC     R9
         GLO     R9
-        LBNZ    GO6
+        BNZ     GO6
         LBR     MV0
 
 ; ---- ^S: saved (K_SAVER, in the file's own folder)
 SAVE:   SEP     R4
         DW      PARSEN
-        LBDF    SV8
+        BDF     SV8
         LOAD    RD, SIZE
         LDA     RD
         PHI     RC
@@ -548,12 +564,12 @@ SAVE:   SEP     R4
         LOAD    RD, FN11
         SEP     R4
         DW      K_SAVER
-        LBDF    SV8
+        BDF     SV8
         LOAD    RD, CHG
         LDI     0
         STR     RD
         LOAD    R7, SVOK
-        LBR     SV9
+        BR      SV9
 SV8:    LOAD    R7, SVBAD
 SV9:    LOAD    RD, MSG
         GHI     R7
@@ -565,7 +581,7 @@ SV9:    LOAD    RD, MSG
 SVOK:   DB      'Saved.',0
 SVBAD:  DB      'Not saved: the card is full, or the file is protected.',0
 
-; ---- Esc: quit (changed: save first? Y saves, N leaves it as it was, Esc goes back)
+; ---- ^Q: quit (changed: save first? Y saves, N leaves it as it was, Esc goes back)
 QUIT:   LOAD    RD, CHG
         LDN     RD
         LBZ     QU9
@@ -577,16 +593,16 @@ QU1:    SEP     R4
         ORI     20H
         PLO     RC
         XRI     'n'
-        LBZ     QU9
+        BZ      QU9
         GLO     RC
         XRI     1BH OR 20H
         LBZ     LOOP
         GLO     RC
         XRI     'y'
-        LBNZ    QU1
+        BNZ     QU1
         SEP     R4
         DW      PARSEN
-        LBDF    QU8
+        BDF     QU8
         LOAD    RD, SIZE
         LDA     RD
         PHI     RC
@@ -596,7 +612,7 @@ QU1:    SEP     R4
         LOAD    RD, FN11
         SEP     R4
         DW      K_SAVER
-        LBNF    QU9
+        BNF     QU9
 QU8:    LOAD    R7, SVBAD
         LBR     SV9
 QU9:    SEP     R4
@@ -621,14 +637,14 @@ SHOWC:  SEP     R4
         STR     R2
         GHI     R8
         SMB
-        LBNF    SC5
+        BNF     SC5
         GLO     R8              ; TOP + 20 rows or past: TOP = it - 19 rows
         SMI     LOW(16 * (NROW - 1))
         PLO     R9
         GHI     R8
         SMBI    HIGH(16 * (NROW - 1))
         PHI     R9              ; R9 = the lowest TOP that shows it (DF = 0: below 0, so TOP 0 shows it)
-        LBNF    SC9
+        BNF     SC9
         LOAD    RD, TOP + 1     ; TOP < R9: TOP = R9
         LDN     RD
         STR     R2
@@ -639,15 +655,15 @@ SHOWC:  SEP     R4
         STR     R2
         GHI     R9
         SMB
-        LBNF    SC9
-        LBZ     SC4
-        LBR     SC6
+        BNF     SC9
+        BZ      SC4
+        BR      SC6
 SC4:    GLO     R9
         STR     R2
         LOAD    RD, TOP + 1
         LDN     RD
         XOR
-        LBZ     SC9
+        BZ      SC9
 SC6:    GHI     R9
         PHI     R8
         GLO     R9
@@ -693,7 +709,7 @@ DW1:    SEP     R4              ; row R7 (its offset)
         DW      ROWOUT
         SEP     R4
         DW      KWAIT
-        LBDF    DW9
+        BDF     DW9
         GLO     R7
         ADI     16
         PLO     R7
@@ -702,10 +718,10 @@ DW1:    SEP     R4              ; row R7 (its offset)
         PHI     R7
         DEC     R9
         GLO     R9
-        LBNZ    DW1
+        BNZ     DW1
         SEP     R4
         DW      TPIN
-        DB      1BH,'[24;1H',1BH,'[7m Arrows PgUp PgDn ^T ^B  hex: type  Tab: text side  ^G go to  ^S save  Esc quit ',1BH,'[0m',0
+        DB      1BH,'[24;1H',1BH,'[7m Type over  Tab: the text side  ^G go to  ^S save  ^K keys  ^Q quit ',1BH,'[0m',0
         LOAD    RD, DIRTY
         LDI     0
         STR     RD
@@ -735,7 +751,7 @@ ROWOUT: GLO     R9
         PLO     R9
 RO1:    SEP     R4
         DW      BYTEN           ; DF = 1: past the end
-        LBDF    RO2
+        BDF     RO2
         SEP     R4
         DW      HEX2
         LDI     ' '
@@ -756,13 +772,13 @@ RO3:    INC     R9
         PLO     R9
 RO4:    SEP     R4
         DW      BYTEN
-        LBDF    RO8
+        BDF     RO8
         SEP     R4
         DW      PCHR
         INC     R9
         GLO     R9
         XRI     16
-        LBNZ    RO4
+        BNZ     RO4
 RO8:    SEP     R4
         DW      TPIN
         DB      1BH,'[K',0
@@ -781,7 +797,7 @@ BYTEN:  GLO     R9
         PHI     R8
         SEP     R4
         DW      INFILE
-        LBDF    BN9
+        BDF     BN9
         GLO     R8
         ADI     LOW(BUF)
         PLO     RA
@@ -794,10 +810,10 @@ BN9:    SEP     R5
 ; PCHR: D as a character ('.' for one that does not print)
 PCHR:   PLO     RE
         SMI     ' '
-        LBNF    PC1
+        BNF     PC1
         GLO     RE
         SMI     7FH
-        LBDF    PC1
+        BDF     PC1
         GLO     RE
         LBR     TXB
 PC1:    LDI     '.'
@@ -825,12 +841,12 @@ RA1:    GHI     R8
         PLO     R8
         DEC     RE
         GLO     RE
-        LBNZ    RA1
+        BNZ     RA1
         GLO     R8
         ADI     3
         PLO     R8
         LDI     1
-        LBR     CUPOS
+        BR      CUPOS
 ; CUPOS: the cursor to row R8.0, column D (ESC [ r ; c H). R7 RB kept.
 CUPOS:  PHI     R8
         GLO     R7
@@ -905,7 +921,7 @@ BYTEOUT: GLO    R8
         DW      CUPOS
         SEP     R4
         DW      BYTE9
-        LBR     PCHR
+        BR      PCHR
 BYTE9:  GLO     R9              ; D = the byte at offset R9
         ADI     LOW(BUF)
         PLO     RA
@@ -965,10 +981,10 @@ ST2:    GLO     RB
         DW      TXB
         DEC     RC
         GLO     RC
-        LBNZ    ST2
+        BNZ     ST2
         LOAD    RD, CHG
         LDN     RD
-        LBZ     ST3
+        BZ      ST3
         SEP     R4
         DW      TPIN
         DB      '  (changed)',0
@@ -978,7 +994,7 @@ ST3:    LOAD    RD, MSG         ; a message
         LDN     RD
         PLO     R8
         GHI     R8
-        LBZ     ST4
+        BZ      ST4
         SEP     R4
         DW      TPIN
         DB      '  ',1BH,'[1m',0
@@ -1006,7 +1022,7 @@ PLACE:  SEP     R4
         DW      ROWAT
         LOAD    RD, SIDE
         LDN     RD
-        LBZ     PL1
+        BZ      PL1
         GLO     RB
         ADI     56
         LBR     CUPOS
@@ -1034,7 +1050,7 @@ HEX2:   PLO     RE
         LDX
         ANI     0FH
 HEX1:   SMI     10
-        LBNF    HX1
+        BNF     HX1
         ADI     'A' - '0' - 10
 HX1:    ADI     '0' + 10
         LBR     TXB

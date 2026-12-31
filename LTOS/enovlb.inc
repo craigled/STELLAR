@@ -227,12 +227,12 @@ DW2:    LOAD    RD, SELA        ; in the mark: SELA <= R7 < SELB
         GHI     R7
         SMB
         LDI     0
-        BDF     DW3
+        LBDF    DW3
         LDI     1
 DW3:    STR     R2              ; changed?
         GHI     RC
         XOR
-        LBZ     DW5
+        BZ      DW5
         GHI     RC
         XRI     1
         PHI     RC
@@ -339,7 +339,7 @@ REDRAW: SEP     R4              ; the mark's ends (none: 0 and 0)
         SEP     R4
         DW      GB
         DB      V_RDF
-        LBZ     RD9
+        BZ      RD9
         ANI     1
         BZ      RD2
         LDI     0
@@ -348,7 +348,7 @@ RD2:    SEP     R4
         DW      GB
         DB      V_RDF
         ANI     2
-        LBZ     RD5
+        BZ      RD5
         SEP     R4              ; the upper of DFROM and CLI
         DW      GB
         DB      V_DFROM
@@ -370,7 +370,7 @@ RD3:    SEP     R4              ; from line D to the screen's end
         DB      V_DALL
         SEP     R4
         DW      DRAWLS
-        LBR     RD9
+        BR      RD9
 RD5:    SEP     R4
         DW      GB
         DB      V_RDF
@@ -509,7 +509,7 @@ LA1:    SEP     R4              ; above: back a line at a time (its rows off DRO
         STR     R2
         GLO     RC
         SM
-        LBZ     LA9
+        BZ      LA9
         BNF     LA5
         DEC     RC
         DEC     R8
@@ -532,7 +532,7 @@ LA1:    SEP     R4              ; above: back a line at a time (its rows off DRO
         SEP     R4
         DW      PB
         DB      V_DROWN
-        LBR     LA1
+        BR      LA1
 LA5:    SEP     R4              ; below: on a line at a time (its rows onto DROWN)
         DW      LROWS1
         SEP     R4
@@ -553,7 +553,7 @@ LA5:    SEP     R4              ; below: on a line at a time (its rows onto DROW
         DW      PB
         DB      V_DROWN
         INC     RC
-        LBR     LA1
+        BR      LA1
 LA9:    SEP     R5
 ; PLACE: the terminal's cursor to ours
 PLACE:  SEP     R4
@@ -579,7 +579,7 @@ SELAB:  LOAD    RB, 0
         SEP     R4
         DW      GB
         DB      V_MKON
-        LBZ     SB4
+        BZ      SB4
         SEP     R4              ; (GW8 loads R7 too: the mark first)
         DW      GW8
         DB      V_MARK
@@ -635,7 +635,7 @@ MARKON: SEP     R4
         DW      PW
         DB      V_MARK
         SEP     R5
-; HMARK (^^, Alt-A): the mark set, or taken away
+; HMARK (^B, ^^, Alt-A): the mark set, or taken away
 HMARK:  SEP     R4
         DW      GB
         DB      V_MKON
@@ -664,17 +664,16 @@ HSRT:   SEP     R4
 HSLT:   SEP     R4
         DW      MARKON
         LBR     HLEFT
-; HESC: a lone Esc - the mark taken away; with none, leave (as ^X)
+; HESC: a lone Esc - the mark taken away; it never leaves (^Q does; Craig 2026-12-30)
 HESC:   SEP     R4
         DW      GB
         DB      V_MKON
         BNZ     UNMARK
-        IF      LTW
-        LBR     LOOP            ; LTWRITER: Esc never leaves (^X does; Craig 2026-12-12)
-        ELSE
-        LBR     HEXIT
-        ENDI
-; HCUTX (^K): the marked text cut; with no mark, the line (HCUT)
+        SEP     R4
+        DW      MSGI
+        DB      '^Q leaves',0
+        LBR     LOOP
+; HCUTX (^X): the marked text cut; with no mark, the line (HCUT)
 HCUTX:  SEP     R4
         DW      GB
         DB      V_MKON
@@ -705,12 +704,12 @@ HCUTX:  SEP     R4
         SEP     R4
         DW      PW9
         DB      V_GH            ; and gone from the text
-        LBR     MDONE
-; HCOPY (Alt-6): the marked text copied into the cut buffer
+        BR      MDONE
+; HCOPY (^C, Alt-6): the marked text copied into the cut buffer; with no mark, the line (HCOPL)
 HCOPY:  SEP     R4
         DW      GB
         DB      V_MKON
-        LBZ     LOOP
+        LBZ     HCOPL
         SEP     R4
         DW      MSIZE
         LBDF    LOOP
@@ -721,7 +720,7 @@ HCOPY:  SEP     R4
         DW      CUROFF
         SEP     R4
         DW      SUBRB           ; DF = 1: the cursor after the mark
-        LBNF    HC2
+        BNF     HC2
         SEP     R4
         DW      GW9
         DB      V_MARK
@@ -743,7 +742,7 @@ HC3:    SEP     R4
         SEP     R4
         DW      MSGI
         DB      'Copied',0
-MDONE:  LDI     0               ; the mark gone, everything drawn again, the next ^K a new cut
+MDONE:  LDI     0               ; the mark gone, everything drawn again, the next ^X a new cut
         SEP     R4
         DW      PB
         DB      V_CUTSQ
@@ -751,7 +750,7 @@ MDONE:  LDI     0               ; the mark gone, everything drawn again, the nex
 ; MSIZE: RC = the marked text's size; more than the cut buffer holds: said, DF = 1
 MSIZE:  SEP     R4
         DW      SELAB
-        LBR     MSZ
+        BR      MSZ
 MSIZE2: LOAD    RD, SELA
         LDA     RD
         PHI     RB
@@ -775,9 +774,9 @@ MSZ:    SEP     R4
         SEP     R4
         DW      MSGI
         IF      LTW
-        DB      'Too much to cut or copy (512 bytes at most)',0
+        DB      'Too much: 512 bytes at most',0
         ELSE
-        DB      'Too much to cut or copy (768 bytes at most)',0
+        DB      'Too much: 768 bytes at most',0
         ENDI
         LDI     1
         SHR
@@ -839,6 +838,7 @@ CM9:    GLO     RC
         SEP     R5
 CVTAB:  DB      '------',0,0,27H,27H,27H,27H,22H,22H,22H,22H   ; E2 80 90 .. 9F
 
+OPENT:  DB      'Open: ',0          ; (^O)
 ; ---- the overlay's own variables (not in the file: set before use)
 PGL:    DS      2               ; GL as the last FIXUP left it
 SELA:   DS      2               ; the mark's ends, the smaller first (SELA, SELB: in this order)

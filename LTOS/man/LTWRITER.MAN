@@ -34,10 +34,10 @@ Contents
 opens LETTER.TXT, or starts it if there is none. LTWRITER alone lists
 the documents you opened last, by number, and asks for a name: type a
 number and Enter to open one, Enter alone for the last one, or a new
-name. Type, then press ^O to write the file and ^X to leave.
-^G shows every key at any time.
+name. Type, then press ^S to save the file and ^Q to leave.
+^K shows every key at any time.
 
-^ means hold Ctrl: ^O is Ctrl and O together. Alt-J means press Esc,
+^ means hold Ctrl: ^S is Ctrl and S together. Alt-J means press Esc,
 then J. If your terminal sends the Alt key (on a Mac: Terminal, Settings,
 Profiles, Keyboard, "Use Option as Meta key"), holding Alt works too. In
 LTWRITER, Esc always waits for the next key, a capital or a small letter.
@@ -62,7 +62,7 @@ line to the next blank line. Its first line's indent is kept.
 
   Bksp  ^H   delete the character before the cursor
   Del   ^D   delete the character at the cursor
-  ^K         cut the line (more ^K: more lines)
+  ^X         cut the line (more ^X: more lines)
   Alt-K      delete lines, by number (section 4)
   Tab        spaces to the next tab stop (TAB=4)
 
@@ -72,11 +72,11 @@ line to the next blank line. Its first line's indent is kept.
 
   Arrows             move about (or ^P ^N up and down)
   ^A  Home  ^E  End  the line's start, its end
-  ^Y PgUp  ^V PgDn   a screen up, down
-  ^T  Alt-\          the top of the document
-  ^B  Alt-/          the end of the document
-  ^_                 go to a line, by number
-  ^C                 where am I: the line, column and bytes
+  PgUp  PgDn         a screen up, down
+  ^T                 the top of the document; at the top already: its end
+  Alt-\  Alt-/       its top, its end
+  ^G                 go to a line, by number
+  Alt-C              where am I: the line, column and bytes
   ^L                 draw the screen again
 
 Bookmarks keep up to four places while you work. Alt-M, then 1 to 4,
@@ -87,18 +87,17 @@ to it. They last while LTWRITER runs.
 4. MARKING, CUT, COPY AND PASTE
 -------------------------------
 
-^^ (Ctrl and 6, or Ctrl-Shift-6) or Alt-A sets a mark at the cursor; then
-move, and the text from the mark to the cursor is shown highlighted. Or
-hold Shift with an arrow to mark as you move. Then:
+^B begins marking at the cursor; then move, and the text from there to the
+cursor is shown highlighted. Or hold Shift with an arrow. Then:
 
-  ^K      cut the marked text
-  Alt-6   copy it
-  ^U      paste it at the cursor (as often as you like)
-  Esc Esc take the mark away
+  ^C      copy the marked text
+  ^X      cut it
+  ^V      paste it at the cursor (as often as you like)
+  Esc Esc take the mark away (so does ^B again)
 
-With nothing marked, ^K cuts the cursor's line; ^K again adds the next
-line to it. The cut text (512 bytes at most) stays while you move to
-other parts of the document. Alt-O writes the marked text to a new file
+With nothing marked, ^C copies the cursor's line and ^X cuts it; ^X again
+adds the next line to it. The cut text (512 bytes at most) stays while you
+move to other parts of the document. Alt-O writes the marked text to a new file
 (section 10).
 
 The mark goes no further than the part in memory (section 11). To delete
@@ -121,9 +120,9 @@ when it is at an end.
 6. FIND, AND FIND AND REPLACE
 -----------------------------
 
-^W (or ^F) asks for the text to find, and goes to the next place it is,
+^F asks for the text to find, and goes to the next place it is,
 on through the parts of a long document. Capitals and small letters are
-the same. ^W then Enter finds the same text again.
+the same. ^F then Enter finds the same text again.
 
 ^R asks "Find:" and "With:", then goes to each place in turn and asks
 "Replace? Y N A(ll) Esc": Y replaces this one, N leaves it, A replaces
@@ -200,7 +199,7 @@ file is left on the card: TYPE it to see the pages.
 
 Alt-S writes the document, then SPELL lists each word not in the word
 lists, with the line it is first on: recieve (12). Press a key to come
-back, then ^_ goes to the line. The lists are /LIB/ENGLISH.DIC, the King
+back, then ^G goes to the line. The lists are /LIB/ENGLISH.DIC, the King
 James words on the big cards, and your own /CFG/WORDS.TXT, a word a line:
 add a name there and it is not shown again (HELP SPELL).
 
@@ -224,7 +223,7 @@ can grow to 60,000 bytes. Alt-I can't be undone with ^Z.
 Alt-O asks "Write to: " and writes the marked text to a new file
 ("Wrote n bytes"); it won't write over a file that is there ("There
 already"). Both need room in the part: "Too full: write the file first"
-means write with ^O and move on.
+means save with ^S and move on.
 
 Templates start a new document from a model: a letter, a sermon outline.
 Put the model in /CFG/TEMPLATE, as /CFG/TEMPLATE/LETTER.TXT (2,047 bytes
@@ -238,14 +237,14 @@ makes TOM.TXT from it and opens it. The new file must not be there yet.
 11. SAVING, LEAVING AND LONG DOCUMENTS
 --------------------------------------
 
-^O or ^S writes the file. ^X leaves, and asks first if the text changed
-since it was written. With AUTOSAVE=5 in the settings, the part is
-written every 5 minutes of the clock while you change it.
+^S saves the file. ^O opens another one: type its name. ^Q leaves. Both ask
+first if the text changed since it was saved. Esc never leaves LTWRITER.
+With AUTOSAVE=5 in the settings, the part is written every 5 minutes of the clock while you change it.
 
 A long document is kept in parts: a few thousand bytes are in memory, the
 rest stays on the card. Moving past a part's top or end brings in the
 part before or after - and WRITES the document first, if it changed. ^T
-and ^B go to the document's very top and end. Find (^W, ^R) goes on
+goes to the document's very top, and ^T again to its end. Find (^F, ^R) goes on
 through the parts; Alt-N, Alt-J, undo and Alt-L's W work in the part you
 are in.
 
@@ -279,17 +278,17 @@ With no /CFG folder, nothing is kept and the settings are as above
   A template             2,047 bytes
 
 LTWRITER needs, in /LIB: LTWRITER.OVL, LTWRITE1.OVL to LTWRITE7.OVL and
-LTWRITEH.OVL (the ^G keys), and ATTACH.PRG in /BIN. Each .OVL must be in
+LTWRITEH.OVL (the ^K keys), and ATTACH.PRG in /BIN. Each .OVL must be in
 one piece on the card, as SYSRX, XFER and the card tool put them.
 
   LTWRITER.OVn: missing, in pieces or wrong
       that part isn't in /LIB, or not in one piece: send it again (XFER),
       or run an Update.
-  No LTWRITEH.OVL      ^G's keys aren't in /LIB.
+  No LTWRITEH.OVL      ^K's keys aren't in /LIB.
   No room to undo / No room to replace / Too full to renumber this part
-      the part is too full: write the file (^O), and try again.
-  Too much to cut or copy (512 bytes at most): mark less, or use Alt-K
-  Mark the text first (Alt-A), then Alt-O
+      the part is too full: save the file (^S), and try again.
+  Too much: 512 bytes at most - mark less, or use Alt-K
+  Mark the text first (^B), then Alt-O
   No bookmark there (Alt-M sets one)
   LTWRITER: /_LTW.SH could not be written (the card full?)
       Alt-P, Alt-S and Alt-V run a short hidden script, /_LTW.SH, and

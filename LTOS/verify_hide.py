@@ -76,7 +76,7 @@ def main():
     report('>> /AUTOEXEC.SH: stays hidden', e)
 
     e = []
-    s, t = go([c('NANO /AUTOEXEC.SH'), ('NANO 1.1', b'ECHO edited\r\x0f'), ('Wrote ', b'\x18'), c('TYPE /AUTOEXEC.SH'), c('MON')])
+    s, t = go([c('NANO /AUTOEXEC.SH'), ('NANO 1.2', b'ECHO edited\r\x13'), ('Wrote ', b'\x11'), c('TYPE /AUTOEXEC.SH'), c('MON')])
     im = V.image(cf, n); a = attr(im, A)
     if '-v' in sys.argv: print(t[-500:])
     if s != 'stop': e.append('the end: %s: %r' % (s, t[-260:]))

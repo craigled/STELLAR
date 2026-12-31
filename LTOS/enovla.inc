@@ -57,12 +57,12 @@ FIXUP:  SEP     R4              ; an edit (the gap's size changed), or another p
         STR     R2
         GHI     R7
         XOR
-        LBZ     FX3             ; neither
+        BZ      FX3             ; neither
 FX0:    LDI     0               ; another part: none of it
         SEP     R4
         DW      PB
         DB      V_NLV
-        LBR     FX2
+        BR      FX2
 FX1:    GHI     RC
         PHI     R7
         GLO     RC
@@ -92,9 +92,9 @@ FX1:    GHI     RC
         SEP     R4
         DW      SUBRB           ; R7 = it - TLN (below 0: 0; 256 or more: NLV as it is)
         LDI     0
-        LBNF    FX1A
+        BNF     FX1A
         GHI     R7
-        LBNZ    FX2
+        BNZ     FX2
         GLO     R7
 FX1A:   PLO     RC
         SEP     R4
@@ -163,7 +163,7 @@ FXN1:   SEP     R4
         LDI     1
         SEP     R4
         DW      SETRD
-        LBR     FX3
+        BR      FX3
 FX4:    GLO     R7
         SEP     R4
         DW      PB
@@ -261,15 +261,15 @@ FXR:    SEP     R4
         DW      PB
         DB      V_CROW
         SMI     NROWS
-        LBNF    FXK
+        BNF     FXK
         SEP     R4              ; drop the top line (the cursor's line is not the top one: CLI > 0)
         DW      GB
         DB      V_CLI
-        LBZ     FXK
+        BZ      FXK
 FXR1:   SEP     R4
         DW      GB
         DB      V_CLI
-        LBZ     FXR2
+        BZ      FXR2
         SEP     R4
         DW      GB
         DB      V_CROW
@@ -715,7 +715,7 @@ ESCT:   DB      'A',K_UP,'B',K_DN,'C',K_RT,'D',K_LT,'H',K_HOME,'F',K_END,0
 SHFT:   DB      'A',K_SUP,'B',K_SDN,'C',K_SRT,'D',K_SLT,0
 DIGT:   DB      '1',K_HOME,'7',K_HOME,'4',K_END,'8',K_END,'3',K_DEL,'5',K_PGUP,'6',K_PGDN,0
         IF      LTW = 0
-ALTT:   DB      5CH,K_TOP,'/',K_BOT,'a',K_MARK,'A',K_UP,'B',K_DN,'C',K_RT,'D',K_LT,'6',K_COPY,0
+ALTT:   DB      5CH,K_TOP,'/',K_BOT,'a',K_MARK,'A',K_UP,'B',K_DN,'C',K_RT,'D',K_LT,'6',K_COPY,'c',K_POS,0
         ENDI
 
 ; ---- Up / Down: a screen row (the line's next or last row, or the line above / below), column DCOL in it
@@ -804,7 +804,7 @@ SGA9:   SEP     R5
 COLIN:  GLO     RB
         PLO     RC
         GHI     RC
-        LBNZ    CI1
+        BNZ     CI1
         GLO     RC
         BZ      CI1
         DEC     RC
@@ -812,7 +812,7 @@ CI1:    SEP     R4
         DW      GW
         DB      V_DCOL
         GHI     R7
-        LBNZ    CI2
+        BNZ     CI2
         GLO     RC
         STR     R2
         GLO     R7
@@ -840,6 +840,11 @@ CI3:    GHI     R7              ; + T1 + T2
         PLO     RB
         LBR     ADDRB
 
+        IF      LTW
+OPCMD:  DB      'LTWRITER ',0
+        ELSE
+OPCMD:  DB      'NANO ',0
+        ENDI
         INCL    "ensetb.inc"
         IF      LTW = 0
         INCL    "encmode.inc"

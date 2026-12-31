@@ -92,7 +92,7 @@ GOOD TO KNOW
   * A card that already holds LTOS is never formatted without asking - twice - and a backup is offered.
   * Update sends only what differs from this copy: the kernel, system files and STELLAR.BIN.
   * Your own files are never moved or replaced unless you say so.
-  * Esc leaves every LTOS program; if the Elf2K stops answering, press its Reset and pick R (read again).
+  * Ctrl-Q leaves the editors and lists, Esc the games and apps; if the Elf2K stops answering, press its Reset and pick R (read again).
   * Every yes/no question takes y, n or q: q quits the tool there and then (Q at the menu does too).
 
 LTOS and STELLAR are by Craig Ledbetter. Free software: GPL-3.0-or-later (COPYING).

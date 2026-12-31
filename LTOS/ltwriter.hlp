@@ -4,20 +4,21 @@
   ^P  ^N      up, down             Tab         tab (an item: a level down)
   ^A  Home    line start           Shift-Tab   an item a level up
   ^E  End     line end             ^H  BkSp    delete left
-  ^Y ^V PgUp PgDn  page up, down   ^D  Del     delete here
-  ^T  Alt-\   top of file          ^K          cut the line (again: + next)
-  ^B  Alt-/   end of file          Alt-K       delete lines, by number
-  ^_          go to a line         ^U          paste
-  Alt-M       set a bookmark 1-4   ^Z  Alt-Z   undo, redo
-  Alt-1..4    go to a bookmark     Alt-J       join the paragraph again
- FILE                              Alt-N       number the outline again
-  ^O ^S  ^X   write;  leave        Alt-D       type today's date
-  ^W  ^F      find (Enter: again)  MARKING (select)
-  ^R          find and replace     ^^  Alt-A   mark here (again: off)
-  Alt-I       put a file in here   Shift+arrow mark and move
-  Alt-O       write marked text    ^K          cut marked text
-  Alt-P       print (EROFF; PRINT) Alt-6       copy marked text
+  PgUp PgDn   page up, down        ^D  Del     delete here
+  ^T          top; again: end      ^Z  Alt-Z   undo, redo
+  ^G          go to a line         Alt-K       delete lines, by number
+  Alt-M       set a bookmark 1-4   Alt-J       join the paragraph again
+  Alt-1..4    go to a bookmark     Alt-N       number the outline again
+ FILE                              Alt-D       type today's date
+  ^S          save                CUT, COPY, PASTE
+  ^O          open another file    ^B          begin marking: then move
+  ^Q          leave                Shift+arrow mark and move
+  ^F          find (Enter: again)  ^C          copy the marked text
+  ^R          find and replace     ^X          cut it
+  Alt-I       put a file in here   (none marked: ^C ^X take the line)
+  Alt-O       write marked text    ^V          paste
+  Alt-P       print (EROFF; PRINT) Esc Esc     drop the mark
   Alt-S       spelling (SPELL)     PAGES
-  ^C  ^L      where am I; redraw   Alt-L       layout: centre, new page,
-  ^G          this help                        margins, header, page no.
+  Alt-C  ^L   where am I; redraw   Alt-L       layout: centre, new page,
+  ^K          this help                        margins, header, page no.
  OUTLINES  1. a. i. A. I. and - * items          Press a key.

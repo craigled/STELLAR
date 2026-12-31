@@ -6,7 +6,7 @@
 ;   part's end goes on to the next, Up or PgUp at its top back to the one before. A command with no manual: its
 ;   HELP page (from /HELP.HLP .. /HELP7.HLP, its place from /HELP.IDX) in the same viewer. Neither: "No manual or help page for NAME".
 ;     Up Down (j k, Enter)   a line        PgUp PgDn (b, Space)  a screen      Home End (g G)  the top, the end
-;     /  find (any case; Enter alone: the last again)   n  the next one   Esc (q)  quit
+;     /  find (any case; Enter alone: the last again)   n  the next one   ?  the keys   ^Q  quit
 ;   MAN name > FILE: the text to the file (or the screen, no pages) instead.
 ;   Memory: the code $3000-$3BFF, the text $3C00-$6BFF (12,287 bytes; MAN alone has no text: its code, MLIST, is loaded
 ;   there, and the names' table is at $5000), the key ring $7A00, the
@@ -28,6 +28,7 @@ KPGUP   EQU     84H
 KPGDN   EQU     85H
 KHOME   EQU     86H
 KEND    EQU     87H
+KEYB    EQU     7700H           ; the key screen (to $79FF)
 RING    EQU     7A00H           ; 128 keys (page-aligned)
 VARS    EQU     7B00H           ; the variables, 0 at the start:
 NAME    EQU     7B00H           ;  the name (8 + a 0)
@@ -84,10 +85,10 @@ NM3:    GLO     RC
         LDI     1               ; part 1: the manual?
         SEP     R4
         DW      LOADP
-        LBNF    MAN1
+        BNF     MAN1
         SEP     R4              ; no: its HELP page?
         DW      HELPLD
-        LBNF    MAN2
+        BNF     MAN2
         SEP     R4
         DW      K_PIN
         DB      0DH,'No manual or help page for ',0
@@ -104,7 +105,7 @@ MAN1:   LOAD    RD, NPARTS      ; its parts: NAME2.MAN .. NAME9.MAN, while they 
         LOAD    RD, NLEN
         LDN     RD
         XRI     8
-        LBZ     MAN3
+        BZ      MAN3
 MN2:    LOAD    RD, NPARTS      ; (the count kept in memory: the card's routines use most registers)
         LDN     RD
         ADI     1
@@ -112,14 +113,14 @@ MN2:    LOAD    RD, NPARTS      ; (the count kept in memory: the card's routines
         DW      BPATH
         SEP     R4
         DW      FINDF
-        LBDF    MAN3
+        BDF     MAN3
         LOAD    RD, NPARTS
         LDN     RD
         ADI     1
         STR     RD
         XRI     9
-        LBNZ    MN2
-        LBR     MAN3
+        BNZ     MN2
+        BR      MAN3
 MAN2:   LOAD    RD, NPARTS      ; a HELP page: one part
         LDI     1
         STR     RD
@@ -142,7 +143,7 @@ PO2:    GHI     RF
         LBDF    PO5
         LDA     RF
         XRI     0DH
-        LBZ     PO2
+        BZ      PO2
         XRI     0DH XOR 0AH
         LBZ     PO3
         XRI     0AH
@@ -158,7 +159,7 @@ PO5:    LOAD    RD, PART
         LOAD    RD, NPARTS
         LDN     RD
         XOR
-        LBZ     DONE
+        BZ      DONE
         LDN     R2
         ADI     1
         SEP     R4
@@ -167,7 +168,7 @@ PO5:    LOAD    RD, PART
 DONE:   SEP     R5
 USE:    SEP     R4
         DW      K_PIN
-        DB      'MAN name - its manual (in /MAN), or its HELP page. Up Down PgUp PgDn, / finds, Esc quits.',0DH,0AH,0
+        DB      'MAN name - its manual (in /MAN), or its HELP page. Up Down PgUp PgDn, / finds, ^Q quits.',0DH,0AH,0
 ST1:    LOAD    RD, K_STAT
         LDI     1
         STR     RD
@@ -177,10 +178,10 @@ OLD:    SEP     R4
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
         SEP     R5
 KSTR:   LDA     RF              ; the text at RF to the output
-        LBZ     KS9
+        BZ      KS9
         SEP     R4
         DW      F_TYPE
-        LBR     KSTR
+        BR      KSTR
 KS9:    SEP     R5
 
 ; ==== the viewer
@@ -195,14 +196,14 @@ VK:     SEP     R4
         STR     RD
         LOAD    R8, KEYT        ; (the key, where it goes)
 VK1:    LDA     R8
-        LBZ     VK
+        BZ      VK
         STR     R2
         GLO     RC
         XOR
-        LBZ     VK2
+        BZ      VK2
         INC     R8
         INC     R8
-        LBR     VK1
+        BR      VK1
 VK2:    LDA     R8
         PHI     RA
         LDN     R8
@@ -213,15 +214,13 @@ VK2:    LDA     R8
         INC     R8
         GLO     RA
         STR     R8
-VK3:    LBR     VD
-KEYT:   DB      1BH
+VK3:    LBR     VD              ; (patched: stays an LBR)
+KEYT:   DB      11H             ; ^Q
         DW      QUIT
-        DB      'q'
-        DW      QUIT
-        DB      'Q'
-        DW      QUIT
-        DB      03H
-        DW      QUIT
+        DB      '?'
+        DW      KEYS
+        DB      0BH             ; ^K, as ?
+        DW      KEYS
         DB      KDN
         DW      DOWN1
         DB      'j'
@@ -288,7 +287,7 @@ UP1:    SEP     R4
         LBR     VD
 PGDN:   SEP     R4
         DW      NEXTL
-        LBNF    PD1
+        BNF     PD1
         SEP     R4
         DW      NXPART
         LBR     VD
@@ -299,11 +298,11 @@ PD2:    SEP     R4
         LBDF    VD
         DEC     R7
         GLO     R7
-        LBNZ    PD2
+        BNZ     PD2
         LBR     VD
 PGUP:   SEP     R4
         DW      PREVL
-        LBNF    PU1
+        BNF     PU1
         SEP     R4
         DW      PVPART
         LBR     VD
@@ -314,13 +313,23 @@ PU2:    SEP     R4
         LBDF    VD
         DEC     R7
         GLO     R7
-        LBNZ    PU2
+        BNZ     PU2
         LBR     VD
 HOME:   SEP     R4
         DW      TOPH
         LBR     VD
 ENDK:   SEP     R4
         DW      TOEND
+        LBR     VD
+
+KEYS:   LOAD    R8, KEYB        ; ?: every key, until a key
+        SEP     R4
+        DW      TSTR
+        SEP     R4
+        DW      GETK
+        SEP     R4
+        DW      TPIN
+        DB      1BH,'[2J',0
         LBR     VD
 
 ; NXPART: the next part (if there is one), at its top. PVPART: the one before, at its end.
@@ -330,7 +339,7 @@ NXPART: LOAD    RD, PART
         LOAD    RD, NPARTS
         LDN     RD
         XOR
-        LBZ     NP9
+        BZ      NP9
         LDN     R2
         ADI     1
         SEP     R4
@@ -339,10 +348,10 @@ NP9:    SEP     R5
 PVPART: LOAD    RD, PART
         LDN     RD
         SMI     1
-        LBZ     NP9
+        BZ      NP9
         SEP     R4
         DW      LOADP
-        LBDF    NP9
+        BDF     NP9
         LBR     TOEND
 
 ; TOPH: the top line the text's first. TOEND: as far down as it goes (the last screen).
@@ -377,17 +386,17 @@ NEXTL:  LOAD    RD, NLINES + 1  ; NLINES - TOPN > ROWS?
         LOAD    RD, TOPN
         LDN     RD
         SDB
-        LBNF    NL9             ; (TOPN past NLINES: after a find)
-        LBNZ    NL1
+        BNF     NL9             ; (TOPN past NLINES: after a find)
+        BNZ     NL1
         GLO     RA
         SMI     ROWS + 1
-        LBNF    NL9
+        BNF     NL9
 NL1:    SEP     R4
         DW      GTOP
 NL2:    LDA     R8
         XRI     0AH
-        LBNZ    NL2
-        LBR     STOPD
+        BNZ     NL2
+        BR      STOPD
 NL9:    SMI     0               ; DF = 1
         SEP     R5
 ; STOPD: TOPP = R8, TOPN + 1. STOPU: TOPP = R8, TOPN - 1. (DF = 0)
@@ -399,7 +408,7 @@ STOPD:  LOAD    RD, TOPN + 1
         LDN     RD
         ADCI    0
         STR     RD
-        LBR     STP
+        BR      STP
 STOPU:  LOAD    RD, TOPN + 1
         LDN     RD
         SMI     1
@@ -425,24 +434,24 @@ GTOP:   LOAD    RD, TOPP        ; R8 = TOPP
 ; PREVL: the top a line up (DF = 1: at the top already)
 PREVL:  LOAD    RD, TOPN
         LDA     RD
-        LBNZ    PL1
+        BNZ     PL1
         LDN     RD
-        LBZ     NL9
+        BZ      NL9
 PL1:    SEP     R4
         DW      GTOP
         DEC     R8              ; (the LF before it)
 PL2:    GLO     R8              ; back to the line's start
         XRI     LOW(TXT)
-        LBNZ    PL3
+        BNZ     PL3
         GHI     R8
         XRI     HIGH(TXT)
-        LBZ     STOPU
+        BZ      STOPU
 PL3:    DEC     R8
         LDN     R8
         XRI     0AH
-        LBNZ    PL2
+        BNZ     PL2
         INC     R8
-        LBR     STOPU
+        BR      STOPU
 
 ; ATEND: DF = 1 if R8 is at TEND
 ATEND:  LOAD    RD, TEND + 1
@@ -451,12 +460,12 @@ ATEND:  LOAD    RD, TEND + 1
         XOR
         DEC     RD
         SEX     R2
-        LBNZ    AE0
+        BNZ     AE0
         GHI     R8
         SEX     RD
         XOR
         SEX     R2
-        LBNZ    AE0
+        BNZ     AE0
         SMI     0
         SEP     R5
 AE0:    ADI     0
@@ -472,26 +481,26 @@ DRAW:   SEP     R4
         PLO     R9
 DR1:    SEP     R4
         DW      ATEND
-        LBDF    DR5
+        BDF     DR5
         LDI     79              ; R7.0: columns left
         PLO     R7
 DR2:    LDA     R8
         XRI     0AH
-        LBZ     DR5
+        BZ      DR5
         XRI     0AH XOR 0DH
-        LBZ     DR2
+        BZ      DR2
         XRI     0DH XOR 09H
-        LBNZ    DR3
+        BNZ     DR3
         LDI     ' ' XOR 09H
 DR3:    XRI     09H
         PLO     RC
         GLO     R7
-        LBZ     DR2
+        BZ      DR2
         DEC     R7
         GLO     RC
         SEP     R4
         DW      TXB
-        LBR     DR2
+        BR      DR2
 DR5:    SEP     R4
         DW      TPIN
         DB      1BH,'[K',0DH,0AH,0
@@ -507,7 +516,7 @@ DR5:    SEP     R4
         LOAD    R8, MTXT
         LOAD    RD, HELPM
         LDN     RD
-        LBZ     DS1
+        BZ      DS1
         LOAD    R8, HTXT
 DS1:    SEP     R4
         DW      TSTR
@@ -517,7 +526,7 @@ DS1:    SEP     R4
         LOAD    RD, NPARTS
         LDN     RD
         XRI     1
-        LBZ     DS2
+        BZ      DS2
         SEP     R4
         DW      TPIN
         DB      '  part ',0
@@ -555,14 +564,14 @@ DS2:    SEP     R4
         DW      PNUM
         LOAD    RD, MSGF
         LDN     RD
-        LBZ     DS3
+        BZ      DS3
         SEP     R4
         DW      TPIN
         DB      '   Not found  ',0
-        LBR     DS4
+        BR      DS4
 DS3:    SEP     R4
         DW      TPIN
-        DB      '   Up Down PgUp PgDn  / n: find  Esc: quit ',0
+        DB      '   Up Down PgUp PgDn  / n: find  ?: keys  ^Q: quit ',0
 DS4:    SEP     R4
         DW      TPIN
         DB      1BH,'[0m',1BH,'[K',0
@@ -590,7 +599,7 @@ SE1:    SEP     R4
         LBZ     SE2
         GLO     RC
         XRI     7FH
-        LBNZ    SE3
+        BNZ     SE3
 SE2:    GLO     R9              ; Backspace
         LBZ     SE1
         DEC     R9
@@ -616,7 +625,7 @@ SE3:    GLO     RC              ; a character: 30 at most
         DW      TXB
         LBR     SE1
 SE5:    GLO     R9              ; Enter alone: the last again
-        LBZ     FINDN
+        BZ      FINDN
         LDI     0
         STR     R8
         LOAD    R8, PATHB
@@ -624,7 +633,7 @@ SE5:    GLO     R9              ; Enter alone: the last again
 SE6:    LDA     R8
         STR     RD
         INC     RD
-        LBNZ    SE6
+        BNZ     SE6
 ; FINDN: the next line (after the top one) that holds SRCH, in this part or the ones after. None: as it was.
 FINDN:  LOAD    RD, SRCH
         LDN     RD
@@ -650,17 +659,17 @@ FINDN:  LOAD    RD, SRCH
         DW      GTOP
 FN1:    SEP     R4              ; past this line
         DW      ATEND
-        LBDF    FN4
+        BDF     FN4
         LDA     R8
         XRI     0AH
-        LBNZ    FN1
+        BNZ     FN1
         INC     R9
 FN2:    SEP     R4
         DW      ATEND
-        LBDF    FN4
+        BDF     FN4
         SEP     R4
         DW      MATCHL
-        LBNF    FN1
+        BNF     FN1
         LOAD    RD, TOPN        ; found: it is the top line
         GHI     R9
         STR     RD
@@ -709,16 +718,16 @@ FN7:    SEP     R4
         SEP     R4
         DW      GTOP
 FN8:    GHI     R9
-        LBNZ    FN9
+        BNZ     FN9
         GLO     R9
-        LBZ     FN10
+        BZ      FN10
 FN9:    LDA     R8
         XRI     0AH
-        LBNZ    FN9
+        BNZ     FN9
         SEP     R4
         DW      STOPD
         DEC     R9
-        LBR     FN8
+        BR      FN8
 FN10:   LOAD    RD, MSGF
         LDI     1
         STR     RD
@@ -730,20 +739,20 @@ MATCHL: GHI     R8
         PLO     RB
 ML1:    LDN     RB
         XRI     0AH
-        LBZ     ML8
+        BZ      ML8
         GHI     RB
         PHI     RC
         GLO     RB
         PLO     RC
         LOAD    RA, SRCH
 ML2:    LDN     RA              ; SRCH's end: found
-        LBZ     ML9
+        BZ      ML9
         LDA     RC              ; the line's character, in capitals (no call: it would lose M(R2))
         PLO     RE
         SMI     'a'
-        LBNF    ML3
+        BNF     ML3
         SMI     26
-        LBDF    ML3
+        BDF     ML3
         GLO     RE
         SMI     20H
         PLO     RE
@@ -751,9 +760,9 @@ ML3:    LDA     RA
         STR     R2
         GLO     RE
         XOR
-        LBZ     ML2
+        BZ      ML2
         INC     RB
-        LBR     ML1
+        BR      ML1
 ML8:    ADI     0               ; DF = 0
         SEP     R5
 ML9:    SMI     0               ; DF = 1
@@ -761,9 +770,9 @@ ML9:    SMI     0               ; DF = 1
 ; UPPER: D in capitals (a-z only); M(R2) kept
 UPPER:  PLO     RE
         SMI     'a'
-        LBNF    UP9
+        BNF     UP9
         SMI     26
-        LBDF    UP9
+        BDF     UP9
         GLO     RE
         SMI     20H
         SEP     R5
@@ -778,17 +787,17 @@ BPATH:  PLO     RC
 BP1:    LDA     R8
         STR     RF
         INC     RF
-        LBNZ    BP1
+        BNZ     BP1
         DEC     RF
         LOAD    R8, NAME
 BP2:    LDA     R8
         STR     RF
         INC     RF
-        LBNZ    BP2
+        BNZ     BP2
         DEC     RF
         GLO     RC
         XRI     1
-        LBZ     BP3
+        BZ      BP3
         GLO     RC
         ADI     '0'
         STR     RF
@@ -797,7 +806,7 @@ BP3:    LOAD    R8, MANX
 BP4:    LDA     R8
         STR     RF
         INC     RF
-        LBNZ    BP4
+        BNZ     BP4
         LOAD    RF, PATHB
         SEP     R5
 MANP:   DB      '/MAN/',0
@@ -806,15 +815,15 @@ MANX:   DB      '.MAN',0
 FINDF:  LOAD    RD, FN11
         SEP     R4
         DW      K_PARSE
-        LBDF    FF9
+        BDF     FF9
         LOAD    RD, FN11
         SEP     R4
         DW      KS_FINDN
-        LBDF    FF9
+        BDF     FF9
         LOAD    RD, KS_DATTR    ; a folder: not it
         LDN     RD
         ANI     10H
-        LBNZ    FF9
+        BNZ     FF9
         ADI     0
         SEP     R5
 FF9:    SMI     0
@@ -827,7 +836,7 @@ LOADIT: LOAD    RD, KS_DSIZE    ; (high first) 12,287 bytes at most
         LBNZ    FF9
         LDA     RD
         SMI     HIGH(TXTTOP - TXT) ; (TXTTOP - TXT = $2FFF: the high byte decides)
-        LBNF    LI1
+        BNF     LI1
         LBNZ    FF9
 LI1:    LOAD    RD, KS_LDDST
         LDI     HIGH(TXT)
@@ -849,7 +858,7 @@ LI1:    LOAD    RD, KS_LDDST
 ; SETEND: R8 = the text's end: a LF put on if the last line has none; TEND, NLINES; the top the first line
 SETEND: GLO     R8
         XRI     LOW(TXT)
-        LBNZ    SE7
+        BNZ     SE7
         GHI     R8
         XRI     HIGH(TXT)
         LBZ     SE8
@@ -870,12 +879,12 @@ SE9:    LOAD    RD, TEND
         LOAD    R8, TXT
 CN1:    SEP     R4
         DW      ATEND
-        LBDF    CN3
+        BDF     CN3
         LDA     R8
         XRI     0AH
-        LBNZ    CN1
+        BNZ     CN1
         INC     R7
-        LBR     CN1
+        BR      CN1
 CN3:    LOAD    RD, NLINES
         GHI     R7
         STR     RD
@@ -908,11 +917,11 @@ LOADP:  STXD
 HELPLD: LOAD    RD, TXT         ; (a manual that failed on the way in wrote over them)
         LDN     RD
         XRI     0F8H
-        LBNZ    HL0
+        BNZ     HL0
         SEP     R4
         DW      HIDX
-        LBNF    HL1             ; R7.0 = its part
-        LBZ     HL0             ; D = 0: no index
+        BNF     HL1             ; R7.0 = its part
+        BZ      HL0             ; D = 0: no index
         SEP     R5              ; (DF = 1: no such name)
 HL0:    LDI     1
         PLO     R7
@@ -921,11 +930,11 @@ HL1:    LOAD    RF, PATHB       ; /HELP.HLP, /HELP2.HLP ..
 HL2:    LDA     R8
         STR     RF
         INC     RF
-        LBNZ    HL2
+        BNZ     HL2
         DEC     RF
         GLO     R7
         XRI     1
-        LBZ     HL3
+        BZ      HL3
         GLO     R7
         ADI     '0'
         STR     RF
@@ -934,7 +943,7 @@ HL3:    LOAD    R8, HLPX
 HL4:    LDA     R8
         STR     RF
         INC     RF
-        LBNZ    HL4
+        BNZ     HL4
         LOAD    RF, PATHB
         GLO     R7              ; (the part's number on the stack)
         STXD
@@ -960,21 +969,21 @@ HL4:    LDA     R8
         SEP     R4
         DW      HISEEK
         LBDF    HL9
-        LBR     HF2
+        BR      HF2
 HF1:    SEP     R4
         DW      KS_FREAD        ; RC = its bytes in DATBUF
         LBDF    HL9
         LOAD    RF, KS_DATBUF
 HF2:    GHI     RC
-        LBNZ    HF3
+        BNZ     HF3
         GLO     RC
-        LBZ     HF1
+        BZ      HF1
 HF3:    DEC     RC
         LDA     RF
         PLO     RB              ; RB.0 = the byte
         LOAD    RD, HST
         LDN     RD
-        LBZ     HS0
+        BZ      HS0
         SMI     1
         LBZ     HS1
         SMI     1
@@ -982,7 +991,7 @@ HF3:    DEC     RC
         SMI     1
         LBZ     HS3
         GLO     RB              ; 4: the page
-        LBNZ    HS4A
+        BNZ     HS4A
         LOAD    RD, HMAT
         LDN     RD
         LBNZ    HDONE
@@ -993,7 +1002,7 @@ HS4A:   SEP     R4
 HS0:    GLO     RB              ; a record's type: 0 the end, 1 a heading, 2 a command
         LBZ     HL9
         XRI     2
-        LBNZ    HSET1
+        BNZ     HSET1
         LOAD    RD, NBP
         LDI     HIGH(NBUF)
         STR     RD
@@ -1001,11 +1010,11 @@ HS0:    GLO     RB              ; a record's type: 0 the end, 1 a heading, 2 a c
         LDI     LOW(NBUF)
         STR     RD
         LDI     2
-        LBR     HSET
+        BR      HSET
 HS1:    GLO     RB              ; a heading: to its 0
         LBNZ    HF2
 HSET0:  LDI     0
-        LBR     HSET
+        BR      HSET
 HSET1:  LDI     1
 HSET:   STR     R2
         LOAD    RD, HST
@@ -1018,7 +1027,7 @@ HS2:    LOAD    RD, NBP         ; the names (63 kept)
         LDN     RD
         PLO     R8
         XRI     LOW(NBUF + 63)
-        LBZ     HS2A
+        BZ      HS2A
         GLO     RB
         STR     R8
         INC     R8
@@ -1037,12 +1046,12 @@ HS2A:   GLO     RB
         GLO     RE
         STR     RD
         LDI     3
-        LBR     HSET
+        BR      HSET
 HS3:    GLO     RB              ; the summary: then a blank line
         LBNZ    HS4A
         LOAD    RD, HMAT
         LDN     RD
-        LBZ     HS3A
+        BZ      HS3A
         LDI     0AH
         PLO     RB
         SEP     R4
@@ -1050,7 +1059,7 @@ HS3:    GLO     RB              ; the summary: then a blank line
         SEP     R4
         DW      HPUT
 HS3A:   LDI     4
-        LBR     HSET
+        BR      HSET
 HDONE:  IRX                     ; NAME's page: done (the part's number off the stack)
         LOAD    RD, HDST
         LDA     RD
@@ -1063,7 +1072,7 @@ HL9:    IRX                     ; the next part
         PLO     R7
         LOAD    RD, IXF         ; (the index was wrong: from the first part, then)
         LDN     RD
-        LBZ     HL9A
+        BZ      HL9A
         LDI     0
         STR     RD
         LBR     HL0
@@ -1084,7 +1093,7 @@ HPUT:   LOAD    RD, HMAT
         PLO     R8
         GHI     R8
         XRI     HIGH(TXTTOP)
-        LBZ     HP9
+        BZ      HP9
         GLO     RB
         STR     R8
         INC     R8
@@ -1103,22 +1112,22 @@ NAMEQ:  GHI     R8
         PLO     RB
 NQ1:    LOAD    RA, NAME        ; this name against NAME
 NQ2:    LDA     RA
-        LBZ     NQ4
+        BZ      NQ4
         STR     R2
         LDA     RB
         XOR
-        LBZ     NQ2
+        BZ      NQ2
         DEC     RB
 NQ3:    LDA     RB              ; not it: to the next name
-        LBZ     NQ8
+        BZ      NQ8
         XRI     ','
-        LBNZ    NQ3
+        BNZ     NQ3
         LBR     NQ1
 NQ4:    LDN     RB              ; NAME ended: the name must too
-        LBZ     NQ9
+        BZ      NQ9
         XRI     ','
-        LBZ     NQ9
-        LBR     NQ3
+        BZ      NQ9
+        BR      NQ3
 NQ8:    ADI     0
         SEP     R5
 NQ9:    SMI     0
@@ -1157,7 +1166,7 @@ MX1:    LDI     '?'
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    MX1
+        BNZ     MX1
         LDI     'M'
         STR     RD
         INC     RD
@@ -1170,11 +1179,11 @@ MX1:    LDI     '?'
         DW      KS_DOPEN
 MX2:    SEP     R4
         DW      KS_DNEXT        ; RF -> the next one's entry
-        LBDF    MX8
+        BDF     MX8
         LOAD    RD, KS_DATTR    ; not a folder, not hidden
         LDN     RD
         ANI     1EH
-        LBNZ    MX2
+        BNZ     MX2
         LOAD    RD, TABE        ; RA = the table's end: its name there ...
         LDA     RD
         PHI     RA
@@ -1182,7 +1191,7 @@ MX2:    SEP     R4
         PLO     RA
         GHI     RA
         XRI     HIGH(TABTOP)
-        LBZ     MX8
+        BZ      MX8
         LDI     8
         PLO     RC
 MX3:    LDA     RF
@@ -1190,7 +1199,7 @@ MX3:    LDA     RF
         INC     RA
         DEC     RC
         GLO     RC
-        LBNZ    MX3
+        BNZ     MX3
         GLO     RA
         STR     RD
         DEC     RD
@@ -1202,13 +1211,13 @@ MX3:    LDA     RF
 MX4:    DEC     RA
         DEC     RC
         GLO     RC
-        LBNZ    MX4
+        BNZ     MX4
 MX5:    GLO     RA              ; the first: done
         XRI     LOW(TAB)
-        LBNZ    MX5A
+        BNZ     MX5A
         GHI     RA
         XRI     HIGH(TAB)
-        LBZ     MX2
+        BZ      MX2
 MX5A:   GLO     RA              ; RC = the name before it, RD = it
         PLO     RD
         SMI     8
@@ -1223,12 +1232,12 @@ MX6:    LDA     RC
         STR     R2
         LDA     RD
         SM                      ; its byte - the one before's
-        LBNZ    MX6A
+        BNZ     MX6A
         DEC     RB
         GLO     RB
-        LBNZ    MX6
-        LBR     MX2
-MX6A:   LBDF    MX2             ; in order
+        BNZ     MX6
+        BR      MX2
+MX6A:   BDF     MX2             ; in order
         GLO     RA              ; not: the two change places
         PLO     RD
         SMI     8
@@ -1251,8 +1260,8 @@ MX7:    LDN     RC
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    MX7
-        LBR     MX5
+        BNZ     MX7
+        BR      MX5
 MX8:    LOAD    RD, CURP        ; shown from the first
         LDI     HIGH(TAB)
         STR     RD
@@ -1275,13 +1284,13 @@ MP1:    SEP     R4
         PLO     RC
 MP2:    LDA     RA
         XRI     ' '
-        LBZ     MP3
+        BZ      MP3
         XRI     ' '
         STR     R8
         INC     R8
         DEC     RC
         GLO     RC
-        LBNZ    MP2
+        BNZ     MP2
 MP3:    LDI     0
         STR     R8
         LOAD    RD, NLEN
@@ -1298,13 +1307,13 @@ MP3:    LDI     0
         STR     RD
         GLO     R8              ; part 2-9 of one that is here: shown with it, not by itself
         SMI     2
-        LBNF    MP5
+        BNF     MP5
         DEC     R8
         LDN     R8
         SMI     '2'
-        LBNF    MP5
+        BNF     MP5
         SMI     8
-        LBDF    MP5
+        BDF     MP5
         LDN     R8
         STXD
         LDI     0
@@ -1328,11 +1337,11 @@ MP5:    LOAD    RD, NPM         ; its parts: NAME2 .. NAME9, while they are ther
         LDN     RD
         PLO     R8
         XRI     8
-        LBZ     MP7
+        BZ      MP7
 MP6:    LOAD    RD, NPM
         LDN     RD
         XRI     9
-        LBZ     MP6A
+        BZ      MP6A
         SEP     R4
         DW      MEND
         LOAD    RD, NPM
@@ -1344,12 +1353,12 @@ MP6:    LOAD    RD, NPM
         STR     R8
         SEP     R4
         DW      MFIND
-        LBDF    MP6A
+        BDF     MP6A
         LOAD    RD, NPM
         LDN     RD
         ADI     1
         STR     RD
-        LBR     MP6
+        BR      MP6
 MP6A:   SEP     R4              ; (NAME as it was)
         DW      MEND
         LDI     0
@@ -1374,21 +1383,21 @@ MP8:    LDI     ' '
         INC     RB
         GLO     RB
         XRI     12
-        LBNZ    MP8
+        BNZ     MP8
         LOAD    RF, NBUF        ; its title: what comes after "NAME - " (no " - ": all of the line)
 MT1:    LDA     RF
-        LBZ     MT2
+        BZ      MT2
         XRI     ' '
-        LBNZ    MT1
+        BNZ     MT1
         LDN     RF
         XRI     '-'
-        LBNZ    MT1
+        BNZ     MT1
         INC     RF
         LDN     RF
         XRI     ' '
-        LBNZ    MT1
+        BNZ     MT1
         INC     RF
-        LBR     MT3
+        BR      MT3
 MT2:    LOAD    RF, NBUF
 MT3:    SEP     R4
         DW      KSTR
@@ -1454,7 +1463,7 @@ MF1:    LOAD    RD, TABE + 1    ; the end: no
         STR     R2
         LDN     RD
         XOR
-        LBNZ    MF2
+        BNZ     MF2
         DEC     RD
         GHI     RA
         STR     R2
@@ -1467,21 +1476,21 @@ MF2:    LOAD    RC, NAME        ; RB.0: letters left, RB.1: one differs
         LDI     0
         PHI     RB
 MF3:    LDN     RC              ; (past NAME's end: spaces)
-        LBNZ    MF4
+        BNZ     MF4
         LDI     ' '
-        LBR     MF4A
+        BR      MF4A
 MF4:    INC     RC
 MF4A:   STR     R2
         LDA     RA
         XOR
-        LBZ     MF5
+        BZ      MF5
         LDI     1
         PHI     RB
 MF5:    DEC     RB
         GLO     RB
-        LBNZ    MF3
+        BNZ     MF3
         GHI     RB
-        LBNZ    MF1
+        BNZ     MF1
         ADI     0               ; DF = 0
         SEP     R5
 ; MTITLE: the first line of /MAN/NAME.MAN -> NBUF (52 letters at most; "" if it cannot be read)
@@ -1498,26 +1507,26 @@ MTITLE: LOAD    RD, NBUF
         DW      KS_FOPEN
         SEP     R4
         DW      KS_FREAD        ; RC = its bytes in DATBUF
-        LBDF    MTT9
+        BDF     MTT9
         LOAD    RF, KS_DATBUF
         LOAD    RD, NBUF
         LDI     62
         PLO     RB
 MTT1:   GHI     RC
-        LBNZ    MTT2
+        BNZ     MTT2
         GLO     RC
-        LBZ     MTT8
+        BZ      MTT8
 MTT2:   DEC     RC
         LDA     RF
         STR     R2
         SMI     ' '             ; the line's end
-        LBNF    MTT8
+        BNF     MTT8
         LDN     R2
         STR     RD
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    MTT1
+        BNZ     MTT1
 MTT8:   LDI     0
         STR     RD
 MTT9:   SEP     R5
@@ -1526,13 +1535,13 @@ MNEWL:  SEP     R4
         DW      K_PCRLF
         LOAD    RD, OUTF        ; to a file: no pages
         LDN     RD
-        LBNZ    MTT9
+        BNZ     MTT9
         LOAD    RD, LINES
         LDN     RD
         ADI     1
         STR     RD
         XRI     22
-        LBNZ    MTT9
+        BNZ     MTT9
         STR     RD
         SEP     R4
         DW      K_PIN
@@ -1551,6 +1560,9 @@ MNEWL:  SEP     R4
         XRI     03H
         LBZ     K_MAIN
         GLO     RB
+        XRI     11H
+        LBZ     K_MAIN
+        GLO     RB
         XRI     1BH
         LBZ     K_MAIN
         SEP     R5
@@ -1564,7 +1576,18 @@ ZV:     LDI     0
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    ZV
+        BNZ     ZV
+        LOAD    RA, KTXT        ; the key screen, out of the text's way
+        LOAD    RD, KEYB
+        LOAD    RC, PEND - KTXT
+ZK:     LDA     RA
+        STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        BNZ     ZK
+        GHI     RC
+        BNZ     ZK
         LOAD    RD, HOLDV       ; the output a file (or NUL; held, hold.inc): the text out, no screen
         LDN     RD
         PLO     RE              ; (LOAD changes D)
@@ -1606,15 +1629,15 @@ NMX:    GLO     RC              ; (MAN alone, or to a file: not said)
 HIDX:   LOAD    RF, HIXN
         SEP     R4
         DW      FINDF
-        LBDF    HX8
+        BDF     HX8
         LOAD    RD, KS_DSIZE    ; (high first) it fits in TAB?
         LDA     RD
-        LBNZ    HX8
+        BNZ     HX8
         LDA     RD
-        LBNZ    HX8
+        BNZ     HX8
         LDA     RD
         SMI     HIGH(TABTOP - TAB)
-        LBDF    HX8
+        BDF     HX8
         LOAD    RD, KS_LDDST
         LDI     HIGH(TAB)
         STR     RD
@@ -1626,7 +1649,7 @@ HIDX:   LOAD    RF, HIXN
         STR     RD
         SEP     R4
         DW      KS_LOADF
-        LBDF    HX8
+        BDF     HX8
         LOAD    RD, KS_LDEND
         LDA     RD
         PHI     R8
@@ -1638,19 +1661,19 @@ HIDX:   LOAD    RF, HIXN
         STR     R8
         LOAD    R8, TAB
 HX1:    LDN     R8
-        LBZ     HX7
+        BZ      HX7
         SEP     R4
         DW      NAMEQ           ; (R8 kept)
 HX2:    LDA     R8              ; past the names (DF kept)
-        LBNZ    HX2
-        LBDF    HX3
+        BNZ     HX2
+        BDF     HX3
         LDA     R8              ; not it: past its part (1-7, or it is no index) and offset
-        LBZ     HX8
+        BZ      HX8
         SMI     8
-        LBDF    HX8
+        BDF     HX8
         INC     R8
         INC     R8
-        LBR     HX1
+        BR      HX1
 HX3:    LDA     R8
         PLO     R7
         LOAD    RD, IXF
@@ -1678,5 +1701,17 @@ HISEEK: LOAD    RD, IOFF
         LDN     RD
         PLO     RA
         INCL    "hlpseek.inc"
+; ? shows these (START puts them at KEYB)
+KTXT:   DB      1BH,'[2J',1BH,'[H',1BH,'[7m MAN and HELP - every key ',1BH,'[0m',0DH,0AH,0DH,0AH
+        DB      ' Up Down        a line',0DH,0AH
+        DB      ' PgUp PgDn      a screen, and on to the next part',0DH,0AH
+        DB      ' Home End       the start and the end of this part',0DH,0AH
+        DB      ' /              find words: type them, Enter',0DH,0AH
+        DB      ' n              the next place they are',0DH,0AH
+        DB      0DH,0AH
+        DB      ' ^Q             leave',0DH,0AH
+        DB      ' Esc            drops the question',0DH,0AH
+        DB      0DH,0AH
+        DB      ' Any key: back.',0
 PEND:
         END

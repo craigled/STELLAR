@@ -6,8 +6,8 @@
 ;
 ;   LTPLAN        the projects in /PLANS, one a line: name, title, status, a progress bar (the tasks done), done /
 ;                 all, the next date due (reverse video: overdue), how many are late, the end. Active ones first,
-;                 then planned, on hold, done. Enter opens one (Esc there comes back here), N a new one, S its
-;                 status, Y syncs with TODO (LTPSYNC, then back here), Esc quits.
+;                 then planned, on hold, done. Enter opens one (Esc there comes back here), A a new one, S its
+;                 status, Y syncs with TODO (LTPSYNC, then back here), ^Q quits.
 ;   LTPLAN -l     the same, to the output (# for the bar).
 ;
 ; Memory: this part from OVLA (the file's room) into the tasks' room, to OVTOP ($6600); the table from there.
@@ -130,7 +130,7 @@ VSCR:   SEP     R4
         DW      GOTO
         SEP     R4
         DW      PIN
-        DB      'Enter open  N new  S status  R report  A archive  Y sync with TODO  Esc quit',0
+        DB      'Enter open  A new  S status  R report  C archive  Y sync TODO  ? keys  ^Q quit',0
 VDRAW:  LOAD    RD, VR          ; the rows (VR: VROWI uses every register)
         LDI     0
         STR     RD
@@ -218,11 +218,20 @@ VK1:    LOAD    RD, KEY
         LBZ     VREP
         GLO     R7
         XRI     'A'
+        LBZ     VNEW
+        GLO     R7
+        XRI     'C'
         LBZ     VARCH
         GLO     R7
-        XRI     1BH
+        XRI     '?'
+        LBZ     VKEYS
+        GLO     R7
+        XRI     0BH             ; ^K, as ?
+        LBZ     VKEYS
+        GLO     R7
+        XRI     11H             ; ^Q
         LBNZ    VKEY
-        SEP     R4              ; Esc: quit (through LTPSYNC if a project was saved)
+        SEP     R4              ; quit (through LTPSYNC if a project was saved)
         DW      PIN
         DB      1BH,'[?25h',1BH,'[2J',1BH,'[H',0
         LBR     LEAVE
@@ -231,7 +240,7 @@ VREP:   SEP     R4              ; R: its report (LTPLAN2.OVL), then this again
         LBDF    VKEY
         LDI     5
         LBR     P2GO
-VARCH:  SEP     R4              ; A: archive it (LTPLAN2.OVL), after a Y
+VARCH:  SEP     R4              ; C: archive it (LTPLAN2.OVL), after a Y
         DW      VPICK
         LBDF    VKEY
         LOAD    R8, QARCH

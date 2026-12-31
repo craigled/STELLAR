@@ -334,6 +334,10 @@ def prg(name):
     if name == 'ltwriter':                                      # LTWRITER.PRG: enano.asm with LTW = 1 (ltwc.inc its own code)
         src = ltwriter_src()
     mem, syms = assemble(name, src)
+    if name == 'csv2clc':                                       # it knows how much a sheet of LTCALC's holds
+        lt = assemble('ltcalc')[1]; room = lt['POOLE'] - lt['POOL']
+        assert syms['CLMAX'] == room, 'CSV2CLC: CLMAX is %d, LTCALC has room for %d bytes' % (syms['CLMAX'], room)
+        assert syms['TBYTES'] + 2 <= syms['IBUF'] and syms['IBUF'] + 6144 <= syms['OBUF'] and syms['OBUF'] + room + 70 <= 0x6C00, 'CSV2CLC: its buffers overlap'
     if name == 'cosmo':                                         # its map (a screen) below LTOS's buffers
         assert syms['MAP'] + 22 * 79 <= 0x6C00, 'COSMO.PRG: its map runs past $6BFF'
     if name == 'sh':                                            # SH: its code $4000-$6BFF, its buffers $7700-$79FF
@@ -386,11 +390,13 @@ def prg(name):
             'CC.PRG: its variables are not in $7000-$70FF and $7110-$717F (between the kernel\'s NUMBUF and PWDB)'
     if name == 'man':                                           # its code below the text it shows (TXT)
         assert syms['CEND'] <= syms['TXT'], 'MAN.PRG runs into its text ($%04X)' % syms['CEND']
-        assert syms['MLIST'] == syms['TXT'] and syms['PEND'] <= syms['TAB'], 'MAN.PRG: MAN alone runs into its table ($%04X)' % syms['PEND']
+        assert syms['MLIST'] == syms['TXT'] and syms['PEND'] <= syms['TAB'] and syms['PEND'] - syms['KTXT'] <= 0x300, 'MAN.PRG: MAN alone runs into its table ($%04X)' % syms['PEND']
     if name == 'sc':                                            # its code below the .STL it makes, its variables in $7A00-$7BFF
         assert syms['CEND'] <= syms['HDR'] and syms['VEND'] <= 0x7C00, 'SC.PRG runs into the .STL it makes ($%04X)' % syms['CEND']
     if name == 'todo':                                          # its code below the tasks (RECS), its variables in $7800-$7BFF
-        assert syms['PEND'] <= syms['RECS'] and syms['VEND'] <= 0x7C00, 'TODO.PRG runs into its tasks ($%04X)' % syms['PEND']
+        assert syms['CEND'] <= syms['RECS'] and syms['VEND'] <= syms['KEYB'] and syms['KEYB'] + syms['PEND'] - syms['KTXT'] <= 0x7C00, 'TODO.PRG runs into its tasks ($%04X)' % syms['CEND']
+    if name == 'ltide':                                         # its code below the files it lists (FT)
+        assert syms['PEND'] <= syms['FT'], 'IDE.PRG runs into its list ($%04X)' % syms['PEND']
     if name == 'hexedit':                                       # its code below the file (BUF)
         assert syms['PEND'] <= syms['BUF'], 'HEXEDIT.PRG runs into the file ($%04X)' % syms['PEND']
     if name == 'xray':                                          # its code and the lesson below the sandbox; its first part in it
@@ -429,19 +435,23 @@ def prg(name):
 
 
 def ltcalc_ovl():
-    """LTCALC.OVL (ltcalcb.asm): LTCALC's ^B, the column as bars, read into the kernel's two file buffers
-    ($7200-$75FF: exactly two sectors, so the kernel reads them straight there, not through the first of them); it uses
-    LTCALC's own routines (out/ltcsyms.inc)."""
+    """LTCALC.OVL: three parts of 1,024 bytes - LTCALC's ^B, the column as bars (ltcalcb.asm), its ^C and ^V, copy and
+    paste (ltcalcc.asm), and its ^K, all the keys (ltcalck.asm) - each read into the kernel's two file buffers ($7200-$75FF: exactly two sectors, so the kernel
+    reads them straight there, not through the first of them); they use LTCALC's own routines (out/ltcsyms.inc,
+    out/ltccsyms.inc)."""
     _, s = assemble('ltcalc')
-    src = open(os.path.join(HERE, 'ltcalcb.asm')).read()
-    skip = set(re.findall(r'^(\w+)(?::|\s+EQU)', src, re.M))
-    for f in ('ltos.inc', 'kapi.inc'): skip |= set(re.findall(r'^(\w+)(?::|\s+EQU)', open(os.path.join(HERE, f)).read(), re.M))
-    used = set(re.findall(r'\b[A-Z][A-Z0-9_]+\b', re.sub(r"'[^']*'|;.*", '', src)))
-    with open(os.path.join(OUT, 'ltcsyms.inc'), 'w') as f:
-        f.write('; out/ltcsyms.inc - made by build.py from ltcalc.asm\n' + ''.join('%-7s EQU     0%04XH\n' % (n, s[n]) for n in sorted((used & set(s)) - skip)))
-    mem, g = assemble('ltcalcb')
-    assert s['KS_DATBUF'] + 512 == s['KS_OBUF'] and g['BEND'] <= s['KS_DATBUF'] + 1024, 'LTCALC.OVL is too big ($%04X)' % g['BEND']
-    return bytes(mem.get(a, 0) for a in range(s['KS_DATBUF'], s['KS_DATBUF'] + 1024))
+    out = b''
+    for name, inc, end in (('ltcalcb', 'ltcsyms.inc', 'BEND'), ('ltcalcc', 'ltccsyms.inc', 'CEND'), ('ltcalck', 'ltcksyms.inc', 'KEND')):
+        src = open(os.path.join(HERE, name + '.asm')).read()
+        skip = set(re.findall(r'^(\w+)(?::|\s+EQU)', src, re.M))
+        for f in ('ltos.inc', 'kapi.inc'): skip |= set(re.findall(r'^(\w+)(?::|\s+EQU)', open(os.path.join(HERE, f)).read(), re.M))
+        used = set(re.findall(r'\b[A-Z][A-Z0-9_]+\b', re.sub(r"'[^']*'|;.*", '', src)))
+        with open(os.path.join(OUT, inc), 'w') as f:
+            f.write('; out/%s - made by build.py from ltcalc.asm\n' % inc + ''.join('%-7s EQU     0%04XH\n' % (n, s[n]) for n in sorted((used & set(s)) - skip)))
+        mem, g = assemble(name)
+        assert s['KS_DATBUF'] + 512 == s['KS_OBUF'] and g[end] <= s['KS_DATBUF'] + 1024, 'LTCALC.OVL: %s is too big ($%04X)' % (name, g[end])
+        out += bytes(mem.get(a, 0) for a in range(s['KS_DATBUF'], s['KS_DATBUF'] + 1024))
+    return out
 
 
 def ltwriter_src():

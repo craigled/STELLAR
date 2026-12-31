@@ -98,16 +98,16 @@ ST0:    LDI     0
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    ST0
+        BNZ     ST0
         GHI     RC
-        LBNZ    ST0
+        BNZ     ST0
         LOAD    RD, HIGHV       ; and those at $7800
 ST01:   LDI     0
         STR     RD
         INC     RD
         GHI     RD
         XRI     HIGH(HIGHE)
-        LBNZ    ST01
+        BNZ     ST01
         LOAD    RD, K_STAT
         LDI     0
         STR     RD
@@ -125,7 +125,7 @@ ST01:   LDI     0
         STR     RD
         SEP     R4              ; today, if there is a clock
         DW      RTCGET
-        LBDF    ST3
+        BDF     ST3
         LOAD    RD, HAVET
         LDI     1
         STR     RD
@@ -152,14 +152,14 @@ AR1:    SEP     R4
         LDN     RF
         LBZ     AR9
         XRI     '-'
-        LBNZ    AWORD
+        BNZ     AWORD
         INC     RF
         LDA     RF
         SEP     R4
         DW      UPC
         PLO     RB
         LDN     RF              ; one letter, then a space or the end
-        LBZ     AR2
+        BZ      AR2
         XRI     ' '
         LBNZ    USAGE
 AR2:    LOAD    RD, MODE        ; one of -l -d -n
@@ -167,32 +167,32 @@ AR2:    LOAD    RD, MODE        ; one of -l -d -n
         LBNZ    USAGE
         GLO     RB
         XRI     'L'
-        LBNZ    AR3
+        BNZ     AR3
         LDI     1
-        LBR     AR5
+        BR      AR5
 AR3:    GLO     RB
         XRI     'D'
-        LBNZ    AR4
+        BNZ     AR4
         LDI     2
-        LBR     AR5
+        BR      AR5
 AR4:    LOAD    RA, P2OPTS      ; -r -a -t: MODE 5 6 7 (LTPLAN2.OVL)
         LDI     5
         PLO     RC
 AR41:   LDA     RA
-        LBZ     AR42
+        BZ      AR42
         STR     R2
         GLO     RB
         XOR
-        LBZ     AR43
+        BZ      AR43
         INC     RC
-        LBR     AR41
+        BR      AR41
 AR43:   GLO     RC
-        LBR     AR5
+        BR      AR5
 AR42:   GLO     RB
         XRI     'C'
-        LBNZ    AR45
+        BNZ     AR45
         LDI     4
-        LBR     AR5
+        BR      AR5
 AR45:   GLO     RB
         XRI     'S'
         LBZ     SYNCNOW
@@ -201,16 +201,16 @@ AR45:   GLO     RB
         LBNZ    USAGE
         LDI     3
 AR5:    STR     RD
-        LBR     AR1
+        BR      AR1
 AWORD:  LOAD    RD, PNAME       ; a word: the name first
         LDN     RD
         LBNZ    AW5
         LDI     8
         PLO     RC
 AW1:    LDN     RF              ; letters and digits, upper case, 8 at most
-        LBZ     AW3
+        BZ      AW3
         XRI     ' '
-        LBZ     AW3
+        BZ      AW3
         GLO     RC
         LBZ     BADNM
         LDA     RF
@@ -222,22 +222,22 @@ AW1:    LDN     RF              ; letters and digits, upper case, 8 at most
         SMI     '0'
         LBNF    BADNM
         SMI     10
-        LBNF    AW1
+        BNF     AW1
         SMI     'A' - '0' - 10
         LBNF    BADNM
         SMI     26
         LBDF    BADNM
-        LBR     AW1
+        BR      AW1
 AW3:    LDI     0
         STR     RD
         LBR     AR1
 AW5:    LOAD    RD, MODE        ; then: -d's number, or -n's title (the rest of the line); -t: LTPLAN2.OVL reads it
         LDN     RD
         XRI     7
-        LBZ     AR9
+        BZ      AR9
         LDN     RD
         XRI     2
-        LBNZ    AW7
+        BNZ     AW7
         LOAD    RD, HAVEN
         LDN     RD
         LBNZ    USAGE
@@ -267,7 +267,7 @@ AW7:    LDN     RD
 ; ---- what to do
 AR9:    LOAD    RD, PNAME       ; no name: the overview (LTPLAN alone, or -l: LTPLAN0.OVL)
         LDN     RD
-        LBNZ    AR90
+        BNZ     AR90
         LOAD    RD, MODE
         LDN     RD
         SMI     2
@@ -278,7 +278,7 @@ AR9:    LOAD    RD, PNAME       ; no name: the overview (LTPLAN alone, or -l: LT
 AR90:   LOAD    RD, MODE
         LDN     RD
         XRI     2
-        LBNZ    AR91
+        BNZ     AR91
         LOAD    RD, HAVEN
         LDN     RD
         LBZ     USAGE
@@ -287,22 +287,22 @@ AR91:   SEP     R4
         LOAD    RD, MODE        ; -t: OLD not in /PLANS - in /PLANS/DONE?
         LDN     RD
         XRI     7
-        LBNZ    AR915
+        BNZ     AR915
         LOAD    RF, LNAME
         LOAD    RD, FN11
         SEP     R4
         DW      K_PARSE
-        LBDF    AR912
+        BDF     AR912
         LOAD    RD, FN11
         SEP     R4
         DW      KS_FINDN
-        LBNF    AR915
+        BNF     AR915
 AR912:  LOAD    RA, SPLDONE
         LOAD    RD, LNAME
 AR913:  LDA     RA
         STR     RD
         INC     RD
-        LBNZ    AR913
+        BNZ     AR913
         DEC     RD
         SEP     R4
         DW      MKLN2
@@ -338,27 +338,27 @@ MKLNAME: LOAD   RA, SPLANS
 AR92:   LDA     RA
         STR     RD
         INC     RD
-        LBNZ    AR92
+        BNZ     AR92
         DEC     RD
 MKLN2:  LOAD    RA, PNAME       ; (MKLN2: NAME.PLN after what RD ends)
 AR93:   LDA     RA
         STR     RD
         INC     RD
-        LBNZ    AR93
+        BNZ     AR93
         DEC     RD
         LOAD    RA, SPLN
 AR94:   LDA     RA
         STR     RD
         INC     RD
-        LBNZ    AR94
+        BNZ     AR94
         SEP     R5
 ; ==== the overview's ways in and out (LTPLAN0.OVL loaded into FBUF's room; it jumps to these with PNAME set)
 ; SYNCNOW: LTPLAN -s - LTPSYNC. SYNCGO: Y on the overview - LTPSYNC, then the overview again. LEAVE: out of LTPLAN -
 ;   through LTPSYNC (quietly) if a project was saved (SYNCME)
 SYNCNOW: LOAD   RA, SSYNC
-        LBR     XCMD
+        BR      XCMD
 SYNCGO: LOAD    RA, SSYNCO
-        LBR     XCMD
+        BR      XCMD
 LEAVE:  LOAD    RD, SYNCME
         LDN     RD
         LBZ     K_MAIN
@@ -367,7 +367,7 @@ XCMD:   LOAD    RD, 7000H       ; (LINE: the command line K_EXEC runs)
 XC1:    LDA     RA
         STR     RD
         INC     RD
-        LBNZ    XC1
+        BNZ     XC1
         LBR     K_EXEC
 SSYNC:  DB      'LTPSYNC',0
 SSYNCO: DB      'LTPSYNC -o',0
@@ -412,7 +412,7 @@ STATGO: SEP     R4
         STR     RD
         SEP     R4
         DW      SAVEOK
-        LBR     OVERVIEW
+        BR      OVERVIEW
 ; P2GO: R / A on the overview - MODE D (5 report, 6 archive) for the project PNAME, then the overview again
 P2GO:   PLO     R7
         LOAD    RD, MODE
@@ -445,12 +445,12 @@ AD1:    LDA     RA
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    AD1
+        BNZ     AD1
         SEP     R4
         DW      KS_DOPEN
         SEP     R4
         DW      KS_DNEXT
-        LBDF    AD2
+        BDF     AD2
         SEP     R4
         DW      KS_DELENT
         LBDF    KS_CARDF
@@ -480,7 +480,7 @@ OVLOAD: PLO     R7              ; (LOAD would lose D)
         SEP     R4              ; RA = its place's 6 bytes (OVDC + 6 x part), and found before?
         DW      OVPLACE
         LDN     RA
-        LBZ     OV0
+        BZ      OV0
         LOAD    RD, KS_DCLUS    ; (KS_DCLUS, then KS_DSIZE)
         INC     RA
         LDI     6
@@ -490,12 +490,12 @@ OVC1:   LDA     RA
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    OVC1
-        LBR     OV1
+        BNZ     OVC1
+        BR      OV1
 OV0:    LOAD    RD, OVFN        ; /LIB, else /BIN and its folders
         SEP     R4
         DW      LIBFN
-        LBNF    OV05
+        BNF     OV05
         LOAD    RD, KS_WDIR     ; the root
         LDI     0
         STR     RD
@@ -518,7 +518,7 @@ OVC2:   LDA     RD
         INC     RA
         DEC     RC
         GLO     RC
-        LBNZ    OVC2
+        BNZ     OVC2
 OV1:    SEP     R4
         DW      KS_FOPEN
         LOAD    RD, OVPTR
@@ -561,13 +561,13 @@ OV5:    LOAD    RD, OVLA        ; this LTPLAN's part 0?
         LBNZ    OVBAD
         LDA     RD
         XRI     LOW(PEND)
-        LBNZ    OVBAD
+        BNZ     OVBAD
         LDN     RD
         STR     R2
         LOAD    RD, OVPART
         LDN     RD
         XOR
-        LBNZ    OVBAD
+        BNZ     OVBAD
         SEP     R5
 OVPLACE: LOAD   RD, OVPART      ; RA = OVDC + 7 x part (a byte: found, then 6)
         LDN     RD
@@ -598,7 +598,7 @@ PR0:    LDI     0
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    PR0
+        BNZ     PR0
         LOAD    RD, PST
         LDI     1
         STR     RD
@@ -623,11 +623,11 @@ DONEP:  LOAD    RD, ARGN
         LDN     RA
         DEC     RA
         XRI     S_DONE
-        LBNZ    DP1
+        BNZ     DP1
         SEP     R4
         DW      PIN
         DB      'Done already: ',0
-        LBR     DP2
+        BR      DP2
 DP1:    LDI     S_DONE
         SEP     R4
         DW      SETST
@@ -657,7 +657,7 @@ NEWP:   LOAD    RF, SPLDIR      ; /PLANS: there, or made
         LOAD    RD, FN11
         SEP     R4
         DW      KS_FINDN
-        LBNF    NP2
+        BNF     NP2
         LOAD    RA, FN11        ; not there: made (mkfold.inc's MK1, as MKDIR)
         LOAD    RD, KS_FNAME
         LDI     11
@@ -667,10 +667,10 @@ NP1:    LDA     RA
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    NP1
+        BNZ     NP1
         SEP     R4
         DW      MK1
-        LBR     NP3
+        BR      NP3
 NP2:    LOAD    RD, KS_DATTR    ; there: a folder?
         LDN     RD
         ANI     10H
@@ -698,12 +698,12 @@ NP3:    LOAD    RF, LNAME       ; the project: not there yet
         LBR     FAILST
 NP4:    LOAD    RD, TITLE       ; no title: the name
         LDN     RD
-        LBNZ    NP6
+        BNZ     NP6
         LOAD    RA, PNAME
 NP5:    LDA     RA
         STR     RD
         INC     RD
-        LBNZ    NP5
+        BNZ     NP5
 NP6:    SEP     R4
         DW      SAVEOK
         LOAD    RD, FROMOV      ; from the overview: on the screen, to add its tasks
@@ -731,7 +731,7 @@ NP6:    SEP     R4
 OLD:    SEP     R4
         DW      K_PIN
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
-        LBR     FAILST
+        BR      FAILST
 ; ==== kept in LTPLAN3.OVL (rarely wanted): the usage, -l NAME, H
 USAGE:  LDI     3
         SEP     R4
@@ -826,7 +826,7 @@ SCREEN: LOAD    RD, OMODE
         DW      GOTO
         SEP     R4
         DW      PIN
-        DB      'P comes after  D remove  H title, status, end, note  L timeline  Esc save',0
+        DB      'P comes after  D remove  H title, status, end  L timeline  ? keys  ^Q quit',0
 KLOOP:  LOAD    RD, CUR         ; OLDC OLDT = CUR TOP
         LDA     RD
         PLO     RC
@@ -842,7 +842,7 @@ KLOOP:  LOAD    RD, CUR         ; OLDC OLDT = CUR TOP
         DW      RKEYV
         LOAD    RD, MSGON       ; a message: gone at the next key
         LDN     RD
-        LBZ     KL1
+        BZ      KL1
         LDI     0
         STR     RD
         SEP     R4
@@ -901,8 +901,33 @@ KL1:    LOAD    RD, KEY
         XRI     'L'
         LBZ     KLINE
         GLO     R7
-        XRI     1BH
-        LBZ     QUIT
+        XRI     '?'
+        LBZ     KEYS
+        GLO     R7
+        XRI     0BH             ; ^K, as ?
+        LBZ     KEYS
+        GLO     R7
+        XRI     11H             ; ^Q
+        LBZ     KQUIT
+        GLO     R7
+        XRI     1BH             ; Esc: back to the projects (if it came from them)
+        LBNZ    KLOOP
+        LOAD    RD, FROMOV
+        LDN     RD
+        LBZ     KLOOP
+        LBR     QUIT
+KEYS:   LDI     3               ; ?: every key (LTPLAN3.OVL)
+        SEP     R4
+        DW      OVLOAD
+        LBR     OVLA + 12
+KQUIT:  LOAD    RD, FROMOV      ; ^Q: saved, then out of LTPLAN
+        LDI     0
+        STR     RD
+        LBR     QUIT
+VKEYS:  LDI     3               ; the projects' ?: every key there, then the projects again
+        SEP     R4
+        DW      OVLOAD
+        LBR     OVLA + 15
         LBR     KLOOP
 KUPK:   LOAD    RD, CUR
         LDN     RD
@@ -930,7 +955,7 @@ KMOVED: SEP     R4
         LOAD    RD, OLDT
         LDN     RD
         XOR
-        LBZ     KM2
+        BZ      KM2
         SEP     R4
         DW      DRAWLIST
         LBR     KLOOP
@@ -970,7 +995,7 @@ KWAIT:  SEP     R4              ; waiting, or to do again
         LDN     RA
         DEC     RA
         XRI     2
-        LBZ     KW1
+        BZ      KW1
         LDI     2
         LSKP
 KW1:    LDI     0
@@ -1008,7 +1033,7 @@ KDUE:   SEP     R4
         SEP     R4
         DW      DUEP
         LOAD    R8, QDUE
-        LBR     KD1
+        BR      KD1
 KBEG:   SEP     R4
         DW      CURREC
         LBDF    KLOOP
@@ -1087,9 +1112,9 @@ KA1:    LOAD    RD, GLMAX
         LBDF    KCANC
         SEP     R4
         DW      SETDEPS
-        LBNF    KCHGF
+        BNF     KCHGF
         LOAD    R8, QAFTER2
-        LBR     KA1
+        BR      KA1
 KREM:   SEP     R4
         DW      CURREC
         LBDF    KLOOP
@@ -1142,7 +1167,7 @@ QUIT:   LOAD    RD, CHG
         SEP     R4
         DW      SAVEP
         LBNF    QT4
-        LOAD    RD, QFAIL       ; it failed: a second Esc quits all the same
+        LOAD    RD, QFAIL       ; it failed: a second ^Q or Esc leaves all the same
         LDN     RD
         LBNZ    QT6
         LDI     1
@@ -1163,7 +1188,7 @@ QT5:    LOAD    RD, FROMOV      ; from the overview: back to it
         STR     RD
         LOAD    RD, SAVED
         LDN     RD
-        LBZ     QT51
+        BZ      QT51
         SEP     R4
         DW      PIN
         DB      'Saved ',0
@@ -1197,7 +1222,7 @@ QREM:   DB      'Remove this task? Y/N ',0
 QSTAT:  DB      'Status: P planned, A active, H on hold, D done (Enter: as it is) ',0
 MFULL:  DB      'The project is full: 40 tasks, or as much text as a project can hold.',0
 MSAVING: DB     'Saving ...',0
-MNOSAVE: DB     'Not saved: the card or the folder may be full, or the project too long. Esc: quit.',0
+MNOSAVE: DB     'Not saved: the card or the folder may be full, or the project too long. Again: leave it.',0
 
 ; ---- the screen's parts
 DRAWALL: SEP    R4
@@ -1210,7 +1235,7 @@ DL1:    GLO     R9
         INC     R9
         GLO     R9
         XRI     NROWS
-        LBNZ    DL1
+        BNZ     DL1
         SEP     R5
 TOPREL: STR     R2              ; D = a place in the list -> its row on the screen (0 = the first)
         LOAD    RD, TOP
@@ -1245,17 +1270,17 @@ DRAWROW: PLO    R7
         SEP     R4
         DW      PIN
         DB      '  No tasks yet: A adds one.',0
-        LBR     DR8
+        BR      DR8
 DR2:    LOAD    RD, CUR
         LDN     RD
         STR     R2
         GHI     R7
         XOR
-        LBNZ    DR3
+        BNZ     DR3
         SEP     R4
         DW      PIN
         DB      '> ',0
-        LBR     DR4
+        BR      DR4
 DR3:    SEP     R4
         DW      PIN
         DB      '  ',0
@@ -1282,11 +1307,11 @@ HEADER: LDI     1
         DW      EOL
         SEP     R4
         DW      PTODAY
-        LBR     HD5
+        BR      HD5
 ; PTODAY: at row 1 column 61, "Wednesday 2026-12-02" (no clock: nothing)
 PTODAY: LOAD    RD, HAVET
         LDN     RD
-        LBZ     HD9X
+        BZ      HD9X
         SEP     R4
         DW      PIN
         DB      1BH,'[1;61H',0
@@ -1295,11 +1320,11 @@ PTODAY: LOAD    RD, HAVET
         PLO     RC
         LOAD    R8, WDNAME
 HD1:    GLO     RC
-        LBZ     HD3
+        BZ      HD3
 HD2:    LDA     R8
-        LBNZ    HD2
+        BNZ     HD2
         DEC     RC
-        LBR     HD1
+        BR      HD1
 HD3:    SEP     R4
         DW      TSTR
         LDI     ' '
@@ -1326,12 +1351,12 @@ HD5:    LDI     2
         LDI     40
         PLO     R7
 HD6:    LDA     R8
-        LBZ     HD9
+        BZ      HD9
         SEP     R4
         DW      PUTC
         DEC     R7
         GLO     R7
-        LBNZ    HD6
+        BNZ     HD6
 HD9:    LBR     EOL
 ; PHEAD: "ELF21  Elf21 board - active, ends 2027-03-01"
 PHEAD:  LOAD    R8, PNAME
@@ -1365,9 +1390,9 @@ PSTATD: PLO     RC              ; (D = a status)
 PS1:    GLO     RC
         LBZ     TSTR
 PS2:    LDA     R8
-        LBNZ    PS2
+        BNZ     PS2
         DEC     RC
-        LBR     PS1
+        BR      PS1
 STWORDS: DB     'planned',0,'active',0,'on hold',0,'done',0
 ; PCOUNT: "7 of 10 done, 1 late" (NDONE NLATE NREC)
 PCOUNT: SEP     R4
@@ -1388,7 +1413,7 @@ PCOUNT: SEP     R4
         DB      ' done',0
         LOAD    RD, NLATE
         LDN     RD
-        LBZ     PC9
+        BZ      PC9
         SEP     R4
         DW      PIN
         DB      ', ',0
@@ -1420,13 +1445,13 @@ CO1:    LOAD    RD, NREC
         LDN     RA
         DEC     RA
         XRI     S_DONE
-        LBNZ    CO2
+        BNZ     CO2
         LOAD    RD, NDONE
         LBR     CO4
 CO2:    SEP     R4
         DW      DSTATE
         XRI     2
-        LBNZ    CO5
+        BNZ     CO5
         LOAD    RD, NLATE
 CO4:    LDN     RD
         ADI     1
@@ -1438,7 +1463,7 @@ CO9:    SEP     R5
 ;       video, today's bold; to the output "(overdue)" / "(today)" after it. (R8 RB-RD RF used; RA kept)
 PROW:   LDN     RA              ; the number, in two columns
         SMI     10
-        LBDF    PR1
+        BDF     PR1
         LDI     ' '
         SEP     R4
         DW      PUTC
@@ -1474,18 +1499,18 @@ PR1:    LDN     RA
         LOAD    RD, OMODE       ; on the screen: overdue reverse, today bold
         LDN     RD
         XRI     1
-        LBNZ    PR4
+        BNZ     PR4
         LOAD    RD, DST
         LDN     RD
         XRI     2
-        LBNZ    PR3
+        BNZ     PR3
         SEP     R4
         DW      PIN
         DB      1BH,'[7m',0
-        LBR     PR4
+        BR      PR4
 PR3:    LDN     RD
         XRI     1
-        LBNZ    PR4
+        BNZ     PR4
         SEP     R4
         DW      PIN
         DB      1BH,'[1m',0
@@ -1513,7 +1538,7 @@ PR7:    INC     RA              ; ! and *
         DEC     RA
         DEC     RA
         ANI     F_URG
-        LBZ     PR71
+        BZ      PR71
         LDI     '!'
         LSKP
 PR71:   LDI     ' '
@@ -1530,7 +1555,7 @@ PR71:   LDI     ' '
         DEC     RA
         DEC     RA
         ANI     F_MILE
-        LBZ     PR72
+        BZ      PR72
         LDI     '*'
         LSKP
 PR72:   LDI     ' '
@@ -1542,7 +1567,7 @@ PR72:   LDI     ' '
         SEP     R4              ; DBUF = "<1,2", RC.1 = its length
         DW      DEPSTR
         GHI     RC              ; the text: 56 - (its length + 1) at most when there is one, else 56
-        LBZ     PR73
+        BZ      PR73
         SDI     55
         LSKP
 PR73:   LDI     56
@@ -1553,13 +1578,13 @@ PR73:   LDI     56
         GHI     RA
         PHI     R8
 PR8:    GLO     RC
-        LBZ     PR9
+        BZ      PR9
         LDA     R8
-        LBZ     PR9
+        BZ      PR9
         SEP     R4
         DW      PUTC
         DEC     RC
-        LBR     PR8
+        BR      PR8
 PR9:    LOAD    RD, DBUF        ; then its "<1,2"
         LDN     RD
         LBZ     PR10
@@ -1575,7 +1600,7 @@ PR10:   LOAD    RD, OMODE       ; to the output: (overdue) (today)
         LOAD    RD, DST
         LDN     RD
         XRI     2
-        LBNZ    PRA
+        BNZ     PRA
         SEP     R4
         DW      PIN
         DB      '  (overdue)',0
@@ -1596,26 +1621,26 @@ DEPSTR: LOAD    R8, DBUF
         GHI     RA
         PHI     RB
         LDN     RB
-        LBZ     DS8
+        BZ      DS8
         LDI     '<'
         STR     R8
         INC     R8
         LDI     4
         PHI     RC
 DS1:    LDA     RB
-        LBZ     DS8
+        BZ      DS8
         SEP     R4
         DW      NUM2B
         GHI     RC
         SMI     1
         PHI     RC
-        LBZ     DS8
+        BZ      DS8
         LDN     RB
-        LBZ     DS8
+        BZ      DS8
         LDI     ','
         STR     R8
         INC     R8
-        LBR     DS1
+        BR      DS1
 DS8:    LDI     0
         STR     R8
         GLO     R8
@@ -1635,7 +1660,7 @@ NB1:    GLO     RD
         PHI     RD
         LBR     NB1
 NB2:    GHI     RD
-        LBZ     NB3
+        BZ      NB3
         ADI     '0'
         STR     R8
         INC     R8
@@ -1648,17 +1673,17 @@ NB3:    GLO     RD
 ;         (or no clock). RC RD used.
 DSTATE: LOAD    RD, HAVET
         LDN     RD
-        LBZ     DT0
+        BZ      DT0
         INC     RA
         LDN     RA
         INC     RA
         XRI     S_DONE
-        LBZ     DT00
+        BZ      DT00
         LDN     RA
         DEC     RA
         DEC     RA
         ANI     F_DATE
-        LBZ     DT0
+        BZ      DT0
         GLO     RA
         ADI     T_DUE
         PLO     RC
@@ -1669,24 +1694,24 @@ DSTATE: LOAD    RD, HAVET
         STR     R2
         LDA     RC
         SM
-        LBNZ    DT5
+        BNZ     DT5
         LDA     RD
         STR     R2
         LDA     RC
         SM
-        LBNZ    DT5
+        BNZ     DT5
         LDA     RD
         STR     R2
         LDA     RC
         SM
-        LBNZ    DT5
+        BNZ     DT5
         LDI     1
-        LBR     DT9
-DT5:    LBDF    DT6
+        BR      DT9
+DT5:    BDF     DT6
         LDI     2
-        LBR     DT9
+        BR      DT9
 DT6:    LDI     3
-        LBR     DT9
+        BR      DT9
 DT00:   DEC     RA
         DEC     RA
 DT0:    LDI     0
@@ -1755,14 +1780,14 @@ AD0:    SEP     R4
         SEP     R4
         DW      K_SKIPSP
         LDN     RF
-        LBZ     AD5
+        BZ      AD5
         SEP     R4
         DW      PARSEDT
-        LBDF    AD4
+        BDF     AD4
         SEP     R4
         DW      K_SKIPSP
         LDN     RF
-        LBNZ    AD4
+        BNZ     AD4
         LOAD    RC, PY          ; the date ...
         SEP     R4
         DW      TDPRD
@@ -1805,7 +1830,7 @@ AD5:    SEP     R4              ; none: the bit off, the date 0
 AD8:    ADI     0
 AD9:    SEP     R5
 TDPRD:  LOAD    RD, TDP         ; RD = TDP's pointer
-        LBR     TP1
+        BR      TP1
 TFPRD:  LOAD    RD, TFP
 TP1:    LDA     RD
         STR     R2
@@ -1823,7 +1848,7 @@ DT2LB:  LOAD    R9, LBUF
         STR     R2
         LDN     RD
         AND
-        LBZ     DB9
+        BZ      DB9
         LOAD    RD, OMODE       ; printed into LBUF
         LDI     2
         STR     RD
@@ -1853,7 +1878,7 @@ TXT2LB: SEP     R4
 TL1:    LDA     R8
         STR     RD
         INC     RD
-        LBNZ    TL1
+        BNZ     TL1
         SEP     R5
 SETTGT: LOAD    RD, TGT         ; TGT = RA
         GHI     RA
@@ -1897,7 +1922,7 @@ DEP2LB: SEP     R4
         LDI     4
         PHI     RC
 DL2:    LDA     RB
-        LBZ     DL9
+        BZ      DL9
         SEP     R4
         DW      NUM2B
         LDI     ' '
@@ -1906,7 +1931,7 @@ DL2:    LDA     RB
         GHI     RC
         SMI     1
         PHI     RC
-        LBNZ    DL2
+        BNZ     DL2
 DL9:    LDI     0
         STR     R8
         SEP     R5
@@ -1969,13 +1994,13 @@ SD51:   LDI     0
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    SD51
+        BNZ     SD51
         LOAD    R8, DBUF
 SD52:   LDA     R8
-        LBZ     SD6
+        BZ      SD6
         SEP     R4
         DW      MARKN
-        LBR     SD52
+        BR      SD52
 SD6:    LDI     0               ; ... until nothing more: R9.0 = 1 while something was marked
         PLO     R9
         PLO     R7
@@ -1984,7 +2009,7 @@ SD61:   LOAD    RD, NREC
         STR     R2
         GLO     R7
         SM
-        LBDF    SD69
+        BDF     SD69
         GLO     R7
         SEP     R4
         DW      RECADR
@@ -1995,7 +2020,7 @@ SD61:   LOAD    RD, NREC
         PHI     RD
         LDN     RD
         XRI     1
-        LBNZ    SD68
+        BNZ     SD68
         LDI     2
         STR     RD
         GLO     RA              ; its own: marked
@@ -2006,19 +2031,19 @@ SD61:   LOAD    RD, NREC
         LDI     4
         PHI     R7
 SD62:   LDA     R8
-        LBZ     SD67
+        BZ      SD67
         SEP     R4
         DW      MARKN
         GHI     R7
         SMI     1
         PHI     R7
-        LBNZ    SD62
+        BNZ     SD62
 SD67:   LDI     1
         PLO     R9
 SD68:   INC     R7
-        LBR     SD61
+        BR      SD61
 SD69:   GLO     R9
-        LBNZ    SD6
+        BNZ     SD6
         SEP     R4              ; itself marked: a loop
         DW      TGTRA
         LDN     RA
@@ -2052,23 +2077,23 @@ MARKN:  ADI     LOW(MARK)       ; MARK[D] = 1 if it is 0 (RD used)
         LDI     HIGH(MARK)
         PHI     RD
         LDN     RD
-        LBNZ    MN9
+        BNZ     MN9
         LDI     1
         STR     RD
 MN9:    SEP     R5
 ; SKIPSEP: RF past spaces, Tabs and commas
 SKIPSEP: LDN    RF
         XRI     ','
-        LBZ     SKS1
+        BZ      SKS1
         LDN     RF
         XRI     ' '
-        LBZ     SKS1
+        BZ      SKS1
         LDN     RF
         XRI     09H
-        LBZ     SKS1
+        BZ      SKS1
         SEP     R5
 SKS1:   INC     RF
-        LBR     SKIPSEP
+        BR      SKIPSEP
 PSKEYS: DB      'PAHD',0
 ; FOLLOW: CUR = where the task at place D (in RECS) is in the list
 FOLLOW: PLO     R7
@@ -2079,7 +2104,7 @@ FO1:    LOAD    RD, NREC
         STR     R2
         GLO     R8
         SM
-        LBDF    FO9
+        BDF     FO9
         GLO     R8
         SEP     R4
         DW      ORDP
@@ -2087,9 +2112,9 @@ FO1:    LOAD    RD, NREC
         STR     R2
         GLO     R7
         XOR
-        LBZ     FO8
+        BZ      FO8
         INC     R8
-        LBR     FO1
+        BR      FO1
 FO8:    LOAD    RD, CUR
         GLO     R8
         STR     RD
@@ -2125,7 +2150,7 @@ SETST:  INC     RA
         INC     RD
         LDN     RC
         STR     RD
-        LBR     SS9
+        BR      SS9
 SS5:    LDN     RA
         ANI     0FFH - F_DON
         STR     RA
@@ -2141,7 +2166,7 @@ FN1:    LOAD    RD, NREC
         STR     R2
         GLO     R7
         SM
-        LBDF    FN9
+        BDF     FN9
         GLO     R7
         SEP     R4
         DW      RECADR
@@ -2149,9 +2174,9 @@ FN1:    LOAD    RD, NREC
         STR     R2
         GLO     RC
         XOR
-        LBZ     FN8
+        BZ      FN8
         INC     R7
-        LBR     FN1
+        BR      FN1
 FN8:    ADI     0
 FN9:    SEP     R5
 ; NEWNUM: D = a number for a new task: one more than the highest; past 99, the lowest free
@@ -2163,7 +2188,7 @@ NN1:    LOAD    RD, NREC
         STR     R2
         GLO     R7
         SM
-        LBDF    NN3
+        BDF     NN3
         GLO     R7
         SEP     R4
         DW      RECADR
@@ -2171,15 +2196,15 @@ NN1:    LOAD    RD, NREC
         STR     R2
         LDN     RA
         SM
-        LBNF    NN2
+        BNF     NN2
         LDN     RA
         PLO     R9
 NN2:    INC     R7
-        LBR     NN1
+        BR      NN1
 NN3:    GLO     R9
         ADI     1
         SMI     100
-        LBDF    NN4
+        BDF     NN4
         GLO     R9
         ADI     1
         SEP     R5
@@ -2188,9 +2213,9 @@ NN4:    LDI     1               ; the lowest free
 NN5:    GLO     R9
         SEP     R4
         DW      FINDNUM
-        LBDF    NN6
+        BDF     NN6
         INC     R9
-        LBR     NN5
+        BR      NN5
 NN6:    GLO     R9
         SEP     R5
 ; CLRREC: the 64 bytes at RA: 0
@@ -2205,7 +2230,7 @@ CL1:    LDI     0
         INC     R8
         DEC     RC
         GLO     RC
-        LBNZ    CL1
+        BNZ     CL1
         SEP     R5
 ; REMOVE: the task at place D in RECS removed: the ones after it moved down, its number out of every "comes
 ;         after", the list's order made again
@@ -2240,16 +2265,16 @@ RE1:    GLO     RC
         PHI     RC
         DEC     RB
         GLO     RB
-        LBNZ    RE1
+        BNZ     RE1
 RE2:    GLO     RC
-        LBNZ    RE3
+        BNZ     RE3
         GHI     RC
-        LBZ     RE4
+        BZ      RE4
 RE3:    LDA     R9
         STR     RA
         INC     RA
         DEC     RC
-        LBR     RE2
+        BR      RE2
 RE4:    LDI     0               ; its number out of the others' "comes after"
         PLO     R7
 RE5:    LOAD    RD, NREC
@@ -2274,7 +2299,7 @@ RE6:    LDA     R8
         STR     R2
         GHI     R7
         XOR
-        LBZ     RE7
+        BZ      RE7
         LDN     R2
         STR     RD
         INC     RD
@@ -2285,14 +2310,14 @@ RE8:    GLO     RD
         STR     R2
         GLO     R8
         XOR
-        LBZ     RE85
+        BZ      RE85
         LDI     0
         STR     RD
         INC     RD
         LBR     RE8
 RE85:   INC     R7
         LBR     RE5
-RE9:    LBR     ORD0
+RE9:    BR      ORD0
 ; ORD0: ORD = 0, 1, .. N - 1 (then SORT)
 ORD0:   LDI     0
         PLO     R7
@@ -2301,7 +2326,7 @@ OR1:    LOAD    RD, NREC
         STR     R2
         GLO     R7
         SM
-        LBDF    OR9
+        BDF     OR9
         GLO     R7
         SEP     R4
         DW      ORDP
@@ -2330,7 +2355,7 @@ CMPREC: GLO     RB
         STR     R2
         GLO     RC
         SM
-        LBNZ    CM9
+        BNZ     CM9
         GLO     RA
         ADI     T_DUE
         PLO     R8
@@ -2347,22 +2372,22 @@ CM1:    LDA     R9
         STR     R2
         LDA     R8
         SM
-        LBNZ    CM9
+        BNZ     CM9
         DEC     RC
         GLO     RC
-        LBNZ    CM1
+        BNZ     CM1
         LDN     RB              ; the number
         STR     R2
         LDN     RA
         SM
-        LBNZ    CM9
+        BNZ     CM9
         ADI     0               ; the same: DF = 0
 CM9:    SEP     R5
 SKEY:   INC     R9              ; the task at R9: done * 4 + not urgent * 2 + no date (R9 moved; M(R2) kept)
         LDN     R9
         INC     R9
         XRI     S_DONE
-        LBNZ    SK1
+        BNZ     SK1
         LDN     R9
         ANI     F_URG + F_DATE
         XRI     F_URG + F_DATE
@@ -2455,7 +2480,7 @@ OP1:    LDN     RF
         LDN     RF
         LBZ     OP9
         SMI     '0'             ; a digit: a task
-        LBNF    OP2
+        BNF     OP2
         SMI     10
         LBNF    OPTASK
 OP2:    LOAD    R8, HDRKW       ; PROJECT: STATUS: ENDS: NOTE:
@@ -2467,7 +2492,7 @@ OP2:    LOAD    R8, HDRKW       ; PROJECT: STATUS: ENDS: NOTE:
         DW      SKIPWS
         GLO     R7
         XRI     1
-        LBNZ    OP3
+        BNZ     OP3
         LOAD    R8, TITLE
         LDI     TITMAX
         PLO     R7
@@ -2476,7 +2501,7 @@ OP2:    LOAD    R8, HDRKW       ; PROJECT: STATUS: ENDS: NOTE:
         LBR     OPNXT
 OP3:    GLO     R7
         XRI     4
-        LBNZ    OP4
+        BNZ     OP4
         LOAD    R8, NOTE
         LDI     NOTMAX
         PLO     R7
@@ -2512,7 +2537,7 @@ OP4:    GLO     R7
 OP5:    LOAD    R8, STKW        ; STATUS: a word
         SEP     R4
         DW      KWHDR
-        LBZ     OPX
+        BZ      OPX
         ADI     LOW(STMAP - 1)
         PLO     RD
         LDI     HIGH(STMAP - 1)
@@ -2523,14 +2548,14 @@ OP5:    LOAD    R8, STKW        ; STATUS: a word
         LOAD    RD, PST
         GLO     RC
         STR     RD
-        LBR     OPNXT
+        BR      OPNXT
 OPX:    SEP     R4              ; not understood: kept as it is (blank lines left out)
         DW      KEEPLN
 OPNXT:  LDN     RF              ; to the next line
-        LBZ     OP9
+        BZ      OP9
         LDA     RF
         XRI     0AH
-        LBNZ    OPNXT
+        BNZ     OPNXT
         LBR     OP1
 OP9:    SEP     R4
         DW      ORD0
@@ -2543,11 +2568,11 @@ OPTASK: LOAD    RD, NREC
         SEP     R4
         DW      DECNUM          ; its number: 1-99, not one already there
         GHI     RD
-        LBNZ    OPX
+        BNZ     OPX
         GLO     RD
-        LBZ     OPX
+        BZ      OPX
         SMI     100
-        LBDF    OPX
+        BDF     OPX
         GLO     RD
         PLO     R9
         SEP     R4
@@ -2569,7 +2594,7 @@ OPTASK: LOAD    RD, NREC
         PLO     RB
         LDN     RF
         XRI     ']'
-        LBZ     OT1
+        BZ      OT1
         DEC     RF
         DEC     RF
         LBR     OT3
@@ -2581,11 +2606,11 @@ OT11:   GLO     RB
         STR     R2
         LDA     R8
         XOR
-        LBZ     OT2
+        BZ      OT2
         INC     RC
         GLO     RC
         XRI     4
-        LBNZ    OT11
+        BNZ     OT11
         LDI     3               ; another (X, *): done, as in TODO
         PLO     RC
 OT2:    SEP     R4
@@ -2611,16 +2636,16 @@ OT4:    SEP     R4              ; then < > = ! * in any order
         LBZ     OTDEP
         LDN     RF
         XRI     '>'
-        LBNZ    OT5
+        BNZ     OT5
         INC     RF
         LDI     T_BEG
         PLO     R7
         LDI     F_BEG
         PHI     R7
-        LBR     OT45
+        BR      OT45
 OT5:    LDN     RF
         XRI     '='
-        LBNZ    OT6
+        BNZ     OT6
         INC     RF
         LDI     T_DON
         PLO     R7
@@ -2628,14 +2653,14 @@ OT5:    LDN     RF
         PHI     R7
 OT45:   SEP     R4
         DW      TKDATE
-        LBNF    OT4
+        BNF     OT4
         DEC     RF              ; (not a date: text)
         LBR     OT9
 OT6:    LDN     RF
         XRI     '!'
-        LBNZ    OT7
+        BNZ     OT7
         LDI     F_URG
-        LBR     OT75
+        BR      OT75
 OT7:    LDN     RF
         XRI     '*'
         LBNZ    OT9
@@ -2644,7 +2669,7 @@ OT75:   PLO     R7
         INC     RF
         SEP     R4
         DW      WORDEND
-        LBDF    OT76
+        BDF     OT76
         DEC     RF
         LBR     OT9
 OT76:   SEP     R4
@@ -2671,7 +2696,7 @@ OD1:    SEP     R4
         DW      DECNUM
         LBDF    OT4
         GLO     R7
-        LBZ     OD2
+        BZ      OD2
         GLO     RD
         STR     R9
         INC     R9
@@ -2751,28 +2776,28 @@ KEEPLN: LOAD    RD, LSTART
         LDI     0
         PLO     RC              ; RC.0 = 1: it has more than spaces
 KL5:    LDN     R8
-        LBZ     KL7
+        BZ      KL7
         XRI     0DH
-        LBZ     KL7
+        BZ      KL7
         LDN     R8
         XRI     0AH
-        LBZ     KL7
+        BZ      KL7
         GHI     R9              ; room? (2 for CR LF)
         XRI     HIGH(EXTRA + EXMAX - 1)
-        LBNZ    KL6
+        BNZ     KL6
         GLO     R9
         SMI     0FDH
-        LBDF    KL9
+        BDF     KL9
 KL6:    LDA     R8
         STR     R9
         INC     R9
         XRI     ' '
-        LBZ     KL5
+        BZ      KL5
         LDI     1
         PLO     RC
-        LBR     KL5
+        BR      KL5
 KL7:    GLO     RC
-        LBZ     KL9
+        BZ      KL9
         LDI     0DH
         STR     R9
         INC     R9
@@ -2798,18 +2823,18 @@ KH1:    LDN     R8
         GLO     RF
         PLO     R9
 KH2:    LDN     R8
-        LBZ     KH5
+        BZ      KH5
         LDA     R9
         SEP     R4
         DW      UPC
         STR     R2
         LDA     R8
         XOR
-        LBZ     KH2
+        BZ      KH2
 KH3:    LDA     R8
-        LBNZ    KH3
+        BNZ     KH3
         INC     R7
-        LBR     KH1
+        BR      KH1
 KH5:    INC     R8              ; all of it: ends with ':', or the word ends there?
         DEC     R9
         LDA     R9
@@ -2824,7 +2849,7 @@ KH5:    INC     R8              ; all of it: ends with ':', or the word ends the
         LBZ     KH6
         LDN     R9
         XRI     0AH
-        LBZ     KH6
+        BZ      KH6
         INC     R7
         LBR     KH1
 KH6:    GHI     R9
@@ -2861,7 +2886,7 @@ SAVEP:  SEP     R4
         LOAD    RA, FBUF
         SEP     R4
         DW      K_SAVER
-        LBDF    SV8
+        BDF     SV8
         LOAD    RD, SYNCME      ; saved: LTPSYNC on the way out
         LDI     1
         STR     RD
@@ -2875,7 +2900,7 @@ ROOMOK: SEP     R4
         DW      BUILDF
         LOAD    RD, OVF
         LDN     RD
-        LBNZ    RO8
+        BNZ     RO8
         GLO     R9
         SDI     LOW(FBTOP - 110)
         GHI     R9
@@ -2922,7 +2947,7 @@ BUILDF: LOAD    RD, OVF
         DW      CRLF
 BF1:    LOAD    RD, NOTE
         LDN     RD
-        LBZ     BF2
+        BZ      BF2
         SEP     R4
         DW      PIN
         DB      'NOTE: ',0
@@ -2969,25 +2994,25 @@ WEXTRA: PLO     R7              ; R7.0 = which
         PLO     RC
         LOAD    R8, EXTRA
 WX1:    GLO     RC
-        LBNZ    WX2
+        BNZ     WX2
         GHI     RC
-        LBZ     WX9
+        BZ      WX9
 WX2:    GHI     R8              ; like a task? (RA: past its spaces)
         PHI     RA
         GLO     R8
         PLO     RA
 WX3:    LDN     RA
         XRI     ' '
-        LBNZ    WX4
+        BNZ     WX4
         INC     RA
-        LBR     WX3
+        BR      WX3
 WX4:    LDI     0
         PLO     RB
         LDN     RA
         SMI     '0'
-        LBNF    WX5
+        BNF     WX5
         SMI     10
-        LBDF    WX5
+        BDF     WX5
         INC     RB
 WX5:    GLO     RB              ; RB.1 = 0: this kind - written
         STR     R2
@@ -2998,13 +3023,13 @@ WX6:    LDA     R8              ; to its LF
         PLO     RA
         DEC     RC
         GHI     RB
-        LBNZ    WX7
+        BNZ     WX7
         GLO     RA
         SEP     R4
         DW      PUTC
 WX7:    GLO     RA
         XRI     0AH
-        LBNZ    WX6
+        BNZ     WX6
         LBR     WX1
 WX9:    SEP     R5
 ; WTASK: the task at RA as a line of the file (R7 R9 kept)
@@ -3066,7 +3091,7 @@ WT1:    LDI     F_BEG           ; >start
         DEC     RA
         DEC     RA
         ANI     F_URG
-        LBZ     WT2
+        BZ      WT2
         SEP     R4
         DW      PIN
         DB      '! ',0
@@ -3076,7 +3101,7 @@ WT2:    INC     RA
         DEC     RA
         DEC     RA
         ANI     F_MILE
-        LBZ     WT3
+        BZ      WT3
         SEP     R4
         DW      PIN
         DB      '* ',0
@@ -3101,7 +3126,7 @@ WDATE:  STXD
         IRX
         LBZ     WD9
         LDX
-        LBZ     WDT1
+        BZ      WDT1
         SEP     R4
         DW      PUTC
 WDT1:   GLO     RA
@@ -3130,7 +3155,7 @@ CS1:    LDN     RF
         LDA     RF
         PLO     RB
         XRI     09H
-        LBNZ    CS2
+        BNZ     CS2
         LDI     ' '
         PLO     RB
 CS2:    GLO     RB
@@ -3150,15 +3175,15 @@ CS2:    GLO     RB
         INC     RC
         LBR     CS1
 CS8:    GLO     RC
-        LBZ     CS9
+        BZ      CS9
         DEC     R8
         LDN     R8
         INC     R8
         XRI     ' '
-        LBNZ    CS9
+        BNZ     CS9
         DEC     R8
         DEC     RC
-        LBR     CS8
+        BR      CS8
 CS9:    LDI     0
         STR     R8
         GLO     RC
@@ -3199,7 +3224,7 @@ ASKYN:  SEP     R4
         STR     RD
         GLO     R7
         XRI     'Y'
-        LBZ     AY1
+        BZ      AY1
         ADI     0               ; DF = 0 (XRI leaves DF as it was)
         SEP     R5
 AY1:    SMI     0               ; DF = 1
@@ -3232,10 +3257,10 @@ GL3:    SEP     R4
         LBZ     GL9
         LDN     RD
         XRI     08H
-        LBZ     GL5
+        BZ      GL5
         LDN     RD
         XRI     7FH
-        LBZ     GL5
+        BZ      GL5
         LDN     RD
         SMI     20H
         LBNF    GL3
@@ -3294,7 +3319,7 @@ FX1:    SMI     1
         STR     R2
         GLO     R8
         SM
-        LBDF    FX2
+        BDF     FX2
         GLO     R8
         STR     RD
 FX2:    LOAD    RD, CUR
@@ -3305,7 +3330,7 @@ FX2:    LOAD    RD, CUR
         STR     R2
         GLO     R7
         SM                      ; CUR - TOP
-        LBDF    FX3
+        BDF     FX3
         GLO     R7
         STR     RD
 FX3:    LOAD    RD, TOP
@@ -3314,14 +3339,14 @@ FX3:    LOAD    RD, TOP
         STR     R2
         GLO     R7
         SM                      ; CUR - (TOP + 20)
-        LBNF    FX4
+        BNF     FX4
         GLO     R7
         SMI     NROWS - 1
         STR     RD
 FX4:    LOAD    RD, NREC          ; TOP <= N - 20 (0 if that is less)
         LDN     RD
         SMI     NROWS
-        LBDF    FX5
+        BDF     FX5
         LDI     0
 FX5:    PLO     R8
         LOAD    RD, TOP
@@ -3329,7 +3354,7 @@ FX5:    PLO     R8
         STR     R2
         GLO     R8
         SM
-        LBDF    FX9
+        BDF     FX9
         GLO     R8
         STR     RD
 FX9:    SEP     R5
@@ -3433,12 +3458,12 @@ SO9:    SEP     R5
 ; SKIPWS: RF past spaces and Tabs
 SKIPWS: LDN     RF
         XRI     ' '
-        LBZ     SW1
+        BZ      SW1
         LDN     RF
         XRI     09H
-        LBNZ    SW9
+        BNZ     SW9
 SW1:    INC     RF
-        LBR     SKIPWS
+        BR      SKIPWS
 SW9:    SEP     R5
 ; WORDEND: DF = 1 if RF is at a word's end (a 0, space, Tab, CR or LF)
 WORDEND: LDN    RF
@@ -3453,17 +3478,17 @@ WORDEND: LDN    RF
         LBZ     WE1
         LDN     RF
         XRI     0AH
-        LBZ     WE1
+        BZ      WE1
         ADI     0
-        LBNF    WE9             ; (DF = 0 for sure: D was not 0FFH + 1)
+        BNF     WE9             ; (DF = 0 for sure: D was not 0FFH + 1)
 WE1:    SMI     0
 WE9:    SEP     R5
 ; UPC: D in upper case
 UPC:    STR     R2
         SMI     'a'
-        LBNF    UPC9
+        BNF     UPC9
         SMI     26
-        LBDF    UPC9
+        BDF     UPC9
         LDN     R2
         SMI     20H
         SEP     R5
@@ -3476,9 +3501,9 @@ DECNUM: LDI     0
         PLO     RC
 DN1:    LDN     RF
         SMI     '0'
-        LBNF    DN9
+        BNF     DN9
         SMI     10
-        LBDF    DN9
+        BDF     DN9
         GLO     RD              ; RD * 10: RA = 2 RD, RD = 8 RD, + RA
         SHL
         PLO     RA
@@ -3517,9 +3542,9 @@ DN1:    LDN     RF
         ADCI    0
         PHI     RD
         INC     RC
-        LBR     DN1
+        BR      DN1
 DN9:    GLO     RC
-        LBNZ    DN8
+        BNZ     DN8
         SMI     0               ; (D = 0: DF = 1)
         SEP     R5
 DN8:    ADI     0               ; (D < 255: DF = 0)
@@ -3582,7 +3607,7 @@ PARSEDT: LOAD   RD, PSAV
         LDN     RD
         PLO     RA
         GHI     RA
-        LBNZ    PX1
+        BNZ     PX1
         GLO     RA
         SMI     100
         LBNF    PX1A
@@ -3626,12 +3651,12 @@ PX2:    SEP     R4              ; MM-DD
         STR     R2
         LDA     RD
         SD
-        LBNZ    PX3
+        BNZ     PX3
         LDA     RA
         STR     R2
         LDA     RD
         SD
-        LBNZ    PX3
+        BNZ     PX3
         LDA     RA
         STR     R2
         LDA     RD
@@ -3680,9 +3705,9 @@ PDPLUS: SEP     R4              ; +n
 ; ADDDAYS: PY PM PD moved on RD days (RA used); DF = 1: past 2099
 ADDDAYS:
 PDP1:   GLO     RD              ; a day on, n times
-        LBNZ    PDP2
+        BNZ     PDP2
         GHI     RD
-        LBNZ    PDP2
+        BNZ     PDP2
         ADI     0               ; (D = 0: DF = 0)
         SEP     R5
 PDP2:   DEC     RD
@@ -3696,7 +3721,7 @@ PDP2:   DEC     RD
         LOAD    RA, PD
         LDN     RA
         SD                      ; the month's days - PD
-        LBDF    PDP1
+        BDF     PDP1
         LDI     1
         STR     RA
         DEC     RA
@@ -3718,10 +3743,10 @@ PDP2:   DEC     RD
         SEP     R5
 PDCHK:  SEP     R4              ; a real day, and the word ends
         DW      VALID
-        LBDF    PDBAD
+        BDF     PDBAD
 PDOK:   SEP     R4
         DW      WORDEND
-        LBNF    PDBAD
+        BNF     PDBAD
         ADI     0
         SEP     R5
 PDBAD:  LOAD    RD, PSAV
@@ -3748,15 +3773,15 @@ NS1:    LDI     1
 ; ISSEP: RF at - / or . : DF = 1, RF past it
 ISSEP:  LDN     RF
         XRI     '-'
-        LBZ     IS1
+        BZ      IS1
         LDN     RF
         XRI     '/'
-        LBZ     IS1
+        BZ      IS1
         LDN     RF
         XRI     '.'
-        LBZ     IS1
+        BZ      IS1
         ADI     0
-        LBNF    IS9
+        BNF     IS9
 IS1:    INC     RF
         SMI     0
 IS9:    SEP     R5
@@ -3817,11 +3842,11 @@ ML1:    LOAD    RA, PM
 PUTC:   PLO     RF
         LOAD    RD, OMODE
         LDN     RD
-        LBZ     PC0
+        BZ      PC0
         SMI     1
-        LBZ     PC1
+        BZ      PC1
         SMI     1
-        LBZ     PC2
+        BZ      PC2
         GLO     RF
         LBR     K_TTY
 PC0:    GLO     RF
@@ -3830,7 +3855,7 @@ PC1:    GLO     RF
         LBR     TXB
 PC2:    GHI     R9              ; (FBUF full: not put, OVF = 1)
         XRI     HIGH(FBTOP)
-        LBZ     PC3
+        BZ      PC3
         GLO     RF
         STR     R9
         INC     R9
@@ -3881,7 +3906,7 @@ PN3:    STXD
         LDX
         STXD
         SMI     10
-        LBDF    PN31
+        BDF     PN31
         SEP     R4
         DW      PIN
         DB      ' ',0
@@ -3889,7 +3914,7 @@ PN31:   IRX
         LDX
 PN:     PLO     RB
         SMI     10
-        LBDF    PN1A
+        BDF     PN1A
         GLO     RB
         ADI     '0'
         LBR     PUTC
@@ -3899,12 +3924,12 @@ Q2D:    PLO     RB
         PHI     RB
 Q2A:    GLO     RB
         SMI     10
-        LBNF    Q2B
+        BNF     Q2B
         PLO     RB
         GHI     RB
         ADI     1
         PHI     RB
-        LBR     Q2A
+        BR      Q2A
 Q2B:    GHI     RB
         SEP     R4
         DW      PUTC
@@ -3928,7 +3953,7 @@ PDATE3: SEP     R4
         DW      PIN
         DB      '-',0
         LDN     R8
-        LBR     Q2D
+        BR      Q2D
 ; ---- the terminal (LTCALC's): the UART directly; a key that comes while sending goes into the ring
         INCL    "ttykey.inc"
 ; RKEYV: KEY = the next key: an arrow is KUP-KLEFT, Delete 7FH, a lone Esc 1BH, any other sequence 0.
@@ -3947,7 +3972,7 @@ RTCGET: LDI     8BH             ; register B: $FF = no clock
         DW      KS_RTCRD
         PLO     RB              ; RB.0 = B (KS_RTCBIN reads it there)
         XRI     0FFH
-        LBNZ    RG1
+        BNZ     RG1
         LDI     1
         SHR
         SEP     R5
@@ -3973,7 +3998,7 @@ RG5:    LDA     RF
         PLO     RE
         GLO     RC              ; (the hour: 12-hour's PM bit kept apart)
         XRI     4
-        LBNZ    RG6
+        BNZ     RG6
         GLO     RE
         ANI     80H
         PHI     R9              ; R9.1 = PM
@@ -3987,7 +4012,7 @@ RG6:    GLO     RE
         INC     RD
         DEC     RC
         GLO     RC
-        LBNZ    RG5
+        BNZ     RG5
         LDI     80H             ; the seconds again: the same?
         SEP     R4
         DW      KS_RTCRD
@@ -3997,7 +4022,7 @@ RG6:    GLO     RE
         LOAD    RD, SEC
         LDN     RD
         XOR
-        LBZ     RG7
+        BZ      RG7
         DEC     R9
         GLO     R9
         LBNZ    RG2
@@ -4007,7 +4032,7 @@ RG7:    GLO     RB              ; 12-hour: 12 -> 0, then PM + 12
         LOAD    RD, HOUR
         LDN     RD
         XRI     12
-        LBNZ    RG7A
+        BNZ     RG7A
         STR     RD
 RG7A:   GHI     R9
         LBZ     RG8
@@ -4016,7 +4041,7 @@ RG7A:   GHI     R9
         STR     RD
 RG8:    GLO     RB              ; the year: binary - 28 (from 1972 to from 2000)
         ANI     04H
-        LBZ     RG9
+        BZ      RG9
         LOAD    RD, YY
         LDN     RD
         SMI     28
@@ -4062,14 +4087,14 @@ WDAY:   LOAD    RD, YY
         PLO     RA
         GLO     RC              ; a leap year (Y mod 4 = 0), March on: + 1
         ANI     03H
-        LBNZ    WD1
+        BNZ     WD1
         GLO     RB
         SMI     3
-        LBNF    WD1
+        BNF     WD1
         INC     RA
 WD1:    GLO     RA              ; mod 7
 WD2:    SMI     7
-        LBDF    WD2
+        BDF     WD2
         ADI     7
         SEP     R5
 CUM7:   DB      0, 3, 3, 6, 1, 4, 6, 2, 5, 0, 3, 5      ; the days before each month, mod 7

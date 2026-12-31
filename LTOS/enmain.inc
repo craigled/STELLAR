@@ -10,15 +10,15 @@ IDLE:   SEP     R4
         STR     R2
         LDN     RD
         XOR
-        LBNZ    ID9             ; a key waiting
+        BNZ     ID9             ; a key waiting
         SEP     R4
         DW      GB
         DB      V_SDIRTY
-        LBZ     ID9
+        BZ      ID9
         SEP     R4
         DW      GB
         DB      V_MSGF
-        LBNZ    ID9
+        BNZ     ID9
         LDI     24
         SEP     R4
         DW      GOTOL
@@ -27,7 +27,7 @@ IDLE:   SEP     R4
         IF      LTW
         DB      1BH,'[7m LTWRITER ',1BH,'[0m  ',0
         ELSE
-        DB      1BH,'[7m NANO 1.1 ',1BH,'[0m  ',0
+        DB      1BH,'[7m NANO 1.2 ',1BH,'[0m  ',0
         ENDI
         LOAD    R8, NAMEZ
         SEP     R4
@@ -71,7 +71,7 @@ ID2:    SEP     R4
         DB      '  Modified',0
 ID3:    SEP     R4
         DW      TPIN
-        DB      '   ^G Help',0
+        DB      '   ^K Keys',0
         SEP     R4
         DW      EOL
         LDI     0

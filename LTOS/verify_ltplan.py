@@ -5,7 +5,7 @@
 Boot 1, a card with no /PLANS: -l of a project not there, -n (makes /PLANS), -n again, a bad name; the project on
 the screen - four tasks added with due dates, a milestone, "comes after" (and a loop refused), a start date,
 waiting, urgent, Space to doing and done (the day done), one added and removed, H (title kept, status, end, note),
-Esc saves; -l; -d, -d again, -d of no such task. The Mac checks /PLANS/ELF21.PLN byte for byte.
+^Q saves; -l; -d, -d again, -d of no such task. The Mac checks /PLANS/ELF21.PLN byte for byte.
 Boot 2, with files made on the Mac: a project with lines LTPLAN does not know (kept), a duplicate number, a bad
 date, X for done; a full project (40 tasks) and one too big (41). Boot 3-4 LTPSYNC, boot 5 the example projects and the timeline. fsck after each.
 
@@ -78,7 +78,7 @@ def main():
     plain = lambda x: re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', '', x)
 
     t0 = time.time()
-    steps = [('Esc save', b'a'), ('New task: ', b'Order the RA8875\r'), ('Due date', b'2026-12-05\r' + b'a'),
+    steps = [('^Q quit', b'a'), ('New task: ', b'Order the RA8875\r'), ('Due date', b'2026-12-05\r' + b'a'),
              ('New task: ', b'Fit the board\r'), ('Due date', b'2026-12-20\r' + b'a'),
              ('New task: ', b'Write the BIOS\r'), ('Due date', b'2027-01-10\r' + b'a'),
              ('New task: ', b'Design review\r'), ('Due date', b'2027-01-15\r' + b'm' + b'p'),   # task 4: a milestone
@@ -90,7 +90,7 @@ def main():
              ('Task numbers, 4 at most', b'\x08\x08\r' + b'a'),                              # after 4: a loop, asked again
              ('New task: ', b'Remove me\r'), ('Due date', b'\r' + b'd'), ('Remove this task', b'y' + b'h'),
              ('Title: ', b'\r'), ('Status: P', b'a'), ('Ends (Enter', b'2027-03-01\r'),
-             ('Note: ', b'the one-board 5 MHz 1802\r'), ('1 of 4 done   the one-board', b'\x1b')]
+             ('Note: ', b'the one-board 5 MHz 1802\r'), ('1 of 4 done   the one-board', b'?'), ('Any key: back', b' '), ('1 of 4 done   the one-board', b'\x11')]
     cmds1 = ['LTPLAN -l', 'LTPLAN -l ELF21', 'LTPLAN -n ELF21 Elf21 board', 'LTPLAN -n elf21', 'LTPLAN -n BAD!', 'LTPLAN -n TOOLONGNAME']
     cmds2 = ['LTPLAN -l ELF21', 'LTPLAN -d ELF21 4', 'LTPLAN -d ELF21 4', 'LTPLAN -d ELF21 9', 'LTPLAN -d', 'LTPLAN -x']
     s, raw, res = boot(cf, cmds1, [(P, b'LTPLAN ELF21\r')] + steps + [(P, c.encode() + b'\r') for c in cmds2])
@@ -150,7 +150,7 @@ def main():
     if got['ELF21.PLN'] != want: e.append('ELF21.PLN: %r' % got['ELF21.PLN'])
     rc, _ = P2.fsck_free(V.image(cf, n))
     if rc: e.append('fsck_msdos: %d' % rc)
-    report('the screen: A x5, M, P (a loop refused, asked again), S, W, U, Space to done, D, H, Esc saves; -l; -d, -d '
+    report('the screen: A x5, M, P (a loop refused, asked again), S, W, U, Space to done, D, H, ^Q saves; -l; -d, -d '
            'again, -d of none, usage; ELF21.PLN byte for byte; fsck', e)
 
     e = []
@@ -158,11 +158,11 @@ def main():
         for nm, d in (('ODD.PLN', ODD), ('FULL.PLN', FULL), ('TOOBIG.PLN', TOOBIG)): open(os.path.join(m, 'PLANS', nm), 'wb').write(d)
     img, _ = P2.mac(V.image(cf, n), put2)
     P1.load_image(cf, img)
-    ov = [(P, b'LTPLAN\r'), ('Enter open', b'\x1b[B\r'), ('Esc save', b'\x1b'), ('Enter open', b'n'),
+    ov = [(P, b'LTPLAN\r'), ('Enter open', b'?'), ('Any key: back', b' '), ('Enter open', b'\x1b[B\r'), ('^Q quit', b'\x1b'), ('Enter open', b'a'),
           ('New project', b'BAD!\r'), ('A name of 8', b'\x08' * 4 + b'SHED\r'), ('Its title', b'Garden shed\r'),
-          ('Esc save', b'a'), ('New task: ', b'Buy wood\r'), ('Due date', b'+3\r'), ('0 of 1 done', b'\x1b'),
-          ('Enter open', b's'), ('Status: P', b'h'), ('Enter open', b'n'), ('New project', b'shed\r'),
-          ('There is a project of that name', b'\x1b')]
+          ('^Q quit', b'a'), ('New task: ', b'Buy wood\r'), ('Due date', b'+3\r'), ('0 of 1 done', b'\x1b'),
+          ('Enter open', b's'), ('Status: P', b'h'), ('Enter open', b'a'), ('New project', b'shed\r'),
+          ('There is a project of that name', b'\r'), ('^Q quit', b'\x11')]
     s, raw, res = boot(cf, ['LTPLAN -l ODD', 'LTPLAN -d ODD 1', 'LTPLAN -l FULL', 'LTPLAN -l TOOBIG'], ov + [(P, b'LTPLAN -l\r')])
     if v: print(plain(raw)[-3000:])
     if s != 'stop': e.append('the end: %s' % s)
@@ -309,7 +309,7 @@ def main():
         if os.path.exists(os.path.join(m, 'TODO.TXT')): os.remove(os.path.join(m, 'TODO.TXT'))
     img, _ = P2.mac(V.image(cf, n), put5)
     P1.load_image(cf, img)
-    tl = [(P, b'LTPLAN XMAS\r'), ('Esc save', b'l'), ('Esc back', b'\x1b[C' + b'd'), ('Esc back', b'\x1b'), ('Esc save', b'\x1b')]
+    tl = [(P, b'LTPLAN XMAS\r'), ('^Q quit', b'l'), ('Esc back', b'\x1b[C' + b'd'), ('Esc back', b'\x1b'), ('^Q quit', b'\x11')]
     s, raw, res = boot(cf, ['LTPLAN -l', 'LTPLAN -c XMAS', 'LTPLAN -c ELF2K', 'LTPLAN -c GARDEN', 'LTPLAN -c SHELVES'], tl + [(P, b'LTPSYNC\r')])
     if s != 'stop': e.append('the end: %s' % s)
     import datetime
@@ -405,8 +405,8 @@ def main():
     def put6(m): open(os.path.join(m, 'PLANS', 'LATE.PLN'), 'wb').write(LATE)
     img, _ = P2.mac(V.image(cf, n), put6)
     P1.load_image(cf, img)
-    ov6 = [(P, b'LTPLAN\r'), ('Esc quit', b'r'), ('A key: back', b' '), ('Esc quit', b'\x1b[B' * 2 + b'a'),
-           ('Archive it', b'y'), ('Esc quit', b'\x1b')]
+    ov6 = [(P, b'LTPLAN\r'), ('^Q quit', b'r'), ('A key: back', b' '), ('^Q quit', b'\x1b[B' * 2 + b'c'),
+           ('Archive it', b'y'), ('^Q quit', b'\x11')]
     s, raw, res = boot(cf, ['LTPLAN -r XMAS', 'LTPLAN -r LATE', 'LTPLAN -a SHELVES', 'LTPLAN -a SHELVES',
                             'LTPLAN -t GARDEN GARDEN27 2027-09-01', 'LTPLAN -t SHELVES SHELF2', 'LTPLAN -t XMAS',
                             'LTPLAN -t NOPE X'], ov6 + [(P, b'LTPLAN -l\r')])

@@ -29,7 +29,9 @@ the power goes. LTOS changes that:
 
 LTOS starts from the card when the Elf2K boots. The kernel sits low in
 memory ($0300), programs load at $3000, and the STELLAR firmware is in
-ROM. Esc leaves every program and app and brings you back to LTOS>.
+ROM. Ctrl-Q leaves the editors and the lists (NANO, LTWRITER, LTCALC,
+HEXEDIT, IDE, LTPLAN, TODO, LC, MAN); Esc leaves the games and the STELLAR
+apps. Both bring you back to LTOS>.
 
 
 WHERE THINGS ARE ON THE CARD

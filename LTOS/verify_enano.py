@@ -85,12 +85,12 @@ def main():
     if chosen(1):
         # ---- moving around, no edits
         st, t, rc, fl = session({'BIG.TXT': BIG}, [
-            ('LTOS> ', b'NANO BIG.TXT\r'), ('NANO 1.1', b'\x03'),
-            (where(1, 1, 0, c1, N), b'\x02\x03'),
-            (where(641, 1, ls, N, N), b'\x14\x03'),
-            (where(1, 1, 0, c1, N), b'\x1f300\r\x03'),
-            (where(300, 1, s300, cut1(BIG, s300), N), b'\x1b[B\x1b[B\x1b[C\x03'),
-            (where(302, 2, s300, cut1(BIG, s300), N), b'\x18')])
+            ('LTOS> ', b'NANO BIG.TXT\r'), ('NANO 1.2', b'\x1bc'),
+            (where(1, 1, 0, c1, N), b'\x1b/\x1bc'),
+            (where(641, 1, ls, N, N), b'\x14\x1bc'),
+            (where(1, 1, 0, c1, N), b'\x1f300\r\x1bc'),
+            (where(300, 1, s300, cut1(BIG, s300), N), b'\x1b[B\x1b[B\x1b[C\x1bc'),
+            (where(302, 2, s300, cut1(BIG, s300), N), b'\x11')])
         e = []
         if st != 'stop': e.append('the end: %s %r' % (st, t[-400:]))
         if rc: e.append('fsck %d' % rc)
@@ -107,11 +107,11 @@ def main():
         d = d[:at] + b'BBB\n' + d[nl:]
         want = d + b'ZZZ'
         st, t, rc, fl = session({'BIG.TXT': BIG}, [
-            ('LTOS> ', b'NANO BIG.TXT\r'), ('NANO 1.1', b'AAA\x03'),
-            ('Line 1 col 4,', b'\x1f300\r\x03'),
-            ('Line 300 col 1,', b'\x0b\x0bBBB\r\x03'),
-            ('Line 301 col 1,', b'\x02ZZZ\x03'),
-            ('col 4, bytes', b'\x0f'), ('bytes to BIG.TXT', b'\x18')])
+            ('LTOS> ', b'NANO BIG.TXT\r'), ('NANO 1.2', b'AAA\x1bc'),
+            ('Line 1 col 4,', b'\x1f300\r\x1bc'),
+            ('Line 300 col 1,', b'\x18\x18BBB\r\x1bc'),
+            ('Line 301 col 1,', b'\x1b/ZZZ\x1bc'),
+            ('col 4, bytes', b'\x13'), ('bytes to BIG.TXT', b'\x11')])
         e = []
         if st != 'stop': e.append('the end: %s %r' % (st, t[-400:]))
         if rc: e.append('fsck %d' % rc)
@@ -124,11 +124,11 @@ def main():
         # ---- typing past a part's room: written, a part from the cursor's line - nothing lost
         typed = b''.join(b'%-40s\r' % (b'typed line %02d' % i) for i in range(40))     # 40 x 41: 1,640 > 1,536
         want = typed.replace(b'\r', b'\n') + BIG
-        steps = [('LTOS> ', b'NANO BIG.TXT\r'), ('NANO 1.1', b'\x03')]
+        steps = [('LTOS> ', b'NANO BIG.TXT\r'), ('NANO 1.2', b'\x1bc')]
         prev = where(1, 1, 0, c1, N)
         for i in range(40):
-            steps.append((prev, typed[41 * i:41 * i + 41] + b'\x03')); prev = 'Line %d col 1,' % (i + 2)
-        steps += [(prev, b'\x0f'), ('bytes to BIG.TXT', b'\x18')]
+            steps.append((prev, typed[41 * i:41 * i + 41] + b'\x1bc')); prev = 'Line %d col 1,' % (i + 2)
+        steps += [(prev, b'\x13'), ('bytes to BIG.TXT', b'\x11')]
         st, t, rc, fl = session({'BIG.TXT': BIG}, steps)
         e = []
         if st != 'stop': e.append('the end: %s %r' % (st, t[-400:]))
@@ -140,9 +140,9 @@ def main():
     if chosen(4):
         # ---- ^W: across the parts; then a text that is nowhere (the cursor goes back)
         st, t, rc, fl = session({'BIG.TXT': BIG}, [
-            ('LTOS> ', b'NANO BIG.TXT\r'), ('NANO 1.1', b'\x17line 0500\r\x03'),
-            ('Line 500 col 1,', b'\x17nowhere\r'), ('Not found', b'\x03'),
-            ('Line 500 col 1,', b'\x17of the\r\x03'), ('Line 500 col 11,', b'\x18')])
+            ('LTOS> ', b'NANO BIG.TXT\r'), ('NANO 1.2', b'\x17line 0500\r\x1bc'),
+            ('Line 500 col 1,', b'\x17nowhere\r'), ('Not found', b'\x1bc'),
+            ('Line 500 col 1,', b'\x17of the\r\x1bc'), ('Line 500 col 11,', b'\x11')])
         e = []
         if st != 'stop' or rc: e.append('the end %s, fsck %d: %r' % (st, rc, t[-300:]))
         if fl.get('BIG.TXT') != BIG: e.append('BIG.TXT changed')
@@ -156,8 +156,8 @@ def main():
         want = HUGE[:h1] + b'X' + HUGE[h1:] + b'END'
         l2 = ln(HUGE, h1)
         st, t, rc, fl = session({'HUGE.TXT': HUGE}, [
-            ('LTOS> ', b'NANO HUGE.TXT\r'), ('NANO 1.1', b'\x1f%d\r\x03' % l2),
-            ('Line %d col 1,' % l2, b'X\x02END\x03'), ('col 4, bytes', b'\x0f'), ('bytes to HUGE.TXT', b'\x18')],
+            ('LTOS> ', b'NANO HUGE.TXT\r'), ('NANO 1.2', b'\x1f%d\r\x1bc' % l2),
+            ('Line %d col 1,' % l2, b'X\x1b/END\x1bc'), ('col 4, bytes', b'\x13'), ('bytes to HUGE.TXT', b'\x11')],
             cap=30_000_000_000)
         e = []
         if st != 'stop' or rc: e.append('the end %s, fsck %d: %r' % (st, rc, t[-300:]))
@@ -168,11 +168,11 @@ def main():
     if chosen(6):
         # ---- NANO alone: the name asked for; CR LF read as LF; ^X N leaves a file as it was
         st, t, rc, fl = session({'CRLF.TXT': b'one\r\ntwo\r\n'}, [
-            ('LTOS> ', b'NANO\r'), ('File name: ', b'note.txt\r'), ('NANO 1.1', b'Hello there\x0f'),
-            ('bytes to NOTE.TXT', b'\x18'),
-            ('LTOS> ', b'NANO CRLF.TXT\r'), ('NANO 1.1', b'\x1b[B\x05!\x03'), ('Line 2 col 5,', b'\x0f'),
-            ('bytes to CRLF.TXT', b'\x18'),
-            ('LTOS> ', b'NANO NOTE.TXT\r'), ('NANO 1.1', b'more\x18'), ('Save the changes?', b'n')])
+            ('LTOS> ', b'NANO\r'), ('File name: ', b'note.txt\r'), ('NANO 1.2', b'Hello there\x13'),
+            ('bytes to NOTE.TXT', b'\x11'),
+            ('LTOS> ', b'NANO CRLF.TXT\r'), ('NANO 1.2', b'\x1b[B\x05!\x1bc'), ('Line 2 col 5,', b'\x13'),
+            ('bytes to CRLF.TXT', b'\x11'),
+            ('LTOS> ', b'NANO NOTE.TXT\r'), ('NANO 1.2', b'more\x11'), ('Save the changes?', b'n')])
         e = []
         if st != 'stop' or rc: e.append('the end %s, fsck %d: %r' % (st, rc, t[-300:]))
         if fl.get('NOTE.TXT') != b'Hello there': e.append('NOTE.TXT %r (files %r)' % (fl.get('NOTE.TXT'), sorted(fl)))
@@ -186,30 +186,30 @@ def main():
         DOC = b'abcdefghij\n' + LONGL + b'\nend\n'
         want = b'defghijabc\n' + LONGL + b'\nend\nend'
         st, t, rc, fl = session({'LONG.TXT': DOC}, [
-            ('LTOS> ', b'NANO LONG.TXT\r'), ('NANO 1.1', b'\x07'), ('Press a key.', b'x\x1b[B\x1b[B\x03'),
-            ('Line 2 col 76,', b'\x14\x1e\x1b[1;2C\x1b[1;2C\x1b[1;2C\x0b\x05\x15\x03'),
-            ('Line 1 col 11,', b'\x02\x1b[A\x1ba\x1b[C\x1b[C\x1b[C\x1b6\x02\x15\x0f'),
-            ('bytes to LONG.TXT', b'\x18')])
+            ('LTOS> ', b'NANO LONG.TXT\r'), ('NANO 1.2', b'\x0b'), ('Press a key.', b'x\x1b[B\x1b[B\x1bc'),
+            ('Line 2 col 76,', b'\x14\x1e\x1b[1;2C\x1b[1;2C\x1b[1;2C\x18\x05\x15\x1bc'),
+            ('Line 1 col 11,', b'\x1b/\x1b[A\x1ba\x1b[C\x1b[C\x1b[C\x1b6\x1b/\x15\x13'),
+            ('bytes to LONG.TXT', b'\x11')])
         e = []
         if st != 'stop' or rc: e.append('the end %s, fsck %d: %r' % (st, rc, t[-300:]))
         if 'w040' not in t or 'w016' not in t: e.append('the long line not all on the screen')
-        if 'every key' not in t or 'Shift+arrow mark and move' not in t: e.append('no key chart at ^G')
+        if 'every key' not in t or 'begin marking: then move' not in t: e.append('no key chart at ^K')
         if fl.get('LONG.TXT') != want: e.append('LONG.TXT %r' % fl.get('LONG.TXT'))
-        report('^G: the key chart; a 200-character line shown whole (wrapped); Down Down: its second row (col 76); ^^ Shift-Right x3 ^K: '
-               '"abc" cut, ^E ^U: pasted at the line\'s end; ^B Up Alt-A Right x3 Alt-6: "end" copied, ^B ^U, ^O: the '
+        report('^K: the key chart; a 200-character line shown whole (wrapped); Down Down: its second row (col 76); ^^ Shift-Right x3 ^X: '
+               '"abc" cut, ^E ^U: pasted at the line\'s end; Alt-/ Up Alt-A Right x3 Alt-6: "end" copied, Alt-/ ^U, ^S: the '
                'Mac reads the model\'s text, fsck clean', e)
 
     if chosen(8):
         # ---- curly quotes and dashes (UTF-8 E2 80 xx): one ASCII character each
         Q = ('It\u2019s \u2018one\u2019 and \u201ctwo\u201d \u2013 a dash \u2014 caf\u00e9.\nline two\n').encode()
         A = b'It\'s \'one\' and "two" - a dash - caf\xc3\xa9.\nline two\n'
-        st, t, rc, fl = session({'Q.TXT': Q}, [('LTOS> ', b'NANO Q.TXT\r'), ('NANO 1.1', b'\x18')])
+        st, t, rc, fl = session({'Q.TXT': Q}, [('LTOS> ', b'NANO Q.TXT\r'), ('NANO 1.2', b'\x11')])
         e = []
         if st != 'stop' or rc: e.append('the end %s, fsck %d: %r' % (st, rc, t[-300:]))
         if 'It\'s \'one\' and "two" - a dash - caf??.' not in t: e.append('the screen: %r' % t[t.find('It'):][:60])
         if fl.get('Q.TXT') != Q: e.append('^X, no change: Q.TXT %r' % fl.get('Q.TXT'))
-        st, t, rc, fl = session({'Q.TXT': Q}, [('LTOS> ', b'NANO Q.TXT\r'), ('NANO 1.1', b'X\x0f'),
-                                               ('bytes to Q.TXT', b'\x18')])
+        st, t, rc, fl = session({'Q.TXT': Q}, [('LTOS> ', b'NANO Q.TXT\r'), ('NANO 1.2', b'X\x13'),
+                                               ('bytes to Q.TXT', b'\x11')])
         if st != 'stop' or rc: e.append('the end %s, fsck %d: %r' % (st, rc, t[-300:]))
         if fl.get('Q.TXT') != b'X' + A: e.append('X, ^O: Q.TXT %r' % fl.get('Q.TXT'))
         report('curly quotes and dashes from the Mac shown as \' " - (not ???), the e-acute as before; ^X: the file as it '
@@ -218,17 +218,17 @@ def main():
     if chosen(9):
         # ---- /CFG/NANO.CFG: the last file offered at "File name"; Enter opens it; written only on a change
         st, t, rc, fl = session({'CFG/': b'', 'DOCS/A.TXT': b'alpha\n'}, [
-            ('LTOS> ', b'CD /DOCS\r'), ('/DOCS> ', b'NANO A.TXT\r'), ('NANO 1.1', b'\x18'),
+            ('LTOS> ', b'CD /DOCS\r'), ('/DOCS> ', b'NANO A.TXT\r'), ('NANO 1.2', b'\x11'),
             ('/DOCS> ', b'CD /\r'), ('LTOS> ', b'NANO\r'), ('File name (Enter: /DOCS/A.TXT): ', b'\r'),
-            ('alpha', b'!\x0f'), ('bytes to A.TXT', b'\x18'),
-            ('LTOS> ', b'NANO NOTE.TXT\r'), ('NANO 1.1', b'Hi\x0f'), ('bytes to NOTE.TXT', b'\x18'),
+            ('alpha', b'!\x13'), ('bytes to A.TXT', b'\x11'),
+            ('LTOS> ', b'NANO NOTE.TXT\r'), ('NANO 1.2', b'Hi\x13'), ('bytes to NOTE.TXT', b'\x11'),
             ('LTOS> ', b'NANO\r'), ('File name (Enter: /NOTE.TXT): ', b'\x03')])
         e = []
         if st != 'stop' or rc: e.append('the end %s, fsck %d: %r' % (st, rc, t[-300:]))
         if fl.get('DOCS/A.TXT') != b'!alpha\n': e.append('DOCS/A.TXT %r' % fl.get('DOCS/A.TXT'))
         if fl.get('CFG/NANO.CFG') != b'LAST=/NOTE.TXT\n': e.append('CFG/NANO.CFG %r' % fl.get('CFG/NANO.CFG'))
         st, t, rc, fl = session({'DOCS/A.TXT': b'alpha\n'}, [            # no /CFG: as before, nothing written
-            ('LTOS> ', b'NANO /DOCS/A.TXT\r'), ('NANO 1.1', b'\x18'), ('LTOS> ', b'NANO\r'), ('File name: ', b'\x03')])
+            ('LTOS> ', b'NANO /DOCS/A.TXT\r'), ('NANO 1.2', b'\x11'), ('LTOS> ', b'NANO\r'), ('File name: ', b'\x03')])
         if st != 'stop' or rc: e.append('no /CFG: the end %s, fsck %d: %r' % (st, rc, t[-300:]))
         if any(k.startswith('CFG') for k in fl): e.append('no /CFG: %r' % sorted(fl))
         report('NANO.CFG: NANO A.TXT in /DOCS, then NANO in the root offers /DOCS/A.TXT, Enter opens it; NANO NOTE.TXT '
@@ -239,9 +239,9 @@ def main():
         cfg = b'TAB=8\nINDENT=1\nLINES=CRLF\nLAST=/OLD.TXT\n'
         big = b''.join(b'line %05d of a file in more than one part\n' % i for i in range(300))     # 12,900 bytes
         st, t, rc, fl = session({'CFG/NANO.CFG': cfg, 'LF.TXT': b'one\ntwo\n', 'BIG.TXT': big}, [
-            ('LTOS> ', b'NANO T.TXT\r'), ('NANO 1.1', b'  x\ry\tz\x0f'), ('bytes to T.TXT', b'\x18'),
-            ('LTOS> ', b'NANO LF.TXT\r'), ('NANO 1.1', b'\x02!\x0f'), ('bytes to LF.TXT', b'\x18'),
-            ('LTOS> ', b'NANO BIG.TXT\r'), ('NANO 1.1', b'\x02X\x0f'), ('bytes to BIG.TXT', b'\x18')])
+            ('LTOS> ', b'NANO T.TXT\r'), ('NANO 1.2', b'  x\ry\tz\x13'), ('bytes to T.TXT', b'\x11'),
+            ('LTOS> ', b'NANO LF.TXT\r'), ('NANO 1.2', b'\x1b/!\x13'), ('bytes to LF.TXT', b'\x11'),
+            ('LTOS> ', b'NANO BIG.TXT\r'), ('NANO 1.2', b'\x1b/X\x13'), ('bytes to BIG.TXT', b'\x11')])
         e = []
         if st != 'stop' or rc: e.append('the end %s, fsck %d: %r' % (st, rc, t[-300:]))
         if fl.get('T.TXT') != b'  x\r\n  y     z': e.append('T.TXT %r' % fl.get('T.TXT'))
@@ -257,10 +257,10 @@ def main():
     if chosen(11):
         # ---- NANO +n name: opens at line n (^_ n Enter put in the key ring at the start)
         st, t, rc, fl = session({'BIG.TXT': BIG, 'DOCS/A.TXT': b'one\ntwo\nthree\n'}, [
-            ('LTOS> ', b'NANO +300 BIG.TXT\r'), ('NANO 1.1', b'\x03'),
-            (where(300, 1, s300, cut1(BIG, s300), N), b'\x18'),
-            ('LTOS> ', b'NANO   +3   /DOCS/A.TXT\r'), ('NANO 1.1', b'\x03'),
-            (where(3, 1, 0, 14, 14), b'X\x0f'), ('bytes to', b'\x18')])
+            ('LTOS> ', b'NANO +300 BIG.TXT\r'), ('NANO 1.2', b'\x1bc'),
+            (where(300, 1, s300, cut1(BIG, s300), N), b'\x11'),
+            ('LTOS> ', b'NANO   +3   /DOCS/A.TXT\r'), ('NANO 1.2', b'\x1bc'),
+            (where(3, 1, 0, 14, 14), b'X\x13'), ('bytes to', b'\x11')])
         e = []
         if st != 'stop' or rc: e.append('the end %s, fsck %d: %r' % (st, rc, t[-400:]))
         if fl.get('BIG.TXT') != BIG: e.append('BIG.TXT changed')
@@ -275,7 +275,7 @@ def main():
         def run(cfg, names):
             files = {'CFG/NANO.CFG': cfg} if cfg else {'CFG/': b''}
             steps = []
-            for nm in names: steps += [('LTOS> ', b'NANO ' + nm.encode() + b'\r'), ('NANO 1.1', keys + b'\x0f'), ('bytes to', b'\x18')]
+            for nm in names: steps += [('LTOS> ', b'NANO ' + nm.encode() + b'\r'), ('NANO 1.2', keys + b'\x13'), ('bytes to', b'\x11')]
             return session(files, steps)
         e = []
         st, t, rc, fl = run(None, ['T.C', 'T.SC', 'T.TXT'])
@@ -287,6 +287,32 @@ def main():
         if fl.get('U.C') != flat: e.append('CMODE=0: U.C %r' % fl.get('U.C'))
         report('C mode: T.C and T.SC laid out as typed (indent kept, +4 after {, } back 4); T.TXT as typed; '
                'NANO.CFG CMODE=0: U.C as typed; fsck clean', e)
+
+    if chosen(13):
+        # ---- the keys all LTOS's apps share (2026-12-30): ^B marks, ^C ^X ^V, the whole line with no mark, ^T ^T, ^G, ^F, Esc stays, ^O
+        L = [b'line %02d\n' % i for i in range(1, 21)]
+        A = b''.join(L)
+        st, t, rc, fl = session({'A.TXT': A, 'B.TXT': b'second\n'}, [
+            ('LTOS> ', b'NANO A.TXT\r'), ('NANO 1.2', b'\x1b'), ('^Q leaves', b'\x02\x1b[C\x1b[C\x1b'),        # Esc: never leaves; the mark dropped
+            ('Line 1  Col 3 ', b'\x14\x03'), ('Copied', b'\x07' b'3\r\x16'),                                # ^T: the top; ^C: line 1 copied, pasted above line 3
+            ('Line 4  Col 1 ', b'\x14\x18' b'\x07' b'3\r\x18\x18\x16\x16\x14\x14'),                     # line 1 cut; the copy back; ^X ^X: 2 lines; ^T ^T: the end
+            ('Line 23  Col 1 ', b'\x06line 05\r'), ('Search wrapped', b'\x11'), ('Save the changes?', b'\x1b'), ('Line ', b'\x0f'), ('Open: ', b'\x1b'), ('Line ', b'\x0f'), ('Open: ', b'B.TXT\r'),
+            ('Save the changes?', b'y'), ('NANO 1.2', b'\x05!\x13'), ('bytes to B.TXT', b'\x11')])
+        e = []
+        # the model of the same keys
+        m = L[:]; m = m[:2] + [L[0]] + m[2:]; m = m[1:]; clip = m[2:4]; m = m[:2] + clip + clip + m[4:]
+        if st != 'stop' or rc: e.append('the end %s, fsck %d: %r' % (st, rc, t[-500:]))
+        if fl.get('A.TXT') != b''.join(m): e.append('A.TXT %r, want %r' % (fl.get('A.TXT'), b''.join(m)))
+        if fl.get('B.TXT') != b'second!\n': e.append('B.TXT (^O) %r' % fl.get('B.TXT'))
+        # a marked piece: ^B, move, ^C ^V; ^B, move, ^X, ^V ^V; ^C with a mark leaves the text and "Modified" alone
+        st, t, rc, fl = session({'A.TXT': A}, [
+            ('LTOS> ', b'NANO A.TXT\r'), ('NANO 1.2', b'\x02\x1b[C\x1b[C\x1b[C\x1b[C\x03'), ('Copied', b'\x05\x16'),
+            ('Col 12 ', b'\x0e\x01\x02\x05\x18'), ('Line 2  Col 1 ', b'\x16\x16\x13'), ('bytes to A.TXT', b'\x03'), ('Copied', b'\x11')])
+        if st != 'stop' or rc: e.append('marks: the end %s, fsck %d: %r' % (st, rc, t[-500:]))
+        w = b'line 01line\n' + b'line 02line 02\n' + b''.join(L[2:])
+        if fl.get('A.TXT') != w: e.append('marks: A.TXT %r' % (fl.get('A.TXT') or b'')[:60])
+        report('the shared keys: Esc drops the mark and never leaves; ^C ^X with nothing marked: the line; ^V; ^T ^T the end; ^G ^F; ^Q Esc; '
+               '^O Esc, ^O B.TXT (Y: saved, then B.TXT open); ^B ... ^C, ^B ... ^X, ^V ^V; ^C alone changes nothing', e)
 
     print('\nLTOS + NANO: %s' % ('ALL PASS' if ok else 'FAIL'))
     return ok

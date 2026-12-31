@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Craig Ledbetter
 # SPDX-License-Identifier: GPL-3.0-or-later
 """/LIB: the programs' parts (NANO.OVL, LC0-4.OVL, LTPLAN0-3.OVL) and CC.LIB in /LIB, and nowhere else; the programs in
-/BIN. NANO opens and ^X leaves; LC's Help (LC2.OVL) shows; LTPLAN's overview (LTPLAN0.OVL) shows; CC compiles with
+/BIN. NANO opens and ^Q leaves; LC's Help (LC2.OVL) shows; LTPLAN's overview (LTPLAN0.OVL) shows; CC compiles with
 /LIB/CC.LIB, ASM makes the .PRG and it runs. (A card without /LIB: the other tests, the parts in /BIN or the root.)
 
     python3 LTOS/verify_lib.py [-v]
@@ -54,10 +54,10 @@ def main():
     if stray: e.append('parts outside /LIB: %r' % stray)
 
     P = 'LTOS> '
-    later = [(P, b'NANO NOTE.TXT\r'), ('NANO 1.1', b'\x18'),
-             (P, b'LTPLAN\r'), ('Esc quit', b'\x1b'),
+    later = [(P, b'NANO NOTE.TXT\r'), ('NANO 1.2', b'\x11'),
+             (P, b'LTPLAN\r'), ('^Q quit', b'\x11'),
              (P, b'CD SRC\r')] + [('/SRC> ', c + b'\r') for c in (b'CC HI', b'ASM HI', b'HI', b'CD /')] + \
-            [(P, b'LC\r'), ('Esc quit', b'1'), ('the keys', b' ')]     # (last: a lone Esc wants a pause this feeder has not)
+            [(P, b'LC\r'), ('^Q quit', b'?'), ('the keys', b' ')]     # (last: a lone Esc wants a pause this feeder has not)
     if os.environ.get('LIBSTEPS'):                        # (to try one part alone: LIBSTEPS=nano,ltplan,cc,lc)
         part = {'nano': later[0:2], 'ltplan': later[2:4], 'cc': later[4:9], 'lc': later[9:]}
         later = sum((part[k] for k in os.environ['LIBSTEPS'].split(',')), []) + [(P, b'MON\r')]
@@ -65,11 +65,11 @@ def main():
     s = b.boot_rom(30_000_000_000)
     t = re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', '', b.text().replace('\r', ''))
     if v: print(t[-4000:])
-    if s not in ('stop', 'stuck') or not t.rstrip().endswith('Esc quit') and 'Esc quit' not in t[-3000:]:
+    if s not in ('stop', 'stuck') or not t.rstrip().endswith('^Q quit') and '^Q quit' not in t[-3000:]:
         e.append('the end: %s %r' % (s, t[-400:]))
-    if 'Esc quit' not in t.split('LTPLAN', 1)[-1]: e.append('LTPLAN: no overview (LTPLAN0.OVL)')
+    if '^Q quit' not in t.split('LTPLAN', 1)[-1]: e.append('LTPLAN: no overview (LTPLAN0.OVL)')
     if 'missing' in t or 'not on the card' in t or 'no CC.LIB' in t: e.append('a part not found: %r' % t[-600:])
-    if 'NANO 1.1' not in t: e.append('NANO did not open')
+    if 'NANO 1.2' not in t: e.append('NANO did not open')
     if 'LTOS Commander - the keys' not in t: e.append('LC: no Help (LC2.OVL)')
     if 'hi from /LIB' not in t: e.append('CC HI / ASM HI / HI: %r' % t[-500:])
     report('/LIB only: NANO (NANO.OVL), LC Help (LC2.OVL), LTPLAN (LTPLAN0.OVL), CC with /LIB/CC.LIB - ASM - run', e)

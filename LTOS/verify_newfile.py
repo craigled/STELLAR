@@ -18,7 +18,7 @@ import verify_xfer as X
 import verify_ide as I
 import cardsync as CS
 import build
-Q, W = '\x18', '\x0f'                                               # ^X, ^O
+Q, W = '\x11', '\x13'                                               # ^Q, ^S
 
 
 def dead(img):

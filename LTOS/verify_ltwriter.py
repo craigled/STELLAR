@@ -144,7 +144,7 @@ def main():
         typed = 'The quick brown fox jumps over the lazy dog and a supercalifragilistic word'
         want = wrap_typed(typed, 20)
         st, t, rc, fl = session({'CFG/LTWRITER.CFG': b'WIDTH=20\n'}, [
-            ('LTOS> ', b'LTWRITER W.TXT\r'), (' LTWRITER ', typed.encode() + b'\x0f'), ('bytes to W.TXT', b'\x18')])
+            ('LTOS> ', b'LTWRITER W.TXT\r'), (' LTWRITER ', typed.encode() + b'\x13'), ('bytes to W.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('W.TXT') != want: e.append('W.TXT %r, want %r' % (fl.get('W.TXT'), want))
         report('WIDTH=20, a sentence typed: %r' % want, e)
@@ -156,7 +156,7 @@ def main():
         w2, c2 = refill(w1, c1, 30)                     # past the blank line
         w2, c3 = refill(w2, c2, 30)                     # "1. The first item" alone (the next line starts an item)
         st, t, rc, fl = session({'CFG/LTWRITER.CFG': b'WIDTH=30\n', 'P.TXT': para}, [
-            ('LTOS> ', b'LTWRITER P.TXT\r'), (' LTWRITER ', b'\x1bj\x1bj\x1bj\x0f'), ('bytes to P.TXT', b'\x18')])
+            ('LTOS> ', b'LTWRITER P.TXT\r'), (' LTWRITER ', b'\x1bj\x1bj\x1bj\x13'), ('bytes to P.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('P.TXT') != w2: e.append('P.TXT %r, want %r' % (fl.get('P.TXT'), w2))
         report('WIDTH=30, Alt-J three times: the paragraph filled, the blank line passed, the outline items kept: %r' % w2, e)
@@ -165,7 +165,7 @@ def main():
         typed = ' '.join('word%02d' % i for i in range(16))        # 111 characters
         want = wrap_typed(typed, 72)
         st, t, rc, fl = session({}, [
-            ('LTOS> ', b'LTWRITER L.TXT\r'), (' LTWRITER ', typed.encode() + b'\x0f'), ('bytes to L.TXT', b'\x18')])
+            ('LTOS> ', b'LTWRITER L.TXT\r'), (' LTWRITER ', typed.encode() + b'\x13'), ('bytes to L.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('L.TXT') != want: e.append('L.TXT %r, want %r' % (fl.get('L.TXT'), want))
         if ' LTWRITER ' not in t: e.append('no LTWRITER title')
@@ -173,7 +173,7 @@ def main():
 
     if chosen(4):
         st, t, rc, fl = session({}, [
-            ('LTOS> ', b'LTWRITER U.TXT\r'), (' LTWRITER ', b'one two three\x1a\x1a\x1bz X\x0f'), ('bytes to U.TXT', b'\x18')])
+            ('LTOS> ', b'LTWRITER U.TXT\r'), (' LTWRITER ', b'one two three\x1a\x1a\x1bz X\x13'), ('bytes to U.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('U.TXT') != b'one two  X': e.append('U.TXT %r' % fl.get('U.TXT'))
         report('undo typing a word at a time: "one two three", ^Z ^Z, Alt-Z, " X": "one two  X"', e)
@@ -181,8 +181,8 @@ def main():
     if chosen(5):
         st, t, rc, fl = session({'E.TXT': b'abc\ndef\n'}, [
             ('LTOS> ', b'LTWRITER E.TXT\r'),
-            (' LTWRITER ', b'\x04\x04\x1a\x1a' b'\x14\x0b\x1a' b'\x14\x05\x7f\x1a' b'\x14\x05\r\x1a\x1bz' b'\x0f'),
-            ('bytes to E.TXT', b'\x18')])
+            (' LTWRITER ', b'\x04\x04\x1a\x1a' b'\x14\x18\x1a' b'\x14\x05\x7f\x1a' b'\x14\x05\r\x1a\x1bz' b'\x13'),
+            ('bytes to E.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('E.TXT') != b'abc\n\ndef\n': e.append('E.TXT %r' % fl.get('E.TXT'))
         report('undo Delete x2, ^K, Backspace, Enter; redo the Enter: "abc\\n\\ndef\\n"', e)
@@ -191,7 +191,7 @@ def main():
         para = b'Short line one\nand a second short one that runs on a bit longer than the margin allows\nthen a third.\n'
         st, t, rc, fl = session({'CFG/LTWRITER.CFG': b'WIDTH=20\n', 'J.TXT': para}, [
             ('LTOS> ', b'LTWRITER J.TXT\r'),
-            (' LTWRITER ', b'\x1bj\x1a' b'\x02aaa bbb ccc ddd eee fff\x1a\x1a' b'\x0f'), ('bytes to J.TXT', b'\x18')])
+            (' LTWRITER ', b'\x1bj\x1a' b'\x1b/aaa bbb ccc ddd eee fff\x1a\x1a' b'\x13'), ('bytes to J.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         want = para + b'aaa bbb ccc ddd eee '
         if fl.get('J.TXT') != want: e.append('J.TXT %r, want %r' % (fl.get('J.TXT'), want))
@@ -200,8 +200,8 @@ def main():
     if chosen(7):
         st, t, rc, fl = session({'R.TXT': b'the cat and the dog and the end\n'}, [
             ('LTOS> ', b'LTWRITER R.TXT\r'),
-            (' LTWRITER ', b'\x12the\ra\rYNY'), ('Replaced 2', b'\x14\x12AND\r&\rA'), ('Replaced 2', b'\x1a\x1bz\x0f'),
-            ('bytes to R.TXT', b'\x18')])
+            (' LTWRITER ', b'\x12the\ra\rYNY'), ('Replaced 2', b'\x14\x12AND\r&\rA'), ('Replaced 2', b'\x1a\x1bz\x13'),
+            ('bytes to R.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('R.TXT') != b'a cat & the dog & a end\n': e.append('R.TXT %r' % fl.get('R.TXT'))
         report('^R the -> a: Y N Y; ^R AND -> &: A (all); ^Z, Alt-Z: "a cat & the dog & a end"', e)
@@ -209,7 +209,7 @@ def main():
     if chosen(8):
         st, t, rc, fl = session({'O.TXT': b'1. Apples\n'}, [
             ('LTOS> ', b'LTWRITER O.TXT\r'),
-            (' LTWRITER ', b'\x05\rPears\r\tRed\r\rPlums\r\rEnd\x0f'), ('bytes to O.TXT', b'\x18')])
+            (' LTWRITER ', b'\x05\rPears\r\tRed\r\rPlums\r\rEnd\x13'), ('bytes to O.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         want = b'1. Apples\n2. Pears\n    A. Red\n3. Plums\nEnd\n'
         if fl.get('O.TXT') != want: e.append('O.TXT %r, want %r' % (fl.get('O.TXT'), want))
@@ -220,8 +220,8 @@ def main():
         st, t, rc, fl = session({'N.TXT': b'Notes\n1. One\n    a. Sub\n3. Three\n    c) y\n        iv. z\n'
                                           b'        ix. w\n7. Seven\n'}, [
             ('LTOS> ', b'LTWRITER N.TXT\r'),
-            (' LTWRITER ', b'\x1bn'), ('Renumbered 5', b'\x0e\x0e\x1b[Z\x1bn'), ('Renumbered 2', b'\x07'),
-            ('every key', b' '), (' LTWRITER ', b'\x14\x05\rx\x0f'), ('bytes to N.TXT', b'\x18')])
+            (' LTWRITER ', b'\x1bn'), ('Renumbered 5', b'\x0e\x0e\x1b[Z\x1bn'), ('Renumbered 2', b'\x0b'),
+            ('every key', b' '), (' LTWRITER ', b'\x14\x05\rx\x13'), ('bytes to N.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         want = b'Notes\nx\n1. One\n2. Sub\n3. Three\n    a) y\n        i. z\n        ii. w\n4. Seven\n'
         if fl.get('N.TXT') != want: e.append('N.TXT %r, want %r' % (fl.get('N.TXT'), want))
@@ -231,7 +231,7 @@ def main():
     if chosen(10):
         st, t, rc, fl = session({'CFG/LTWRITER.CFG': b'WIDTH=72\n', 'DOCS/D.TXT': b'Hello world\n'}, [
             ('LTOS> ', b'LTWRITER /DOCS/D.TXT\r'), (' LTWRITER ', b'\x05 more\x1bp'),
-            ('go back to LTWRITER', b' '), (' LTWRITER ', b'\x18')])
+            ('go back to LTWRITER', b' '), (' LTWRITER ', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('DOCS/D.TXT') != b'Hello world more\n': e.append('D.TXT %r' % fl.get('DOCS/D.TXT'))
         prn = fl.get('DOCS/D.PRN') or b''
@@ -245,7 +245,7 @@ def main():
         st, t, rc, fl = session({'L.TXT': b'Title\nHello world\n'}, [
             ('LTOS> ', b'LTWRITER L.TXT\r'),
             (' LTWRITER ', b'\x1blc\x0e\x1blHMy notes\r\x1bln\x1blm60\r\x1blw'),
-            ('words,', b'\x0f'), ('bytes to L.TXT', b'\x18')])
+            ('words,', b'\x13'), ('bytes to L.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('L.TXT') != want: e.append('L.TXT %r, want %r' % (fl.get('L.TXT'), want))
         w = 'This part: %d words, %d lines, %d bytes' % (len(want.split()), want.count(b'\n'), len(want))
@@ -254,7 +254,7 @@ def main():
 
     if chosen(12):
         st, t, rc, fl = session({}, [
-            ('LTOS> ', b'LTWRITER T.TXT\r'), (' LTWRITER ', b'Dated \x1bd.\x0f'), ('bytes to T.TXT', b'\x18')])
+            ('LTOS> ', b'LTWRITER T.TXT\r'), (' LTWRITER ', b'Dated \x1bd.\x13'), ('bytes to T.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('T.TXT') != b'Dated 16 October 2026.': e.append('T.TXT %r' % fl.get('T.TXT'))
         report('Alt-D: the clock\'s date typed (16 October 2026)', e)
@@ -262,7 +262,7 @@ def main():
     if chosen(13):
         st, t, rc, fl = session({'K.TXT': b'a\nb\nc\nd\ne\n'}, [
             ('LTOS> ', b'LTWRITER K.TXT\r'), (' LTWRITER ', b'\x0e\x0e\x1bm2'), ('Bookmark set', b'\x14\x1b3'),
-            ('No bookmark', b'\x1b2X\x0f'), ('bytes to K.TXT', b'\x18')])
+            ('No bookmark', b'\x1b2X\x13'), ('bytes to K.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('K.TXT') != b'a\nb\nXc\nd\ne\n': e.append('K.TXT %r' % fl.get('K.TXT'))
         report('Alt-M 2 on line 3, ^T, Alt-3 (none), Alt-2: back to line 3', e)
@@ -271,8 +271,8 @@ def main():
         cfg = b'WIDTH=72\nLAST=/A.TXT\nRECENT=/B.TXT\nRECENT=/C.TXT\n'
         st, t, rc, fl = session({'CFG/LTWRITER.CFG': cfg, 'A.TXT': b'a\n', 'B.TXT': b'b\n', 'C.TXT': b'c\n',
                                  'D.TXT': b'd\n'}, [
-            ('LTOS> ', b'LTWRITER D.TXT\r'), (' LTWRITER ', b'\x18'), ('LTOS> ', b'LTWRITER\r'),
-            ('/D.TXT): ', b'3\r'), (' LTWRITER ', b'Z\x0f'), ('bytes to B.TXT', b'\x18')])
+            ('LTOS> ', b'LTWRITER D.TXT\r'), (' LTWRITER ', b'\x11'), ('LTOS> ', b'LTWRITER\r'),
+            ('/D.TXT): ', b'3\r'), (' LTWRITER ', b'Z\x13'), ('bytes to B.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         want = b'LAST=/B.TXT\nRECENT=/D.TXT\nRECENT=/A.TXT\nWIDTH=72\nRECENT=/C.TXT\n'
         if fl.get('CFG/LTWRITER.CFG') != want: e.append('LTWRITER.CFG %r, want %r' % (fl.get('CFG/LTWRITER.CFG'), want))
@@ -284,7 +284,7 @@ def main():
     if chosen(15):
         tpl = b'Dear \n\nYours sincerely,\nCraig\n'
         st, t, rc, fl = session({'CFG/TEMPLATE/LETTER.TXT': tpl}, [
-            ('LTOS> ', b'LTWRITER -t LETTER NEW.TXT\r'), (' LTWRITER ', b'X\x0f'), ('bytes to NEW.TXT', b'\x18')])
+            ('LTOS> ', b'LTWRITER -t LETTER NEW.TXT\r'), (' LTWRITER ', b'X\x13'), ('bytes to NEW.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('NEW.TXT') != b'X' + tpl: e.append('NEW.TXT %r' % fl.get('NEW.TXT'))
         if fl.get('CFG/TEMPLATE/LETTER.TXT') != tpl: e.append('the template changed')
@@ -296,7 +296,7 @@ def main():
             if r == 2: n[0] += 1; return n[0] % 60
             return base(r)
         st, t, rc, fl = session({'CFG/LTWRITER.CFG': b'AUTOSAVE=1\n', 'S.TXT': b'x\n'}, [
-            ('LTOS> ', b'LTWRITER S.TXT\r'), (' LTWRITER ', b'ab'), ('bytes to S.TXT', b'\x18')], rtc=ticking)
+            ('LTOS> ', b'LTWRITER S.TXT\r'), (' LTWRITER ', b'ab'), ('bytes to S.TXT', b'\x11')], rtc=ticking)
         e = []; check_end(e, st, rc, t)
         if not (fl.get('S.TXT') or b'').startswith(b'a'): e.append('S.TXT %r' % fl.get('S.TXT'))
         report('AUTOSAVE=1: written without ^O once the minute changed; ^X leaves without asking', e)
@@ -304,8 +304,8 @@ def main():
     if chosen(17):
         st, t, rc, fl = session({'A.TXT': b'one\ntwo\n', 'I.TXT': b'XY\n'}, [
             ('LTOS> ', b'LTWRITER A.TXT\r'), (' LTWRITER ', b'\x1bi'), ('Put in: ', b'I.TXT\r'),
-            ('Put in 3 bytes', b'z\x1bi'), ('Put in: ', b'NO.TXT\r'), ('No such file', b'\x0f'),
-            ('bytes to A.TXT', b'\x18')])
+            ('Put in 3 bytes', b'z\x1bi'), ('Put in: ', b'NO.TXT\r'), ('No such file', b'\x13'),
+            ('bytes to A.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('A.TXT') != b'XY\nzone\ntwo\n': e.append('A.TXT %r' % fl.get('A.TXT'))
         report('Alt-I: a file put in at the cursor; a missing one said', e)
@@ -314,7 +314,7 @@ def main():
         st, t, rc, fl = session({'A.TXT': b'hello world\n'}, [
             ('LTOS> ', b'LTWRITER A.TXT\r'), (' LTWRITER ', b'\x1ba' + b'\x1b[C' * 5 + b'\x1bo'),
             ('Write to: ', b'W.TXT\r'), ('Wrote 5 bytes', b'\x1ba\x1b[C\x1bo'), ('Write to: ', b'W.TXT\r'),
-            ('There already', b'\x18')])
+            ('There already', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('W.TXT') != b'hello': e.append('W.TXT %r' % fl.get('W.TXT'))
         if fl.get('A.TXT') != b'hello world\n': e.append('A.TXT %r' % fl.get('A.TXT'))
@@ -325,7 +325,7 @@ def main():
         bib['CFG/'] = b''
         st, t, rc, fl = session(dict(bib, **{'A.TXT': b'one\ntwo\n'}), [
             ('LTOS> ', b'LTWRITER A.TXT\r'), (' LTWRITER ', b'\x1b[B\x1bv'), ('Verse (JOHN 3:16): ', b'JOHN 3:16\r'),
-            ('Put in ', b'\x0f'), ('bytes to A.TXT', b'\x18')], mb=16)
+            ('Put in ', b'\x13'), ('bytes to A.TXT', b'\x11')], mb=16)
         e = []; check_end(e, st, rc, t)
         a = fl.get('A.TXT') or b''
         if not (a.startswith(b'one\nJohn 3:16 For God so loved') and a.endswith(b'everlasting\nlife.\ntwo\n')):
@@ -336,7 +336,7 @@ def main():
     if chosen(20):
         st, t, rc, fl = session({'CFG/': b'', 'A.TXT': b'one\n'}, [
             ('LTOS> ', b'LTWRITER A.TXT\r'), (' LTWRITER ', b'\x1bv'), ('Verse (JOHN 3:16): ', b'JOHN 3:16\r'),
-            ('Empty file (no VERSE?)', b'\x18')])
+            ('Empty file (no VERSE?)', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('A.TXT') != b'one\n': e.append('A.TXT %r' % fl.get('A.TXT'))
         report('Alt-V without VERSE: said, nothing put in', e)
@@ -346,7 +346,7 @@ def main():
                  'DOCS/S.TXT': b'A leter here.\n', 'CFG/': b''}
         st, t, rc, fl = session(files, [
             ('LTOS> ', b'LTWRITER /DOCS/S.TXT\r'), (' LTWRITER ', b'x\x1bs'), ('go back to LTWRITER', b' '),
-            (' LTWRITER ', b'\x18')])
+            (' LTWRITER ', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if 'leter (1)' not in t: e.append('SPELL did not say leter (1): %r' % t[-600:])
         if fl.get('DOCS/S.TXT') != b'xA leter here.\n': e.append('S.TXT %r (written first?)' % fl.get('DOCS/S.TXT'))
@@ -360,7 +360,7 @@ def main():
                      'DOCS/L.TXT': doc, 'A.TXT': b'', 'CFG/LTWRITER.CFG': b'LAST=/A.TXT\nWIDTH=72\nRECENT=/A.TXT\n'}
             st, t, rc, fl = session(files, [
                 ('LTOS> ', b'LTWRITER ' + how.encode() + b'\r'), (' LTWRITER ', b'\x1bs'), ('go back to LTWRITER', b' '),
-                (' LTWRITER ', b'\x18')])
+                (' LTWRITER ', b'\x11')])
             e = []; check_end(e, st, rc, t)
             if 'leter (2)' not in t or 'wordz (3)' not in t: e.append('SPELL said: %r' % t[t.find('SPELL'):][:300])
             if '_LTW.SH' in fl: e.append('/_LTW.SH left on the card')
@@ -369,8 +369,8 @@ def main():
     if chosen(23):
         st, t, rc, fl = session({'L.TXT': b'A. Apples\nB. Pears\n\n1. One\n'}, [
             ('LTOS> ', b'LTWRITER L.TXT\r'),
-            (' LTWRITER ', b'\x0e\x0e\x0e\x05\rTwo\rThree\r\r\rIV. Four\rFive\r\r\r    c) Sea\rDee\x0f'),
-            ('bytes to L.TXT', b'\x18')])
+            (' LTWRITER ', b'\x0e\x0e\x0e\x05\rTwo\rThree\r\r\rIV. Four\rFive\r\r\r    c) Sea\rDee\x13'),
+            ('bytes to L.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         want = (b'A. Apples\nB. Pears\n\n1. One\n2. Two\n3. Three\n\nIV. Four\nV. Five\n\n'
                 b'    c) Sea\n    d) Dee\n')
@@ -379,8 +379,8 @@ def main():
 
     if chosen(24):
         st, t, rc, fl = session({'M.TXT': b'A. Apples\nD. Pears\n\n1. One\n3. Two\n\nIII. a\nVII. b\n\n    5) x\n    9) y\n'}, [
-            ('LTOS> ', b'LTWRITER M.TXT\r'), (' LTWRITER ', b'\x1bn'), ('Renumbered 4', b'\x0f'),
-            ('bytes to M.TXT', b'\x18')])
+            ('LTOS> ', b'LTWRITER M.TXT\r'), (' LTWRITER ', b'\x1bn'), ('Renumbered 4', b'\x13'),
+            ('bytes to M.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         want = b'A. Apples\nB. Pears\n\n1. One\n2. Two\n\nIII. a\nIV. b\n\n    5) x\n    6) y\n'
         if fl.get('M.TXT') != want: e.append('M.TXT %r, want %r' % (fl.get('M.TXT'), want))
@@ -390,8 +390,8 @@ def main():
         typed = ' and a long sentence that runs on well past the margin, twice over at least'
         want = wrap_outline('1. Apples', typed, 30) + b'\n2. Pears\n'
         st, t, rc, fl = session({'CFG/LTWRITER.CFG': b'WIDTH=30\n', 'W.TXT': b'1. Apples\n'}, [
-            ('LTOS> ', b'LTWRITER W.TXT\r'), (' LTWRITER ', b'\x05' + typed.encode() + b'\rPears\x0f'),
-            ('bytes to W.TXT', b'\x18')])
+            ('LTOS> ', b'LTWRITER W.TXT\r'), (' LTWRITER ', b'\x05' + typed.encode() + b'\rPears\x13'),
+            ('bytes to W.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('W.TXT') != want: e.append('W.TXT %r, want %r' % (fl.get('W.TXT'), want))
         report('WIDTH=30, a long item typed: wrapped under its text (3 spaces); Enter on its last line: 2.', e)
@@ -400,9 +400,9 @@ def main():
         orig = b'1. One\n2. Two is a long item\n   that goes on here\n3. Three\n'
         tabbed = b'1. One\n    A. Two is a long item\n       that goes on here\n3. Three\n'
         st, t, rc, fl = session({'A.TXT': orig, 'B.TXT': tabbed, 'C.TXT': orig}, [
-            ('LTOS> ', b'LTWRITER A.TXT\r'), (' LTWRITER ', b'\x0e\t\x0f'), ('bytes to A.TXT', b'\x18'),
-            ('LTOS> ', b'LTWRITER B.TXT\r'), (' LTWRITER ', b'\x0e\x1b[Z\x0f'), ('bytes to B.TXT', b'\x18'),
-            ('LTOS> ', b'LTWRITER C.TXT\r'), (' LTWRITER ', b'\x0e\t\x1ax\x0f'), ('bytes to C.TXT', b'\x18')])
+            ('LTOS> ', b'LTWRITER A.TXT\r'), (' LTWRITER ', b'\x0e\t\x13'), ('bytes to A.TXT', b'\x11'),
+            ('LTOS> ', b'LTWRITER B.TXT\r'), (' LTWRITER ', b'\x0e\x1b[Z\x13'), ('bytes to B.TXT', b'\x11'),
+            ('LTOS> ', b'LTWRITER C.TXT\r'), (' LTWRITER ', b'\x0e\t\x1ax\x13'), ('bytes to C.TXT', b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('A.TXT') != tabbed: e.append('Tab: A.TXT %r' % fl.get('A.TXT'))
         if fl.get('B.TXT') != orig: e.append('Shift-Tab: B.TXT %r' % fl.get('B.TXT'))
@@ -414,8 +414,8 @@ def main():
         big = b''.join(b'big line %04d of the inserted file\r\n' % i for i in range(160))[:6000]
         want = b'top\n' + big.replace(b'\r', b'') + b'bottom\n'
         st, t, rc, fl = session({'D.TXT': b'top\nbottom\n', 'BIG.TXT': big}, [
-            ('LTOS> ', b'LTWRITER D.TXT\r'), (' LTWRITER ', b'\x0e\x1bi'), ('Put in: ', b'BIG.TXT\r\x0f'),
-            ('Wrote %d bytes' % len(want), b'\x18')])
+            ('LTOS> ', b'LTWRITER D.TXT\r'), (' LTWRITER ', b'\x0e\x1bi'), ('Put in: ', b'BIG.TXT\r\x13'),
+            ('Wrote %d bytes' % len(want), b'\x11')])
         e = []; check_end(e, st, rc, t)
         if fl.get('D.TXT') != want: e.append('D.TXT %d bytes %r..., want %d' % (len(fl.get('D.TXT') or b''), (fl.get('D.TXT') or b'')[:80], len(want)))
         report('Alt-I a 6,000-byte file (CR LF): a piece at a time, CR left out, between "top" and "bottom"', e)
@@ -427,7 +427,7 @@ def main():
         want = b'\n'.join(lines[:199]) + b'\n' + big + b'\n'.join(lines[199:])
         st, t, rc, fl = session({'D.TXT': doc, 'BIG.TXT': big}, [
             ('LTOS> ', b'LTWRITER D.TXT\r'), (' LTWRITER ', b'\x1f'), ('Go to line: ', b'200\r'),
-            ('Line 200', b'\x1bi'), ('Put in: ', b'BIG.TXT\r\x0f'), ('Wrote %d bytes' % len(want), b'\x18')])
+            ('Line 200', b'\x1bi'), ('Put in: ', b'BIG.TXT\r\x13'), ('Wrote %d bytes' % len(want), b'\x11')])
         e = []; check_end(e, st, rc, t)
         got = fl.get('D.TXT') or b''
         if got != want:
@@ -446,8 +446,8 @@ def main():
         def opens(k, last=b''):
             steps = []
             for i in range(k):
-                steps += [('LTOS> ', b'LTWRITER E0.TXT\r'), (' LTWRITER ', b'\x18')]
-            if last: steps += [('LTOS> ', b'LTWRITER E0.TXT\r'), (' LTWRITER ', last + b'\x0f'), ('bytes to E0.TXT', b'\x18')]
+                steps += [('LTOS> ', b'LTWRITER E0.TXT\r'), (' LTWRITER ', b'\x11')]
+            if last: steps += [('LTOS> ', b'LTWRITER E0.TXT\r'), (' LTWRITER ', last + b'\x13'), ('bytes to E0.TXT', b'\x11')]
             got = {}
             orig = V.image
             def keep(cf, n):
@@ -487,21 +487,21 @@ def main():
                 e.append('%s: %d bytes, want %d; differs at %d: %r / %r' % (name, len(got), len(want), k, got[k-20:k+30], want[k-20:k+30]))
             return t
         def ask(a, b=b'\x1bk'): return [('', b), ('(first-last): ', a)]
-        DONE = [('Lines deleted', b'\x0f'), ('Wrote ', b''), (' D.TXT', b'\x18')]
+        DONE = [('Lines deleted', b'\x13'), ('Wrote ', b''), (' D.TXT', b'\x11')]
         J = b''.join
         one('20-119 of 300', J(big), ask(b'20-119\r') + [('Delete lines 20 to 119?', b'y')] + DONE, J(big[:19] + big[119:]))
-        one('250 to 290, from the end', J(big), ask(b'250 to 290\r', b'\x02\x1bk') + [('Delete lines 250 to 290?', b'Y')] + DONE, J(big[:249] + big[290:]))
+        one('250 to 290, from the end', J(big), ask(b'250 to 290\r', b'\x1b/\x1bk') + [('Delete lines 250 to 290?', b'Y')] + DONE, J(big[:249] + big[290:]))
         one('3-999', J(big), ask(b'3-999\r') + [('999?', b'y')] + DONE, J(big[:2]))
         one('1-300, all', J(big), ask(b'1-300\r') + [('300?', b'y')] + DONE, b'')
-        one('5, X typed, Y typed, ^Z', J(few), ask(b'5\r') + [('5 to 5?', b'y'), ('Lines deleted', b'X \x1a\x0f'), ('Wrote ', b''), (' D.TXT', b'\x18')], J(few[:4] + few[5:]))
+        one('5, X typed, Y typed, ^Z', J(few), ask(b'5\r') + [('5 to 5?', b'y'), ('Lines deleted', b'X \x1a\x13'), ('Wrote ', b''), (' D.TXT', b'\x11')], J(few[:4] + few[5:]))
         one('twice: 2-3, then 4-5 of what is left', J(few), ask(b'2-3\r') + [('3?', b'y'), ('Lines deleted', b'\x1bk'), ('(first-last): ', b'4-5\r'), ('5?', b'y')] + DONE,
             J((few[:1] + few[3:])[:3] + (few[:1] + few[3:])[5:]))
         one('the last line, with no line end', J(few)[:-1], ask(b'11-12\r') + [('12?', b'y')] + DONE, J(few[:10]))
         t = one('nothing: 50 of 12, 9-4, 0, 70000, N, ^C', J(few), ask(b'50\r') + [('50 to 50?', b'y'), ('Line not found', b'\x1bk'), ('(first-last): ', b'9-4\r'),
             ('Type them so', b'\x1bk'), ('(first-last): ', b'0\r'), ('Type them so', b'\x1bk'), ('(first-last): ', b'70000\r'), ('Type them so', b'\x1bk'),
-            ('(first-last): ', b'2-3\r'), ('2 to 3?', b'n\x1bk'), ('(first-last): ', b'\x03'), (' D.TXT', b'\x18')], J(few))
+            ('(first-last): ', b'2-3\r'), ('2 to 3?', b'n\x1bk'), ('(first-last): ', b'\x03'), (' D.TXT', b'\x11')], J(few))
         if 'Save the changes' in t: e.append('nothing deleted, but "Save the changes" asked')
-        st, t, rc, fl = session({'D.TXT': J(big)}, [('LTOS> ', b'LTWRITER D.TXT\r'), (' LTWRITER ', b'\x1ba' + b'\x0e' * 12 + b'\x0b'), ('512 bytes at most', b'\x18')])
+        st, t, rc, fl = session({'D.TXT': J(big)}, [('LTOS> ', b'LTWRITER D.TXT\r'), (' LTWRITER ', b'\x1ba' + b'\x0e' * 12 + b'\x18'), ('512 bytes at most', b'\x11')])
         check_end(e, st, rc, t)
         if fl.get('D.TXT') != J(big): e.append('^K of too much changed the text')
         report('Alt-K: 20-119 of 300 lines, from the end, past the end, all, one line, twice, no last line end; 50 of 12, 9-4, 0, '
@@ -526,8 +526,22 @@ def main():
         os.remove(f.name)
         report('Esc, a pause, then A D I J K L M N O V Z: as the small letters; Alt-\\ Alt-/; ESC B and ESC [ A at once: arrows; Esc Esc Q: typed', e)
 
+    if chosen(32):                                      # the keys all LTOS's apps share (2026-12-30), and undo of them
+        L = [b'line %02d\n' % i for i in range(1, 21)]
+        st, t, rc, fl = session({'A.TXT': b''.join(L), 'B.TXT': b'second\n'}, [
+            ('LTOS> ', b'LTWRITER A.TXT\r'), (' LTWRITER ', b'\x1b\x1b'), ('^Q leaves', b'\x02\x1b[C\x1b[C\x1b\x1b'),
+            ('Line 1  Col 3 ', b'\x14\x03'), ('Copied', b'\x07' b'3\r\x16'), ('Line 4  Col 1 ', b'\x1a'), ('Line 3  Col 1 ', b'\x18\x18\x16\x16\x14\x14'),
+            ('Line 23  Col 1 ', b'\x11'), ('Save the changes?', b'\x1b\x1b'), ('Line ', b'\x0f'), ('Open: ', b'B.TXT\r'), ('Save the changes?', b'y'),
+            (' LTWRITER ', b'\x02\x05\x03'), ('Copied', b'\x05\x16\x13'), ('bytes to B.TXT', b'\x11')])
+        e = []; check_end(e, st, rc, t)
+        want = b''.join(L[:2] + L[2:4] * 2 + L[4:])
+        if fl.get('A.TXT') != want: e.append('A.TXT %r, want %r' % (fl.get('A.TXT'), want))
+        if fl.get('B.TXT') != b'secondsecond\n': e.append('B.TXT %r' % fl.get('B.TXT'))
+        report('the shared keys: Esc Esc drops the mark, never leaves; ^C ^V a line, ^Z; ^X ^X ^V ^V; ^T ^T; ^Q Esc; ^O B.TXT (Y saves); ^B ^E ^C ^V', e)
+
     print('\nLTOS + LTWRITER: %s' % ('ALL PASS' if ok else 'FAIL'))
+    return ok
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(0 if main() else 1)
