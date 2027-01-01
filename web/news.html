@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=289">
+<link rel="stylesheet" href="css/site.css?v=290">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -44,6 +44,20 @@
     and <code>ASM MEMV</code> makes it a program, with a <code>fgets()</code> that reads a whole line of a
     file at a time.</p>
   </div>
+
+  <h2>January <span class="yr">2027</span></h2>
+  <ul class="log">
+    <li><span class="d">1 Jan</span><div><span class="k">app</span><strong>AGENDA</strong>: events and the days they
+      are on, a week on the screen. An event can be for one day, or come back every week, month or year.
+      <code>AGENDA -t 01-20 15:00 Dentist</code> adds one from the prompt; <code>AGENDA -l</code> lists the next
+      seven days.</div></li>
+    <li><span class="d">1 Jan</span><div><span class="k">app</span><strong>TODAY</strong>: the day on one page, with the
+      events from AGENDA, the tasks due or late from TODO and LTPLAN, birthdays from CONTACTS in the next seven days,
+      and a verse. It is written in C for LTOS.</div></li>
+    <li><span class="d">1 Jan</span><div><span class="k">better</span><strong>LTPLAN</strong>: <code>N</code> keeps a note
+      with a task, and <code>E</code> on the list of projects changes a project's name and title. In LTPLAN and TODO,
+      questions you have answered no longer stay on the screen.</div></li>
+  </ul>
 
   <h2>December <span class="yr">2026</span></h2>
   <ul class="log">
@@ -114,7 +128,7 @@
       <code>TIME</code>, <code>TIMER</code> and <code>TYPE</code> are in <code>/SRC</code> as short C programs. Build one with
       <code>CC /SRC/ECHO</code> and <code>ASM /SRC/ECHO</code>, run it with <code>/SRC/ECHO hello</code>, then change it.</div></li>
     <li><span class="d">27 Dec</span><div><span class="k">new</span><strong>README.1ST: where to start</strong>.
-      <a href="downloads/README-1ST.txt?v=289">README.1ST</a> goes through the best parts of LTOS and STELLAR, with what to
+      <a href="downloads/README-1ST.txt?v=290">README.1ST</a> goes through the best parts of LTOS and STELLAR, with what to
       type to see each one. It is on the card (<code>TYPE /README.1ST</code>) and in the downloads.</div></li>
     <li><span class="d">27 Dec</span><div><span class="k">better</span><strong>A menu you can change without compiling</strong>.
       <code>/SRC/MENU.C</code> now reads its programs from a text file, <code>/BIN/MENU.DEF</code>, one line each. Build it
@@ -736,6 +750,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=289"></script>
+<script src="js/nav.js?v=290"></script>
 </body>
 </html>

@@ -89,7 +89,7 @@ def steps(files, st, env={}, img=None):
     if files: Card(a).write(files)
     r = subprocess.run([NODE, os.path.join(HERE, 'websteps.cjs'), a, b], input=json.dumps([list(x) for x in st]), capture_output=True, text=True, env=dict(os.environ, **env))
     if r.returncode: raise RuntimeError(r.stderr[-2000:])
-    got = json.loads(r.stdout)
+    got = steps.got = json.loads(r.stdout)
     if got['stuck']: raise RuntimeError('waited for %r: %r' % (got['stuck'], got['text'][-600:]))
     return got['text'], Card(b)
 

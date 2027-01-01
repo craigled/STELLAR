@@ -1088,6 +1088,17 @@ Space the next beat, B back, R run or stop, + - the speed, E type bytes
 into memory, W save the program in /BIN/RAW, ? the keys, Esc quits.
 MAN XRAY has the rest: things to try, and how to write a lesson.
 # Office Apps
+@AGENDA Events and the days they are on
++calendar diary appointment event meeting weekly monthly yearly reminder
+Usage:  AGENDA | -t day [time] what | -l [from [to]] | -c
+
+  AGENDA            a week on the screen: arrows, A add, E edit, D remove,
+                    T today, G a day, ? the keys, ^Q leaves
+  AGENDA -t 01-05 15:00 Dentist       add one (the time is optional)
+  AGENDA -t weekly Sun 11:00 Church   or monthly 5, yearly 03-17
+  AGENDA -l [from [to]]      the events of those days (or seven days)
+  AGENDA -c                  take out the ones that are over
+Days: 2027-01-05, 01-05, Tue, T, +3. The file: /AGENDA.TXT. See TODAY.
 @CAL A calendar
 +month date year dates
 Usage:  CAL [[month] year]
@@ -1210,11 +1221,11 @@ and name.
 Usage:  LTPLAN [NAME] | -n NAME [title] | -l [NAME] | -d NAME n | -c NAME
         -r NAME | -a NAME | -t OLD NEW [date] | -s
 
-  LTPLAN            the projects: progress bars; Enter open, A new,
+  LTPLAN            the projects: Enter open, A new, E edit name + title,
                     S status, R report, C archive, Y sync, ? keys, ^Q quit
   LTPLAN XMAS       a project's tasks: Space next status ([ ] [~] [x])
-                    W waiting [?], A add, E edit, T due, S start, U urgent,
-                    M milestone, P comes after, D remove, H title, L timeline
+                    W waiting [?], A add, E edit, N note, T due, S start,
+                    U urgent, M milestone, P after, D remove, H title, L time
                     (? the keys, Esc the projects, ^Q quit)
   LTPLAN -c XMAS    the timeline as text (days, or weeks if it is long)
   LTPLAN -r XMAS    a report: late, ready now, waiting, done
@@ -1356,6 +1367,13 @@ screen.
 
   STWRITER BOOK.TXT
   STWRITER                    a new document, named at the first ^W
+@TODAY The day on one page: events, tasks, birthdays, a verse
++agenda brief morning due birthday verse
+Usage:  TODAY [day]         (the day: 2027-03-17, 03-17, Tue or +3)
+
+Today's and tomorrow's events (AGENDA), the tasks due and late (TODO and
+LTPLAN), birthdays in the next seven days (CONTACTS) and a verse.
+It only reads those files. TODAY > DAY.TXT keeps the page.
 @TODO A to-do list
 +task reminder list due
 Usage:  TODO [-b file] [-u] [-t date] [text] | -l [when] | -d n | -r n | -c

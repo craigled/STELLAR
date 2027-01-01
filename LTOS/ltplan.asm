@@ -3,7 +3,7 @@
 ; ltplan.asm - LTPLAN.PRG: a project planner (plan: PLANS/LTPLAN-planner.md). Phase 1: one project.
 ;
 ;   LTPLAN NAME            the project on the screen: arrows move, Space moves a task on (to do, doing, done),
-;                          W waiting, A add, E edit, T due date, S start date, U urgent, M milestone, P the tasks
+;                          W waiting, A add, E edit, N note, T due date, S start date, U urgent, M milestone, P the tasks
 ;                          it comes after, D / Del remove, H the project's title, status, end and note, Esc saves
 ;   LTPLAN -n NAME [title] a new project, /PLANS/NAME.PLN (/PLANS made the first time)
 ;   LTPLAN -l NAME         its tasks, to the output (LTPLAN -l ELF21 > E.TXT works)
@@ -23,6 +23,7 @@
 ; A task: its number (1-99, never changed: "<2,3" - it comes after tasks 2 and 3 - keeps meaning the same), its
 ; status ([ ] to do, [~] doing, [?] waiting, [x] done), the due date, then <the tasks it comes after, >its start
 ; date, =the day it was done, ! urgent, * a milestone, in any order, then the text (47 characters at most).
+; A task's note: a line "@2 its text" (N: 60 characters at most) - one of the lines kept (older LTPLANs keep it too).
 ; STATUS: planned, active, on hold or done. Other lines are kept as they are (512 bytes of them), after NOTE.
 ; The screen shows the tasks in TODO's order: not done before done, urgent first, then by due date.
 ;
@@ -57,7 +58,8 @@ NOTMAX  EQU     60              ; its note
 EXMAX   EQU     512             ; the lines kept as they are
 NROWS   EQU     19              ; the tasks' rows on the screen
 LROW    EQU     3               ; ... the first
-MROW    EQU     22              ; the row for messages and questions
+MROW    EQU     22              ; the row for messages and questions on a project's screen (MSGROW: 23 on the overview,
+                                ;  whose 20 projects reach row 22), above the keys' two rows
 KUP     EQU     80H             ; RKEY's codes for the arrows
 KDOWN   EQU     81H
 KRIGHT  EQU     82H
@@ -233,8 +235,8 @@ AW3:    LDI     0
         LBR     AR1
 AW5:    LOAD    RD, MODE        ; then: -d's number, or -n's title (the rest of the line); -t: LTPLAN2.OVL reads it
         LDN     RD
-        XRI     7
-        BZ      AR9
+        SMI     7               ; (and 8, -m: a project's new name, for E on the overview)
+        BDF     AR9
         LDN     RD
         XRI     2
         BNZ     AW7
@@ -331,7 +333,7 @@ P2RUN:  LDI     2               ; -r -a -t: LTPLAN2.OVL
         SEP     R4
         DW      OVLOAD
         LBR     OVLA + 3
-P2OPTS: DB      'RAT',0
+P2OPTS: DB      'RATM',0
 ; MKLNAME: LNAME = /PLANS/NAME.PLN (NAME: PNAME)
 MKLNAME: LOAD   RA, SPLANS
         LOAD    RD, LNAME
@@ -399,7 +401,8 @@ NEWGO:  SEP     R4
         LDI     1
         STR     RD
         LBR     NEWP
-; STATGO: the project PNAME's status = NEWST, saved; the overview again
+; STATGO: the project PNAME's status = NEWST and its title = LBUF (empty: as it was), saved; then the command line in
+;         MARK (empty: the overview again)
 STATGO: SEP     R4
         DW      MKLNAME
         SEP     R4
@@ -410,9 +413,20 @@ STATGO: SEP     R4
         LOAD    RD, PST
         GLO     RC
         STR     RD
+        LOAD    RF, LBUF
+        LDN     RF
+        LBZ     SG1
+        LOAD    R8, TITLE
+        LDI     TITMAX
+        PLO     R7
         SEP     R4
+        DW      COPYS
+SG1:    SEP     R4
         DW      SAVEOK
-        BR      OVERVIEW
+        LOAD    RA, MARK
+        LDN     RA
+        LBNZ    XCMD
+        LBR     OVERVIEW
 ; P2GO: R / A on the overview - MODE D (5 report, 6 archive) for the project PNAME, then the overview again
 P2GO:   PLO     R7
         LOAD    RD, MODE
@@ -686,16 +700,7 @@ NP3:    LOAD    RF, LNAME       ; the project: not there yet
         SEP     R4
         DW      KS_FINDN
         LBDF    NP4
-        SEP     R4
-        DW      PIN
-        DB      'There is a project of that name already: LTPLAN ',0
-        LOAD    R8, PNAME
-        SEP     R4
-        DW      TSTR
-        SEP     R4
-        DW      PIN
-        DB      ' opens it.',0DH,0AH,0
-        LBR     FAILST
+        LBR     SAMEPJ
 NP4:    LOAD    RD, TITLE       ; no title: the name
         LDN     RD
         BNZ     NP6
@@ -733,10 +738,10 @@ OLD:    SEP     R4
         DB      'Not for this kernel - install LTOS again.',0DH,0AH,0
         BR      FAILST
 ; ==== kept in LTPLAN3.OVL (rarely wanted): the usage, -l NAME, H
-USAGE:  LDI     3
+USAGE:  LDI     1               ; (in LTPLAN1.OVL)
         SEP     R4
         DW      OVLOAD
-        LBR     OVLA + 3
+        LBR     OVLA + 9
 LISTP:  LDI     3
         SEP     R4
         DW      OVLOAD
@@ -749,44 +754,26 @@ FAILST: LOAD    RD, K_STAT
         LDI     1
         STR     RD
         LBR     K_MAIN
-BADNM:  SEP     R4
-        DW      PIN
-        DB      'A project',39,'s name: up to 8 letters or digits.',0DH,0AH,0
-        LBR     FAILST
-NOPROJ: SEP     R4
-        DW      PIN
-        DB      'There is no project ',0
-        LOAD    R8, PNAME
+; (these six in LTPLAN3.OVL: OVLA + 3, GLMAX = which)
+NOPROJ: LDI     0
+        LSKP
+NOTASK: LDI     1
+        LSKP
+TOOBIG: LDI     2
+        LSKP
+TOOMANY: LDI    3
+        LSKP
+BADNM:  LDI     4
+        LSKP
+SAMEPJ: LDI     5
+        PLO     R7
+        LOAD    RD, GLMAX
+        GLO     R7
+        STR     RD
+        LDI     3
         SEP     R4
-        DW      TSTR
-        SEP     R4
-        DW      PIN
-        DB      ': LTPLAN -n ',0
-        LOAD    R8, PNAME
-        SEP     R4
-        DW      TSTR
-        SEP     R4
-        DW      PIN
-        DB      ' makes it.',0DH,0AH,0
-        LBR     FAILST
-NOTASK: SEP     R4
-        DW      PIN
-        DB      'There is no such task: LTPLAN -l ',0
-        LOAD    R8, PNAME
-        SEP     R4
-        DW      TSTR
-        SEP     R4
-        DW      PIN
-        DB      ' shows their numbers.',0DH,0AH,0
-        LBR     FAILST
-TOOBIG: SEP     R4
-        DW      PIN
-        DB      'That project is too big for memory.',0DH,0AH,0
-        LBR     FAILST
-TOOMANY: SEP    R4
-        DW      PIN
-        DB      'That project has more than 40 tasks.',0DH,0AH,0
-        LBR     FAILST
+        DW      OVLOAD
+        LBR     OVLA + 3
 RDFAIL: SEP     R4
         DW      PIN
         DB      'The project could not be read.',0DH,0AH,0
@@ -805,28 +792,8 @@ SPLANS: DB      '/PLANS/',0
 SPLN:   DB      '.PLN',0
 
 ; ==== the project on the screen
-SCREEN: LOAD    RD, OMODE
-        LDI     1
-        STR     RD
-        SEP     R4
-        DW      PIN
-        DB      1BH,'[0m',1BH,'[?25l',1BH,'[2J',0
-        SEP     R4
-        DW      FIXTOP
-        SEP     R4
-        DW      DRAWALL
-        LDI     23
-        SEP     R4
-        DW      GOTO
-        SEP     R4
-        DW      PIN
-        DB      'Space next  W wait  A add  E edit  T due  S start  U urgent  M milestone',0
-        LDI     24
-        SEP     R4
-        DW      GOTO
-        SEP     R4
-        DW      PIN
-        DB      'P comes after  D remove  H title, status, end  L timeline  ? keys  ^Q quit',0
+SCREEN: SEP     R4
+        DW      SCRDRW
 KLOOP:  LOAD    RD, CUR         ; OLDC OLDT = CUR TOP
         LDA     RD
         PLO     RC
@@ -838,6 +805,8 @@ KLOOP:  LOAD    RD, CUR         ; OLDC OLDT = CUR TOP
         INC     RD
         GHI     RC
         STR     RD
+        SEP     R4              ; the cursor's task's note, on the message row
+        DW      SHOWNT
         SEP     R4
         DW      RKEYV
         LOAD    RD, MSGON       ; a message: gone at the next key
@@ -897,6 +866,9 @@ KL1:    LOAD    RD, KEY
         GLO     R7
         XRI     'H'
         LBZ     KHEAD
+        GLO     R7
+        XRI     'N'
+        LBZ     KNOTE
         GLO     R7
         XRI     'L'
         LBZ     KLINE
@@ -1047,8 +1019,16 @@ KBEG:   SEP     R4
         LDI     F_BEG
         STR     RD
         LOAD    R8, QBEG
-KD1:    SEP     R4
+KD1:    GHI     R8              ; (DT2LB uses R8: the question kept in RA)
+        PHI     RA
+        GLO     R8
+        PLO     RA
+        SEP     R4
         DW      DT2LB
+        GHI     RA
+        PHI     R8
+        GLO     RA
+        PLO     R8
         SEP     R4
         DW      ASKDATE
         LBDF    KCANC
@@ -1112,23 +1092,28 @@ KA1:    LOAD    RD, GLMAX
         LBDF    KCANC
         SEP     R4
         DW      SETDEPS
-        BNF     KCHGF
+        LBNF     KCHGF
         LOAD    R8, QAFTER2
-        BR      KA1
-KREM:   SEP     R4
+        LBR     KA1
+KNOTE:  SEP     R4              ; N: its note (LTPLAN3.OVL; GLMAX = 1: there is room in the file)
         DW      CURREC
         LBDF    KLOOP
-        LOAD    R8, QREM
         SEP     R4
-        DW      ASKYN
-        LBNF    KLOOP
+        DW      ROOMOK
+        LDI     0
+        SHLC
+        PLO     R7
+        LOAD    RD, GLMAX
+        GLO     R7
+        STR     RD
+        LDI     3
         SEP     R4
-        DW      TGTRA
+        DW      OVLOAD
+        LBR     OVLA + 18
+KREM:   LDI     3               ; D, Del: removed, after a Y (LTPLAN3.OVL)
         SEP     R4
-        DW      RECNUM
-        SEP     R4
-        DW      REMOVE
-        LBR     KCHG
+        DW      OVLOAD
+        LBR     OVLA + 21
 KLINE:  LDI     1               ; L: the timeline (LTPLAN1.OVL, in the file's room: the tasks stay; Esc there: SCREEN)
         SEP     R4
         DW      OVLOAD
@@ -1147,6 +1132,8 @@ KCHG:   SEP     R4              ; changed: sorted, the cursor where it was
 KCH2:   LOAD    RD, CHG
         LDI     1
         STR     RD
+        SEP     R4              ; the question answered: gone
+        DW      CLRMSG
         SEP     R4
         DW      FIXTOP
         SEP     R4
@@ -1172,6 +1159,8 @@ QUIT:   LOAD    RD, CHG
         LBNZ    QT6
         LDI     1
         STR     RD
+        SEP     R4              ; (from the timeline: the project's screen again)
+        DW      SCRDRW
         LOAD    R8, MNOSAVE
         LBR     KMSG
 QT4:    LOAD    RD, SAVED
@@ -1188,7 +1177,7 @@ QT5:    LOAD    RD, FROMOV      ; from the overview: back to it
         STR     RD
         LOAD    RD, SAVED
         LDN     RD
-        BZ      QT51
+        LBZ     QT51
         SEP     R4
         DW      PIN
         DB      'Saved ',0
@@ -1218,13 +1207,42 @@ QBEG:   DB      'Start date (Enter: none): ',0
 QBADD:  DB      'Not a date - YYYY-MM-DD, MM-DD, T or +n (Enter: none): ',0
 QAFTER: DB      'Comes after (task numbers; Enter: none): ',0
 QAFTER2: DB     'Task numbers, 4 at most, not itself, no loop: ',0
-QREM:   DB      'Remove this task? Y/N ',0
 QSTAT:  DB      'Status: P planned, A active, H on hold, D done (Enter: as it is) ',0
 MFULL:  DB      'The project is full: 40 tasks, or as much text as a project can hold.',0
 MSAVING: DB     'Saving ...',0
-MNOSAVE: DB     'Not saved: the card or the folder may be full, or the project too long. Again: leave it.',0
+MNOSAVE: DB     'Not saved: the card or folder full, or the project too long? Again: leave it.',0
 
 ; ---- the screen's parts
+; SCRDRW: all of a project's screen
+SCRDRW: LOAD    RD, OMODE
+        LDI     1
+        STR     RD
+        LOAD    RD, TLINE
+        LDI     0
+        STR     RD
+        INC     RD              ; MSGROW
+        LDI     MROW
+        STR     RD
+        SEP     R4
+        DW      PIN
+        DB      1BH,'[0m',1BH,'[?25l',1BH,'[2J',0
+        SEP     R4
+        DW      FIXTOP
+        SEP     R4
+        DW      DRAWALL
+        LDI     23
+        SEP     R4
+        DW      GOTO
+        SEP     R4
+        DW      PIN
+        DB      'Space next  W wait  A add  E edit  T due  S start  U urgent  M milestone',0
+        LDI     24
+        SEP     R4
+        DW      GOTO
+        SEP     R4
+        DW      PIN
+        DB      'N note  P after  D remove  H title, status, end  L timeline  ? keys  ^Q quit',0
+        SEP     R5
 DRAWALL: SEP    R4
         DW      HEADER
 DRAWLIST: LDI   0               ; (R9: DRAWROW leaves it alone)
@@ -1270,7 +1288,7 @@ DRAWROW: PLO    R7
         SEP     R4
         DW      PIN
         DB      '  No tasks yet: A adds one.',0
-        BR      DR8
+        LBR      DR8
 DR2:    LOAD    RD, CUR
         LDN     RD
         STR     R2
@@ -1295,36 +1313,98 @@ DR4:    GHI     R7
 DR8:    LBR     EOL
 DR9:    SEP     R5
 ; HEADER: row 1 - LTPLAN, the name, the title, today; row 2 - the status, the end, the counts
-HEADER: LDI     1
+HEADER: SEP     R4
+        DW      TOPLN
+        LBR     HD5
+; TOPLN: row 1 - LTPLAN, PHEAD's text, today. PHEAD is counted first (OMODE 4); if it would come closer than 2 spaces
+;        to today, the title is shown cut short, "..". (R7-R9 RA-RD RF used)
+TOPLN:  LDI     1
         SEP     R4
         DW      GOTO
         SEP     R4
         DW      PIN
         DB      1BH,'[7m LTPLAN ',1BH,'[0m  ',0
+        LOAD    RD, OMODE
+        LDI     4
+        STR     RD
+        LOAD    R9, 0
+        SEP     R4
+        DW      PHEAD           ; R9 = its length
+        LOAD    RD, OMODE
+        LDI     1
+        STR     RD
+        SEP     R4
+        DW      TDCOL
+        SMI     10 + 2 + 1      ; the room: "LTPLAN" before it, 2 spaces after
+        STR     R2
+        GLO     R9
+        SM
+        PLO     R7              ; R7.0 = how much too long
+        LBNF    TPL2
+        LBZ     TPL2
+        LOAD    R9, TITLE
+TPL1:   LDA     R9
+        LBNZ    TPL1
+        GLO     R7              ; R9 = where the ".." goes: 3 bytes kept on the stack, '.' '.' 0 there
+        ADI     3
+        STR     R2
+        GLO     R9
+        SM
+        PLO     R9
+        LDN     R9
+        STXD
+        LDI     '.'
+        STR     R9
+        INC     R9
+        LDN     R9
+        STXD
+        LDI     '.'
+        STR     R9
+        INC     R9
+        LDN     R9
+        STXD
+        LDI     0
+        STR     R9
         SEP     R4
         DW      PHEAD
-        SEP     R4
+        IRX                     ; the title as it was
+        LDXA
+        STR     R9
+        DEC     R9
+        LDXA
+        STR     R9
+        DEC     R9
+        LDX
+        STR     R9
+        LBR     TPL3
+TPL2:   SEP     R4
+        DW      PHEAD
+TPL3:   SEP     R4
         DW      EOL
-        SEP     R4
-        DW      PTODAY
-        BR      HD5
-; PTODAY: at row 1 column 61, "Wednesday 2026-12-02" (no clock: nothing)
+; PTODAY: at the end of row 1, "Wednesday 2026-12-02" (no clock: nothing)
 PTODAY: LOAD    RD, HAVET
         LDN     RD
-        BZ      HD9X
+        LBZ     HD9X
         SEP     R4
         DW      PIN
-        DB      1BH,'[1;61H',0
+        DB      1BH,'[1;',0
+        SEP     R4
+        DW      TDCOL
+        SEP     R4
+        DW      PN
+        LDI     'H'
+        SEP     R4
+        DW      PUTC
         SEP     R4              ; the weekday's name: the D-th in WDNAME
         DW      WDAY
         PLO     RC
         LOAD    R8, WDNAME
 HD1:    GLO     RC
-        BZ      HD3
+        LBZ     HD3
 HD2:    LDA     R8
-        BNZ     HD2
+        LBNZ    HD2
         DEC     RC
-        BR      HD1
+        LBR     HD1
 HD3:    SEP     R4
         DW      TSTR
         LDI     ' '
@@ -1333,6 +1413,22 @@ HD3:    SEP     R4
         LOAD    R8, TY
         LBR     PDATE3
 HD9X:   SEP     R5
+; TDCOL: D = the column today starts at, to end at 80 (no clock: 81) (RA-RD RF used)
+TDCOL:  LOAD    RD, HAVET
+        LDN     RD
+        LBNZ    TC1
+        LDI     81
+        SEP     R5
+TC1:    SEP     R4
+        DW      WDAY
+        ADI     LOW(WDCOL)
+        PLO     RD
+        LDI     HIGH(WDCOL)
+        ADCI    0
+        PHI     RD
+        LDN     RD
+        SEP     R5
+WDCOL:  DB      64, 64, 63, 61, 62, 64, 62      ; (Sunday first: 80 - its letters - 10)
 HD5:    LDI     2
         SEP     R4
         DW      GOTO
@@ -1358,7 +1454,7 @@ HD6:    LDA     R8
         GLO     R7
         BNZ     HD6
 HD9:    LBR     EOL
-; PHEAD: "ELF21  Elf21 board - active, ends 2027-03-01"
+; PHEAD: "ELF21  Elf21 board - active, ends 2027-03-01"; on the timeline (TLINE = 1) "ELF21  Elf21 board - timeline"
 PHEAD:  LOAD    R8, PNAME
         SEP     R4
         DW      TSTR
@@ -1371,6 +1467,10 @@ PHEAD:  LOAD    R8, PNAME
         SEP     R4
         DW      PIN
         DB      ' - ',0
+        LOAD    R8, STLINE
+        LOAD    RD, TLINE
+        LDN     RD
+        LBNZ    TSTR
         SEP     R4
         DW      PSTAT
         LOAD    RD, HASEND
@@ -1393,6 +1493,7 @@ PS2:    LDA     R8
         BNZ     PS2
         DEC     RC
         BR      PS1
+STLINE: DB      'timeline',0
 STWORDS: DB     'planned',0,'active',0,'on hold',0,'done',0
 ; PCOUNT: "7 of 10 done, 1 late" (NDONE NLATE NREC)
 PCOUNT: SEP     R4
@@ -1499,7 +1600,7 @@ PR1:    LDN     RA
         LOAD    RD, OMODE       ; on the screen: overdue reverse, today bold
         LDN     RD
         XRI     1
-        BNZ     PR4
+        LBNZ     PR4
         LOAD    RD, DST
         LDN     RD
         XRI     2
@@ -1532,7 +1633,15 @@ PR4:    GLO     RA
 PR6:    SEP     R4
         DW      PIN
         DB      '          ',0
-PR7:    INC     RA              ; ! and *
+PR7:    LDN     RA              ; + (it has a note) ! and *
+        SEP     R4
+        DW      FINDNT
+        LDI     '+'
+        LSNF
+        LDI     ' '
+        SEP     R4
+        DW      PUTC
+        INC     RA
         INC     RA
         LDN     RA
         DEC     RA
@@ -1542,11 +1651,6 @@ PR7:    INC     RA              ; ! and *
         LDI     '!'
         LSKP
 PR71:   LDI     ' '
-        PLO     RC
-        LDI     ' '
-        SEP     R4
-        DW      PUTC
-        GLO     RC
         SEP     R4
         DW      PUTC
         INC     RA
@@ -1613,6 +1717,84 @@ PRA:    LDN     RD
         DB      '  (today)',0
 PRX:    SEP     R5
 STCH:   DB      ' ~?x'
+; SHOWNT: the note of the task at the cursor on the message row (none: empty), unless a message is there
+SHOWNT: LOAD    RD, MSGON
+        LDN     RD
+        LBNZ    SN9
+        SEP     R4
+        DW      GOMSG
+        SEP     R4
+        DW      CURREC
+        LBDF    EOL
+        LDN     RA
+        SEP     R4
+        DW      FINDNT
+        LBDF    EOL
+        SEP     R4
+        DW      PIN
+        DB      'Note: ',0
+        SEP     R4
+        DW      PNT
+        LBR     EOL
+; PNT: the note at R8 printed (73 characters at most)
+PNT:    LDI     73
+        PLO     RC
+SN1:    GLO     RC
+        LBZ     SN9
+        LDA     R8
+        SMI     20H
+        LBNF    SN9
+        ADI     20H
+        SEP     R4
+        DW      PUTC
+        DEC     RC
+        LBR     SN1
+SN9:    SEP     R5
+; FINDNT: the note of task number D, among the lines kept: DF = 0, R8 at its text; DF = 1: none.
+;         DBUF = "@12 " (RC RD used; RA kept)
+FINDNT: PHI     RC
+        LOAD    R8, DBUF
+        LDI     '@'
+        STR     R8
+        INC     R8
+        GHI     RC
+        SEP     R4
+        DW      NUM2B
+        LDI     ' '
+        STR     R8
+        INC     R8
+        LDI     0
+        STR     R8
+        LOAD    R8, EXTRA
+FT1:    LOAD    RD, EXLEN       ; the end of them? (EXTRA starts a page)
+        LDA     RD
+        ADI     HIGH(EXTRA)
+        STR     R2
+        GHI     R8
+        XOR
+        LBNZ    FT2
+        LDN     RD
+        STR     R2
+        GLO     R8
+        XOR
+        LBZ     FT8
+FT2:    LOAD    RC, DBUF
+FT3:    LDN     RC
+        LBZ     FT7
+        STR     R2
+        LDA     R8
+        XOR
+        INC     RC
+        LBZ     FT3
+        DEC     R8
+FT5:    LDA     R8              ; the next line
+        XRI     0AH
+        LBNZ    FT5
+        LBR     FT1
+FT7:    ADI     0
+        SEP     R5
+FT8:    SMI     0
+        SEP     R5
 ; DEPSTR: the task at RA's "comes after" -> DBUF as "<1,2" (none: empty), RC.1 = its length (R8 RB used)
 DEPSTR: LOAD    R8, DBUF
         GLO     RA
@@ -1780,7 +1962,7 @@ AD0:    SEP     R4
         SEP     R4
         DW      K_SKIPSP
         LDN     RF
-        BZ      AD5
+        LBZ     AD5
         SEP     R4
         DW      PARSEDT
         BDF     AD4
@@ -1922,7 +2104,7 @@ DEP2LB: SEP     R4
         LDI     4
         PHI     RC
 DL2:    LDA     RB
-        BZ      DL9
+        LBZ     DL9
         SEP     R4
         DW      NUM2B
         LDI     ' '
@@ -1931,7 +2113,7 @@ DL2:    LDA     RB
         GHI     RC
         SMI     1
         PHI     RC
-        BNZ     DL2
+        LBNZ     DL2
 DL9:    LDI     0
         STR     R8
         SEP     R5
@@ -2093,7 +2275,7 @@ SKIPSEP: LDN    RF
         BZ      SKS1
         SEP     R5
 SKS1:   INC     RF
-        BR      SKIPSEP
+        LBR     SKIPSEP
 PSKEYS: DB      'PAHD',0
 ; FOLLOW: CUR = where the task at place D (in RECS) is in the list
 FOLLOW: PLO     R7
@@ -2104,7 +2286,7 @@ FO1:    LOAD    RD, NREC
         STR     R2
         GLO     R8
         SM
-        BDF     FO9
+        LBDF     FO9
         GLO     R8
         SEP     R4
         DW      ORDP
@@ -2114,7 +2296,7 @@ FO1:    LOAD    RD, NREC
         XOR
         BZ      FO8
         INC     R8
-        BR      FO1
+        LBR     FO1
 FO8:    LOAD    RD, CUR
         GLO     R8
         STR     RD
@@ -2215,7 +2397,7 @@ NN5:    GLO     R9
         DW      FINDNUM
         BDF     NN6
         INC     R9
-        BR      NN5
+        LBR      NN5
 NN6:    GLO     R9
         SEP     R5
 ; CLRREC: the 64 bytes at RA: 0
@@ -2232,92 +2414,6 @@ CL1:    LDI     0
         GLO     RC
         BNZ     CL1
         SEP     R5
-; REMOVE: the task at place D in RECS removed: the ones after it moved down, its number out of every "comes
-;         after", the list's order made again
-REMOVE: PLO     R7
-        SEP     R4
-        DW      RECADR
-        LDN     RA
-        PHI     R7              ; R7.1 = its number
-        GLO     RA              ; R9 = the next task's place, RA this one's
-        ADI     RECSZ
-        PLO     R9
-        GHI     RA
-        ADCI    0
-        PHI     R9
-        LOAD    RD, NREC        ; the bytes after it: (N - 1 - place) * 64
-        LDN     RD
-        SMI     1
-        STR     RD
-        STR     R2
-        GLO     R7
-        SD
-        PLO     RC
-        LDI     0
-        PHI     RC
-        LDI     6
-        PLO     RB
-RE1:    GLO     RC
-        SHL
-        PLO     RC
-        GHI     RC
-        SHLC
-        PHI     RC
-        DEC     RB
-        GLO     RB
-        BNZ     RE1
-RE2:    GLO     RC
-        BNZ     RE3
-        GHI     RC
-        BZ      RE4
-RE3:    LDA     R9
-        STR     RA
-        INC     RA
-        DEC     RC
-        BR      RE2
-RE4:    LDI     0               ; its number out of the others' "comes after"
-        PLO     R7
-RE5:    LOAD    RD, NREC
-        LDN     RD
-        STR     R2
-        GLO     R7
-        SM
-        LBDF    RE9
-        GLO     R7
-        SEP     R4
-        DW      RECADR
-        GLO     RA
-        ADI     T_DEP
-        PLO     R8
-        PLO     RD
-        GHI     RA
-        PHI     R8
-        PHI     RD
-        LDI     4               ; copied over itself, leaving it out, then 0s
-        PLO     RC
-RE6:    LDA     R8
-        STR     R2
-        GHI     R7
-        XOR
-        BZ      RE7
-        LDN     R2
-        STR     RD
-        INC     RD
-RE7:    DEC     RC
-        GLO     RC
-        LBNZ    RE6
-RE8:    GLO     RD
-        STR     R2
-        GLO     R8
-        XOR
-        BZ      RE85
-        LDI     0
-        STR     RD
-        INC     RD
-        LBR     RE8
-RE85:   INC     R7
-        LBR     RE5
-RE9:    BR      ORD0
 ; ORD0: ORD = 0, 1, .. N - 1 (then SORT)
 ORD0:   LDI     0
         PLO     R7
@@ -2537,7 +2633,7 @@ OP4:    GLO     R7
 OP5:    LOAD    R8, STKW        ; STATUS: a word
         SEP     R4
         DW      KWHDR
-        BZ      OPX
+        LBZ     OPX
         ADI     LOW(STMAP - 1)
         PLO     RD
         LDI     HIGH(STMAP - 1)
@@ -2568,11 +2664,11 @@ OPTASK: LOAD    RD, NREC
         SEP     R4
         DW      DECNUM          ; its number: 1-99, not one already there
         GHI     RD
-        BNZ     OPX
+        LBNZ     OPX
         GLO     RD
-        BZ      OPX
+        LBZ     OPX
         SMI     100
-        BDF     OPX
+        LBDF     OPX
         GLO     RD
         PLO     R9
         SEP     R4
@@ -3192,9 +3288,8 @@ CS9:    LDI     0
 ; ==== shared with TODO (todo.asm): messages, the line editor, the view, the list, words and dates, printing,
 ;      the terminal, the clock
 ; SHOWMSG: the text at R8 on the message row, until the next key. CLRMSG: that row emptied
-SHOWMSG: LDI    23
-        SEP     R4
-        DW      GOTO
+SHOWMSG: SEP    R4
+        DW      GOMSG
         SEP     R4
         DW      TSTR
         SEP     R4
@@ -3203,10 +3298,12 @@ SHOWMSG: LDI    23
         LDI     1
         STR     RD
         SEP     R5
-CLRMSG: LDI     MROW
-        SEP     R4
-        DW      GOTO
+CLRMSG: SEP     R4
+        DW      GOMSG
         LBR     EOL
+GOMSG:  LOAD    RD, MSGROW      ; the cursor to the message row
+        LDN     RD
+        LBR     GOTO
 ; ASKYN: the question at R8; DF = 1: Y
 ASKYN:  SEP     R4
         DW      SHOWMSG
@@ -3231,9 +3328,8 @@ AY1:    SMI     0               ; DF = 1
         SEP     R5
 ; GETLINE: the question at R8 on the message row, then a line typed after what LBUF holds: Backspace, Enter
 ;          (DF = 0) or Esc (DF = 1). R7 the end of it (LBUF page-relative: R7.0 - $80 = its length).
-GETLINE: LDI    MROW
-        SEP     R4
-        DW      GOTO
+GETLINE: SEP    R4
+        DW      GOMSG
         SEP     R4
         DW      TSTR
         LOAD    R7, LBUF
@@ -3257,10 +3353,10 @@ GL3:    SEP     R4
         LBZ     GL9
         LDN     RD
         XRI     08H
-        BZ      GL5
+        LBZ     GL5
         LDN     RD
         XRI     7FH
-        BZ      GL5
+        LBZ     GL5
         LDN     RD
         SMI     20H
         LBNF    GL3
@@ -3721,7 +3817,7 @@ PDP2:   DEC     RD
         LOAD    RA, PD
         LDN     RA
         SD                      ; the month's days - PD
-        BDF     PDP1
+        LBDF     PDP1
         LDI     1
         STR     RA
         DEC     RA
@@ -3838,17 +3934,22 @@ ML1:    LOAD    RA, PM
         PHI     RA
         LDN     RA
         SEP     R5
-; ==== printing: to the output (OMODE 0), the screen through the UART (1), FBUF at R9 (2), the screen (3)
+; ==== printing: to the output (OMODE 0), the screen through the UART (1), FBUF at R9 (2), the screen (3), only
+;      counted in R9 (4)
 PUTC:   PLO     RF
         LOAD    RD, OMODE
         LDN     RD
-        BZ      PC0
+        LBZ      PC0
         SMI     1
-        BZ      PC1
+        LBZ      PC1
         SMI     1
-        BZ      PC2
+        LBZ      PC2
+        SMI     2
+        BZ      PC4
         GLO     RF
         LBR     K_TTY
+PC4:    INC     R9
+        SEP     R5
 PC0:    GLO     RF
         LBR     K_OUT
 PC1:    GLO     RF
@@ -4148,6 +4249,8 @@ PSEND:                          ; ... to here
 FROMOV: DS      1               ; 1: the screen came from the overview (Esc goes back to it)
 SYNCME: DS      1               ; 1: a project was saved - LTPSYNC on the way out
 NEWST:  DS      1               ; STATGO's status
+TLINE:  DS      1               ; TLINE MSGROW, in this order. 1: the timeline is on the screen
+MSGROW: DS      1               ; the row for messages and questions
 OVPTR:  DS      2
 OVPART: DS      1               ; the part being loaded
 OVDC:   DS      28              ; each part's place once found (4 parts): 1, then its KS_DCLUS KS_DSIZE (6)

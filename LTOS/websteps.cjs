@@ -9,7 +9,8 @@
 // A wait of '@reset': the reset button (RAM kept), then the keys. '@power': off and on (RAM empty).
 // WEBSTEPS_MORE=1: a space is typed at every '[More]'.
 // OUT.img: the card afterwards ("" for none). WEBSTEPS_CLOCK=hh:mm:ss: the clock starts there and runs with the
-// Elf2K's cycles (375,000 a second), not the Mac's clock.
+// Elf2K's cycles (375,000 a second), not the Mac's clock. WEBSTEPS_DATE=yyyy-mm-dd: and that is the day.
+// "pos": how much of the text there was when each step's keys were typed (and, last, at the end), with WEBSTEPS_ALL=1.
 const fs = require('fs'), path = require('path');
 const W = process.env.STELLAR_WEB || path.join(process.env.HOME, 'Projects/STELLAR/web/js/');
 const E = require(W + 'elf2k.js');
@@ -24,17 +25,18 @@ const m = new E.Machine({ bios, firmware, sectors: raw.length / 512, card: new M
 const CPS = 375000;
 let before = 0;                                                   // the cycles before the last reset
 if (process.env.WEBSTEPS_CLOCK) {                                 // the clock from the Elf2K's own cycles, from hh:mm:ss
-  const [h, mi, se] = process.env.WEBSTEPS_CLOCK.split(':').map(Number), d = new Date(); d.setHours(h, mi, se, 0);
+  const [h, mi, se] = process.env.WEBSTEPS_CLOCK.split(':').map(Number), d = process.env.WEBSTEPS_DATE ? new Date(process.env.WEBSTEPS_DATE + 'T00:00:00') : new Date(); d.setHours(h, mi, se, 0);
   const t0 = d.getTime(), now = Date.now; Date.now = () => t0 + Math.floor((before + m.cpu.cycles) * 1000 / CPS);
 }
-let stuck = ''; const at = [];                                // at: when each step's text had come (cycles)
+if (process.env.WEBSTEPS_NOCLOCK) m.cpu.rtc.read = () => 0xFF;         // an Elf2K with no clock
+let stuck = ''; const at = [], pos = [];                                // at: when each step's text had come (cycles)
 for (const [wait, keys, secs] of steps) {
   if (/^@[\d.]+$/.test(wait)) {                                  // '@0.5': half a second passes, then the keys
-    m.runCycles(Math.round(CPS * Number(wait.slice(1)))); since = all.length; m.keys(Array.from(keys, ch => ch.charCodeAt(0))); continue;
+    m.runCycles(Math.round(CPS * Number(wait.slice(1)))); since = all.length; pos.push(since); m.keys(Array.from(keys, ch => ch.charCodeAt(0))); continue;
   }
   if (wait === '@reset' || wait === '@power') {
     const ram = m.M.slice(0, 0x8000); before += m.cpu.cycles; m.reset(); if (wait === '@reset') m.M.set(ram, 0);
-    since = all.length; m.keys(Array.from(keys, ch => ch.charCodeAt(0))); continue;
+    since = all.length; pos.push(since); m.keys(Array.from(keys, ch => ch.charCodeAt(0))); continue;
   }
   let t = 0; const lim = (secs || 900) * CPS;
   let more = since;                                               // WEBSTEPS_MORE: a space for each '[More]' on the way
@@ -44,10 +46,11 @@ for (const [wait, keys, secs] of steps) {
   }
   const k = all.indexOf(wait, since);
   if (k < 0) { stuck = wait; break; }
-  since = k + wait.length; at.push(m.cpu.cycles);
+  since = k + wait.length; at.push(m.cpu.cycles); pos.push(all.length);
   m.keys(Array.from(keys, ch => ch.charCodeAt(0)));
 }
 if (!stuck) m.runCycles(CPS);                                     // a second more, for the last keys' work
+pos.push(all.length);
 if (outImg) {
   const out = Buffer.alloc(raw.length);
   for (const [l, s] of m.cf.disk) Buffer.from(s).copy(out, l * 512);
@@ -55,4 +58,4 @@ if (outImg) {
 }
 const c = m.cpu;
 if (!process.env.WEBSTEPS_ALL) all = all.split('Starting up...\r').join('').replace(/(^|[^ ]) {14}\r(?!\n)/g, '$1');   // startup.inc
-process.stdout.write(JSON.stringify({ text: all, stuck, at, cpu: stuck ? { P: c.P, X: c.X, R: Array.from(c.R), idle: !m.runCycles(10) } : null }));
+process.stdout.write(JSON.stringify({ text: all, stuck, at, pos, cpu: stuck ? { P: c.P, X: c.X, R: Array.from(c.R), idle: !m.runCycles(10) } : null }));

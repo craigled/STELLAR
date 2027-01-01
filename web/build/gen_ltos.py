@@ -113,6 +113,9 @@ TODO = (b'[ ] 2027-01-08 ! Order more CF cards\r\n[ ] 2027-01-15   Club meeting:
         b'[ ] 2027-02-01   Back up the 32 MB card\r\n[x] 2026-12-01   Solder the RTC battery holder\r\n'
         b'[ ]              Write a song for PLAY\r\n[ ]              Try CPU 25% on GALAXIA\r\n')
 
+AGENDA = (b'weekly Mon 19:30 Elf club on the radio\r\nweekly Wed 10:00 Market day\r\nweekly Fri 20:00 Chess with Ben\r\nweekly Sun 11:00 Church\r\n'
+          b'monthly 1 Back up the card\r\n2027-01-15 19:00 Club meeting: demo LTOS\r\nyearly 03-17 St Patrick\'s Day\r\n')
+
 
 def add_files(m):
     os.makedirs(os.path.join(m, 'BIN'), exist_ok=True)
@@ -167,6 +170,7 @@ def add_files(m):
     open(os.path.join(m, 'DOCS', 'BUDGET.CLC'), 'wb').write(BUDGET)
     open(os.path.join(m, 'CONTACTS.TXT'), 'wb').write(CONTACTS)      # CONTACTS's and TODO's own files, with made-up entries
     open(os.path.join(m, 'TODO.TXT'), 'wb').write(TODO)
+    open(os.path.join(m, 'AGENDA.TXT'), 'wb').write(AGENDA)          # AGENDA's events (TODAY reads them too)
     for p, d in build.spell_files():                                  # SPELL's (and LTWRITER's Alt-S) English words: not in
         os.makedirs(os.path.join(m, os.path.dirname(p).lstrip('/')), exist_ok=True)     #  the bundle (170 KB), so here
         open(os.path.join(m, p.lstrip('/')), 'wb').write(d)

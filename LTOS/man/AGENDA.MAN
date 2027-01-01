@@ -1,0 +1,169 @@
+AGENDA AND TODAY - YOUR DAYS
+============================
+
+AGENDA keeps events: what is on which day, and at what time. TODAY puts
+one day on one page: its events, the tasks due, birthdays and a verse.
+
+Contents
+  1. A first look
+  2. Events and dates
+  3. The screen
+  4. The command line
+  5. TODAY
+  6. The file
+  7. Limits and messages
+  8. Ideas
+
+
+1. A FIRST LOOK
+---------------
+
+Add a few events from the prompt:
+
+  AGENDA -t 01-05 15:00 Dentist
+  AGENDA -t weekly Sun 11:00 Church
+  AGENDA -t yearly 03-17 St Patrick's Day
+
+Then type AGENDA alone. The screen shows seven days, from today:
+
+  > Tue  5 Jan  15:00  Dentist
+    Wed  6 Jan  -
+    Thu  7 Jan  -
+    Fri  8 Jan  -
+    Sat  9 Jan  -
+    Sun 10 Jan  11:00  Church                         weekly
+    Mon 11 Jan  -
+
+Left and Right go a week back or on. ^Q leaves.
+
+
+2. EVENTS AND DATES
+-------------------
+
+An event has a day, a time if you give it one, and a text of up to 60
+letters. The time is typed as 15:00 or 9:30. Events with no time come
+first on their day.
+
+A day is typed as:
+
+  2027-03-17    a full date
+  03-17         the next 17 March to come
+  Tue           the next Tuesday (today, if it is one)
+  T, TOMORROW   today, tomorrow
+  +3            three days from today
+
+An event that comes again:
+
+  weekly Tue      every Tuesday
+  monthly 5       the 5th of each month (31: only in months that long)
+  yearly 03-17    every 17 March (02-29: 1 March in other years)
+
+
+3. THE SCREEN
+-------------
+
+  Up Down       choose a day or an event
+  Left Right    a week back, a week on
+  T             today again
+  G             go to a day
+  A             add an event
+  E or Enter    change the event (Enter on a day with none: add one)
+  D or Del      remove it (it asks first)
+  ?             every key
+  ^Q            leave
+
+A and E open a form with three lines: When, Time and What. Leave When
+empty and the event goes on the day where the cursor was. Enter goes to
+the next line, and after the last one it saves. Esc changes nothing.
+
+Each change is saved on the card at once.
+
+Removing an event that comes again removes all of it, not one day.
+
+
+4. THE COMMAND LINE
+-------------------
+
+  AGENDA -t day [time] what     add an event
+  AGENDA -l                     the events of seven days, from today
+  AGENDA -l Sat                 the events of one day
+  AGENDA -l 03-01 03-31         from one day to another
+  AGENDA -c                     take out the events that are over
+
+-c leaves weekly, monthly and yearly events as they are.
+
+AGENDA -l can go to a file or to another command:
+
+  AGENDA -l 03-01 03-31 > MARCH.TXT
+  AGENDA -l T +60 | GREP Dentist
+
+
+5. TODAY
+--------
+
+TODAY shows one day on one page:
+
+  Tuesday 5 January 2027
+
+  EVENTS    15:00  Dentist
+  TOMORROW  09:30  Bins out early
+  DUE       ! Ring the bank
+            Buy stamps (3 days late)
+  PLANS     TRIP/7: Pack
+  BIRTHDAY  Ann Lee, Thursday
+  VERSE     Pray without ceasing. (1Thessalonians 5:17)
+
+  EVENTS, TOMORROW    from AGENDA
+  DUE                 TODO's tasks due that day, and the late ones
+  PLANS               the same for LTPLAN's ready tasks
+  BIRTHDAY            CONTACTS with a birthday in the next seven days
+  VERSE               one of MEMVERSE's, the same all day
+
+A part with nothing in it is left out. TODAY changes no file.
+
+TODAY Sat, TODAY +1 or TODAY 2027-03-17 shows another day. Late tasks are
+shown on today's page only.
+
+For a birthday, CONTACTS can have 5 January 1970, January 5, 1970-01-05,
+01-05 (month first) or 05/01/1970 (day first).
+
+
+6. THE FILE
+-----------
+
+The events are in /AGENDA.TXT, a line each, as you would type them:
+
+  2027-01-05 15:00 Dentist
+  weekly Sun 11:00 Church
+  monthly 5 Pay the rent
+  yearly 03-17 St Patrick's Day
+
+You can change it with NANO. In the file a date must be a full one. A
+line that is not an event (a note, a blank line) is kept as it is and is
+not shown.
+
+
+7. LIMITS AND MESSAGES
+----------------------
+
+The file: 4,000 bytes and 90 events at most. AGENDA -c makes room.
+When you change an event whose text is over 60 letters, the rest of the
+text goes.
+
+TODAY shows at most 16 events, 6 tasks due and 4 from plans, then says
+how many more there are.
+
+Both need the Elf2K's clock to know today. Without one, give full dates:
+AGENDA -l 2027-01-05 and TODAY 2027-01-05 work.
+
+"Not saved"     the card is full, or PROTECT was used on /AGENDA.TXT.
+
+
+8. IDEAS
+--------
+
+  TODAY in /AUTOEXEC.SH      the day's page each time LTOS starts
+  TODAY > DAY.TXT            the page in a file, to PRINT
+  TODAY +1                   tomorrow's page, the evening before
+
+See also: MAN TODO, MAN LTPLAN, MAN CONTACTS

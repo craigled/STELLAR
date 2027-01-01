@@ -3,7 +3,7 @@
 ; ltpsync.asm - LTPSYNC.PRG: LTPLAN's projects and TODO's list kept in step (plan: PLANS/LTPLAN-planner.md, phase 3).
 ;   LTPLAN starts it (LTPLAN -s, Y on the overview, and on leaving LTPLAN after a change); CRON can too.
 ;
-;   LTPSYNC [-q] [-o]     -q: one line said; -o: then LTPLAN (the overview) again
+;   LTPSYNC [-q] [-o [words]]   -q: one line said; -o: then LTPLAN (the overview, or with these words) again
 ;
 ; A project's task in TODO is an ordinary line, its project's name and number in front: "[ ] 2026-12-20 ELF21/2:
 ; Fit the board". Each time:
@@ -136,7 +136,16 @@ AR2:    DEC     RF
         DW      UPC
         XRI     'O'
         LBNZ    USAGE
+        LOAD    RD, SVRF        ; (what comes after it is for LTPLAN)
+        GHI     RF
+        STR     RD
+        INC     RD
+        GLO     RF
+        STR     RD
         LOAD    RD, AGAIN
+        LDI     1
+        STR     RD
+        LBR     AR9
 AR3:    LDI     1
         STR     RD
         LDN     RF
@@ -216,6 +225,16 @@ DNE2:    LDA     RA
         STR     RD
         INC     RD
         LBNZ    DNE2
+        DEC     RD              ; (the words after -o: in the same line, further on)
+        LOAD    RC, SVRF
+        LDA     RC
+        PHI     RA
+        LDN     RC
+        PLO     RA
+DNE3:   LDA     RA
+        STR     RD
+        INC     RD
+        BNZ     DNE3
         LBR     K_EXEC
 SLTPLAN: DB     'LTPLAN',0
         INCL    "startup.inc"
@@ -227,7 +246,7 @@ OLD:    SEP     R4
         LBR     FAILST
 USAGE:  SEP     R4
         DW      PIN
-        DB      'Usage:  LTPSYNC [-q] [-o]   LTPLAN',39,'s projects and TODO in step (LTPLAN -s runs it)',0DH,0AH,0
+        DB      'Usage:  LTPSYNC [-q] [-o]   LTPLAN',39,'s projects and TODO in step',0DH,0AH,0
 FAILST: LOAD    RD, K_STAT
         LDI     1
         STR     RD
@@ -2618,6 +2637,7 @@ IPOS:   DS      2               ; INSERT's place, then how many (in this order)
 ICNT:   DS      1
 DBUF2:  DS      12
 MARK:   DS      100
+        ORG     4500H           ; (a page of its own: 16 bytes a task, none across a page; it ends at TBUF)
 TASKS:  DS      KMAX * TK_SZ
 VEND:
         END

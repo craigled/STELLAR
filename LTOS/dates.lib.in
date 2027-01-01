@@ -1,0 +1,995 @@
+; DATES.LIB - dates and events for CC programs (TODAY.C uses it, and AGENDA; how: at the end here).
+; A day is a number: 0 is 1 January 2000, a Saturday; 65535 is no day.
+dayno:	LOAD	R9, d_y		; dayno(y, m, d): not checked (29 February in a year without one: 1 March)
+	GLO	RF
+	STR	R9
+	INC	R9
+	GLO	RD
+	STR	R9
+	INC	R9
+	GLO	RC
+	STR	R9
+	LOAD	R9, d_cur	; (split()'s day is no longer there)
+	LDI	0FFH
+	STR	R9
+	INC	R9
+	STR	R9
+d_calc:	LOAD	RC, d_y		; d_y d_m d_d -> RD
+	LDN	RC
+	PLO	R7
+	LDI	0		; 365 x the year
+	PHI	RD
+	PLO	RD
+	LOAD	R8, 365
+d_ca1:	GLO	R7
+	LBZ	d_ca3
+	SHR
+	PLO	R7
+	LBNF	d_ca2
+	GLO	R8
+	STR	R2
+	GLO	RD
+	ADD
+	PLO	RD
+	GHI	R8
+	STR	R2
+	GHI	RD
+	ADC
+	PHI	RD
+d_ca2:	GLO	R8
+	SHL
+	PLO	R8
+	GHI	R8
+	SHLC
+	PHI	R8
+	LBR	d_ca1
+d_ca3:	LDN	RC		; + the leap days before it
+	ADI	3
+	SHR
+	SHR
+	SEP	R4
+	DW	d_add
+	LDA	RC		; + this year's, if it is past
+	ANI	3
+	LBNZ	d_ca4
+	LDN	RC
+	SMI	3
+	LBNF	d_ca4
+	INC	RD
+d_ca4:	LDN	RC		; + the months before it
+	SHL
+	ADI	LOW(d_cum - 2)
+	PLO	R9
+	LDI	HIGH(d_cum - 2)
+	ADCI	0
+	PHI	R9
+	LDA	R9
+	STR	R2
+	GHI	RD
+	ADD
+	PHI	RD
+	LDN	R9
+	SEP	R4
+	DW	d_add
+	INC	RC
+	LDN	RC
+	SMI	1
+d_add:	STR	R2		; RD + D
+	GLO	RD
+	ADD
+	PLO	RD
+	GHI	RD
+	ADCI	0
+	PHI	RD
+d_ret:	SEP	R5
+d_mlen:	LOAD	RC, d_y		; the days in month d_m of d_y -> D
+	LDA	RC
+	ANI	3
+	LBNZ	d_ml1
+	LDN	RC
+	XRI	2
+	LBNZ	d_ml1
+	LDI	29
+	SEP	R5
+d_ml1:	LDN	RC
+	ADI	LOW(d_len - 1)
+	PLO	RC
+	LDI	HIGH(d_len - 1)
+	ADCI	0
+	PHI	RC
+	LDN	RC
+	SEP	R5
+d_chk:	LOAD	RC, d_y		; d_y d_m d_d a date? DF = 0
+	LDA	RC
+	SMI	100
+	LBDF	d_ret
+	LDA	RC
+	LBZ	d_bad
+	SMI	13
+	LBDF	d_ret
+	LDN	RC
+	LBZ	d_bad
+	STXD
+	SEP	R4
+	DW	d_mlen
+	IRX
+	SD			; (the day - the month's days: DF = 1 if not less)
+	LBZ	d_ok
+	LBDF	d_ret
+d_ok:	ADI	0
+	SEP	R5
+d_bad:	SMI	0
+	SEP	R5
+; split(day): its year, month, day and weekday, for part()
+split:	LOAD	R9, d_cur	; there already?
+	LDA	R9
+	STR	R2
+	GHI	RF
+	XOR
+	LBNZ	d_sp0
+	LDN	R9
+	STR	R2
+	GLO	RF
+	XOR
+	LBZ	d_ret
+d_sp0:	GLO	RF
+	STR	R9
+	PLO	RD
+	DEC	R9
+	GHI	RF
+	STR	R9
+	PHI	RD
+	LDI	0		; R7.0 = the year
+	PLO	R7
+	LOAD	R8, 1461
+d_sp1:	SEP	R4
+	DW	d_sub
+	LBNF	d_sp2
+	GLO	R7
+	ADI	4
+	PLO	R7
+	LBR	d_sp1
+d_sp2:	LOAD	R8, 365
+	GLO	R7
+	ANI	3
+	LBNZ	d_sp3
+	INC	R8
+d_sp3:	SEP	R4
+	DW	d_sub
+	LBNF	d_sp4
+	INC	R7
+	LBR	d_sp2
+d_sp4:	LOAD	RC, d_y
+	GLO	R7
+	STR	RC
+	INC	RC
+	LDI	1
+	STR	RC
+d_sp5:	SEP	R4
+	DW	d_mlen
+	PLO	R8
+	LDI	0
+	PHI	R8
+	SEP	R4
+	DW	d_sub
+	LBNF	d_sp6
+	LOAD	RC, d_m
+	LDN	RC
+	ADI	1
+	STR	RC
+	LBR	d_sp5
+d_sp6:	LOAD	RC, d_d
+	GLO	RD
+	ADI	1
+	STR	RC
+	GHI	RF		; the weekday: (day + 6) mod 7
+	PHI	RD
+	GLO	RF
+	PLO	RD
+	LDI	6
+	SEP	R4
+	DW	d_add
+	LOAD	R8, 7000H
+d_sp7:	SEP	R4
+	DW	d_sub
+	GHI	R8
+	SHR
+	PHI	R8
+	GLO	R8
+	SHRC
+	PLO	R8
+	XRI	3
+	LBNZ	d_sp7
+	GHI	R8
+	LBNZ	d_sp7
+	LOAD	RC, d_w
+	GLO	RD
+	STR	RC
+	SEP	R5
+d_sub:	GLO	R8		; RD - R8 if it goes: DF = 1; else RD stays, DF = 0
+	STR	R2
+	GLO	RD
+	SM
+	GHI	R8
+	STR	R2
+	GHI	RD
+	SMB
+	LBNF	d_ret
+	GLO	R8
+	STR	R2
+	GLO	RD
+	SM
+	PLO	RD
+	GHI	R8
+	STR	R2
+	GHI	RD
+	SMB
+	PHI	RD
+	SEP	R5
+; part(n): of split()'s day: 0 the year (2027), 1 the month, 2 the day, 3 the weekday (0 Sunday)
+part:	GLO	RF
+	ADI	LOW(d_y)
+	PLO	RC
+	LDI	HIGH(d_y)
+	ADCI	0
+	PHI	RC
+	LDN	RC
+	PLO	RD
+	LDI	0
+	PHI	RD
+	GLO	RF
+	LBNZ	d_ret
+	LDI	LOW(2000)
+	SEP	R4
+	DW	d_add
+	GHI	RD
+	ADI	HIGH(2000)
+	PHI	RD
+	SEP	R5
+d_skip:	LDN	RA
+	XRI	' '
+	LBNZ	d_ret
+	INC	RA
+	LBR	d_skip
+d_num:	LDI	0		; the number at RA -> RD; RB.0 = its digits
+	PHI	RD
+	PLO	RD
+	PLO	RB
+d_num1:	LDN	RA
+	SMI	'0'
+	LBNF	d_ret
+	SMI	10
+	LBDF	d_ret
+	GLO	RD		; x 10
+	SHL
+	PLO	R8
+	GHI	RD
+	SHLC
+	PHI	R8
+	GLO	R8
+	SHL
+	PLO	RD
+	GHI	R8
+	SHLC
+	PHI	RD
+	GLO	RD
+	SHL
+	PLO	RD
+	GHI	RD
+	SHLC
+	PHI	RD
+	GLO	R8
+	STR	R2
+	GLO	RD
+	ADD
+	PLO	RD
+	GHI	R8
+	STR	R2
+	GHI	RD
+	ADC
+	PHI	RD
+	INC	RB
+	LDA	RA
+	SMI	'0'
+	SEP	R4
+	DW	d_add
+	LBR	d_num1
+; named(text, first, n): the word at text, 3 letters of it or more, is which of the names? (dayname()'s numbers) none: 65535
+named:	GHI	RF
+	PHI	RA
+	GLO	RF
+	PLO	RA
+	GLO	RC
+	PHI	R7
+	GLO	RD
+	PLO	R7
+d_nm:	LOAD	R9, d_names	; RA the word, R7.0 the first, R7.1 how many -> RD; found: RA past it
+	GLO	R7
+	PLO	R8
+d_nm1:	GLO	R8		; the names before the first
+	LBZ	d_nm3
+d_nm2:	LDA	R9
+	LBNZ	d_nm2
+	DEC	R8
+	LBR	d_nm1
+d_nm3:	GHI	RA
+	PHI	RB
+	GLO	RA
+	PLO	RB
+	LDI	0
+	PLO	R8
+d_nm4:	LDN	RB
+	ORI	20H
+	STR	R2
+	SMI	'a'
+	LBNF	d_nm6
+	SMI	26
+	LBDF	d_nm6
+	LDN	R9
+	LBZ	d_nm7
+	ORI	20H
+	XOR
+	LBNZ	d_nm7
+	INC	RB
+	INC	R9
+	INC	R8
+	LBR	d_nm4
+d_nm6:	GLO	R8
+	SMI	3
+	LBNF	d_nm7
+	GHI	RB
+	PHI	RA
+	GLO	RB
+	PLO	RA
+	GLO	R7
+	PLO	RD
+	LDI	0
+	PHI	RD
+	SEP	R5
+d_nm7:	LDA	R9
+	LBNZ	d_nm7
+	INC	R7
+	GHI	R7
+	SMI	1
+	PHI	R7
+	LBNZ	d_nm3
+d_none:	LDI	0FFH
+	PHI	RD
+	PLO	RD
+	SEP	R5
+; dayname(n): the address of a name: 0 Sunday ... 6 Saturday, 7 January ... 18 December
+dayname: LOAD	RD, d_names
+d_dn1:	GLO	RF
+	LBZ	d_ret
+	DEC	RF
+d_dn2:	LDA	RD
+	LBNZ	d_dn2
+	LBR	d_dn1
+; getday(text, today): the day written there, or 65535. after(): the address after it
+getday:	GHI	RF
+	PHI	RA
+	GLO	RF
+	PLO	RA
+d_get:	LOAD	RC, d_tod
+	GHI	RD
+	STR	RC
+	INC	RC
+	GLO	RD
+	STR	RC
+	SEP	R4
+	DW	d_skip
+	LDN	RA
+	SMI	'0'
+	LBNF	d_g1
+	SMI	10
+	LBNF	d_g5
+d_g1:	LOAD	RC, d_tod	; the others need to know today
+	LDA	RC
+	PHI	RF
+	LDN	RC
+	PLO	RF
+	XRI	0FFH
+	LBNZ	d_g2
+	GHI	RF
+	XRI	0FFH
+	LBZ	d_none
+d_g2:	LDN	RA
+	XRI	'+'		; +3
+	LBNZ	d_g3
+	INC	RA
+	SEP	R4
+	DW	d_num
+	GLO	RB
+	LBZ	d_none
+d_g25:	GHI	RF		; today + RD
+	STR	R2
+	GHI	RD
+	ADD
+	PHI	RD
+	GLO	RF
+	SEP	R4
+	DW	d_add
+	LBR	d_gend
+d_g3:	LDI	0		; Tue, Tuesday: the next one (today counts)
+	PLO	R7
+	LDI	7
+	PHI	R7
+	SEP	R4
+	DW	d_nm
+	GHI	RD
+	LBNZ	d_g4
+	GLO	RD
+	STXD
+	SEP	R4
+	DW	split
+	IRX
+	LOAD	RC, d_w
+	LDN	RC
+	SD			; that one - today's
+	LBDF	d_g35
+	ADI	7
+d_g35:	PLO	RD
+	LDI	0
+	PHI	RD
+	LBR	d_g25
+d_g4:	LDI	19		; T, TODAY, TOMORROW
+	PLO	R7
+	LDI	2
+	PHI	R7
+	SEP	R4
+	DW	d_nm
+	GHI	RD
+	LBNZ	d_g45
+	GLO	RD
+	SMI	19
+	PLO	RD
+	LBR	d_g25
+d_g45:	LDA	RA
+	ORI	20H
+	XRI	't'
+	LBNZ	d_none
+	PHI	RD
+	PLO	RD
+	LBR	d_g25
+d_g5:	SEP	R4		; digits
+	DW	d_num
+	LDA	RA
+	XRI	'-'
+	LBNZ	d_none
+	GLO	RB
+	XRI	4
+	LBZ	d_g7
+	LOAD	RC, d_tod	; 03-17: the next one to come
+	LDA	RC
+	PHI	RF
+	LDN	RC
+	PLO	RF
+	XRI	0FFH
+	LBNZ	d_g51
+	GHI	RF
+	XRI	0FFH
+	LBZ	d_none
+d_g51:	GHI	RD
+	LBNZ	d_none
+	GLO	RD
+	STXD
+	SEP	R4
+	DW	split
+	SEP	R4
+	DW	d_num
+	IRX
+	LOAD	RC, d_m
+	LDN	R2
+	STR	RC
+	INC	RC
+	GLO	RD
+	STR	RC
+	GHI	RD
+	LBNZ	d_none
+	SEP	R4
+	DW	d_wipe
+	LDI	9		; (29 February: up to 8 years on)
+	PLO	RF
+d_g6:	SEP	R4
+	DW	d_chk
+	LBDF	d_g65
+	SEP	R4
+	DW	d_calc
+	LOAD	RC, d_tod + 1
+	LDN	RC
+	STR	R2
+	DEC	RC
+	GLO	RD
+	SM
+	LDN	RC
+	STR	R2
+	GHI	RD
+	SMB
+	LBDF	d_gend
+d_g65:	LOAD	RC, d_y
+	LDN	RC
+	ADI	1
+	STR	RC
+	DEC	RF
+	GLO	RF
+	LBNZ	d_g6
+	LBR	d_none
+d_g7:	GLO	RD		; 2027-03-17
+	SMI	LOW(2000)
+	PLO	RD
+	GHI	RD
+	SMBI	HIGH(2000)
+	LBNZ	d_none
+	GLO	RD
+	STXD
+	SEP	R4
+	DW	d_num
+	LDA	RA
+	XRI	'-'
+	LBNZ	d_g8
+	GHI	RD
+	LBNZ	d_g8
+	GLO	RD
+	STXD
+	SEP	R4
+	DW	d_num
+	IRX
+	LOAD	RC, d_m
+	LDXA
+	STR	RC
+	DEC	RC
+	LDX
+	STR	RC
+	INC	RC
+	INC	RC
+	GLO	RD
+	STR	RC
+	SEP	R4
+	DW	d_wipe
+	GHI	RD
+	LBNZ	d_none
+	SEP	R4
+	DW	d_chk
+	LBDF	d_none
+	SEP	R4
+	DW	d_calc
+d_gend:	LDN	RA		; it must end there
+	LBZ	d_ge1
+	XRI	' '
+	LBNZ	d_none
+d_ge1:	LOAD	RC, d_end
+	GHI	RA
+	STR	RC
+	INC	RC
+	GLO	RA
+	STR	RC
+	SEP	R5
+d_g8:	IRX
+	LBR	d_none
+d_wipe:	LOAD	RC, d_cur	; d_y d_m d_d are no longer split()'s day
+	LDI	0FFH
+	STR	RC
+	INC	RC
+	STR	RC
+	SEP	R5
+after:	LOAD	RC, d_end
+	LDA	RC
+	PHI	RD
+	LDN	RC
+	PLO	RD
+	SEP	R5
+; event(line, today): 1 if the line is an event, for ev() and falls(). today 65535: as in the file, only 2027-01-05
+event:	GHI	RF
+	PHI	RA
+	GLO	RF
+	PLO	RA
+	LOAD	RC, d_tod
+	GHI	RD
+	STR	RC
+	INC	RC
+	GLO	RD
+	STR	RC
+	SEP	R4
+	DW	d_skip
+	LDI	21		; weekly, monthly, yearly
+	PLO	R7
+	LDI	3
+	PHI	R7
+	SEP	R4
+	DW	d_nm
+	LOAD	RC, d_kind
+	GHI	RD
+	LBNZ	d_e5
+	GLO	RD
+	SMI	20
+	STR	RC
+	STXD
+	SEP	R4
+	DW	d_skip
+	IRX
+	LDX
+	SMI	2
+	LBZ	d_e3
+	LBDF	d_e4
+	LDI	0		; weekly Sun
+	PLO	R7
+	LDI	7
+	PHI	R7
+	SEP	R4
+	DW	d_nm
+	LBR	d_e6
+d_e3:	SEP	R4		; monthly 5
+	DW	d_num
+	GHI	RD
+	LBNZ	d_no
+	GLO	RD
+	LBZ	d_no
+	SMI	32
+	LBDF	d_no
+	LBR	d_e6
+d_e4:	SEP	R4		; yearly 03-17
+	DW	d_num
+	LDA	RA
+	XRI	'-'
+	LBNZ	d_no
+	GHI	RD
+	LBNZ	d_no
+	GLO	RD
+	STXD
+	SEP	R4
+	DW	d_num
+	IRX
+	GHI	RD
+	LBNZ	d_no
+	LOAD	RC, d_y
+	LDI	0
+	STR	RC
+	INC	RC
+	LDN	R2
+	STR	RC
+	INC	RC
+	GLO	RD
+	STR	RC
+	SEP	R4
+	DW	d_wipe
+	SEP	R4
+	DW	d_chk
+	LBDF	d_no
+	LOAD	RC, d_m		; the month x 256 + the day
+	LDA	RC
+	PHI	RD
+	LDN	RC
+	PLO	RD
+	LBR	d_e7
+d_e5:	LDI	0		; a day
+	STR	RC
+	LOAD	RC, d_tod
+	LDA	RC
+	PHI	RD
+	LDN	RC
+	PLO	RD
+	SEP	R4
+	DW	d_get
+d_e6:	GHI	RD
+	XRI	0FFH
+	LBZ	d_no
+d_e7:	LOAD	RC, d_when
+	GHI	RD
+	STR	RC
+	INC	RC
+	GLO	RD
+	STR	RC
+	LDN	RA		; (a space after it, or the end)
+	LBZ	d_e8
+	XRI	' '
+	LBNZ	d_no
+d_e8:	SEP	R4
+	DW	d_skip
+	LOAD	RC, d_mins	; no time
+	LDI	0
+	STR	RC
+	INC	RC
+	STR	RC
+	GHI	RA
+	PHI	R9
+	GLO	RA
+	PLO	R9
+	SEP	R4		; 15:00?
+	DW	d_num
+	GLO	RB
+	LBZ	d_e9
+	SMI	3
+	LBDF	d_e9
+	GLO	RD
+	SMI	24
+	LBDF	d_e9
+	LDA	RA
+	XRI	3AH
+	LBNZ	d_e9
+	GLO	RD
+	STXD
+	SEP	R4
+	DW	d_num
+	IRX
+	GLO	RB
+	XRI	2
+	LBNZ	d_e9
+	GLO	RD
+	SMI	60
+	LBDF	d_e9
+	LDN	RA
+	LBZ	d_e85
+	XRI	' '
+	LBNZ	d_e9
+d_e85:	INC	RD		; (the minute of the day + 1)
+	LDN	R2
+	PLO	R8
+d_e86:	GLO	R8
+	LBZ	d_e87
+	DEC	R8
+	LDI	60
+	SEP	R4
+	DW	d_add
+	LBR	d_e86
+d_e87:	LOAD	RC, d_mins
+	GHI	RD
+	STR	RC
+	INC	RC
+	GLO	RD
+	STR	RC
+	SEP	R4
+	DW	d_skip
+	LBR	d_e95
+d_e9:	GHI	R9		; not a time: the text starts there
+	PHI	RA
+	GLO	R9
+	PLO	RA
+d_e95:	LOAD	RC, d_text
+	GHI	RA
+	STR	RC
+	INC	RC
+	GLO	RA
+	STR	RC
+	LDI	1
+	LSKP
+d_no:	LDI	0
+	PLO	RD
+	LDI	0
+	PHI	RD
+	SEP	R5
+; ev(n): of event()'s: 0 its kind (0 once, 1 weekly, 2 monthly, 3 yearly), 1 when (the day; 0-6; 1-31; month x 256 + day),
+;        2 its time (0 none, or the minute of the day + 1), 3 the address of its text
+ev:	GLO	RF
+	SHL
+	ADI	LOW(d_kind - 1)
+	PLO	RC
+	LDI	HIGH(d_kind - 1)
+	ADCI	0
+	PHI	RC
+	LDA	RC
+	PHI	RD
+	LDN	RC
+	PLO	RD
+	SEP	R5
+; falls(day, kind, when): 1 if such an event is on that day
+falls:	GLO	RD
+	LBNZ	d_f1
+	GLO	RC		; once
+	STR	R2
+	GLO	RF
+	XOR
+	LBNZ	d_no
+	GHI	RC
+	STR	R2
+	GHI	RF
+	XOR
+	LBNZ	d_no
+d_yes:	LDI	1
+	PLO	RD
+	LDI	0
+	PHI	RD
+	SEP	R5
+d_f1:	PLO	RA
+	GHI	RC
+	PHI	RB
+	GLO	RC
+	PLO	RB
+	SEP	R4
+	DW	split
+	LOAD	RC, d_w
+	GLO	RB
+	STR	R2
+	GLO	RA
+	SMI	2
+	LBZ	d_f2
+	LBDF	d_f3
+	LDN	RC		; weekly
+	XOR
+	LBNZ	d_no
+	LBR	d_yes
+d_f2:	DEC	RC		; monthly
+	LDN	RC
+	XOR
+	LBNZ	d_no
+	LBR	d_yes
+d_f3:	DEC	RC		; yearly
+	LDN	RC
+	XOR
+	LBNZ	d_f4
+	DEC	RC
+	GHI	RB
+	STR	R2
+	LDN	RC
+	XOR
+	LBZ	d_yes
+	LBR	d_no
+d_f4:	GLO	RB		; (29 February: 1 March in a year without one)
+	XRI	29
+	LBNZ	d_no
+	GHI	RB
+	XRI	2
+	LBNZ	d_no
+	LDN	RC
+	XRI	1
+	LBNZ	d_no
+	DEC	RC
+	LDN	RC
+	XRI	3
+	LBNZ	d_no
+	DEC	RC
+	LDN	RC
+	ANI	3
+	LBZ	d_no
+	LBR	d_yes
+; begins(line, text): the address past text if the line starts with it (text in capitals, the line in any) and past spaces; else 0
+begins:	GHI	RF
+	PHI	RA
+	GLO	RF
+	PLO	RA
+d_bg1:	LDN	RD
+	LBZ	d_bg3
+	LDN	RA
+	SMI	'a'
+	LBNF	d_bg2
+	SMI	26
+	LBDF	d_bg2
+	LDN	RA
+	ANI	0DFH
+	LSKP
+d_bg2:	LDN	RA
+	STR	R2
+	INC	RA
+	LDA	RD
+	XOR
+	LBZ	d_bg1
+	LBR	d_no
+d_bg3:	SEP	R4
+	DW	d_skip
+	GHI	RA
+	PHI	RD
+	GLO	RA
+	PLO	RD
+	SEP	R5
+; nextof(a, b): fgets()'s file, at a line's start: past the lines that start with no letter a or b (given small; any case),
+;               as far as they are in memory already. So fgets() need not copy them out.
+nextof:	GLO	RF
+	PLO	R7
+	GLO	RD
+	PHI	R7
+	LOAD	RB, _FCNT	; R9 the bytes left, RA where
+	LDA	RB
+	PHI	R9
+	LDA	RB
+	PLO	R9
+	LDA	RB
+	PHI	RA
+	LDN	RB
+	PLO	RA
+d_nx1:	GHI	R9		; a line's start, kept: RC, R8
+	PHI	RC
+	GLO	R9
+	PLO	RC
+	GHI	RA
+	PHI	R8
+	GLO	RA
+	PLO	R8
+	GHI	R9
+	LBNZ	d_nx2
+	GLO	R9
+	LBZ	d_nx4
+d_nx2:	LDN	RA
+	ORI	20H
+	STR	R2
+	GLO	R7
+	XOR
+	LBZ	d_nx4
+	GHI	R7
+	XOR
+	LBZ	d_nx4
+d_nx3:	LDA	RA
+	DEC	R9
+	XRI	0AH
+	LBZ	d_nx1
+	GLO	R9
+	LBNZ	d_nx3
+	GHI	R9
+	LBNZ	d_nx3
+d_nx4:	LOAD	RB, _FCNT
+	GHI	RC
+	STR	RB
+	INC	RB
+	GLO	RC
+	STR	RB
+	INC	RB
+	GHI	R8
+	STR	RB
+	INC	RB
+	GLO	R8
+	STR	RB
+	SEP	R5
+; show(text, most): prints it, most letters at most -> how many it was
+show:	GHI	RF
+	PHI	RA
+	GLO	RF
+	PLO	RA
+	GLO	RD
+	PLO	R9
+	PHI	R9
+d_sh1:	GLO	R9
+	LBZ	d_sh2
+	LDN	RA
+	LBZ	d_sh2
+	LDA	RA
+	SEP	R4
+	DW	0FF03H
+	DEC	R9
+	LBR	d_sh1
+d_sh2:	GLO	R9
+	STR	R2
+	GHI	R9
+	SM
+	PLO	RD
+	LDI	0
+	PHI	RD
+	SEP	R5
+d_cum:	DW	0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334
+d_len:	DB	31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
+d_names: DB	'Sunday',0,'Monday',0,'Tuesday',0,'Wednesday',0,'Thursday',0,'Friday',0,'Saturday',0
+	DB	'January',0,'February',0,'March',0,'April',0,'May',0,'June',0,'July',0,'August',0
+	DB	'September',0,'October',0,'November',0,'December',0
+	DB	'today',0,'tomorrow',0,'weekly',0,'monthly',0,'yearly',0
+d_y:	DB	0
+d_m:	DB	1
+d_d:	DB	1
+d_w:	DB	6
+d_cur:	DW	0
+d_tod:	DW	0
+d_end:	DW	0
+	DB	0
+d_kind:	DB	0
+d_when:	DW	0
+d_mins:	DW	0
+d_text:	DW	0
+;@+STD.LIB
+;
+; Put this at the top of a CC program, with a line for each one it uses (STD.LIB's are in it
+; too):
+;
+;   extern "DATES.LIB";
+;   extern u16 dayno(u16 y, u16 m, u16 d);        the day's number: y from 2000 (27), m 1-12, d 1-31
+;   extern void split(u16 day);                   its date, for part()
+;   extern u16 part(u16 n);                       0 the year (2027), 1 the month, 2 the day, 3 the weekday (0 Sunday)
+;   extern u16 getday(u16 text, u16 today);       the day a text says: 2027-03-17, 03-17 (the next), T, TOMORROW, +3, Tue
+;   extern u16 after();                           the address after what getday read
+;   extern u16 dayname(u16 n);                    the address of a name: 0-6 Sunday to Saturday, 7-18 the months
+;   extern u16 named(u16 text, u16 a, u16 n);     which of n names from a on the text starts with (3 letters or more)
+;   extern u16 event(u16 line, u16 today);        1 if the line is an event as in /AGENDA.TXT
+;   extern u16 ev(u16 n);                         0 its kind, 1 when, 2 its time + 1 (0: none), 3 its text's address
+;   extern u16 falls(u16 day, u16 kind, u16 when); 1 if such an event is on that day
+;   extern u16 show(u16 text, u16 most);          prints a text from its address -> how many letters
+;
+;   extern u16 begins(u16 line, u16 text);      the address after text (in capitals) and spaces, if the line starts so; or 0
+;   extern void nextof(u16 a, u16 b);           fgets() goes on at the next line that starts with a or b
+; (a program with nextof must have fgets.)
+;
+; A day is a number, from 0 for 1 January 2000 to 36524; 65535 is no day. So tomorrow is day + 1.

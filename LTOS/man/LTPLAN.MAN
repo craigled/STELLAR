@@ -73,6 +73,7 @@ A task has:
   comes after
              up to four other tasks that must be done before this one can
              start, written <2,3 ("after tasks 2 and 3").
+  a note     up to 60 letters of your own (it may have none).
 
 A task is READY when it is not done, its project is active, and every task
 it comes after is done. Only ready tasks go into TODO.
@@ -107,6 +108,10 @@ The keys:
   Enter       open it (see 4); Esc there brings you back here
   A           a new project: it asks for the name, then the title
               (Enter alone: the title is the name)
+  E (or H)    edit its name, then its title: each is shown, to change or
+              to leave with Enter. Esc leaves both as they were. A new
+              name renames the project's file, and its lines in TODO
+              follow; anything you ticked there is brought in first.
   S           change its status: P planned, A active, H on hold, D done
   R           its report, a screen at a time (see 7)
   C           archive it: asks "Y/N" first (see 7)
@@ -139,6 +144,10 @@ The keys (the two lines at the foot of the screen remind you):
   W           waiting [?]: held up by something outside the plan
   A           add a task: its text, then its due date (Enter: none)
   E           edit the task's text
+  N           its note: a line of your own, up to 60 letters. The list
+              shows a + after the date of a task with a note, and the note
+              is shown under the list when the cursor is on that task.
+              Rub it all out to have none. Notes do not go into TODO.
   T           its due date (Enter alone: no date)
   S           its start date (Enter alone: none)
   U           urgent on / off

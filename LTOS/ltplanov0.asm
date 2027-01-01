@@ -30,8 +30,8 @@ E_HNX   EQU     13              ;  1: E_NXT is the next due (YY MM DD)
 E_NXT   EQU     14
 E_HEND  EQU     17              ;  1: E_END is its end
 E_END   EQU     18
-E_TIT   EQU     21              ;  its title (24 + 0)
-TITW    EQU     24
+E_TIT   EQU     21              ;  its title (30 + 0)
+TITW    EQU     TITMAX
 PMAX    EQU     20
 LNB     EQU     EXTRA           ; a line being read (LNMAX + 0)
 LNMAX   EQU     120
@@ -104,6 +104,9 @@ VSCR:   SEP     R4
         LOAD    RD, OMODE
         LDI     1
         STR     RD
+        LOAD    RD, MSGROW      ; its messages: row 23 (the projects to row 22)
+        LDI     23
+        STR     RD
         SEP     R4              ; (back from a project: the cursor on it)
         DW      VFIND
         SEP     R4
@@ -130,7 +133,7 @@ VSCR:   SEP     R4
         DW      GOTO
         SEP     R4
         DW      PIN
-        DB      'Enter open  A new  S status  R report  C archive  Y sync TODO  ? keys  ^Q quit',0
+        DB      'Enter open  A new  E edit  S stat  R report  C archive  Y sync  ? keys  ^Q quit',0
 VDRAW:  LOAD    RD, VR          ; the rows (VR: VROWI uses every register)
         LDI     0
         STR     RD
@@ -173,7 +176,7 @@ VD4:    GLO     R9              ; past the end (the first row of none says so)
         LBNZ    VD5
         SEP     R4
         DW      PIN
-        DB      '  No projects yet: N makes one.',0
+        DB      '  No projects yet: A makes one.',0
 VD5:    SEP     R4
         DW      EOL
         LOAD    RD, VR
@@ -210,6 +213,12 @@ VK1:    LOAD    RD, KEY
         GLO     R7
         XRI     'S'
         LBZ     VSTAT
+        GLO     R7
+        XRI     'E'
+        LBZ     VEDIT
+        GLO     R7
+        XRI     'H'             ; (as in a project)
+        LBZ     VEDIT
         GLO     R7
         XRI     'Y'
         LBZ     VSYNC
@@ -306,8 +315,36 @@ VST1:   LDA     R8
 VST2:   LOAD    RD, NEWST
         GLO     RC
         STR     RD
+        LOAD    RD, LBUF        ; the title stays, the overview next
+        LDI     0
+        STR     RD
+        LOAD    RD, MARK
+        LDI     0
+        STR     RD
         LBR     STATGO
-VNEW:   LOAD    RD, NP          ; N: a new project - its name, its title (NEWGO makes it and opens it)
+; VEDIT: E - its name and its title: both asked, each with what it is now; the title saved (STATGO), then if the name
+;        is new, LTPSYNC -o -m OLD NEW (LTPLAN2.OVL)
+VEDIT:  SEP     R4
+        DW      VPICK
+        LBDF    VKEY
+        LOAD    RA, PNAME       ; OLDNM and LBUF = the name
+        LOAD    RD, OLDNM
+        LOAD    R8, LBUF
+VE1:    LDA     RA
+        STR     RD
+        STR     R8
+        INC     RD
+        INC     R8
+        LBNZ    VE1
+        LOAD    RD, EDF
+        LDI     1
+        STR     RD
+        LOAD    R8, QENAME
+        LBR     VN15
+VNEW:   LOAD    RD, EDF
+        LDI     0
+        STR     RD
+        LOAD    RD, NP          ; A, N: a new project - its name, its title (NEWGO makes it and opens it)
         LDN     RD
         XRI     PMAX
         LBNZ    VN1
@@ -316,10 +353,10 @@ VNEW:   LOAD    RD, NP          ; N: a new project - its name, its title (NEWGO 
 VN1:    LOAD    RD, LBUF
         LDI     0
         STR     RD
-        LOAD    RD, GLMAX
+        LOAD    R8, QPNAME
+VN15:   LOAD    RD, GLMAX
         LDI     8
         STR     RD
-        LOAD    R8, QPNAME
 VN2:    SEP     R4
         DW      GETLINE
         LBDF    VCANC
@@ -355,9 +392,18 @@ VN5:    LDI     0
         GLO     RC              ; nothing typed?
         XRI     8
         LBZ     VNBAD
-        SEP     R4              ; one of that name already?
+        LOAD    RD, EDF         ; E, and the name it has: that is all right
+        LDN     RD
+        LBZ     VN52
+        SEP     R4
+        DW      VSAMEN
+        LBZ     VE3
+VN52:   SEP     R4              ; one of that name already?
         DW      VFIND
         LBNF    VNSAME
+        LOAD    RD, EDF
+        LDN     RD
+        LBNZ    VE3
         LOAD    RD, LBUF        ; the title
         LDI     0
         STR     RD
@@ -384,6 +430,93 @@ VN6:    LDA     RA
         INC     RD
         LBNZ    VN6
 VN7:    LBR     NEWGO
+VE3:    LOAD    RD, VCUR        ; E: the title, as it is
+        LDN     RD
+        SEP     R4
+        DW      VENT
+        GLO     RA
+        ADI     E_TIT
+        PLO     RA              ; (a line never crosses a page)
+        LOAD    RD, LBUF
+VE4:    LDA     RA
+        STR     RD
+        INC     RD
+        LBNZ    VE4
+        LOAD    RD, GLMAX
+        LDI     TITMAX
+        STR     RD
+        LOAD    R8, QETIT
+        SEP     R4
+        DW      GETLINE
+        LBDF    VCANC
+        LOAD    RF, LBUF        ; without the spaces around it (nothing: it stays as it was)
+        SEP     R4
+        DW      K_SKIPSP
+        LOAD    R8, LBUF
+        LDI     TITMAX
+        PLO     R7
+        SEP     R4
+        DW      COPYS
+        LOAD    RD, VCUR        ; its status stays
+        LDN     RD
+        SEP     R4
+        DW      VENT
+        GLO     RA
+        ADI     E_ST
+        PLO     RA
+        LDN     RA
+        PLO     RC
+        LOAD    RD, NEWST
+        GLO     RC
+        STR     RD
+        LOAD    RD, MARK
+        LDI     0
+        STR     RD
+        SEP     R4
+        DW      VSAMEN
+        LBZ     STATGO
+        LOAD    RA, SMOVE       ; a new name: MARK = the command, PNAME = the old name
+VE5:    LDA     RA
+        STR     RD
+        INC     RD
+        LBNZ    VE5
+        DEC     RD
+        LOAD    RA, OLDNM
+VE6:    LDA     RA
+        STR     RD
+        INC     RD
+        LBNZ    VE6
+        DEC     RD
+        LDI     ' '
+        STR     RD
+        INC     RD
+        LOAD    RA, PNAME
+VE7:    LDA     RA
+        STR     RD
+        INC     RD
+        LBNZ    VE7
+        LOAD    RA, OLDNM
+        LOAD    RD, PNAME
+VE8:    LDA     RA
+        STR     RD
+        INC     RD
+        LBNZ    VE8
+        SEP     R4
+        DW      PIN
+        DB      1BH,'[?25h',1BH,'[2J',1BH,'[H',0
+        LBR     STATGO
+; VSAMEN: D = 0: PNAME is the name it has (OLDNM). (RA RC used; RD kept)
+VSAMEN: LOAD    RA, OLDNM
+        LOAD    RC, PNAME
+VSA1:   LDA     RC
+        STR     R2
+        LDA     RA
+        XOR
+        LBNZ    VSA9
+        LDN     R2
+        LBNZ    VSA1
+VSA9:   SEP     R5
+SMOVE:  DB      'LTPSYNC -o -m ',0
 VNBAD:  LOAD    R8, QPNAME2
         LBR     VN2
 VNSAME: LOAD    R8, MVSAME
@@ -441,6 +574,8 @@ VF9:    SEP     R5
 VHEAD:  DB      '  Name     Title            Status  Progress    Done Next due   Late Ends',0
 QPNAME: DB      'New project',39,'s name (8 letters or digits): ',0
 QPNAME2: DB     'A name of 8 letters or digits at most: ',0
+QENAME: DB      'Name (8 letters or digits): ',0
+QETIT:  DB      'Title: ',0
 QPTIT:  DB      'Its title (Enter: the name): ',0
 MVFULL: DB      'This list holds 20 projects.',0
 MVSAME: DB      'There is a project of that name already.',0
@@ -1314,6 +1449,8 @@ VC9:    SEP     R5
 NP:     DB      0               ; NP NA, in this order
 NA:     DB      0
 VCUR:   DB      0
+EDF:    DB      0               ; 1: E, not A
+OLDNM:  DB      0, 0, 0, 0, 0, 0, 0, 0, 0
 VR:     DB      0
 VI:     DB      0
 LNL:    DB      0

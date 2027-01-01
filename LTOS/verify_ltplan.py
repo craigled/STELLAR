@@ -9,7 +9,10 @@ waiting, urgent, Space to doing and done (the day done), one added and removed, 
 Boot 2, with files made on the Mac: a project with lines LTPLAN does not know (kept), a duplicate number, a bad
 date, X for done; a full project (40 tasks) and one too big (41). Boot 3-4 LTPSYNC, boot 5 the example projects and the timeline. fsck after each.
 
-    python3 LTOS/verify_ltplan.py [-v]
+Before those, in the web Elf2K (screens(), a minute): what the 24 x 80 terminal shows after every question - answered,
+refused or dropped with Esc, the message row is empty again and the key lines are whole; today's date never touched.
+
+    python3 LTOS/verify_ltplan.py [-v] [--screens]        (--screens: only that part)
 """
 import os, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -52,16 +55,202 @@ def boot(cf, cmds, extra=()):
     return s, raw, res
 
 
+K1 = 'Space next  W wait  A add  E edit  T due  S start  U urgent  M milestone'
+K2 = 'N note  P after  D remove  H title, status, end  L timeline  ? keys  ^Q quit'
+KO = 'Enter open  A new  E edit  S stat  R report  C archive  Y sync  ? keys  ^Q quit'
+UP, DOWN, ESC = '\x1b[A', '\x1b[B', '\x1b'
+
+
+def screens(report):
+    """The screen as it is after each key or answer (websteps.cjs, its clock at a day of ours)."""
+    import webcard as W
+    trip = L('PROJECT: Week in Birmingham', 'STATUS: active', 'ENDS: 2027-03-14', 'NOTE: the second weekend in March',
+             '1 [x] 2026-12-04 =2026-12-04 Book the B&B', '4 [ ] 2027-01-08 * Travel', '6 [ ] 2027-01-01 Book Parking at Cork Airport')
+    full = L('PROJECT: Full', *['%d [ ] 2027-02-%02d task %d' % (k, k % 28 + 1, k) for k in range(1, 41)])
+    long_ = L('PROJECT: ABCDEFGHIJKLMNOPQRSTUVWXYZ1234', 'STATUS: planned', 'ENDS: 2027-03-14', '1 [ ] 2027-01-20 Only one')
+    odd = L('PROJECT: ABCDEFGHIJKLMNOPQRSTUVWXYZ1234', 'STATUS: done', '1 [ ] Only one')
+    twenty = {'/PLANS/Q%02d.PLN' % k: L('PROJECT: Project %d' % k, '1 [ ] 2027-02-01 One') for k in range(1, 21)}
+    def go(files, day, cmd, st, first='^Q quit', before=()):
+        """cmd typed, then each step's keys -> [the screen a while after each], the last text"""
+        s = [('LTOS> ', c + '\r') for c in before] + [('LTOS> ', cmd + '\r'), (first, '')] + [('@2.5', k) for k in st] + [('@2.5', '')]
+        go.card = W.steps(files, s, env=dict(WEBSTEPS_CLOCK='10:00:00', WEBSTEPS_DATE=day, WEBSTEPS_ALL='1'))[1]
+        g = W.steps.got; z = g['text'].rindex('LTOS> ' + cmd, 0, g['pos'][len(before) + 1]); n = len(before) + 2
+        out, sc, at = [], W.Screen(), z
+        for p in g['pos'][n:n + len(st) + 1]: sc.feed(g['text'][at:p]); at = p; out.append(sc.text())
+        return out
+    def top(s, want, today):
+        r = s[0]; gap = re.search(r'(\S)( +)%s$' % today, r)
+        return [] if gap and len(gap.group(2)) >= 2 and len(r) == 80 and r[:gap.start(2)] == want else ['top line %r, want %r, a gap, %r' % (r, want, today)]
+
+    # ---- a project: every question, answered and dropped
+    # (keys, the question or message then on row 22 ('' none))
+    steps = [('t', 'Due date (Enter: none): 2027-01-01'), ('\x08' * 5 + '1-3\r', ''), ('t', 'Due date (Enter: none): 2027-01-03'), (ESC, ''),
+             ('t', 'Due date (Enter: none): 2027-01-03'), ('x\x08' + '\x08' * 10 + 'soon\r', 'Not a date - YYYY-MM-DD, MM-DD, T or +n (Enter: none): soon'),
+             ('\x08' * 4 + '01-01\r', ''), ('s', 'Start date (Enter: none):'), ('T\r', ''), ('s', 'Start date (Enter: none): 2027-01-01'), (ESC, ''),
+             ('a', 'New task:'), (ESC, ''), ('a', 'New task:'), ('\r', ''), ('a', 'New task:'), ('Pack\r', 'Due date (Enter: none):'), (ESC, ''),
+             ('a', 'New task:'), ('Pack\r', 'Due date (Enter: none):'), ('2027-1-3\r', ''), ('d', 'Remove this task? Y/N'), ('n', ''),
+             ('d', 'Remove this task? Y/N'), (ESC, ''), ('d', 'Remove this task? Y/N'), ('y', ''),
+             ('e', 'Task: Travel'), ('!\r', ''), ('e', 'Task: Travel!'), (ESC, ''),
+             ('p', 'Comes after (task numbers; Enter: none):'), ('1\r', ''), ('p', 'Comes after (task numbers; Enter: none): 1'),
+             (' 99\r', 'Task numbers, 4 at most, not itself, no loop: 1  99'), (ESC, ''), ('u', ''), ('m', ''), ('w', ''), (' ', ''), (DOWN, ''), (UP, ''),
+             ('h', 'Title: Week in Birmingham'), (ESC, ''), ('h', 'Title: Week in Birmingham'), ('\r', 'Status: P planned, A active, H on hold, D done (Enter: as it is)'),
+             (ESC, ''), ('h', 'Title: Week in Birmingham'), ('\r', 'Status: P planned, A active, H on hold, D done (Enter: as it is)'),
+             ('\r', 'Ends (Enter: none): 2027-03-14'), (ESC, ''), ('h', 'Title: Week in Birmingham'), ('\r', 'Status: P planned, A active, H on hold, D done (Enter: as it is)'),
+             ('a', 'Ends (Enter: none): 2027-03-14'), ('\r', 'Note: the second weekend in March'), (ESC, ''),
+             ('h', 'Title: Week in Birmingham'), ('\r', 'Status: P planned, A active, H on hold, D done (Enter: as it is)'), ('a', 'Ends (Enter: none): 2027-03-14'),
+             ('\x08' * 5 + '04-01\r', 'Note: the second weekend in March'), ('\r', ''), ('l', None), (ESC, ''), ('?', None), (' ', '')]
+    got = go({'/PLANS/TRIP.PLN': trip}, '2027-01-01', 'LTPLAN TRIP', [k for k, _ in steps])
+    e = top(got[0], ' LTPLAN   TRIP  Week in Birmingham - active, ends 2027-03-14', 'Friday 2027-01-01')
+    report('the top line of a project like Craig\'s: a gap before today', e)
+    e = []
+    for (k, q), s in zip(steps, got[1:]):
+        if q is not None and s[21:] != [q.rstrip(), K1, K2]: e.append('after %r: %r' % (k, s[21:]))
+    report('%d keys and answers on a project: the question alone on row 22, gone when answered or dropped; both key lines whole' % len(steps), e)
+    i = [k for k, _ in steps].index('l'); e = top(got[i + 1], ' LTPLAN   TRIP  Week in Birmingham - timeline', 'Friday 2027-01-01')
+    report('the timeline\'s top line', e)
+
+    # ---- full (40 tasks), and a project that cannot be saved (PROTECT): from its screen and from the timeline
+    got = go({'/PLANS/FULL.PLN': full}, '2027-01-01', 'LTPLAN FULL', ['a', DOWN])
+    e = []
+    if got[1][21:] != ['The project is full: 40 tasks, or as much text as a project can hold.', K1, K2]: e.append('full: %r' % got[1][21:])
+    if got[2][21:] != ['', K1, K2]: e.append('the next key: %r' % got[2][21:])
+    for st in (['u', '\x11', DOWN], ['u', 'l', '\x11', DOWN]):
+        got = go({'/PLANS/TRIP.PLN': trip}, '2027-01-01', 'LTPLAN TRIP', st, before=['PROTECT /PLANS/TRIP.PLN'])
+        a, b = got[-2], got[-1]
+        if not a[21].startswith('Not saved: ') or a[22:] != [K1, K2] or 'Travel' not in ''.join(a[2:6]) or ' of 3 done' not in a[1]: e.append('not saved %r: %r' % (st, a))
+        if b[21:] != ['', K1, K2]: e.append('not saved, the next key %r: %r' % (st, b[21:]))
+    report('a full project; one that cannot be saved (^Q there, and on the timeline): one row, gone at the next key', e)
+
+    # ---- a project too big for memory, one with too many tasks, none: said so (LTPLAN3.OVL), from the prompt and the overview
+    e = []
+    big = L('PROJECT: Big', *['%d [ ] 2027-01-01 %s' % (k, 'x' * 47) for k in range(1, 41)], *['kept %s' % ('y' * 60)] * 6)
+    for f, c, w in ((big, 'LTPLAN -l BIG', 'That project is too big for memory.'), (TOOBIG, 'LTPLAN BIG', 'That project has more than 40 tasks.'),
+                    (trip, 'LTPLAN NONE', 'There is no project NONE: LTPLAN -n NONE makes it.'), (trip, 'LTPLAN -d BIG 77', 'There is no such task: LTPLAN -l BIG shows their numbers.')):
+        r, _ = W.run({'/PLANS/BIG.PLN': f}, [c])
+        if r[c] != [w]: e.append('%s: %r' % (c, r))
+    near = L('PROJECT: Big', *['%d [ ] 2027-01-01 %s' % (k, 'x' * 47) for k in range(1, 41)])
+    r, _ = W.run({'/PLANS/BIG.PLN': near}, ['LTPLAN -l BIG'])
+    if len(near) < 2600 or len(r['LTPLAN -l BIG']) < 41: e.append('a full project of %d bytes: %r' % (len(near), r['LTPLAN -l BIG'][:2]))
+    report('too big, too many tasks, no such project or task: said; 40 tasks of 47 letters still open', e)
+
+    # ---- long titles: every line whole, today at the end
+    e = []
+    for day, today in (('2027-01-01', 'Friday 2027-01-01'), ('2027-01-06', 'Wednesday 2027-01-06')):
+        got = go({'/PLANS/LONGNAME.PLN': long_}, day, 'LTPLAN LONGNAME', ['l', ESC])
+        n = 80 - len(today) - 2
+        A = ' LTPLAN   LONGNAME  '; Z = ' - planned, ends 2027-03-14'; T = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234'
+        cut = lambda z: A + (T if len(A + T + z) <= n else T[:n - len(A + z) - 2] + '..') + z
+        for s, z in ((got[0], Z), (got[1], ' - timeline'), (got[2], Z)): e += top(s, cut(z), today)
+    got = go({'/PLANS/ODD.PLN': odd}, '2027-01-06', 'LTPLAN ODD', ['h', ESC])
+    e += top(got[0], ' LTPLAN   ODD  ABCDEFGHIJKLMNOPQRSTUVWXYZ1234 - done', 'Wednesday 2027-01-06')
+    if got[1][21] != 'Title: ABCDEFGHIJKLMNOPQRSTUVWXYZ1234': e.append('the title itself: %r' % got[1][21])
+    got = go({'/PLANS/LONGNAME.PLN': long_}, '2027-01-06', 'LTPLAN LONGNAME', ['h', ESC])
+    if got[1][21] != 'Title: ABCDEFGHIJKLMNOPQRSTUVWXYZ1234': e.append('the title itself, after it was shown cut: %r' % got[1][21])
+    report('a 30-letter title, on a Friday and a Wednesday: cut with ".." only when it must be, the project\'s own title unchanged', e)
+
+    # ---- the overview: 20 projects, the last on row 22
+    st = ['a', DOWN, 's', ESC, 's', 'x', 'c', 'n', DOWN]
+    q = ['This list holds 20 projects.', '', 'Status: P planned, A active, H on hold, D done (Enter: as it is)', '', 'Status: P planned, A active, H on hold, D done (Enter: as it is)', '',
+         'Archive it (marked done, moved to /PLANS/DONE)? Y/N', '', '']
+    got = go(twenty, '2027-01-06', 'LTPLAN', st); e = top(got[0], ' LTPLAN   20 projects, 20 active', 'Wednesday 2027-01-06')
+    for k, w, s in zip(st, q, got[1:]):
+        if s[22:] != [w, KO] or not s[21].startswith('  Q20 '): e.append('after %r: %r' % (k, s[21:]))
+    few = {f: b for f, b in twenty.items() if f < '/PLANS/Q03'}
+    st = ['a', ESC, 'a', 'no!\r', '\x08' * 3 + 'NEW\r', ESC, 'a', 'q01\r', DOWN, 'a', 'NEW\r', 'A new one\r', 't']
+    q = ["New project's name (8 letters or digits):", '', "New project's name (8 letters or digits):", 'A name of 8 letters or digits at most: no!', 'Its title (Enter: the name):', '',
+         "New project's name (8 letters or digits):", 'There is a project of that name already.', '', "New project's name (8 letters or digits):", 'Its title (Enter: the name):']
+    got = go(few, '2027-01-06', 'LTPLAN', st)
+    for k, w, s in zip(st, q, got[1:]):
+        if s[21:] != ['', w, KO]: e.append('after %r: %r' % (k, s[21:]))
+    if got[-2][21:] != ['', K1, K2]: e.append('the new project opened: %r' % got[-2][21:])
+    report('the overview, with 20 projects and with two: its questions on row 23, gone after; the 20th project and the keys left alone', e)
+
+    # ---- N: a task's note
+    N = 'Note: '
+    ten = L('PROJECT: Ten', 'STATUS: active', '# kept', '1 [ ] 2027-01-10 One', '10 [ ] 2027-01-11 Ten', '@10 about ten')
+    st = [('n', N), ('Long stay, row C\r', N + 'Long stay, row C'), (DOWN, N + 'about ten'), (UP, N + 'Long stay, row C'), ('n', N + 'Long stay, row C'),
+          ('zz' + ESC, N + 'Long stay, row C'), ('n', N + 'Long stay, row C'), ('\x08D\r', N + 'Long stay, row D'), (DOWN, N + 'about ten'),
+          ('n', N + 'about ten'), ('\x08' * 9 + '  \r', ''), ('n', N), ('\r', ''), ('n', N), ('x' * 70 + '\r', N + 'x' * 60), ('t', 'Due date (Enter: none): 2027-01-11'),
+          (ESC, N + 'x' * 60), ('d', 'Remove this task? Y/N'), ('n', N + 'x' * 60), ('d', 'Remove this task? Y/N'), ('y', N + 'Long stay, row D'), ('l', None),
+          (ESC, N + 'Long stay, row D'), ('\x11', None)]
+    got = go({'/PLANS/TEN.PLN': ten}, '2027-01-01', 'LTPLAN TEN', [k for k, _ in st])
+    e = []
+    for (k, q), s in zip(st, got[1:]):
+        if q is not None and s[21:] != [q.rstrip(), K1, K2]: e.append('after %r: %r' % (k, s[21:]))
+    if got[0][2:4] != ['>  1 [ ] 2027-01-10    One', '  10 [ ] 2027-01-11+   Ten']: e.append('the + : %r' % got[0][2:4])
+    if got[2][2:4] != ['>  1 [ ] 2027-01-10+   One', '  10 [ ] 2027-01-11+   Ten']: e.append('the + on both: %r' % got[2][2:4])
+    f = go.card.read('/PLANS/TEN.PLN')
+    if f != L('PROJECT: Ten', 'STATUS: active', '# kept', '@1 Long stay, row D', '1 [ ] 2027-01-10 One'): e.append('TEN.PLN: %r' % f)
+    report('N: a note put in, shown when the cursor is there, changed, dropped with Esc, emptied, 60 letters at most; + in the list; gone with its task', e)
+    e = []
+    many = L('PROJECT: Many', *['%d [ ] 2027-01-%02d T' % (k, k + 1) for k in range(1, 11)], *['@%d %s' % (k, 'n' * 60) for k in range(1, 8)])      # 455 bytes of notes
+    got = go({'/PLANS/MANY.PLN': many}, '2027-01-01', 'LTPLAN MANY', [DOWN] * 7 + ['n', 'y' * 60 + '\r', DOWN, UP, 'n', 'y' * 52 + '\r', DOWN, 'n', 'z\r', DOWN, '\x11'])
+    if not got[9][21].startswith('No room for that note: a project holds 512 bytes') or got[9][22:] != [K1, K2]: e.append('no room: %r' % got[9][21:])
+    if [got[k][21] for k in (10, 11, 13, 14)] != ['', '', N + 'y' * 52, ''] or not got[16][21].startswith('No room for that note'): e.append('then: %r' % [g[21] for g in got[9:18]])
+    f = go.card.read('/PLANS/MANY.PLN')
+    if f.count(b'@') != 8 or b'@8 ' + b'y' * 52 + b'\r\n' not in f: e.append('MANY.PLN: %r' % f)
+    got = go({'/PLANS/MANY.PLN': f}, '2027-01-01', 'LTPLAN MANY', ['n', ESC, 'n', '\x08' * 3 + '\r', '\x11'])            # a full one: shorter goes in
+    if go.card.read('/PLANS/MANY.PLN').count(b'@1 ' + b'n' * 57 + b'\r\n') != 1: e.append('a shorter one in a full project: %r' % go.card.read('/PLANS/MANY.PLN'))
+    big = L('PROJECT: Big', *['%d [ ] 2027-01-01 %s' % (k, 'x' * 47) for k in range(1, 41)], '# ' + 'k' * 58, '@1 ' + 'q' * 60)
+    got = go({'/PLANS/BIG.PLN': big}, '2027-01-01', 'LTPLAN BIG', [DOWN, 'n', 'more\r', UP, 'n', '\x08' * 60 + '\r', '\x11'])
+    if not got[3][21].startswith('The project is full') or go.card.read('/PLANS/BIG.PLN').count(b'@'): e.append('a full file: %r' % got[3][21:])
+    report('notes: 512 bytes a project, then said, nothing lost; a full file: one may still be shortened or taken out', e)
+    e = []
+    r, c = W.run({'/PLANS/TEN.PLN': ten}, ['LTPLAN -l TEN', 'LTPLAN -r TEN', 'LTPLAN -d TEN 10', 'LTPLAN -s', 'LTPLAN -t TEN TEN2'])
+    if r['LTPLAN -l TEN'] != ['TEN  Ten - active', '   1 [ ] 2027-01-10    One', '  10 [ ] 2027-01-11+   Ten', '       Note: about ten', '0 of 2 done.']: e.append('-l: %r' % r['LTPLAN -l TEN'])
+    i = [k for k, l in enumerate(r['LTPLAN -r TEN']) if l.startswith('  10 Ten')]
+    if not i or r['LTPLAN -r TEN'][i[0] + 1] != '       Note: about ten': e.append('-r: %r' % r['LTPLAN -r TEN'])
+    for f in ('TEN', 'TEN2'):
+        if b'\r\n@10 about ten\r\n' not in (c.read('/PLANS/%s.PLN' % f) or b''): e.append('%s: %r' % (f, c.read('/PLANS/%s.PLN' % f)))
+    report('notes in -l and -r; kept by -d, the sync with TODO and -t', e)
+
+    # ---- E (and H) on the overview: the name and the title
+    e = []
+    todo = L('[x] 2027-02-01 Q01/1: One', '[ ] 2027-02-01 Q02/1: One', '[ ] my own')
+    T30 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234'
+    fs = dict(few); fs['/TODO.TXT'] = todo; fs['/PLANS/Q02.PLN'] = L('PROJECT: ' + T30, 'STATUS: active', 'NOTE: keep me', '1 [ ] 2027-02-01 One', '2 [ ] 2027-02-02 Two', '@2 a note')
+    NM, TT = 'Name (8 letters or digits): ', 'Title: '
+    st = [('e', NM + 'Q01'), (ESC, ''), ('E', NM + 'Q01'), ('\r', TT + 'Project 1'), (ESC, ''), ('h', NM + 'Q01'), ('\r', TT + 'Project 1'), ('\x08one\r', ''),
+          ('e', NM + 'Q01'), ('\x08' + '2\r', 'There is a project of that name already.')]
+    got = go(fs, '2027-01-06', 'LTPLAN', [k for k, _ in st] + [DOWN, ESC])
+    for (k, q), s in zip(st, got[1:]):
+        if s[21:] != ['', q.rstrip(), KO]: e.append('after %r: %r' % (k, s[21:]))
+    if 'Project one' not in got[8][2]: e.append('the new title in the list: %r' % got[8][2:5])
+    if not go.card.read('/PLANS/Q01.PLN').startswith(b'PROJECT: Project one\r\nSTATUS: active\r\n'): e.append('Q01.PLN: %r' % go.card.read('/PLANS/Q01.PLN'))
+    report('E and H on the projects: the title changed, the name and status kept; Esc; a name taken refused', e)
+    e = []
+    got = go(fs, '2027-01-06', 'LTPLAN', ['e', '\x08' * 3 + 'trip27\r', '\r', '', '', '\x11'])
+    c = go.card
+    if c.read('/PLANS/Q01.PLN') is not None: e.append('the old file is there still')
+    f = c.read('/PLANS/TRIP27.PLN')
+    if f != L('PROJECT: Project 1', 'STATUS: active', '1 [x] 2027-02-01 =2027-01-06 One'): e.append('TRIP27.PLN: %r (the tick in TODO must come in)' % f)
+    got = go(fs, '2027-01-06', 'LTPLAN', [DOWN, 'e', '\x08\x08walks\r', '\x08' * 4 + '\r', '', '', '', '\x11'])
+    c = go.card; f = c.read('/PLANS/QWALKS.PLN')
+    if f != L('PROJECT: ' + T30[:26], 'STATUS: active', 'NOTE: keep me', '@2 a note', '1 [ ] 2027-02-01 One', '2 [ ] 2027-02-02 Two'): e.append('QWALKS.PLN: %r' % f)
+    f = c.read('/TODO.TXT')
+    if b'Q02/' in f or b'[ ] 2027-02-01 QWALKS/1: One' not in f or b'[ ] my own' not in f: e.append('TODO.TXT: %r' % f)
+    if got[7][23] != KO or not any('QWALKS' in l and 'ABCDEFGHIJKLMNOP' in l for l in got[7][2:6]): e.append('the list after: %r' % got[7])
+    r, _ = W.run(dict(fs), ['LTPLAN -l', 'LTPSYNC -q', 'LTPSYNC'])
+    if 'Synced' not in r['LTPSYNC'][0]: e.append('LTPSYNC: %r' % r)
+    report('E: a new name - the file, its note and 30-letter title, TODO\'s lines; a tick in TODO not yet synced comes in first', e)
+
+
 def main():
     v = '-v' in sys.argv
     ok = True
     def report(label, e):
         nonlocal ok
         print('%s: %s' % (label, 'OK' if not e else 'FAIL')); [print('    ' + x) for x in e[:12]]; ok &= not e
+    _, syms = build.assemble('ltpsync')
+    if syms['TASKS'] % 16 or syms['MARK'] + 100 > syms['TASKS'] or syms['VEND'] > 0x4800:
+        print('LTPSYNC: its tasks are 16 bytes each and none may cross a page (TASKS $%04X), after MARK, before TBUF: FAIL' % syms['TASKS']); sys.exit(1)
     _, syms = build.assemble('ltplan')
     report('LTPLAN.PRG fits (code to $%04X; the file from $%04X: %d bytes; the tasks $6200)'
-           % (syms['PEND'], syms['FBUF'], syms['FBTOP'] - syms['FBUF']), [] if syms['FBTOP'] - syms['FBUF'] >= 2200 else ['too little room for a file'])
+           % (syms['PEND'], syms['FBUF'], syms['FBTOP'] - syms['FBUF']), [] if syms['FBTOP'] - syms['FBUF'] >= 2848 else ['too little room for a file'])
 
+    screens(report)
+    if '--screens' in sys.argv:
+        print('\nLTPLAN, the screens: %s' % ('ALL PASS' if ok else 'FAIL')); return ok
     kimg, _ = build.kernel()
     mem, _, _ = build.build(kimg)
     n = 16384

@@ -12,6 +12,9 @@
 ;   LTPLAN -t OLD NEW [date]    (7) a new project NEW made from OLD (in /PLANS, or /PLANS/DONE): its tasks, all to do
 ;                               again, the same "comes after", every date moved so the earliest falls on the date
 ;                               given (today if none); OLD's title; active.
+;   LTPLAN -m OLD NEW           (8) the project OLD gets the name NEW, then LTPSYNC and the overview. E on the overview
+;                               runs it, after an LTPSYNC (LTPSYNC -o -m OLD NEW): a tick in TODO is brought in while
+;                               its line still has the project's old name.
         CPU     1802
         INCL    "ltos.inc"
         INCL    "kapi.inc"
@@ -29,6 +32,9 @@ PGO:    LOAD    RD, MODE
         LBZ     ARCH
         LDN     RD
         XRI     7
+        LBZ     TMPL
+        LDN     RD
+        XRI     8
         LBZ     TMPL
 ; ==== the report (MODE 5)
 REPORT: LOAD    RD, NLINE
@@ -192,6 +198,19 @@ RA3:    SEP     R4
         DW      TSTR
         SEP     R4
         DW      SAYS
+        SEP     R4
+        DW      RLN
+        SEP     R4              ; its note
+        DW      TGTRA
+        LDN     RA
+        SEP     R4
+        DW      FINDNT
+        LBDF    RA8
+        SEP     R4
+        DW      PIN
+        DB      '       Note: ',0
+        SEP     R4
+        DW      PNT
         SEP     R4
         DW      RLN
 RA8:    LOAD    RD, RI
@@ -438,6 +457,86 @@ AH6:    LOAD    RD, PST         ; done
 ARBAD:  LBR     BADNM
 SPDONE: DB      '/PLANS/DONE',0
 
+; ==== a new name (MODE 8): the project FN11 in MYDIR -> PNAME (as REN.PRG does it)
+RENM:   LOAD    RA, PNAME       ; KS_NNAME = the name, spaces to 8, PLN
+        LOAD    RD, KS_NNAME
+        LDI     8
+        PLO     RC
+RM1:    LDN     RA
+        LBZ     RM2
+        INC     RA
+        LBR     RM3
+RM2:    LDI     ' '
+RM3:    STR     RD
+        INC     RD
+        DEC     RC
+        GLO     RC
+        LBNZ    RM1
+        LDI     'P'
+        STR     RD
+        INC     RD
+        LDI     'L'
+        STR     RD
+        INC     RD
+        LDI     'N'
+        STR     RD
+        SEP     R4
+        DW      RMDIR
+        LOAD    RD, KS_NNAME    ; free?
+        SEP     R4
+        DW      KS_FINDN
+        LBNF    SAMEPJ
+        SEP     R4
+        DW      RMDIR
+        LOAD    RD, FN11
+        SEP     R4
+        DW      KS_FINDN
+        LBDF    NOPROJ
+        SEP     R4              ; read-only (PROTECT): said, nothing done
+        DW      PROTQ
+        LBDF    FAILST
+        LOAD    RD, KS_ENTP     ; a long name goes; the new name in the old one's place
+        GHI     RF
+        STR     RD
+        INC     RD
+        GLO     RF
+        STR     RD
+        SEP     R4
+        DW      KS_KILLLFN
+        LBDF    KS_CARDF
+        LOAD    RD, KS_ENTP
+        LDA     RD
+        PHI     RF
+        LDN     RD
+        PLO     RF
+        LOAD    RD, KS_NNAME
+        LDI     11
+        PLO     RB
+RM4:    LDA     RD
+        STR     RF
+        INC     RF
+        DEC     RB
+        GLO     RB
+        LBNZ    RM4
+        LOAD    RD, KS_DSEC
+        LDA     RD
+        PHI     RC
+        LDN     RD
+        PLO     RC
+        SEP     R4
+        DW      KS_DIRWR
+        LBDF    KS_CARDF
+        LBR     SYNCGO
+RMDIR:  LOAD    RD, MYDIR
+        LOAD    RA, KS_WDIR
+        LDA     RD
+        STR     RA
+        INC     RA
+        LDN     RD
+        STR     RA
+        SEP     R5
+        INCL    "protq.inc"
+
 ; ==== a new project from this one (MODE 7): LTPLAN -t OLD NEW [date]
 TMPL:   LOAD    RD, SVRF        ; the line again: past -t and OLD, then NEW and the date
         LDA     RD
@@ -488,6 +587,10 @@ TM5:    LDI     0
         GLO     RC
         XRI     8
         LBZ     TMBAD
+        LOAD    RD, MODE
+        LDN     RD
+        XRI     8
+        LBZ     RENM
         SEP     R4              ; the date: given, or today (no clock: the dates stay as they are)
         DW      K_SKIPSP
         LDN     RF

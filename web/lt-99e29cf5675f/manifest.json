@@ -52,27 +52,27 @@
   },
   {
    "path": "/HELP.TXT",
-   "size": 8059,
-   "sha": "adb064de75626db519baa718f67d040effdeb0bef6c29fdcdcddf9039f57bb74",
+   "size": 8174,
+   "sha": "43c005d74e4f553f069db136843b048d4786f2ee9076849761eaeac4d16d1030",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/adb064de75626db519baa718.gz",
-   "since": "2026-12-28 08:14"
+   "obj": "o/43c005d74e4f553f069db136.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/ABOUT.TXT",
-   "size": 9689,
-   "sha": "19a8c7070b683f8535f932e8598fa4a129affd4e1a17c6114ecee473b54e4696",
+   "size": 9867,
+   "sha": "158394df9313239940ff0433fc512b88179e039f07771f32ca2fcbc216f476e2",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/19a8c7070b683f8535f932e8.gz",
-   "since": "2026-12-31 07:45"
+   "obj": "o/158394df9313239940ff0433.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/BIN/DIR.PRG",
@@ -1558,45 +1558,53 @@
   },
   {
    "path": "/BIN/OFFICE/TODO.PRG",
-   "size": 8618,
-   "sha": "f4a53a8aa36b2667183d0ba9638064705772dc6521eb392b52443c2a04814e91",
+   "size": 8641,
+   "sha": "85a61e426521c09c05759fc8845e6ef6f7e9c7bbe631fa7b7cded11f183ef2ea",
    "kind": "system",
    "group": "Office",
    "what": "A to-do list",
    "minmb": 0,
    "protect": false,
-   "obj": "o/f4a53a8aa36b2667183d0ba9.gz",
-   "since": "2026-12-31 07:45"
+   "obj": "o/85a61e426521c09c05759fc8.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/BIN/OFFICE/LTPLAN.PRG",
-   "size": 9849,
-   "sha": "47d75fa6856427e4e22fc450fa6a11d9d0fc07d7c966b616908851e497658d7d",
+   "size": 9787,
+   "sha": "2812c9463e5816f0ff5b6037fcf265336f89d8818e74848d43d9f4b23810c354",
    "kind": "system",
    "group": "Office",
    "what": "",
    "minmb": 0,
    "protect": false,
    "needs": [
+    "/BIN/OFFICE/LTPSYNC.PRG",
     "/LIB/LTPLAN0.OVL",
     "/LIB/LTPLAN1.OVL",
     "/LIB/LTPLAN2.OVL",
     "/LIB/LTPLAN3.OVL"
    ],
-   "obj": "o/47d75fa6856427e4e22fc450.gz",
-   "since": "2026-12-31 07:45"
+   "obj": "o/2812c9463e5816f0ff5b6037.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/BIN/OFFICE/LTPSYNC.PRG",
-   "size": 5192,
-   "sha": "871a1b7c6772b9ccb01de09482c8b4748c252675928dded034968a5628425d87",
+   "size": 5205,
+   "sha": "0ccfac6c734f7111aa3527a5890d3979eaed10ec00f98242bb814449cbc0332a",
    "kind": "system",
    "group": "Office",
    "what": "",
    "minmb": 0,
    "protect": false,
-   "obj": "o/871a1b7c6772b9ccb01de094.gz",
-   "since": "2026-12-29 11:19"
+   "needs": [
+    "/BIN/OFFICE/LTPLAN.PRG",
+    "/LIB/LTPLAN0.OVL",
+    "/LIB/LTPLAN1.OVL",
+    "/LIB/LTPLAN2.OVL",
+    "/LIB/LTPLAN3.OVL"
+   ],
+   "obj": "o/0ccfac6c734f7111aa3527a5.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/BIN/SYSTEM/CRON.PRG",
@@ -1762,8 +1770,8 @@
   },
   {
    "path": "/LIB/LTPLAN0.OVL",
-   "size": 3003,
-   "sha": "13594ddbb8abfc562bd0260c92d75a341139ec57ab77ef0d8de94490e4473e0b",
+   "size": 3401,
+   "sha": "d196b3e1e533d9f8135ca4581a5541926cee660d8a6cf02c96877522fc75e5f3",
    "kind": "system",
    "group": "Libraries",
    "what": "",
@@ -1771,17 +1779,18 @@
    "protect": false,
    "needs": [
     "/BIN/OFFICE/LTPLAN.PRG",
+    "/BIN/OFFICE/LTPSYNC.PRG",
     "/LIB/LTPLAN1.OVL",
     "/LIB/LTPLAN2.OVL",
     "/LIB/LTPLAN3.OVL"
    ],
-   "obj": "o/13594ddbb8abfc562bd0260c.gz",
-   "since": "2026-12-31 07:45"
+   "obj": "o/d196b3e1e533d9f8135ca458.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/LIB/LTPLAN1.OVL",
-   "size": 2175,
-   "sha": "e1af177c9e4d2ed05cead49b0e623528be1ca1744f973931005c3e45dd2bdf97",
+   "size": 2679,
+   "sha": "a5e06fa9a77477b5436595772032915f346542883a1ab718e108bcc3397581e1",
    "kind": "system",
    "group": "Libraries",
    "what": "",
@@ -1789,17 +1798,18 @@
    "protect": false,
    "needs": [
     "/BIN/OFFICE/LTPLAN.PRG",
+    "/BIN/OFFICE/LTPSYNC.PRG",
     "/LIB/LTPLAN0.OVL",
     "/LIB/LTPLAN2.OVL",
     "/LIB/LTPLAN3.OVL"
    ],
-   "obj": "o/e1af177c9e4d2ed05cead49b.gz",
-   "since": "2026-12-31 07:45"
+   "obj": "o/a5e06fa9a77477b543659577.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/LIB/LTPLAN2.OVL",
-   "size": 1852,
-   "sha": "eec15ea1fe2d05a338018f9703fab06a9c59fd587b6510cad58d6d4f2eebf57c",
+   "size": 2213,
+   "sha": "3def58cbba2bab901562cfe48c8142d2fd2c276c9460f944b58c58026669eae3",
    "kind": "system",
    "group": "Libraries",
    "what": "",
@@ -1807,17 +1817,18 @@
    "protect": false,
    "needs": [
     "/BIN/OFFICE/LTPLAN.PRG",
+    "/BIN/OFFICE/LTPSYNC.PRG",
     "/LIB/LTPLAN0.OVL",
     "/LIB/LTPLAN1.OVL",
     "/LIB/LTPLAN3.OVL"
    ],
-   "obj": "o/eec15ea1fe2d05a338018f97.gz",
-   "since": "2026-12-31 07:45"
+   "obj": "o/3def58cbba2bab901562cfe4.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/LIB/LTPLAN3.OVL",
-   "size": 1904,
-   "sha": "46d2cbdc50466b7f90244e703b978b547dd097824432a822a62ca9fe736edc50",
+   "size": 2488,
+   "sha": "19236cc732ee03a5b17d389d8b6ff1ed5abf5f46e0aa0135ff84a9620492f05f",
    "kind": "system",
    "group": "Libraries",
    "what": "",
@@ -1825,12 +1836,13 @@
    "protect": false,
    "needs": [
     "/BIN/OFFICE/LTPLAN.PRG",
+    "/BIN/OFFICE/LTPSYNC.PRG",
     "/LIB/LTPLAN0.OVL",
     "/LIB/LTPLAN1.OVL",
     "/LIB/LTPLAN2.OVL"
    ],
-   "obj": "o/46d2cbdc50466b7f90244e70.gz",
-   "since": "2026-12-31 07:45"
+   "obj": "o/19236cc732ee03a5b17d389d.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/BIN/SYSTEM/SPLASH.PRG",
@@ -1945,6 +1957,30 @@
    "protect": false,
    "obj": "o/b05663f8d3f839bd2f29f0fb.gz",
    "since": "2026-12-29 11:19"
+  },
+  {
+   "path": "/BIN/OFFICE/AGENDA.PRG",
+   "size": 9960,
+   "sha": "3a8f37f17286120302083b97c36488f76871b3142f1b94a23c1ad3455ea39c45",
+   "kind": "system",
+   "group": "Office",
+   "what": "Events and the days they are on",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/3a8f37f17286120302083b97.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
+   "path": "/BIN/OFFICE/TODAY.PRG",
+   "size": 11291,
+   "sha": "fcfc3219db86480b46619ee973f6266f50b8841aae509221cd38077a87df1d96",
+   "kind": "system",
+   "group": "Office",
+   "what": "The day on one page: events, tasks, birthdays, a verse",
+   "minmb": 0,
+   "protect": false,
+   "obj": "o/fcfc3219db86480b46619ee9.gz",
+   "since": "1980-01-01 00:00"
   },
   {
    "path": "/BIN/DU.PRG",
@@ -2274,75 +2310,75 @@
   },
   {
    "path": "/HELP4.HLP",
-   "size": 12654,
-   "sha": "1a06d373ce9e9ddc574acc007091680c707c7148c7f6a2064a7004a13786bfb5",
+   "size": 12104,
+   "sha": "93a4a8f99b7e26be752de0a0376d38db6bf203de60f8e6c07b0cbe34bece9eca",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/1a06d373ce9e9ddc574acc00.gz",
-   "since": "2026-12-31 07:45"
+   "obj": "o/93a4a8f99b7e26be752de0a0.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/HELP5.HLP",
-   "size": 12900,
-   "sha": "f710b20624bd1a12110d7a4beb24880f9c67f65cf89d21d09dfb8eadb3bcc80d",
+   "size": 12049,
+   "sha": "a318a02501e18fc26a496259c369cd9a7578b8b8ff8f73b5005d987c250476b9",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/f710b20624bd1a12110d7a4b.gz",
-   "since": "2026-12-31 07:45"
+   "obj": "o/a318a02501e18fc26a496259.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/HELP6.HLP",
-   "size": 12577,
-   "sha": "92b9ac802301020476e271cd693286a4fe3ce2595ef6e75e29318203bb1dd99e",
+   "size": 12060,
+   "sha": "235dd9ef5e42fb576f0f7b12577a5da1a77538756b21c5fde095ed61786f3700",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/92b9ac802301020476e271cd.gz",
-   "since": "2026-12-28 20:00"
+   "obj": "o/235dd9ef5e42fb576f0f7b12.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/HELP7.HLP",
-   "size": 8514,
-   "sha": "db39bffb0d2f78f3f0268b42493296b24fdcc4faf99381a591006edc1cfa78fd",
+   "size": 11337,
+   "sha": "edd40336c447af017638f96ea31013fe4ac9ffb6bc8eab1573ec952720f1fe9a",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/db39bffb0d2f78f3f0268b42.gz",
-   "since": "2026-12-31 07:45"
+   "obj": "o/edd40336c447af017638f96e.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/HELP.IDX",
-   "size": 1522,
-   "sha": "c113881e62d1784eb0e7e826e1ba59ebd0fbbbc842cba925479ea1cd7a9d1eb5",
+   "size": 1541,
+   "sha": "06ebfca209367be3a2cac350c0287b2d62fa8683de5402be96b7fde73c2d998b",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/c113881e62d1784eb0e7e826.gz",
-   "since": "2026-12-31 07:45"
+   "obj": "o/06ebfca209367be3a2cac350.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/HELP2.IDX",
-   "size": 10323,
-   "sha": "961d082897d404f71e2844fe89f8ecbbdd8e3e87e7278f22410e2bea14d640e9",
+   "size": 10537,
+   "sha": "9a23ea8617f62d8886b3106f49d29152c548078bc87bff1f201dc034d63c662d",
    "kind": "system",
    "group": "Help and documents",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/961d082897d404f71e2844fe.gz",
-   "since": "2026-12-31 07:45"
+   "obj": "o/9a23ea8617f62d8886b3106f.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/MUSIC/BIRTHDAY.MUS",
@@ -3041,6 +3077,18 @@
    "since": "1980-01-01 00:00"
   },
   {
+   "path": "/MAN/AGENDA.MAN",
+   "size": 4801,
+   "sha": "e3690412802e450e039308b81e9e5aeb444b0da196674c58998afe7d7fce5524",
+   "kind": "system",
+   "group": "Manuals",
+   "what": "Events and the days they are on",
+   "minmb": 0,
+   "protect": true,
+   "obj": "o/e3690412802e450e039308b8.gz",
+   "since": "1980-01-01 00:00"
+  },
+  {
    "path": "/MAN/CC.MAN",
    "size": 9640,
    "sha": "a7405bc623109eb3c20355e98098e6ccba6127f73bbeb563dd17b13fda886e8f",
@@ -3174,27 +3222,27 @@
   },
   {
    "path": "/MAN/LTPLAN.MAN",
-   "size": 7618,
-   "sha": "dfb6146f3e48cf7e126e44d33c518a63b3fc4526087487b42a35d66f03dd533e",
+   "size": 8258,
+   "sha": "7bf3201083aff2146e73573878bba9e9b779afbc680ff40b0f119813089853bb",
    "kind": "system",
    "group": "Manuals",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/dfb6146f3e48cf7e126e44d3.gz",
-   "since": "2026-12-31 07:45"
+   "obj": "o/7bf3201083aff2146e735738.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/MAN/LTPLAN2.MAN",
-   "size": 8024,
-   "sha": "262fcc08a8f2a8543f376b73091855d533abab90cdbec68685d0e35b819e0d62",
+   "size": 8519,
+   "sha": "30438a22677b90d655cafa9b56a19af630ad35f756e97555fb22ff58a6b32e36",
    "kind": "system",
    "group": "Manuals",
    "what": "",
    "minmb": 0,
    "protect": true,
-   "obj": "o/262fcc08a8f2a8543f376b73.gz",
-   "since": "1980-01-01 00:00"
+   "obj": "o/30438a22677b90d655cafa9b.gz",
+   "since": "2027-01-01 16:25"
   },
   {
    "path": "/MAN/LTWRITER.MAN",
@@ -4293,7 +4341,7 @@
   "sha": "c931eae20b1927375eebce3bbf86f7504b8f8291e6348430e8a9a2444846ce02",
   "obj": "o/c931eae20b1927375eebce3b.gz"
  },
- "made": "2026-12-31 07:45",
+ "made": "2027-01-01 16:25",
  "sets": {
   "KJV": "The King James Bible (1769) - VERSE, SEARCH",
   "IRISH": "The Irish Bible (1602 and 1685) - VERSE -b IRISH, SEARCH -b IRISH",

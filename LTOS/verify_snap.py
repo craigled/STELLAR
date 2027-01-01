@@ -86,7 +86,7 @@ def main():
     BIGV = {'/DOCS/BIG.TXT': BIG, '/DOCS/TINY.TXT': b'tiny', '/DOCS/SNAPS/TINY.TXT/001.TXT': BIG, '/DOCS/SNAPS/GONE.TXT/001.TXT': BIG}
     F = ['SNAP BIG.TXT', ('SNAP -r TINY.TXT 1', 'y'), 'SNAP -r GONE.TXT', 'SNAP TINY.TXT']
     T = datetime.date.today(); y = T.year
-    noted = NOTES.replace(b'2026', b'%d' % y).replace(b'2027', b'%d' % (y + 1))
+    noted = NOTES.replace(b'2027', b'%d' % (y + 1)).replace(b'2026', b'%d' % y)
     O = ['NOTE', 'NOTE -l %d-12-05' % y, 'NOTE -l 12-01 12-20', 'NOTE -L 12-20 12-1', 'NOTE -l %d-12-20 %d-01-02' % (y, y + 1), 'NOTE -l 11-29', 'NOTE -l',
          'NOTE -l 13-01', 'NOTE -l 12-01 12-05 12-06', 'NOTE -l soon', 'NOTE -list the parts', 'NOTE Ring the bank', 'NOTE -l t', 'NOTE -l 12-01 TODAY', 'NOTE']
     t0 = time.time()

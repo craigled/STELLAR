@@ -575,7 +575,7 @@ BADDT:  SEP     R4
         LBR     FAILST
 BADFL:  SEP     R4
         DW      PIN
-        DB      'When? today tomorrow week nextweek month overdue undone, +n (days), a date or two.',0DH,0AH,0
+        DB      'When? today tomorrow week nextweek month overdue undone, +n days, 1 or 2 dates.',0DH,0AH,0
         LBR     FAILST
 BADNM:  SEP     R4
         DW      PIN
@@ -747,7 +747,7 @@ KMOVED: SEP     R4
         LOAD    RD, OLDT
         LDN     RD
         XOR
-        BZ      KM2
+        LBZ     KM2
         SEP     R4
         DW      DRAWLIST
         LBR     KLOOP
@@ -906,7 +906,9 @@ KCHG:   SEP     R4              ; changed: sorted, the cursor where it was
         DW      SORT
         SEP     R4
         DW      BUILDV
-KCH2:   LOAD    RD, CHG
+KCH2:   SEP     R4              ; the question answered: gone
+        DW      CLRMSG
+        LOAD    RD, CHG
         LDI     1
         STR     RD
         SEP     R4
@@ -1011,8 +1013,9 @@ QT6:    SEP     R4
         DW      PIN
         DB      1BH,'[?25h',1BH,'[2J',1BH,'[H','Not saved.',0DH,0AH,0
         LBR     FAILST
-QSHOW:  DB      'Show: today tomorrow week nextweek month overdue undone +n dates: ',0
-QSHOW2: DB      'Try: today tomorrow week nextweek month overdue undone +n: ',0
+; (these two: 58 characters, so that the 21 that can be typed stay on the row)
+QSHOW:  DB      'Due today tomorrow week nextweek month overdue undone +n: ',0
+QSHOW2: DB      'Try today tomorrow week nextweek month overdue undone +n: ',0
 QTASK:  DB      'Task: ',0
 QNEW:   DB      'New task: ',0
 QDATE:  DB      'Due date (Enter: none): ',0
@@ -1354,7 +1357,7 @@ TXT2LB: SEP     R4
 TL1:    LDA     R8
         STR     RD
         INC     RD
-        BNZ     TL1
+        LBNZ    TL1
         SEP     R5
 DT2LB:  SEP     R4
         DW      SETTGT
@@ -1626,7 +1629,7 @@ FPARSE: LOAD    RD, FOVR
         LBZ     FP5
         PLO     R7              ; a word: 1 tomorrow 2 nextweek 3 week 4 month 5 overdue 6 undone
         XRI     6
-        BNZ     FP0
+        LBNZ    FP0
         LOAD    RD, FUND        ; undone: every task not done (no clock needed)
         LDI     1
         STR     RD
@@ -2224,7 +2227,7 @@ LL2:    LDI     0
         INC     R8
         DEC     RC
         GLO     RC
-        BNZ     LL2
+        LBNZ    LL2
         SEP     R4
         DW      SKIPWS
         LDN     RF              ; "[x]" or "[ ]"
@@ -2445,7 +2448,7 @@ WORDEND: LDN    RF
         LBZ     WE1
         LDN     RF
         XRI     0AH
-        BZ      WE1
+        LBZ     WE1
         ADI     0
         BNF     WE9             ; (DF = 0 for sure: D was not 0FFH + 1)
 WE1:    SMI     0
@@ -2731,7 +2734,7 @@ NOTSTR: LOAD    RD, STRICT
         LBNZ    NS1
         LOAD    RD, HAVET
         LDN     RD
-        BZ      NS1
+        LBZ     NS1
         ADI     0               ; (D = 1: DF = 0)
         SEP     R5
 NS1:    LDI     1
@@ -2877,7 +2880,7 @@ PN31:   IRX
         LDX
 PN:     PLO     RB
         SMI     10
-        BDF     PN1A
+        LBDF    PN1A
         GLO     RB
         ADI     '0'
         LBR     PUTC
@@ -3217,7 +3220,7 @@ KTXT:   DB      1BH,'[2J',1BH,'[H',1BH,'[7m TODO - every key ',1BH,'[0m',0DH,0AH
         DB      ' U        urgent, or not',0DH,0AH
         DB      ' D Del    remove it',0DH,0AH
         DB      ' C        clear the done ones',0DH,0AH
-        DB      ' F        show only some: today, week, overdue ..',0DH,0AH
+        DB      ' F        show only some: today, week, overdue, +n (days), 1 or 2 dates ..',0DH,0AH
         DB      0DH,0AH
         DB      ' ^Q       save and leave',0DH,0AH
         DB      ' Esc      drop a question',0DH,0AH

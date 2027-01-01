@@ -5,8 +5,10 @@
 -d, -r, bad dates, no such task, usage, -b SHOP (.TXT added); the whole screen (Down, Space, A with no date,
 U, T +1, E with Backspace, D + Y, T emptied, ? the keys, ^Q saves); -c; a file made by hand with odd lines; a full list
 and one too long. The Mac then reads every list back, byte for byte, and fsck.
+Before those, in the web Elf2K (screens()): the 24 x 80 terminal's last two rows after every key, question and answer -
+the question alone on row 23, gone once answered or dropped; the keys' row 24 whole; nothing over 79 characters.
 
-    python3 LTOS/verify_todo.py [-v]
+    python3 LTOS/verify_todo.py [-v] [-s]      (-s: screens() alone)
 """
 import os, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,6 +36,54 @@ WHEN = [('TODO -l today', [2, 3]), ('TODO -l TOMORROW', [2, 1]), ('TODO -l week'
 FULL = L(*['[ ] task %02d' % k for k in range(50)])
 TOOMANY = L(*['[ ] task %02d' % k for k in range(51)])
 
+K = 'Space done  A add  E edit  T date  D del  C clear  F show  ? keys  ^Q quit'
+DOWN, UP, ESC, BS = '\x1b[B', '\x1b[A', '\x1b', '\x08'
+
+
+def screens(report):
+    """Rows 23 and 24 after each key or answer (websteps.cjs, its clock at 2027-01-01), as verify_ltplan.py does it."""
+    import webcard as W
+    four = L('[ ] 2027-01-01 One', '[ ] 2027-01-05 Two', '[ ] Three', '[x] 2026-12-20 Old', '[x] Older')
+    def go(files, cmd, st, before=()):
+        """cmd typed, then each step's keys -> [the screen a while after each], the first before any"""
+        s = [('LTOS> ', c + '\r') for c in before] + [('LTOS> ', cmd + '\r'), ('^Q quit', '')] + [('@2.5', k) for k in st] + [('@2.5', '')]
+        W.steps(files, s, env=dict(WEBSTEPS_CLOCK='10:00:00', WEBSTEPS_DATE='2027-01-01', WEBSTEPS_ALL='1'))
+        g = W.steps.got; n = len(before) + 2
+        out, sc, at = [], W.Screen(), g['text'].rindex('LTOS> ' + cmd, 0, g['pos'][n - 1])
+        for p in g['pos'][n:n + len(st) + 1]: sc.feed(g['text'][at:p]); at = p; out.append(sc.text())
+        return out
+    def check(files, cmd, steps, before=()):
+        """steps: (keys, row 23 after them; None: another screen)"""
+        got = go(files, cmd, [k for k, _ in steps], before)
+        e = [] if got[0][22:] == ['', K] else ['at first: %r' % got[0][22:]]
+        for (k, q), s in zip(steps, got[1:]):
+            if q is not None and s[22:] != [q, K]: e.append('after %r: %r, want %r' % (k, s[22:], q))
+        return e, got
+    D, BAD, TRY = 'Due date (Enter: none):', 'Not a date - YYYY-MM-DD, MM-DD, T or +n (Enter: none):', 'Try today tomorrow week nextweek month overdue undone +n:'
+    SHOW = TRY.replace('Try', 'Due'); REM, CLR = 'Remove this task? Y/N', 'Clear the done tasks? Y/N'
+    w59 = 'W' * 59
+    steps = [('t', D + ' 2027-01-01'), (BS * 5 + '01-03\r', ''), ('t', D + ' 2027-01-03'), (ESC, ''), ('t', D + ' 2027-01-03'), (BS * 10 + '\r', ''),
+             ('t', D), ('someday999\r', BAD + ' someday999'), (ESC, ''), ('t', D), ('soon\r', BAD + ' soon'), (BS * 4 + 'T\r', ''),
+             (UP * 4, ''), ('e', 'Task: One'), ('!\r', ''), ('e', 'Task: One!'), (ESC, ''), ('e', 'Task: One!'), (BS * 4 + '\r', ''),
+             ('e', 'Task: One!'), (BS * 4 + w59 + 'xx', 'Task: ' + w59), ('\r', ''),
+             ('a', 'New task:'), (ESC, ''), ('a', 'New task:'), ('\r', ''), ('a', 'New task:'), ('Four\r', D), (ESC, ''), ('a', 'New task:'), ('Four\r', D), ('\r', ''),
+             ('a', 'New task:'), (w59 + '\r', D), ('x\r', BAD + ' x'), (BS + '+1\r', ''),
+             ('u', ''), (' ', ''), (' ', ''), (DOWN, ''), (UP, ''),
+             ('d', REM), ('n', ''), ('d', REM), (ESC, ''), ('d', REM), ('y', ''),
+             ('f', SHOW), (ESC, ''), ('f', SHOW), ('week\r', ''), ('f', SHOW), ('x' * 25 + '\r', TRY + ' ' + 'x' * 21), (ESC, ''), ('f', SHOW), ('no\r', TRY + ' no'),
+             (BS * 2 + '2027-01-01 2027-01-31', TRY + ' 2027-01-01 2027-01-31'), ('\r', ''), ('f', SHOW), ('overdue\r', ''),
+             ('t', ''), ('e', ''), ('d', ''), ('f', SHOW), ('\r', ''),
+             ('c', CLR), ('n', ''), ('c', CLR), (ESC, ''), ('c', CLR), ('y', ''), ('c', 'No done tasks to clear.'), (DOWN, ''),
+             ('c', 'No done tasks to clear.'), ('t', None), (ESC, ''), ('c', 'No done tasks to clear.'), ('?', None), ('x', '')]
+    e, got = check({'/TODO.TXT': four}, 'TODO', steps)
+    report('%d keys and answers on the screen: the question alone on row 23, gone when answered or dropped; the keys\' row whole' % len(steps), e)
+    e, _ = check({'/FULL.TXT': FULL}, 'TODO -b FULL', [('a', 'The list is full (50 tasks): C clears the done ones.'), (DOWN, '')])
+    e2, _ = check({'/TODO.TXT': four}, 'TODO', [('u', ''), ('\x11', 'Not saved: the card or the folder may be full. ^Q again quits all the same.'), (DOWN, '')], ['PROTECT /TODO.TXT'])
+    report('a full list; one that cannot be saved (PROTECT): the message on row 23, gone at the next key', e + e2)
+    cmds = ['TODO -l someday', 'TODO -x', 'TODO -t soon x', 'TODO -r 99', 'TODO -b FULL x', 'TODO ' + w59, 'TODO -b TOOMANY -l']
+    r, _ = W.run({'/TODO.TXT': four, '/FULL.TXT': FULL, '/TOOMANY.TXT': TOOMANY}, cmds)
+    report('no message at the prompt over 79 characters', ['%s: %d: %r' % (c, len(l), l) for c in cmds for l in r[c] if len(l) > 79] + ['%s: nothing' % c for c in cmds if not r[c]])
+
 
 def main():
     v = '-v' in sys.argv
@@ -45,6 +95,8 @@ def main():
     report('TODO.PRG fits (code to $%04X, the tasks from $%04X; variables $%04X-$%04X)' % (syms['CEND'], syms['RECS'], syms['VARS'], syms['VEND']),
            [] if syms['CEND'] <= syms['RECS'] and syms['FUND'] < syms['VARS'] and syms['VEND'] <= 0x7C00 else ['the code ends at $%04X, the variables at $%04X' % (syms['PEND'], syms['VEND'])])
 
+    screens(report)
+    if '-s' in sys.argv: return ok                          # (-s: those alone)
     kimg, _ = build.kernel()
     mem, _, _ = build.build(kimg)
     n = 16384
@@ -153,7 +205,7 @@ def main():
     if '\x1b[7m TODO \x1b[0m  /TODO.TXT   6 to do, 1 done' not in scr: e.append('the top line: %r' % plain(scr)[:300])
     if 'Monday 2026-11-30' not in scr: e.append('no date on the top line')
     if '\x1b[1m2026-11-30\x1b[0m' not in scr: e.append('today not bold: %r' % scr[:600])
-    if 'Try: today' not in scr or '  Showing: \x1b[1mweek\x1b[0m   (F and Enter: all)' not in scr:
+    if 'Try today' not in scr or '  Showing: \x1b[1mweek\x1b[0m   (F and Enter: all)' not in scr:
         e.append('F: %r' % plain(scr)[-600:])
     if 'Saved /TODO.TXT: 5 to do, 2 done.' not in scr: e.append('the end: %r' % plain(scr)[-300:])
     c, body, rc = seg('TODO -c')

@@ -145,14 +145,19 @@ and SED all work on it:
   1 [x] 2026-11-28 =2026-11-27 Write the card list
   2 [~] 2026-12-08 <1 Buy and post the cards
   3 [ ] 2026-12-12 ! Order the turkey
+  @3 ask about the small one
   8 [ ] 2026-12-25 <5,7 * Christmas Day
 
 A task line is: its number; its status ([ ] [~] [?] [x]); its due date
 (if any); then, in any order, <the tasks it comes after, >its start date,
 =the day it was done, ! urgent, * milestone; and last its text.
 
+A line such as @3 is the note of task 3. LTPLAN writes the notes above the
+tasks.
+
 You may edit the file by hand. A line LTPLAN does not understand is kept as
-it is (up to 512 bytes of such lines), so notes of your own are safe.
+it is (up to 512 bytes of such lines), so lines of your own are safe. The
+tasks' notes are counted in those 512 bytes.
 
 
 10. LIMITS, AND WHEN THINGS GO WRONG
@@ -162,6 +167,8 @@ it is (up to 512 bytes of such lines), so notes of your own are safe.
   40 tasks in a project, 47 characters of text each
   4 "comes after" tasks for each task
   50 lines in TODO, your own included
+  60 letters in a task's note, and 512 bytes of notes in a project: about 7
+  long ones, or 14 short ones
 
 Messages you may see:
 
@@ -169,6 +176,10 @@ Messages you may see:
         The name is wrong, or the project is in /PLANS/DONE.
   "The project is full: 40 tasks, or as much text as a project can hold."
         Split it into two projects.
+  "No room for that note: a project holds 512 bytes of notes..."
+        Make it, or another note, shorter.
+  "There is a project of that name already."
+        Two projects cannot have the same name: choose another.
   "Not saved: the card or the folder may be full."
         Free some room (FREE shows how much), then make the change again.
   "Left alone (too big to sync): /PLANS/X.PLN"

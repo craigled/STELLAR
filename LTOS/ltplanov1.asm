@@ -25,6 +25,20 @@ TROWS   EQU     19              ; the tasks' rows on the screen (4-22)
         DB      1               ; part 1
         LBR     TSCR            ; OVLA + 3: the screen
         LBR     TTEXT           ; OVLA + 6: -c
+        LBR     USAGE3          ; OVLA + 9: LTPLAN's usage (here as there is room), then FAILST
+
+USAGE3: SEP     R4
+        DW      PIN
+        DB      'Usage:  LTPLAN                    the projects (the overview)',0DH,0AH
+        DB      '        LTPLAN NAME               the project on the screen',0DH,0AH
+        DB      '        LTPLAN -n NAME [title]    a new project (/PLANS/NAME.PLN)',0DH,0AH
+        DB      '        LTPLAN -l [NAME]          the projects, or its tasks',0DH,0AH
+        DB      '        LTPLAN -d NAME n          task n done',0DH,0AH
+        DB      '        LTPLAN -c NAME            its timeline',0DH,0AH
+        DB      '        LTPLAN -r NAME            a report      -a NAME   archive it',0DH,0AH
+        DB      '        LTPLAN -t OLD NEW [date]  a new project from OLD',0DH,0AH
+        DB      '        LTPLAN -s                 TODO and the projects in step (LTPSYNC)',0DH,0AH,0
+        LBR     FAILST
 
 ; ==== -c: as text
 TTEXT:  SEP     R4              ; the output from here on: where the line said (hold.inc)
@@ -68,26 +82,11 @@ TSCR:   SEP     R4
 TS1:    SEP     R4              ; all of it drawn
         DW      PIN
         DB      1BH,'[0m',1BH,'[?25l',1BH,'[2J',0
+        LOAD    RD, TLINE       ; the top line, as the project's: "- timeline" (SCRDRW puts TLINE back)
         LDI     1
+        STR     RD
         SEP     R4
-        DW      GOTO
-        SEP     R4
-        DW      PIN
-        DB      1BH,'[7m LTPLAN ',1BH,'[0m  ',0
-        LOAD    R8, PNAME
-        SEP     R4
-        DW      TSTR
-        SEP     R4
-        DW      PIN
-        DB      '  ',0
-        LOAD    R8, TITLE
-        SEP     R4
-        DW      TSTR
-        SEP     R4
-        DW      PIN
-        DB      ' - timeline',0
-        SEP     R4
-        DW      PTODAY
+        DW      TOPLN
         LDI     2
         SEP     R4
         DW      GOTO

@@ -51,7 +51,7 @@ def drive(img, steps):
     tmp = tempfile.mkdtemp(); a, b = os.path.join(tmp, 'a.img'), os.path.join(tmp, 'b.img'); open(a, 'wb').write(img)
     node = (sorted(glob.glob(os.path.expanduser('~/.nvm/versions/node/*/bin/node'))) or ['node'])[-1]
     r = subprocess.run(['nice', node, os.path.join(HERE, 'websteps.cjs'), a, b], input=json.dumps([list(s) + [200] * (3 - len(s)) for s in steps]),
-                       capture_output=True, text=True, check=True, env=dict(os.environ, WEBSTEPS_CLOCK='10:00:00'))
+                       capture_output=True, text=True, check=True, env=dict(os.environ, WEBSTEPS_CLOCK='10:00:00', WEBSTEPS_DATE='2026-12-31'))
     j = json.loads(r.stdout); out = open(b, 'rb').read(); shutil.rmtree(tmp)
     return j['text'].replace('\r', ''), out, P2.fsck_free(out)[0], j['stuck'], j['at']
 

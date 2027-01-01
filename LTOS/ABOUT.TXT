@@ -83,6 +83,9 @@ OFFICE
   STWRITER   Lite-Writer 3, for documents longer than memory
   NANO       a small full-screen editor in 1802 code
   CONTACTS   an address book
+  AGENDA     events and their days, a week on the screen; weekly,
+             monthly and yearly ones too
+  TODAY      the day on one page: events, tasks, birthdays, a verse
   TODO       a to-do list: due dates, urgent ones first, overdue shown
   NOTE       quick notes with their dates; shows a day's, or a range's
   SNAP       versions of a document in /DOCS: saves them, puts one back
