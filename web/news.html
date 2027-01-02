@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in STELLAR and LTOS</title>
 <meta name="description" content="What's new in STELLAR-1802 and LTOS: the firmware, the operating system, new programs, new abilities and new projects, by date.">
-<link rel="stylesheet" href="css/site.css?v=290">
+<link rel="stylesheet" href="css/site.css?v=291">
 <style>
 .news{max-width:80ch}
 .news h2{margin-top:2.2em}
@@ -47,6 +47,12 @@
 
   <h2>January <span class="yr">2027</span></h2>
   <ul class="log">
+    <li><span class="d">2 Jan</span><div><span class="k">app</span><strong>LOG</strong>: a log of every program run and
+      each start of LTOS, with the date and time. <code>LOG ON</code> starts it, and it stays on through resets and
+      power-offs until <code>LOG OFF</code>. <code>LOG</code> shows the last 20 lines and <code>LOG -c</code> how many
+      times each program was run. A program takes about 0.1 second longer to start while it is on. LOG needs a new
+      kernel, so a card needs the full update, and programs you built yourself with CC or ASM may need building
+      again.</div></li>
     <li><span class="d">1 Jan</span><div><span class="k">app</span><strong>AGENDA</strong>: events and the days they
       are on, a week on the screen. An event can be for one day, or come back every week, month or year.
       <code>AGENDA -t 01-20 15:00 Dentist</code> adds one from the prompt; <code>AGENDA -l</code> lists the next
@@ -128,7 +134,7 @@
       <code>TIME</code>, <code>TIMER</code> and <code>TYPE</code> are in <code>/SRC</code> as short C programs. Build one with
       <code>CC /SRC/ECHO</code> and <code>ASM /SRC/ECHO</code>, run it with <code>/SRC/ECHO hello</code>, then change it.</div></li>
     <li><span class="d">27 Dec</span><div><span class="k">new</span><strong>README.1ST: where to start</strong>.
-      <a href="downloads/README-1ST.txt?v=290">README.1ST</a> goes through the best parts of LTOS and STELLAR, with what to
+      <a href="downloads/README-1ST.txt?v=291">README.1ST</a> goes through the best parts of LTOS and STELLAR, with what to
       type to see each one. It is on the card (<code>TYPE /README.1ST</code>) and in the downloads.</div></li>
     <li><span class="d">27 Dec</span><div><span class="k">better</span><strong>A menu you can change without compiling</strong>.
       <code>/SRC/MENU.C</code> now reads its programs from a text file, <code>/BIN/MENU.DEF</code>, one line each. Build it
@@ -750,6 +756,6 @@
 </main>
 
 <footer class="foot">STELLAR for the RCA COSMAC 1802 · built by <button type="button" class="who">Craig Ledbetter</button> · <a href="index.html">home</a> · <a href="license.html">license</a></footer>
-<script src="js/nav.js?v=290"></script>
+<script src="js/nav.js?v=291"></script>
 </body>
 </html>

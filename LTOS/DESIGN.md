@@ -100,7 +100,8 @@ fixed calls use the kernel's own routines through `out/ksyms.inc`, which `build.
 LBA 0          the MBR: LTOS's boot code ($0100-$02BD in RAM) + the partition table at $1BE + 55 AA
 LBA 1-63       empty (the usual gap before the first partition)
 LBA 64         the partition's boot record (the BPB): a normal FAT16 one, OEM name "LTOS0.6"
-LBA 65-95      the reserved sectors: the kernel (21 sectors at most) - FAT16 skips them as "reserved"
+LBA 65-95      the reserved sectors: the kernel (65-85, 21 sectors at most) - FAT16 skips them as "reserved"
+               86 and 87: the run log's code and state, if LOG ON was ever typed; 88-95 unused
 then           FAT 1, FAT 2, the root folder (512 entries, 32 sectors), then the data clusters
 ```
 
@@ -449,6 +450,13 @@ After the simulator, everything is checked on Craig's Elf2K and its four cards b
 * **HIDE** sets FAT's hidden bit. DIR and the kernel's search skip hidden files, but a program asked for one by
   name still finds it. That is how `/AUTOEXEC.SH` and MAKE's `/_MAKE.SH` stay out of sight.
 * **DELETE** moves a file to `/TRASH` instead of removing it, and EMPTY empties /TRASH. RM is the final kind.
+* **LOG** keeps the run log, `/LOG/APPS.LOG`: every program run and every start of LTOS. The kernel has only a call
+  (`LOGR`, 32 bytes): it reads LBA 86 into `SECBUF` and, if that starts with `$C4`, runs it there. LOG.PRG puts the
+  code (`logsec.asm`) in LBA 86 and 87 and its state (on or off, where the file is, the sector being filled) in
+  LBA 86, so it lasts through a power off and an update of the kernel (the installer writes 65-85 only). The file is
+  in one piece and never changes size, so the code writes its sectors by number with no FAT work; before each write
+  it checks that the sector starts with the log's own heading, so a deleted log cannot harm another file.
+  A start of a program takes 0.08 s longer with the log on, 0.02 s with it off.
 * **SQUEEZE** packs a folder. FAT never reuses a deleted entry's slot until the folder fills, and LTOS reads a
   folder to its last entry, deleted ones too. A /BIN that has had every program replaced a few times grows from 6
   sectors to 21, and every command then takes seconds longer. SQUEEZE copies the live entries down in order,
@@ -516,5 +524,6 @@ with a check in the boot sector so that a card made for one board says so on the
 | 6 Dec | `/LIB` for programs' parts, `/MAN` for manuals |
 | 7 Dec | A mistyped sentence says "Unknown command" instead of "Too many apps" |
 | 26 Dec | **0.6**: pipes - `\|` in the kernel, PIPE.PRG |
+| 1 Jan 2027 | The run log: `LOGR` in the kernel, LOG.PRG |
 
 The full list, with every program, is on the website's [What's new](https://stellar-1802.dev/news.html) page.

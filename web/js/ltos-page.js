@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var V = '290';                                    // the ?v= the card is fetched with
+  var V = '291';                                    // the ?v= the card is fetched with
   var KEY = null;                                   // what saved changes are kept under: this card's fingerprint
   var ELF2K = 170000;                               // 1802 instructions a second on Craig's 3 MHz Elf2K
   var CPS = 375000;                                 // its machine cycles a second (3 MHz / 8)
@@ -52,6 +52,7 @@
     ['AGENDA', 'events and their days, a week on the screen (arrows move, A adds, E edits, D removes, ? every key, Ctrl-Q leaves); AGENDA -t 01-20 15:00 Dentist adds one at the prompt, AGENDA -t weekly Tue 19:30 Choir one for every week, AGENDA -l lists the next seven days'],
     ['TODAY', 'the day on one page: the events from AGENDA, the tasks due or late from TODO and LTPLAN, birthdays from CONTACTS and a verse; TODAY +3 another day'],
     ['LTPLAN', 'a planner: the overview of five example projects with progress bars (Enter opens one; L shows its timeline, R on the overview a report); LTPLAN -c XMAS draws the timeline as text; each project\'s ready tasks go into TODO (Y on the overview syncs), and HELP LTPLAN tells the rest'],
+    ['LOG ON', 'starts a log of every program run, with its date and time; it stays on through resets and power-offs until LOG OFF. LOG shows the last 20, LOG -c how many times each was run'],
     ['SNAP LETTER.TXT', 'keeps a version of /DOCS/LETTER.TXT: change it with NANO, then SNAP -l LETTER.TXT lists the versions and SNAP -r LETTER.TXT 1 puts the first back'],
     ['NOTE buy milk', 'a quick note with its date, kept in /DOCS/NOTES.TXT; NOTE shows them all, NOTE -l T those of today, NOTE -l 12-01 12-20 a range of days'],
     ['MAN', 'the user manuals, a line each; MAN ZPLAY or MAN NANO shows one, a page at a time (Ctrl-Q leaves it)'],

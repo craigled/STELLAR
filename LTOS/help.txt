@@ -541,6 +541,23 @@ Usage:  LOAD name [a]
 
   LOAD X.PRG        a program, to where its header says (it does not run)
   LOAD X.BIN 4000   any file, as it is, at address a (hex, $3000-$6BFF)
+@LOG The run log: every program run, with date and time
++history record journal audit used when started programs
+Usage:  LOG            is it on, and the last 20 lines
+        LOG n          the last n (150 at most)
+        LOG -a         all of it, a screen at a time
+        LOG -c         how many times each program was run
+        LOG ON / OFF   on or off
+        LOG ALL        on, and the commands inside scripts too
+        LOG CLEAR      empties it (asks first)
+
+Once on it stays on, through resets and power off, until LOG OFF. Each
+program you run gets a line in /LOG/APPS.LOG, and so does each start of
+LTOS (LTOS START). Programs run from LC, IDE and CRON are in it too.
+It holds the last 1,900 or so; the oldest go first. A program takes
+about 0.1 second longer to start. More: MAN LOG
+
+  LOG -a | GREP NANO     only NANO's lines
 @LOGOUT,LOGIN Back to the login prompt
 +exit quit password user lock
 Usage:  LOGOUT

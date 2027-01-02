@@ -194,6 +194,8 @@ W3:     SEP     R4
         DW      PIN
         DB      0DH,0AH,'LTOS 0.6 - LiteOS for the Elf2K.  Type HELP for the commands.',0DH,0AH,0
 
+        SEP     R4              ; the run log (LOG ON): LTOS has started. (The LOAD after this call is how it knows)
+        DW      LOGR
         LOAD    RD, HIST        ; no last command yet (LCCHK: and LC's line, if it ran a STELLAR app)
         LBR     LCCHK
                                 ; (then the prompt: no start-up script - Craig, 2026-11-08)
@@ -266,7 +268,7 @@ M2:     LDN     RD
         GLO     RF
         PLO     RB
 M3:     LDN     RD
-        LBZ     M5              ; the end of this name
+        BZ      M5              ; the end of this name
         LDN     RF
         SEP     R4
         DW      UPCH
@@ -606,7 +608,7 @@ STLFIND: LOAD   RD, WDIR        ; (in the root, else in /BIN)
         DW      SECLST
         LOAD    RD, STLN
         LDN     RD
-        LBNZ    SF9
+        BNZ     SF9
         SEP     R4
         DW      TOBIN
         BDF     SF9
@@ -732,7 +734,7 @@ GL2:    INP     DATPORT
         LBNF    GLK             ;  the UART - a pasted line keeps up at 19200 baud): a printable character ...
         GLO     RB
         SMI     7FH
-        LBDF    GLK
+        BDF     GLK
         LDA     RD              ; ... at the end of the line ...
         STR     R2
         LDN     RD
@@ -1251,7 +1253,7 @@ PF2:    DEC     RB
         BNZ     PF1
         LDN     RD
         XRI     ' '
-        BZ      PF9             ; no extension
+        LBZ     PF9             ; no extension
         LDI     '.'
         SEP     R4
         DW      F_TYPE
@@ -1273,7 +1275,9 @@ PF9:    SEP     R5
 ; ---- LOAD is LOAD.PRG (load.asm) since LTOS 0.5
 C_RUN:  SEP     R4
         DW      NAMEARG
-RUNIT:  SEP     R4
+RUNIT:  SEP     R4              ; the run log: this program, FNAME
+        DW      LOGR
+        SEP     R4
         DW      PROGHDR
         BDF     NOTPROG
         SEP     R4
@@ -1346,7 +1350,7 @@ FITS:   LOAD    RD, LDDST
         SDI     LOW(PROGHI)
         GHI     RC
         SDBI    HIGH(PROGHI)
-        BDF     FTOK
+        LBDF    FTOK
         GLO     RC              ; else: in $7700-$7BFF?
         SDI     LOW(HIGHHI)
         GHI     RC
@@ -1355,7 +1359,7 @@ FITS:   LOAD    RD, LDDST
         LOAD    RD, LDDST
         LDN     RD
         SMI     HIGH(HIGHLO)
-        LBNF    FTNO
+        BNF     FTNO
 FTOK:   LDI     0
         SHR
         SEP     R5
@@ -1431,12 +1435,8 @@ PH1:    SEP     R4
 PH3:    LOAD    RD, LDSKIP      ; a program: its 6-byte header is not loaded (bit 7: DATBUF has its first sector)
         LDI     86H
         STR     RD
-        LDI     0
-        SHR
-        SEP     R5
-PHNO:   LDI     1               ; not a program: DF = 1
-        SHR
-        SEP     R5
+        BR      FTOK
+PHNO:   BR      FTNO
 ; LOADF: the file (from its start) to LDDST, the first LDSKIP bytes left out. LDEND = where it ended.
 ; DF = 1: it could not be read to its end.
 LOADF:  LOAD    RD, LDDST
@@ -1453,7 +1453,7 @@ LOADF:  LOAD    RD, LDDST
         DW      FOPEN
         SEP     R4
         DW      FREAD           ; RC = its bytes
-        BDF     LF9
+        LBDF    LF9
         BR      LFC
 LFH:    LOAD    RD, DSIZE+2     ; RC = min(512, its size)
         LDA     RD
@@ -1483,14 +1483,14 @@ LF1:    LOAD    RD, FREM+2      ; a whole sector left: straight to its place (pr
         PLO     RF
         SEP     R4
         DW      FREADX
-        BDF     LF9
+        LBDF    LF9
         GHI     RA
         ADI     2
         PHI     RA
         BR      LF1
 LFB:    SEP     R4
         DW      FREAD
-        BDF     LF9
+        LBDF    LF9
         LOAD    RF, DATBUF
 LFD:    GLO     RC              ; RC bytes from RF to RA
         BNZ     LF3
@@ -1515,12 +1515,8 @@ LF9:    PHI     R9              ; (FREAD's D: LOAD below would lose it)
         GHI     R9
         XRI     2               ; D = 2: it failed; else the end: DF = 0
         BZ      LF8
-        LDI     0
-        SHR
-        SEP     R5
-LF8:    LDI     1
-        SHR
-        SEP     R5
+        LBR     FTOK
+LF8:    LBR     FTNO
 ; ==================================================================== phase 3: writing files
 ; KLOADF / KSAVEF: K_LOADF and K_SAVEF (see $030C)
 KLOADF: LOAD    RD, LDDST       ; where; LDMAX = the most
@@ -1801,7 +1797,7 @@ WH3:    SEP     R4              ; ... a folder whose first cluster is WHC (hidde
         STR     R2
         LDN     RC
         XOR
-        LBNZ    WH3
+        BNZ     WH3
         LOAD    RD, WHP         ; RA = WHP; its name goes in front: ext, '.', name, '/'
         LDA     RD
         PHI     RA
@@ -2028,6 +2024,29 @@ BW6:    LOAD    RD, BINP
         DW      FINDX
         BDF     BW6
 BWR:    SEP     R5
+
+; ---- LOGR: the run log (LOG.PRG; logsec.asm says it all). Its code is on the card, LBA 86 - there is no room for it here:
+;      read to SECBUF and called, if it is there (LOG ON puts it there; its first byte is C4). It finds its caller's caller on
+;      the stack, and the three words after its call; it goes back past them. Any register but R2-R6 may change.
+LOGR:   LDI     0
+        PLO     RF
+        PLO     R8
+        PHI     R8
+        PHI     R7
+        LDI     86
+        PLO     R7
+        LDI     HIGH(SECBUF)
+        PHI     RF
+        SEP     R4
+        DW      IDERD
+        BDF     LOGX
+        LDN     RF
+        XRI     0C4H
+        BNZ     LOGX
+        SEP     R4
+        DW      SECBUF
+        DW      FNAME, IDERD, IDEWR
+LOGX:   SEP     R5
 
 DATEV:  DB      0, 0, 21H, 5CH  ; the time and date LTOS was built (build.py): files' dates with no clock
 

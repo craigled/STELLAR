@@ -1004,12 +1004,8 @@ PAEND:  LDN     RF              ; it must end at a space, '/' (a path goes on) o
         LDN     RF
         XRI     '/'
         BNZ     PABAD
-PAOK:   LDI     0
-        SHR
-        SEP     R5
-PABAD:  LDI     1
-        SHR
-        SEP     R5
+PAOK:   BR      FOOK
+PABAD:  BR      FONO
 ; PAPART: up to RB.0 characters from RF to RC; stops at '.', space or 0; '*' fills the rest of the part
 ; with '?'. RB.1 counts the characters taken. DF = 1: a character a name cannot have, or too many.
 PAPART: LDN     RF
@@ -1064,10 +1060,6 @@ PP5:    GLO     RA              ; the character into the name; RB.0 = room left,
         ADI     1
         PHI     RB
         BR      PAPART
-PPOK:   LDI     0
-        SHR
-        SEP     R5
-PPBAD:  LDI     1
-        SHR
-        SEP     R5
+PPOK:   BR      FOOK
+PPBAD:  BR      FONO
 BADCH:  DB      '"*+,:;<=>[', 5CH, ']|',0        ; (a18 takes no backslash in a string; '/' separates)

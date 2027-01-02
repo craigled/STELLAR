@@ -1,0 +1,125 @@
+LOG - THE RUN LOG
+=================
+
+LTOS can keep a list of every program you run: the date, the time and the
+name. It also notes each start of LTOS. The list is off until you turn it
+on with LOG ON.
+
+Contents
+  1. Turning it on and off
+  2. Looking at it
+  3. What goes in it, and what does not
+  4. How much it holds
+  5. What it costs
+  6. The file
+  7. If something is wrong
+  8. For the curious
+
+
+1. TURNING IT ON AND OFF
+------------------------
+
+  LOG ON      on. The first time, it makes the file /LOG/APPS.LOG
+  LOG OFF     off. What is in the log stays there
+  LOG ALL     on, and the commands inside scripts are logged too
+              (LOG ON goes back to the scripts' names only)
+  LOG CLEAR   empties the log; it asks first. On stays on
+
+Once it is on it stays on. RESET, power off and on again, a STELLAR app,
+an update of LTOS: none of them turns it off. Only LOG OFF does.
+
+
+2. LOOKING AT IT
+----------------
+
+  LOG         is it on, and the last 20 lines
+  LOG 50      the last 50 (150 at most)
+  LOG -a      all of it, oldest first, a screen at a time
+  LOG -c      how many times each program was run, most first
+
+The log looks like this:
+
+  2027-01-02 09:59:58 LTOS START
+  2027-01-02 10:00:12 DIR
+  2027-01-02 10:00:40 NANO
+
+Put it in a file or send it to another program as usual:
+
+  LOG -a > JAN.TXT
+  LOG -a | GREP NANO
+
+
+3. WHAT GOES IN IT, AND WHAT DOES NOT
+-------------------------------------
+
+In it:
+  - each start of LTOS, as LTOS START
+  - each program you type, from any folder
+  - a STELLAR app, by its own name
+  - a script, by its name
+  - each program of a pipe:  SORT A.TXT | WC  is SORT and WC
+  - programs run from LC and IDE, and the jobs CRON runs
+  - a word that is no program, as you typed it
+
+Not in it:
+  - what you typed after the name: only the name is kept
+  - commands inside a script, unless you said LOG ALL
+  - commands that are part of LTOS itself and load nothing
+  - the end of a STELLAR app, though LTOS loads again after one
+  - LOGIN, which has a log of its own: PASSWD -l
+
+The name is the first 10 letters. With no clock in the machine there are
+dashes in place of the date and time.
+
+
+4. HOW MUCH IT HOLDS
+--------------------
+
+About 1,900 lines. Then the oldest 15 lines go to make room for the next
+15, and so on for ever: the log never grows and never fills the card.
+
+If the card has no free 64 KB in one piece, LOG ON makes a log of 16 KB,
+which holds about 470 lines.
+
+
+5. WHAT IT COSTS
+----------------
+
+A program takes about 0.1 second longer to start, and every fifteenth
+one about 0.2. It does not slow a program once it is running, and takes
+no memory from it.
+
+
+6. THE FILE
+-----------
+
+/LOG/APPS.LOG is plain text and can be read on any computer. It always
+has the same size, and the unused part of it is spaces. The newest line
+can be anywhere in it, as the log goes round: LOG puts them in order.
+
+It is protected (see HELP PROTECT), as it must stay where it is.
+
+
+7. IF SOMETHING IS WRONG
+------------------------
+
+"The log file is gone, or not where it was": the file was deleted, or
+the card was copied file by file to another. LOG ON puts it right, and
+goes on with the old log if the file is there. Until then nothing is
+logged, and no other file is harmed.
+
+"... is not as LOG made it": something else is in /LOG/APPS.LOG. Move it
+away, then LOG ON:
+
+  PROTECT -U /LOG/APPS.LOG
+  MV /LOG/APPS.LOG /OLDLOG.TXT
+
+
+8. FOR THE CURIOUS
+------------------
+
+The kernel has no room for a logger, so the code is in two sectors of
+the card that no file uses, 86 and 87, just after the kernel. LOG ON
+puts it there. The kernel reads the first one before each program; if
+the log is off, it goes straight on. On or off is a byte in that sector,
+which is why it lasts through a power off.

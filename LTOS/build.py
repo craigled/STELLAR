@@ -272,6 +272,25 @@ def file_lib():
     return t.encode('latin-1')
 
 
+def logsec():
+    """logsec.asm, the run log's two sectors (LBA 86 and 87) -> out/logsec.inc, for LOG.PRG; what it takes for granted checked."""
+    mem, s = assemble('logsec'); k = {n: int(v, 16) for n, v in re.findall(r'KS_(\w+) +EQU 0([0-9A-F]{4})H', open(os.path.join(OUT, 'ksyms.inc')).read())}
+    eq = lambda f, n: eval(re.search(r'(?m)^%s +EQU +([^;\n]+)' % n, open(os.path.join(HERE, f)).read())[1].strip().replace('02E98H', '0x2E98').replace('2E98H', '0x2E98').replace('ST +', '0x2E98 +'))
+    assert k['UKW'] == k['FNAME'] + s['UKWOFF'] and s['SARGT0'] == eq('shstate.inc', 'SARGT'), 'logsec.asm: UKW or SH\'s $0 has moved'
+    assert s['P1END'] <= 0x6E00 and s['P2END'] <= 0x7900, 'logsec.asm is over its two sectors'
+    assert all(s[n] >> 8 == 0x6C for n in ('LSCUR', 'RDJ', 'WRJ', 'HDR', 'TSPEC', 'CTAB', 'GO')) and all(s[n] >> 8 == 0x77 for n in ('OWN', 'OWNSH', 'TPIPE', 'TLC', 'TWORD', 'STXT')), 'logsec.asm: a table out of its page'
+    log = open(os.path.join(HERE, 'log.asm')).read()
+    for a, n in (('O_ON', 'LSON'), ('O_ALL', 'LSALL'), ('O_LBA', 'LSLBA'), ('O_SECS', 'LSSECS'), ('O_CUR', 'LSCUR')):
+        assert int(re.search(r'(?m)^%s +EQU +(\d+)' % a, log)[1]) == s[n] - 0x6C00, 'log.asm\'s %s' % a
+    h = re.findall(r"(?m)^HDR: +DB +('[^']+',0)", log + open(os.path.join(HERE, 'logsec.asm')).read()); assert len(h) == 2 and h[0] == h[1]
+    ker = open(os.path.join(HERE, 'kernel.asm')).read()         # LOGR: the three words, and how it knows a start from a program
+    assert re.search(r'DW +SECBUF\n +DW +FNAME, IDERD, IDEWR\n', ker) and re.search(r'DW +LOGR\n +LOAD', ker) and re.search(r'DW +LOGR\n +SEP +R4\n +DW +PROGHDR', ker) and ker.count('LOGR\n') == 2
+    with open(os.path.join(OUT, 'logsec.inc'), 'w') as f:
+        for a0, lab in ((0x6C00, ''), (0x7700, 'CODE2:')):
+            b = bytes(mem.get(a0 + i, 0) for i in range(512))
+            for i in range(0, 512, 16): f.write('%-8sDB      ' % (lab if not i else '') + ', '.join('0%02XH' % x for x in b[i:i + 16]) + '\n')
+
+
 def dates_lib():
     """/LIB/DATES.LIB (dates.lib.in: dates and events, for CC programs; TODAY's), LOAD written out -> out/DATES.LIB; and for
     agenda.asm the same routines and FORM.LIB's, with put(): show() straight to the screen -> out/agenda_lib.inc"""
@@ -329,6 +348,7 @@ def prg(name):
     """A program (its 6-byte header just before its load address: $3000, $4000 for STELLAR, $6800 for SAVE, DUMP and MON) -> the
     .PRG file's bytes."""
     if name == 'sh': shstub()
+    if name == 'log': logsec()                                  # the run log's code, in LOG.PRG
     if name == 'agenda': dates_lib()                            # the dates, the form and the keys, for AGENDA
     if name == 'cosmo':                                         # COSMO KID's screens, packed from cosmo_gen.py
         import cosmo_gen; cosmo_gen.write()
@@ -411,6 +431,7 @@ def prg(name):
         assert syms['MLIST'] == syms['TXT'] and syms['PEND'] <= syms['TAB'] and syms['PEND'] - syms['KTXT'] <= 0x300, 'MAN.PRG: MAN alone runs into its table ($%04X)' % syms['PEND']
     if name == 'sc':                                            # its code below the .STL it makes, its variables in $7A00-$7BFF
         assert syms['CEND'] <= syms['HDR'] and syms['VEND'] <= 0x7C00, 'SC.PRG runs into the .STL it makes ($%04X)' % syms['CEND']
+    if name == 'log': assert syms['PEND'] <= syms['SB'], 'LOG.PRG runs into its buffers ($%04X)' % syms['PEND']
     if name == 'agenda':                                        # its code and variables below the events (EVT)
         assert syms['VEND'] <= syms['EVT'], 'AGENDA.PRG runs into its events ($%04X)' % syms['VEND']
     if name == 'todo':                                          # its code below the tasks (RECS), its variables in $7800-$7BFF
@@ -746,7 +767,7 @@ def samples():
             (b'ECHO    PRG', prg('echo')), (b'CAT     PRG', prg('cat')), (b'HEAD    PRG', prg('head')), (b'TAIL    PRG', prg('tail')), (b'TOUCH   PRG', prg('touch')), (b'SH      PRG', prg('sh')), (b'EROFF   PRG', prg('eroff')), (b'PWD     PRG', prg('pwd')), (b'SORT    PRG', prg('sort')), (b'UNIQ    PRG', prg('uniq')), (b'PIPE    PRG', prg('pipe')), (b'DIFF    PRG', prg('diff')), (b'TR      PRG', prg('tr')), (b'PRIMEGENPRG', prg('primegen')), (b'MAN     PRG', prg('man')), (b'HEXEDIT PRG', prg('hexedit')),
             (b'ATTACH  PRG', prg('attach')), (b'HELP    PRG', prg('help')), (b'NANO    PRG', prg('enano')), (b'NANO    OVL', enano_ovl()),
             (b'GETSTR  PRG', prg('getstr')), (b'FETCH   PRG', prg('fetch')), (b'POS     PRG', prg('pos')),
-            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'ZPLAY   PRG', prg('zplay')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'LTCALC  OVL', ltcalc_ovl()), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SAWK    PRG', sawk_prg()), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PROTECT PRG', prg('protect')), (b'PRINT   PRG', prg('print')), (b'PUT     PRG', prg('put')), (b'GET     PRG', prg('get')), (b'BACKUP  PRG', prg('backup')), (b'SYNC    PRG', prg('sync')), (b'CPU     PRG', prg('cpu')), (b'PLAY    PRG', prg('play')), (b'SAY     PRG', prg('say')), (b'SAY1    OVL', say_ovl(1)), (b'SAY2    OVL', say_ovl(2)), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'IDE     PRG', prg('ltide')), (b'CFMT    PRG', prg('cfmt')), (b'DBG     PRG', prg('dbg')), (b'DBGP    PRG', prg('dbgp')), (b'XRAY    PRG', prg('xray')), (b'XRAY    OVL', xray_ovl()), (b'XRAYG   OVL', xray_part('xrayg')), (b'XRAYL   OVL', xray_part('xrayl')), (b'XRAYH   OVL', xray_part('xrayh')), (b'XRAYS   OVL', xray_part('xrays')), (b'XRAYSTL PRG', prg('xraystl')), (b'XRAYSTL LIB', stl_lessons()), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC1     OVL', cc_ovl()), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'STD     LIB', open(os.path.join(HERE, 'std.lib'), 'rb').read()), (b'FILE    LIB', file_lib()), (b'FORM    LIB', form_lib()), (b'CLOCK   LIB', open(os.path.join(HERE, 'clock.lib'), 'rb').read()), (b'OVL     LIB', ovl_lib()), (b'AWK2C   PRG', prg('awk2c'))] + awk2c_lib() + [ (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + [(b'SPLASH  PRG', c_prg('splash')), (b'SPLASH  DEF', splash_def()), (b'MENU    DEF', crlf('menu.def')), (b'README  1ST', crlf('README.1ST')), (b'SNAP    PRG', prg('snap')), (b'LOGIN   PRG', prg('login')), (b'LOGOUT  PRG', prg('logout')), (b'PASSWD  PRG', prg('passwd')), (b'NOTE    PRG', c_prg('note')), (b'AGENDA  PRG', prg('agenda')), (b'TODAY   PRG', c_prg('today')), (b'DU      PRG', prg('du')), (b'SEQ     PRG', prg('seq')), (b'CALC    PRG', prg('calc')), (b'CHART   PRG', prg('chart'))] + ltwriter_files() + help_dats() + [(b'HELP    IDX', help_idx()), (b'HELP2   IDX', help_idx2())]
+            (b'DELETE  PRG', prg('delete')), (b'EMPTY   PRG', prg('empty')), (b'RUNNING PRG', prg('running')), (b'ZPLAY   PRG', prg('zplay')), (b'MEMVERSEPRG', prg('memverse')), (b'TIMER   PRG', c_prg('timer')), (b'LTCALC  PRG', prg('ltcalc')), (b'LTCALC  OVL', ltcalc_ovl()), (b'CSV2CLC PRG', prg('csv2clc')), (b'SED     PRG', prg('sed')), (b'SAWK    PRG', sawk_prg()), (b'SYSRX   PRG', prg('sysrx')), (b'SQUEEZE PRG', prg('squeeze')), (b'HIDE    PRG', prg('hide')), (b'PROTECT PRG', prg('protect')), (b'PRINT   PRG', prg('print')), (b'PUT     PRG', prg('put')), (b'GET     PRG', prg('get')), (b'BACKUP  PRG', prg('backup')), (b'SYNC    PRG', prg('sync')), (b'CPU     PRG', prg('cpu')), (b'PLAY    PRG', prg('play')), (b'SAY     PRG', prg('say')), (b'SAY1    OVL', say_ovl(1)), (b'SAY2    OVL', say_ovl(2)), (b'NL      PRG', prg('nl')), (b'MORSE   PRG', prg('morse')), (b'EARTEST PRG', prg('eartest')), (b'CAL     PRG', prg('cal')), (b'SLEEP   PRG', prg('sleep')), (b'DEROFF  PRG', prg('deroff')), (b'FILE    PRG', prg('file')), (b'MAKE    PRG', prg('make')), (b'IDE     PRG', prg('ltide')), (b'CFMT    PRG', prg('cfmt')), (b'DBG     PRG', prg('dbg')), (b'DBGP    PRG', prg('dbgp')), (b'XRAY    PRG', prg('xray')), (b'XRAY    OVL', xray_ovl()), (b'XRAYG   OVL', xray_part('xrayg')), (b'XRAYL   OVL', xray_part('xrayl')), (b'XRAYH   OVL', xray_part('xrayh')), (b'XRAYS   OVL', xray_part('xrays')), (b'XRAYSTL PRG', prg('xraystl')), (b'XRAYSTL LIB', stl_lessons()), (b'ASM     PRG', prg('asm')), (b'SC      PRG', prg('sc')), (b'CC      PRG', prg('cc')), (b'CC1     OVL', cc_ovl()), (b'CC      LIB', open(os.path.join(HERE, 'cc.lib'), 'rb').read()), (b'STD     LIB', open(os.path.join(HERE, 'std.lib'), 'rb').read()), (b'FILE    LIB', file_lib()), (b'FORM    LIB', form_lib()), (b'CLOCK   LIB', open(os.path.join(HERE, 'clock.lib'), 'rb').read()), (b'OVL     LIB', ovl_lib()), (b'AWK2C   PRG', prg('awk2c'))] + awk2c_lib() + [ (b'RCBASIC PRG', prg('rcbasic')), (b'RCBASIC TXT', open(os.path.join(HERE, 'RCBASIC.TXT'), 'rb').read().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')), (b'CONTACTSPRG', prg('contacts')), (b'TODO    PRG', prg('todo')), (b'LTPLAN  PRG', prg('ltplan')), (b'LTPSYNC PRG', prg('ltpsync')), (b'CRON    PRG', prg('cron')), (b'COSMO   PRG', prg('cosmo')), (b'AT-MAN  PRG', prg('atman')), (b'DESCEND PRG', prg('descend')), (b'LC      PRG', prg('lc'))] + [(b'LC%d     OVL' % k, p) for k, p in enumerate(lc_ovl())] + [(b'LTPLAN%d OVL' % k, p) for k, p in enumerate(ltplan_ovl())] + [(b'SPLASH  PRG', c_prg('splash')), (b'SPLASH  DEF', splash_def()), (b'MENU    DEF', crlf('menu.def')), (b'README  1ST', crlf('README.1ST')), (b'SNAP    PRG', prg('snap')), (b'LOGIN   PRG', prg('login')), (b'LOGOUT  PRG', prg('logout')), (b'PASSWD  PRG', prg('passwd')), (b'NOTE    PRG', c_prg('note')), (b'AGENDA  PRG', prg('agenda')), (b'TODAY   PRG', c_prg('today')), (b'LOG     PRG', prg('log')), (b'DU      PRG', prg('du')), (b'SEQ     PRG', prg('seq')), (b'CALC    PRG', prg('calc')), (b'CHART   PRG', prg('chart'))] + ltwriter_files() + help_dats() + [(b'HELP    IDX', help_idx()), (b'HELP2   IDX', help_idx2())]
 
 
 def stl_of(lst):
@@ -943,7 +964,7 @@ def kernel():
     # places inside the kernel's own routines, which no program calls: left out of ksyms.inc, because the card's ASM
     # has room for 900 names in all and CAL is near it (verify_asm.py)
     KPRIVATE = ('DCC', 'DCN', 'DCW', 'FKW', 'FREADX', 'KCT', 'LFA', 'LFB', 'LFC', 'LFD', 'LFH', 'LGLBA', 'LGLINE', 'RETMK',
-                'PIPE1', 'PIPE2', 'PIPEF', 'PIPNM', 'QF9', 'QFIND')
+                'LOGR', 'LOGX', 'PIPE1', 'PIPE2', 'PIPEF', 'PIPNM', 'QF9', 'QFIND')
     with open(os.path.join(OUT, 'ksyms.inc'), 'w') as f:       # their include: every kernel symbol, KS_name
         f.write('; ksyms.inc - written by build.py: the kernel\'s symbols, for the system programs on the card\n')
         f.write('KS_STAMPV EQU    0%04XH\n' % stamp)

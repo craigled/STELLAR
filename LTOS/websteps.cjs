@@ -29,6 +29,13 @@ if (process.env.WEBSTEPS_CLOCK) {                                 // the clock f
   const t0 = d.getTime(), now = Date.now; Date.now = () => t0 + Math.floor((before + m.cpu.cycles) * 1000 / CPS);
 }
 if (process.env.WEBSTEPS_NOCLOCK) m.cpu.rtc.read = () => 0xFF;         // an Elf2K with no clock
+if (process.env.WEBSTEPS_RTC) {                                   // a clock that stands still: its registers 0-11 in hex (seconds ... year, A, register B)
+  const r = process.env.WEBSTEPS_RTC.split(' ').map(x => parseInt(x, 16)); m.cpu.rtc.read = n => r[n] || 0;
+}
+if (process.env.WEBSTEPS_BAD) {                                   // card errors: 'r86 w1234' - reading sector 86 fails, writing 1234
+  const bad = new Set(process.env.WEBSTEPS_BAD.split(' ')), p = Object.getPrototypeOf(m.cf), old = p.command;
+  p.command = function (v) { old.call(this, v); if ((v === 0x20 || v === 0x30) && bad.has((v === 0x20 ? 'r' : 'w') + this.lba())) this.fail(0x40); };
+}
 let stuck = ''; const at = [], pos = [];                                // at: when each step's text had come (cycles)
 for (const [wait, keys, secs] of steps) {
   if (/^@[\d.]+$/.test(wait)) {                                  // '@0.5': half a second passes, then the keys

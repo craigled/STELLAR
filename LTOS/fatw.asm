@@ -211,13 +211,13 @@ FK1:    GHI     RA
         SEP     R4
         DW      FATPTR
 FK2:    LDA     RF              ; the rest of that sector's entries, one after another
-        BNZ     FK3
+        LBNZ    FK3
         LDN     RF
         BZ      FK5
 FK3:    INC     RF
         INC     RA
         GLO     RA
-        BNZ     FK2
+        LBNZ    FK2
         LBR     FK1
 FKW:    GHI     R9              ; past the last cluster: once more from 2
         BNZ     FKX
@@ -277,9 +277,7 @@ FREECH: SEP     R4
         PLO     RC
         BR      FREECH
 FH8:    LBR     FATFLUSH
-FHX:    LDI     1
-        SHR
-        SEP     R5
+FHX:    BR      FKX
 
 ; ---- DIRRD / DIRWR: sector RC of the folder WDIR (0: the root) <-> DIRBUF. DF = 1: no such sector (or the card failed)
 DIRRD:  SEP     R4              ; (DF = 1: past the directory's end)
@@ -552,7 +550,7 @@ SX1:    GHI     RC              ; follow the chain to its last cluster (RA)
         BDF     SLFP
         SEP     R4
         DW      CLVALID
-        BDF     SX1
+        LBDF    SX1
         GHI     RA              ; FAT entry RA = the new cluster (DSXC)
         PHI     RC
         GLO     RA
@@ -665,7 +663,7 @@ KL1:    LOAD    RD, DSEC        ; the long name started in an earlier sector?
         STR     R2
         GLO     R9
         XOR
-        LBZ     KL5
+        BZ      KL5
 KL2:    GHI     R9              ; that sector: read it, mark to its end, write it
         PHI     RC
         GLO     R9
@@ -687,9 +685,9 @@ KL2:    GHI     R9              ; that sector: read it, mark to its end, write i
         LBDF    KLX
         INC     R9
         LOAD    RA, DIRBUF
-        LBR     KL1
+        BR      KL1
 KL5:    GLO     RB              ; DSEC's sector back in DIRBUF, if it was read over
-        BZ      KL6
+        LBZ     KL6
         LOAD    RD, DSEC
         LDA     RD
         PHI     RC
@@ -708,9 +706,7 @@ KL6:    LOAD    RD, ENTP        ; mark from RA up to the entry itself
 KL9:    LDI     0
         SHR
         SEP     R5
-KLX:    LDI     1
-        SHR
-        SEP     R5
+KLX:    LBR     SLF
 ; MARKE5: $E5 into the first byte of each entry from RA up to (not including) RF; RA ends at RF
 MARKE5: GLO     RA
         STR     R2
@@ -1097,7 +1093,7 @@ STAMP:  LDI     8BH             ; register B: $FF = no clock
         DW      RTCRD
         PLO     RB              ; RB.0 = B: bit 2 binary, bit 1 24-hour
         XRI     0FFH
-        LBNZ    SM1
+        BNZ     SM1
         LOAD    RD, DATEV       ; no clock: when LTOS was built
         LOAD    RF, STT
         LDI     4
@@ -1107,7 +1103,7 @@ SM0:    LDA     RD
         INC     RF
         DEC     RC
         GLO     RC
-        LBNZ    SM0
+        BNZ     SM0
         SEP     R5
 SM1:    LDI     0               ; register A: wait while it updates (at most ~2 ms)
         PLO     RC
@@ -1118,7 +1114,7 @@ SM2:    LDI     8AH
         BZ      SM3
         DEC     RC
         GLO     RC
-        BNZ     SM2
+        LBNZ    SM2
 SM3:    LDI     84H             ; the hour (12-hour: bit 7 = PM, 12 = 0)
         SEP     R4
         DW      RTCRD

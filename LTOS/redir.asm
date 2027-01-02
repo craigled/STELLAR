@@ -174,7 +174,7 @@ RECA:   LDA     RF              ; the line's rest, its 0 too
         DW      RVAR
         DB      RISF - RVARS
         LDN     RD              ; a file: open it (KRDIR 1); NUL: KRDIR 2
-        LBZ     REN2
+        BZ      REN2
         SEP     R4
         DW      ROPEN
         LBDF    REBAD
@@ -290,7 +290,7 @@ RO2C:   LDI     0
         INC     RD
         DEC     RB
         GLO     RB
-        LBNZ    RO2C
+        BNZ     RO2C
         SEP     R4
         DW      RVAR
         DB      RNEWF - RVARS
@@ -607,7 +607,7 @@ KOUT:   STXD                    ; the character (for the end)
         LBNZ    KOX             ; nowhere
         GLO     RE
         XRI     0DH
-        BZ      KOX             ; CR LF -> LF
+        LBZ     KOX             ; CR LF -> LF
         LOAD    RD, RPTR
         LDA     RD
         PHI     RF
